@@ -6,6 +6,7 @@ test("actual menu event handlers navigate between PLAY, LOADOUT and ABOUT views"
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const elements = new Map();
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "HTML element IDs must be unique");
   for (const id of ids) {
     const opening = html.match(new RegExp("<[^>]+id=\"" + id + "\"[^>]*>"))?.[0] || "";
     const select = html.match(new RegExp("<select[^>]*id=\"" + id + "\"[^>]*>([\\s\\S]*?)</select>"));
