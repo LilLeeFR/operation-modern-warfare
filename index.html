@@ -16,7 +16,7 @@
 #hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 2px 5px #000}
 #topbar{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .hudbox{padding:10px 13px;border:1px solid #ffffff2b;border-radius:8px;background:#101820b8;backdrop-filter:blur(8px);font-size:12px}
-#teamStatus{display:flex;gap:16px;font-weight:800}#teamStatus span{color:#9fb0ba}#teamStatus b{color:#fff;font-size:17px;margin-left:5px}
+#teamStatus{display:flex;gap:16px;font-weight:800}#teamStatus span{color:#9fb0ba}#teamStatus b{color:#fff;font-size:17px;margin-left:5px}#health{color:#8ed7a5!important}
 #objective{max-width:300px;text-align:right;color:#d9e2e7}
 #crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%)}
 #crosshair:before,#crosshair:after{content:"";position:absolute;background:#f4f6f3;box-shadow:0 0 3px #000}
@@ -32,7 +32,7 @@
 <body>
 <canvas id="renderCanvas" aria-label="3D game viewport"></canvas>
 <div id="boot"><section class="boot-panel"><div class="eyebrow">TACTICAL COMBAT SIMULATION</div><h1>OPERATION:<br>MODERN WARFARE</h1><p id="bootMessage">Preparing the battlefield and initializing the 3D engine.</p><button class="primary" id="startButton" disabled>INITIALIZING…</button><div class="hint">Single-player • 50 allied soldiers vs 50 opposing soldiers • Browser-based</div></section></div>
-<div id="hud"><div id="topbar"><div class="hudbox" id="teamStatus"><div><span>ALLIES</span><b id="allies">50</b></div><div><span>HOSTILES</span><b id="hostiles">50</b></div></div><div class="hudbox" id="objective">OBJECTIVE<br><strong>Secure the forward sector</strong></div></div><div id="crosshair"></div><div id="notice"></div><div id="bottom"><div class="hudbox"><div id="weapon">SERVICE RIFLE</div><div id="status">WASD move · Shift sprint · Space jump</div></div><div class="hudbox" style="text-align:right"><div id="ammo">30 / 120</div><div id="status">R reload · Click fire</div></div></div><div id="help">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD · ESC RELEASE MOUSE</div></div>
+<div id="hud"><div id="topbar"><div class="hudbox" id="teamStatus"><div><span>ALLIES</span><b id="allies">50</b></div><div><span>HOSTILES</span><b id="hostiles">50</b></div><div><span>HEALTH</span><b id="health">100</b></div></div><div class="hudbox" id="objective">OBJECTIVE<br><strong>Secure the forward sector</strong></div></div><div id="crosshair"></div><div id="notice"></div><div id="bottom"><div class="hudbox"><div id="weapon">SERVICE RIFLE</div><div id="status">WASD move · Shift sprint · Space jump</div></div><div class="hudbox" style="text-align:right"><div id="ammo">30 / 120</div><div id="status">R reload · Click fire</div></div></div><div id="help">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD · ESC RELEASE MOUSE</div></div>
 <div id="loading"><div id="loadingBar"></div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script type="module" src="./src/game.js"></script>
