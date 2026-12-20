@@ -154,7 +154,7 @@ export class Game{
   this.running=true;this.playerController.enable();this.initializeAudio();
   this.callbacks.onFactionInfo?.({player:getFactionVisual(this.deployment.playerFaction),opponent:getFactionVisual(this.deployment.opponentFaction)});
   this.callbacks.onNotice?.((this.deployment.playerFaction||"united-states").toUpperCase()+" FORCES DEPLOYED · OPPOSING FACTION: "+(this.deployment.opponentFaction||"russia").toUpperCase());
-  this.callbacks.onProfile?.(this.profileSnapshot());this.callbacks.onInventory?.(this.inventory.snapshot());
+  this.saveLoadout();this.callbacks.onProfile?.(this.profileSnapshot());this.callbacks.onInventory?.(this.inventory.snapshot());
  }
  update(){
   if(!this.running)return;
@@ -188,7 +188,7 @@ export class Game{
  profileSnapshot(){return {level:this.profile.data.level,xp:this.profile.data.xp,unlocks:this.profile.data.unlocks,stats:this.profile.data.stats,achievements:this.achievements.list(),challenges:this.achievements.challenges()};}
  useInventoryItem(id){if(id==="medkit"){if(this.player.health>=this.player.maxHealth||!this.inventory.remove("medkit",1))return false;this.player.health=Math.min(this.player.maxHealth,this.player.health+35);this.callbacks.onPlayerHealth?.(this.player.health);}else if(id==="frag"){if(!this.inventory.remove("frag",1))return false;this.weaponSystem.throwGrenade();}else return false;this.callbacks.onInventory?.(this.inventory.snapshot());return true;}
  selectArmor(id){if(!this.inventory.setArmor(id))return false;this.profile.data.loadouts.default.armorId=id;this.profile.save();return true;}
- saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
+ saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:this.player.uniformId||d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
  startTraining(){this.trainingSystem.start(this.camera.position.add(new BABYLON.Vector3(0,-.2,0)),this.camera.getForwardRay().direction);}
  setTacticalOrder(order){return this.aiSystem?.setOrder(order)||false;}
 
