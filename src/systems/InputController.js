@@ -5,7 +5,6 @@ export class InputController{
   this.gamepadIndex=-1;this.gamepadSprinting=false;this.lastControllerStatus=false;this.moveAxes={x:0,y:0};this.settings={controllerSensitivity:2.25,controllerDeadzone:.16,invertControllerY:false};
  }
  configure(settings={}){this.settings={controllerSensitivity:Math.max(.5,Math.min(4,Number(settings.controllerSensitivity)||2.25)),controllerDeadzone:Math.max(.05,Math.min(.35,Number(settings.controllerDeadzone)||.16)),invertControllerY:!!settings.invertControllerY};}
- }
  enable(){
   if(this.enabled)return;this.enabled=true;
   this.handlers.down=e=>{
