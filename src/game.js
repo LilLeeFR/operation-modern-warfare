@@ -1,4 +1,6 @@
 import { Game } from "./systems/Game.js";
+import { applyVisualStyle } from "./systems/VisualStyle.js";
+import { setupCopyButton } from "./ui/SourceCopier.js";
 const boot=document.getElementById("boot");
 const startButton=document.getElementById("startButton");
 const bootMessage=document.getElementById("bootMessage");
@@ -6,12 +8,40 @@ const loadingBar=document.getElementById("loadingBar");
 const hud=document.getElementById("hud");
 const canvas=document.getElementById("renderCanvas");
 let game;
+let lastKills=0;
 function setProgress(value,message){loadingBar.style.width=value+"%";if(message)bootMessage.textContent=message;}
+
+// Main menu: PLAY (startButton), LOADOUT, ABOUT and the copy-all-code helper.
+// The copy helper is bound first so it keeps working even if the 3D engine fails to load.
+setupCopyButton(document.getElementById("copyCodeButton"),document.getElementById("copyStatus"),document.getElementById("copyFallback"));
+function showMenuPanel(id){
+ const panels=["loadoutPanel","aboutPanel"];
+ const target=document.getElementById(id);
+ const open=target&&target.hidden;
+ for(const panel of panels){const el=document.getElementById(panel);if(el)el.hidden=true;}
+ if(target&&open)target.hidden=false;
+}
+document.getElementById("loadoutButton")?.addEventListener("click",()=>showMenuPanel("loadoutPanel"));
+document.getElementById("aboutButton")?.addEventListener("click",()=>showMenuPanel("aboutPanel"));
+
+function addKillFeed(text){
+ const feed=document.getElementById("killfeed");if(!feed)return;
+ const row=document.createElement("div");row.textContent=text;feed.appendChild(row);
+ while(feed.children.length>5)feed.firstChild.remove();
+ setTimeout(()=>row.remove(),5200);
+}
+function updateHealthBar(value){
+ const fill=document.getElementById("healthFill");if(!fill)return;
+ const pct=Math.max(0,Math.min(100,value));
+ fill.style.width=pct+"%";
+ fill.style.background=pct>60?"#7fdc8a":pct>30?"#ffb02e":"#ff6a4d";
+}
+
 async function initialize(){
  try{
   if(!window.BABYLON)throw new Error("Babylon.js did not load. Check your internet connection and refresh.");
   setProgress(15,"Building the rendering engine…");
-  game=new Game(canvas,{onProgress:setProgress,onCounts:(a,h)=>{document.getElementById("allies").textContent=a;document.getElementById("hostiles").textContent=h;},onNotice:showNotice,onControllerStatus:connected=>showNotice(connected?"Xbox controller connected":"Controller disconnected"),onPlayerHealth:value=>{const el=document.getElementById("health");if(el)el.textContent=value;},onKills:value=>{const el=document.getElementById("kills");if(el)el.textContent=value;},onObjective:value=>{const el=document.getElementById("objectiveText");if(el)el.textContent=value;},onVehicleStatus:value=>{const el=document.getElementById("vehicleStatus");if(el)el.textContent=value;},onTacticalStatus:value=>{const el=document.getElementById("tacticalStatus");if(el)el.textContent=value;},
+  game=new Game(canvas,{onProgress:setProgress,onCounts:(a,h)=>{document.getElementById("allies").textContent=a;document.getElementById("hostiles").textContent=h;},onNotice:showNotice,onControllerStatus:connected=>showNotice(connected?"Xbox controller connected":"Controller disconnected"),onPlayerHealth:value=>{const el=document.getElementById("health");if(el)el.textContent=value;updateHealthBar(value);},onKills:value=>{const el=document.getElementById("kills");if(el)el.textContent=value;if(value>lastKills)addKillFeed("You eliminated a hostile  +"+(value-lastKills));lastKills=value;},onObjective:value=>{const el=document.getElementById("objectiveText");if(el)el.textContent=value;},onVehicleStatus:value=>{const el=document.getElementById("vehicleStatus");if(el)el.textContent=value;},onTacticalStatus:value=>{const el=document.getElementById("tacticalStatus");if(el)el.textContent=value;},
    onProfile:state=>{const el=document.getElementById("profileLevel");if(el)el.textContent="LV "+state.level;const stats=document.getElementById("statsSummary");if(stats&&state.stats)stats.textContent="K "+state.stats.kills+" · H "+state.stats.hits+" · XP "+state.xp;const ach=document.getElementById("achievementSummary");if(ach&&state.achievements)ach.textContent=state.achievements.filter(a=>a.unlocked).map(a=>a.name).join(" · ")||"No achievements yet";const challenges=document.getElementById("challengeSummary");if(challenges&&state.challenges)challenges.textContent=state.challenges.map(c=>c.name+" "+c.progress+"/"+c.target).join(" | ");const select=document.getElementById("weaponSelect");if(select){for(const option of select.options)option.disabled=!state.unlocks.includes(option.value);if(game?.weaponSystem)select.value=game.weaponSystem.definition.id;}},
    onInventory:state=>{const slots=document.getElementById("inventorySlots");if(slots)slots.textContent=state.slots.map(s=>s.item?s.item.toUpperCase()+" ×"+s.quantity:"— EMPTY —").join("  |  ");},
 
@@ -20,8 +50,9 @@ async function initialize(){
    onAim:value=>{const cross=document.getElementById("crosshair");if(cross)cross.classList.toggle("aiming",value);}
   });
   await game.initialize();
-  setProgress(100,"Battlefield ready. Deploy when you are ready.");
-  startButton.disabled=false;startButton.textContent="DEPLOY";
+  applyVisualStyle(game.scene);
+  setProgress(100,"Battlefield ready. Choose your loadout, then press PLAY.");
+  startButton.disabled=false;startButton.textContent="PLAY";
   syncSettingsUI();
  }catch(error){bootMessage.textContent="Initialization failed: "+error.message;startButton.textContent="RETRY";startButton.disabled=false;startButton.onclick=()=>location.reload();console.error(error);}
 }
