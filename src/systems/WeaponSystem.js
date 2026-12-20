@@ -126,15 +126,19 @@ export class WeaponSystem {
 
   switchWeapon(direction=1) {
     if(this.reloading)this.cancelReload();
-    this.currentIndex=(this.currentIndex+direction+this.order.length)%this.order.length;
+    let next=this.currentIndex;
+    for(let tries=0;tries<this.order.length;tries++){next=(next+direction+this.order.length)%this.order.length;if(!this.game.progression||this.game.progression.isUnlocked(this.order[next]))break;}
+    if(this.game.progression&&!this.game.progression.isUnlocked(this.order[next]))return;
+    this.currentIndex=next;
     this.applyWeaponProfile();this.applyAttachments();
     this.game.callbacks.onNotice?.(this.definition.name);
   }
 
   equip(index) {
-    if(!Number.isInteger(index)||index<0||index>=this.order.length)return;
+    if(!Number.isInteger(index)||index<0||index>=this.order.length)return false;
+    if(this.game.progression&&!this.game.progression.isUnlocked(this.order[index])){this.game.callbacks.onNotice?.("WEAPON LOCKED — EARN MORE XP");return false;}
     if(this.reloading)this.cancelReload();
-    this.currentIndex=index;this.applyWeaponProfile();this.applyAttachments();
+    this.currentIndex=index;this.applyWeaponProfile();this.applyAttachments();return true;
   }
 
   setAttachment(slot,value) {
@@ -154,7 +158,7 @@ export class WeaponSystem {
     const w=this.definition,state=this.ammoState,now=performance.now();
     if(now-this.lastShot<w.fireInterval)return;
     if(state.ammo<=0){this.game.callbacks.onNotice?.("MAGAZINE EMPTY — RELOAD");return;}
-    this.lastShot=now;state.ammo--;
+    this.lastShot=now;state.ammo--;this.game.progression?.awardShot();
     this.kick=Math.min(.12,this.kick+w.recoil*(this.aiming?.65:1));
     this.flashTime=.055;this.flash.setEnabled(true);
     this.root.position.y=-.34-this.kick*.38;
@@ -174,8 +178,9 @@ export class WeaponSystem {
     direction.z+=(Math.random()-.5)*spread*2;
     direction.normalize();
     const shot=new BABYLON.Ray(ray.origin,direction,w.range);
-    const hit=this.scene.pickWithRay(shot,m=>m.metadata?.soldier===true||m.checkCollisions===true);
+    const hit=this.scene.pickWithRay(shot,m=>m.metadata?.soldier===true||m.metadata?.trainingTarget===true||m.checkCollisions===true);
     if(!hit?.hit||!hit.pickedMesh)return;
+    if(hit.pickedMesh.metadata?.trainingTarget){this.game.trainingSystem?.hit(hit.pickedMesh);this.game.callbacks.onNotice?.("TRAINING TARGET HIT");return;}
     const point=hit.pickedPoint||shot.origin.add(shot.direction.scale(hit.distance));
     const mesh=hit.pickedMesh,unit=mesh.metadata?.unit;
     if(unit){
@@ -183,7 +188,7 @@ export class WeaponSystem {
       const multiplier=mesh.metadata.hitMultiplier||1;
       const damage=Math.max(1,Math.round(w.damage*falloff*multiplier));
       const wasAlive=unit.alive;unit.damage(damage);
-      if(wasAlive&&!unit.alive){this.game.kills++;this.game.callbacks.onKills?.(this.game.kills);}
+      if(wasAlive&&!unit.alive){if(unit.team==="hostiles")this.game.progression?.awardKill();this.game.kills++;this.game.callbacks.onKills?.(this.game.kills);}else if(unit.team==="hostiles")this.game.progression?.awardHit();
       this.game.callbacks.onNotice?.(unit.team==="hostiles"?(unit.alive?"HOSTILE HIT":"HOSTILE ELIMINATED"):"FRIENDLY FIRE");
       this.game.refreshCounts();
       this.game.callbacks.onHit?.({friendly:unit.team==="allies",eliminated:!unit.alive});

@@ -108,3 +108,22 @@ test("weapon catalog contains eight distinct balanced weapon profiles", async ()
 test("weapon system is integrated with game firing, reloading, update and cleanup", async () => { const g=await read("../src/systems/Game.js"); for(const token of ["new WeaponSystem(this)","weaponSystem?.fire","weaponSystem?.reload","weaponSystem?.update","weaponSystem?.dispose"]) assert.ok(g.includes(token)); });
 test("weapon attachments and timed grenade blast are implemented", async () => { const w=await read("../src/systems/WeaponSystem.js"); for(const token of ["setAttachment(slot,value)","throwGrenade()","explode(grenade)","damagePlayer","this.scene.pickWithRay"]) assert.ok(w.includes(token)); });
 test("keyboard and Xbox inputs support weapon cycling, aiming and grenades", async () => { const i=await read("../src/systems/InputController.js"); for(const token of ["onNextWeapon","onPreviousWeapon","onGrenade","onAim","onEquipWeapon"]) assert.ok(i.includes(token)); const h=await read("../index.html"); for(const token of ["weaponSelect","opticSelect","muzzleSelect","magazineSelect"]) assert.ok(h.includes(token)); });
+
+test("player profile validates versioned saves and safely awards progression", async () => {
+ const p=await read("../src/systems/PlayerProfile.js");assert.match(p,/STORAGE_KEY/);assert.match(p,/version!==1/);assert.match(p,/addXP/);assert.match(p,/JSON\.parse/);
+});
+test("inventory supports bounded slots, add/remove and armor selection", async () => {
+ const i=await read("../src/systems/InventorySystem.js");for(const token of ["capacity=8","add(item","remove(item","setArmor(id)","snapshot()"])assert.ok(i.includes(token));
+});
+test("six player classes and class application are defined", async () => {
+ const c=await read("../src/systems/ClassSystem.js");for(const id of ["assault","medic","engineer","support","recon","antiVehicle"])assert.ok(c.includes(id));assert.match(c,/apply\(player\)/);
+});
+test("progression unlocks weapons by level and records gameplay XP", async () => {
+ const p=await read("../src/systems/ProgressionSystem.js");for(const token of ["awardKill","awardHit","awardShot","refreshUnlocks","WEAPON_UNLOCKS"])assert.ok(p.includes(token));
+});
+test("training range spawns interactive targets and records hits", async () => {
+ const t=await read("../src/systems/TrainingSystem.js");for(const token of ["trainingTarget","hit(mesh)","start(origin,direction)","TRAINING COMPLETE"])assert.ok(t.includes(token));
+});
+test("player systems are integrated with game lifecycle and user interface", async () => {
+ const g=await read("../src/systems/Game.js"),a=await read("../src/game.js"),h=await read("../index.html");for(const token of ["new PlayerProfile","new InventorySystem","new ClassSystem","new ProgressionSystem","new TrainingSystem","startTraining()","saveLoadout()"])assert.ok(g.includes(token));for(const token of ["classSelect","armorSelect","saveLoadout","trainingButton"])assert.ok(a.includes(token)&&h.includes(token));
+});
