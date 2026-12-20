@@ -141,7 +141,7 @@ test("inventory and customization controls expose saved uniform, consumables and
 
 test("advanced tactical AI builds squads, shared perception and commander orders", async () => {
  const a=await read("../src/systems/TacticalAISystem.js");
- for(const token of ["register(units)","squad.lastSeenAt","updatePerception()","setOrder(order)","commanders","morale","advance","flank","regroup"])assert.ok(a.includes(token));
+ for(const token of ['register(units,alliedComposition="balanced")', "squad.lastSeenAt","updatePerception()","setOrder(order)","commanders","morale","advance","flank","regroup"])assert.ok(a.includes(token));
 });
 test("AI navigation uses a bounded obstacle grid and A-star pathfinding", async () => {
  const a=await read("../src/systems/TacticalAISystem.js");
