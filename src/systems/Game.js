@@ -68,7 +68,7 @@ export class Game{
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
   this.camera.speed=this.input.sprinting?.62:.35;
   this.refreshCounts();
-  if(this.player.health<=0){this.running=false;this.input.keys.clear();this.callbacks.onNotice?.("MISSION FAILED — YOU WERE ELIMINATED");}
+  if(this.player.health<=0)this.finishMission(false);
  }
  damagePlayer(amount){
   if(!this.running||this.player.health<=0)return;
