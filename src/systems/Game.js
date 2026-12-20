@@ -5,7 +5,7 @@ export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
   this.soldiers=[];this.running=false;this.lastShot=0;this.lastPlayerHit=0;this.ammo=30;this.reserve=120;this.disposed=false;
-  this.lastAllyCount=-1;this.lastHostileCount=-1;
+  this.lastAllyCount=-1;this.lastHostileCount=-1;this.kills=0;
  }
  async initialize(){
   this.engine=new BABYLON.Engine(this.canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
@@ -53,7 +53,9 @@ export class Game{
   const hostiles=this.soldiers.filter(s=>s.team==="hostiles"&&s.alive).length;
   if(allies!==this.lastAllyCount||hostiles!==this.lastHostileCount){
    this.lastAllyCount=allies;this.lastHostileCount=hostiles;this.callbacks.onCounts?.(allies,hostiles);
+   this.callbacks.onObjective?.(hostiles===0?"SECTOR SECURED":`Eliminate remaining hostiles: ${hostiles}`);
   }
+  if(this.running&&hostiles===0)this.finishMission(true);
  }
  async start(){
   if(this.running)return;
@@ -84,10 +86,16 @@ export class Game{
   if(hit?.hit&&hit.pickedMesh?.metadata?.unit){
    const unit=hit.pickedMesh.metadata.unit;
    const multiplier=hit.pickedMesh.metadata.hitMultiplier||1;
-   unit.damage(Math.round(34*multiplier));
-   this.callbacks.onNotice?.(unit.team==="hostiles"?"HOSTILE HIT": "FRIENDLY FIRE");
+   const wasAlive=unit.alive;unit.damage(Math.round(34*multiplier));
+   if(wasAlive&&!unit.alive){this.kills++;this.callbacks.onKills?.(this.kills);}
+   this.callbacks.onNotice?.(unit.team==="hostiles"?(unit.alive?"HOSTILE HIT":"HOSTILE ELIMINATED"): "FRIENDLY FIRE");
    this.refreshCounts();
   }
+ }
+ finishMission(victory){
+  if(!this.running)return;this.running=false;this.input?.dispose();this.camera?.detachControl();
+  this.callbacks.onMissionEnd?.(victory,this.kills);
+  this.callbacks.onNotice?.(victory?"MISSION COMPLETE — SECTOR SECURED":"MISSION FAILED");
  }
  reload(){
   if(this.ammo===30||this.reserve<=0)return;
