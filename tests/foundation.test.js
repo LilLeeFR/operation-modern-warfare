@@ -249,3 +249,17 @@ test("explosive barrel metadata and chain reaction are integrated with battlefie
  const map=await read("../src/systems/MapSystem.js"),destructible=await read("../src/systems/DestructibleSystem.js"),game=await read("../src/systems/Game.js"),mission=await read("../src/systems/MissionSystem.js");
  assert.ok(map.includes("addExplosiveBarrels"));assert.ok(map.includes("explosive:true"));assert.ok(destructible.includes("if(data.explosive)this.onExplode"));assert.ok(game.includes("onExplode:position=>"));assert.ok(mission.includes("COMMAND POINT CONTESTED"));assert.ok(mission.includes("this.required=25"));
 });
+
+
+test("vehicle and command capture systems expose gameplay and terrain-aware placement",async()=>{
+ const vehicle=await read("../src/systems/VehicleSystem.js"),mission=await read("../src/systems/MissionSystem.js"),game=await read("../src/systems/Game.js"),input=await read("../src/systems/InputController.js");
+ for(const token of ["RECON BUGGY","ARMORED TRANSPORT","LIGHT PATROL","toggle()","damage(vehicle","moveAxes","heightAt(next.x,next.z)","dispose()"])assert.ok(vehicle.includes(token));
+ for(const token of ["COMMAND POINT CONTESTED","this.required=25","hostilesRemaining===0","this.progress+dt","heightAt(0,1)","lastMessage","dispose()"])assert.ok(mission.includes(token));
+ for(const token of ["new VehicleSystem","new MissionSystem","vehicleSystem?.update(dt)","missionSystem?.update(dt","finishMission(true)","destructibleSystem?.dispose()"])assert.ok(game.includes(token));
+ assert.ok(input.includes('e.code==="KeyV"'));assert.ok(input.includes("onVehicleToggle"));
+});
+
+test("map cover, explosive barrels and ballistic rounds integrate destructible damage",async()=>{
+ const map=await read("../src/systems/MapSystem.js"),ballistics=await read("../src/systems/BallisticsSystem.js"),weapons=await read("../src/systems/WeaponSystem.js"),system=await read("../src/systems/DestructibleSystem.js");
+ assert.ok(map.includes("destructible:{kind,health,maxHealth"));assert.ok(map.includes("addExplosiveBarrels"));assert.ok(map.includes("explosive:true"));assert.ok(ballistics.includes("metadata?.destructible"));assert.ok(ballistics.includes("metadata?.vehicle"));assert.ok(weapons.includes("destructibleSystem?.damage"));assert.ok(weapons.includes("vehicleSystem.damage"));assert.ok(system.includes("if(data.explosive)this.onExplode"));
+});

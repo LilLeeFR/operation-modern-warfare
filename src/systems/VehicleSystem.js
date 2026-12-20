@@ -1,6 +1,6 @@
 export class VehicleSystem {
-  constructor(scene,camera,input,{onNotice=()=>{},onStatus=()=>{}}={}){
-    this.scene=scene;this.camera=camera;this.input=input;this.onNotice=onNotice;this.onStatus=onStatus;this.vehicles=[];this.active=null;this.disposed=false;
+  constructor(scene,camera,input,{onNotice=()=>{},onStatus=()=>{},heightAt=()=>0}={}){
+    this.scene=scene;this.camera=camera;this.input=input;this.onNotice=onNotice;this.onStatus=onStatus;this.heightAt=heightAt;this.vehicles=[];this.active=null;this.disposed=false;
     this.createVehicle("RECON BUGGY",-24,-5,"#424b3c",420,15);
     this.createVehicle("ARMORED TRANSPORT",24,-4,"#454c4c",780,10);
     this.createVehicle("LIGHT PATROL",-25,23,"#5a513d",380,17);
@@ -9,7 +9,7 @@ export class VehicleSystem {
     const m=new BABYLON.StandardMaterial(name,this.scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=metallic?new BABYLON.Color3(.45,.45,.45):new BABYLON.Color3(.12,.12,.12);return m;
   }
   createVehicle(name,x,z,color,health,speed){
-    const root=new BABYLON.TransformNode("vehicle-"+name.toLowerCase().replaceAll(" ","-"),this.scene);root.position.set(x,0,z);
+    const root=new BABYLON.TransformNode("vehicle-"+name.toLowerCase().replaceAll(" ","-"),this.scene);root.position.set(x,this.heightAt(x,z),z);
     const body=this.material(name+"-body",color,true),rubber=this.material(name+"-tires","#171a1a"),glass=this.material(name+"-glass","#263e45");
     const parts=[];
     const add=(mesh,px,py,pz)=>{mesh.parent=root;mesh.position.set(px,py,pz);mesh.material=mesh===null?body:mesh.material||body;mesh.isPickable=true;mesh.checkCollisions=false;parts.push(mesh);return mesh;};
@@ -44,6 +44,7 @@ export class VehicleSystem {
     v.root.rotation.y+=steer*1.35*dt*(Math.abs(drive)>.05?Math.sign(drive):1);
     const heading=new BABYLON.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
     const next=v.root.position.add(heading.scale(drive*v.speed*dt));
+    next.y=this.heightAt(next.x,next.z);
     const ray=new BABYLON.Ray(new BABYLON.Vector3(next.x,.9,next.z),heading.scale(Math.sign(drive)||1),2.2);
     const blocked=this.scene.pickWithRay(ray,m=>m.checkCollisions===true&&!m.metadata?.terrain&&!m.metadata?.unit);
     if(!blocked?.hit)v.root.position.copyFrom(next);

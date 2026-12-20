@@ -61,3 +61,12 @@ No build step is required. Serve the repository root over HTTP for browser modul
 - Added an unlockable shoulder-launched rocket with a visible projectile, ballistic flight, line-of-sight radial blast damage and friendly-fire behavior.
 - First-person reloads animate the weapon dip and return, and the HUD reports reload progress and active projectile count.
 - Removed duplicate tactical-order event registration and corrected duplicate weapon-status element IDs discovered during integration review.
+
+
+## Advanced battlefield systems (Batch 8)
+- Map cover, sandbags, crates and building wall sections have durability and ballistic resistance. Projectile damage disables destroyed cover collision and pickability, with capped short-lived debris.
+- Six explosive barrels across the battlefield can be shot or caught in explosions; their destruction triggers a line-of-sight blast that can set off nearby barrels.
+- Three drivable vehicles (recon buggy, armored transport and light patrol) can be entered/exited with V or Xbox B, driven with WASD or the left stick, damaged and disabled by projectiles and explosions.
+- Vehicles and the command capture marker follow the selected map's procedural terrain height.
+- Mission completion now requires clearing the hostile force and capturing the command point while it is not contested. Capture HUD updates are change-driven rather than written every frame.
+- New battlefield modules own cleanup, with a fixed vehicle count and bounded transient debris.

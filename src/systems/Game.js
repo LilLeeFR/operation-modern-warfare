@@ -57,8 +57,8 @@ export class Game{
   });
   this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
-  this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message)});
-  this.missionSystem=new MissionSystem(this.scene,this.camera,{onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true)});
+  this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
+  this.missionSystem=new MissionSystem(this.scene,this.camera,{onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
   this.scene.onBeforeRenderObservable.add(()=>this.update());
   window.addEventListener("resize",this.resizeHandler=()=>this.engine?.resize());
   this.callbacks.onProgress?.(85,"Placing allied and opposing units…");
