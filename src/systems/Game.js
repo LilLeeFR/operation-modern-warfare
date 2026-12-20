@@ -22,8 +22,8 @@ import { BattlefieldEffectsSystem } from "./BattlefieldEffectsSystem.js";
 import { BattlefieldAudioSystem } from "./BattlefieldAudioSystem.js";
 import { SettingsSystem } from "./SettingsSystem.js";
 export class Game{
- constructor(canvas,callbacks={}){
-  this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
+ constructor(canvas,callbacks={},deployment={}){
+  this.canvas=canvas;this.callbacks=callbacks;this.deployment=deployment||{};this.engine=null;this.scene=null;this.camera=null;this.player=null;
   this.soldiers=[];this.running=false;this.lastShot=0;this.lastPlayerHit=0;this.ammo=30;this.reserve=120;this.disposed=false;
   this.lastAllyCount=-1;this.lastHostileCount=-1;this.kills=0;this.weaponRoot=null;this.muzzleFlash=null;this.muzzleFlashTimer=0;this.weaponKick=0;this.audioContext=null;
  }
@@ -33,12 +33,12 @@ export class Game{
   this.scene=new BABYLON.Scene(this.engine);this.scene.clearColor=new BABYLON.Color4(.48,.61,.69,1);
   this.scene.collisionsEnabled=true;this.scene.gravity=new BABYLON.Vector3(0,-.32,0);
   this.cameraRig=new CameraRig(this.scene,this.canvas);
-  this.camera=this.cameraRig.camera;
+  this.camera=this.cameraRig.camera;const spawn=this.deployment.spawnLocation||"base";const spawnPositions={base:new BABYLON.Vector3(0,2,-12),forward:new BABYLON.Vector3(0,2,-34),east:new BABYLON.Vector3(-22,2,-10)};this.camera.position.copyFrom(spawnPositions[spawn]||spawnPositions.base);
   this.weaponSystem=new WeaponSystem(this);
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
   this.scene.environmentTexture=null;
-  const selectedMap=document.getElementById("mapSelect")?.value||"urban";
+  const selectedMap=this.deployment.mapId||document.getElementById("mapSelect")?.value||"urban";
   this.mapSystem=new MapSystem(this.scene,{mapId:selectedMap});
   this.mapSystem.build();
   this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message),onExplode:position=>this.weaponSystem?.explodeRocket(position,{weapon:{blastRadius:7,blastDamage:80}}),onObjective:data=>this.missionSystem?.recordObjectiveDestroyed(data.objectiveId)});
@@ -130,13 +130,13 @@ export class Game{
    const side=i%2===0?1:-1,row=Math.floor(i/2),x=side*(13+(row%5)*2.2),z=-12+Math.floor(row/5)*5.5;
    const team=i%2===0?"hostiles":"allies";
    const soldier=new Soldier(this.scene,{
-    team,position:new BABYLON.Vector3(x,0,z),
+    team,position:new BABYLON.Vector3(x,0,z),factionId:team==="allies"?(this.deployment.playerFaction||"united-states"):(this.deployment.opponentFaction||"russia"),
     player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory,
     ragdollSystem:this.ragdollSystem,weaponAttachments:this.weaponAttachmentSystem,aiSystem:this.aiSystem
    });
    this.soldiers.push(soldier);
   }
-  this.aiSystem?.register(this.soldiers);
+  this.aiSystem?.register(this.soldiers);if(this.deployment.squadDoctrine)this.aiSystem?.setOrder(this.deployment.squadDoctrine);
   this.refreshCounts();
  }
  refreshCounts(){
