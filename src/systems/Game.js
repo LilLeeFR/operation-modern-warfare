@@ -5,7 +5,7 @@ export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
   this.soldiers=[];this.running=false;this.lastShot=0;this.lastPlayerHit=0;this.ammo=30;this.reserve=120;this.disposed=false;
-  this.lastAllyCount=-1;this.lastHostileCount=-1;this.kills=0;this.weaponRoot=null;this.muzzleFlash=null;this.muzzleFlashTimer=0;this.weaponKick=0;
+  this.lastAllyCount=-1;this.lastHostileCount=-1;this.kills=0;this.weaponRoot=null;this.muzzleFlash=null;this.muzzleFlashTimer=0;this.weaponKick=0;this.audioContext=null;
  }
  async initialize(){
   this.engine=new BABYLON.Engine(this.canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
@@ -31,6 +31,34 @@ export class Game{
   this.callbacks.onProgress?.(85,"Placing allied and opposing units…");
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
   this.engine.runRenderLoop(()=>{if(!this.disposed)this.scene.render();});
+ }
+ initializeAudio(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  try{this.audioContext=new AudioContextClass();this.audioContext.resume?.().catch(()=>{});}catch(error){console.warn("Game audio unavailable",error);}
+ }
+ playGunshot(){
+  const ctx=this.audioContext;if(!ctx)return;
+  const now=ctx.currentTime;
+  const length=Math.floor(ctx.sampleRate*.11),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const noise=ctx.createBufferSource();noise.buffer=buffer;
+  const filter=ctx.createBiquadFilter();filter.type="lowpass";filter.frequency.setValueAtTime(1800,now);filter.frequency.exponentialRampToValueAtTime(280,now+.1);
+  const gain=ctx.createGain();gain.gain.setValueAtTime(.22,now);gain.gain.exponentialRampToValueAtTime(.001,now+.11);
+  noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);noise.start(now);noise.stop(now+.12);
+  const osc=ctx.createOscillator(),tone=ctx.createGain();osc.type="triangle";osc.frequency.setValueAtTime(125,now);osc.frequency.exponentialRampToValueAtTime(48,now+.085);
+  tone.gain.setValueAtTime(.12,now);tone.gain.exponentialRampToValueAtTime(.001,now+.09);
+  osc.connect(tone);tone.connect(ctx.destination);osc.start(now);osc.stop(now+.1);
+ }
+ playReloadSound(){
+  const ctx=this.audioContext;if(!ctx)return;
+  const now=ctx.currentTime;
+  [0,.12,.28].forEach((offset,index)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="square";
+   osc.frequency.setValueAtTime(index===1?720:460,now+offset);
+   gain.gain.setValueAtTime(.055,now+offset);gain.gain.exponentialRampToValueAtTime(.001,now+offset+.045);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+.05);
+  });
  }
  createWeaponViewModel(){
   const metal=new BABYLON.StandardMaterial("player-rifle-metal",this.scene);metal.diffuseColor=new BABYLON.Color3(.075,.09,.105);metal.specularColor=new BABYLON.Color3(.32,.34,.36);
@@ -84,7 +112,7 @@ export class Game{
  }
  async start(){
   if(this.running)return;
-  this.running=true;this.input.enable();this.camera.attachControl(this.canvas,true);
+  this.running=true;this.input.enable();this.camera.attachControl(this.canvas,true);this.initializeAudio();
   this.callbacks.onNotice?.("Sector is active. Move out.");
  }
  update(){
@@ -125,7 +153,7 @@ export class Game{
  }
  reload(){
   if(this.ammo===30||this.reserve<=0)return;
-  const needed=30-this.ammo,take=Math.min(needed,this.reserve);this.ammo+=take;this.reserve-=take;
+  const needed=30-this.ammo,take=Math.min(needed,this.reserve);this.ammo+=take;this.reserve-=take;this.playReloadSound();
   const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=this.ammo+" / "+this.reserve;
   this.callbacks.onNotice?.("Magazine reloaded");
  }
