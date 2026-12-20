@@ -148,6 +148,12 @@ export class MapSystem {
     mesh.checkCollisions = collision;
     mesh.isPickable = collision;
     this.meshes.push(mesh);
+    const lower=name.toLowerCase();
+    if(/crate|sandbag|barrier|building-(back|left|right|front)|outer-perimeter|field-cover|bunker-wall|rock-cover/.test(lower)){
+      const kind=/crate/.test(lower)?"wood cover":/sandbag/.test(lower)?"sandbag cover":/building|bunker/.test(lower)?"building wall":"field cover";
+      const health=kind==="wood cover"?95:kind==="sandbag cover"?145:kind==="building wall"?360:230;
+      mesh.metadata={...(mesh.metadata||{}),destructible:{kind,health,maxHealth:health,resistance:kind==="wood cover"?.55:kind==="sandbag cover"?.95:2.2,destroyed:false}};
+    }
     return mesh;
   }
 
