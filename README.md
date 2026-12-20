@@ -11,7 +11,9 @@ Open `index.html` through a local static web server, or deploy the repository as
 - A low-poly military battlefield with asphalt roads and markings, multi-window outposts, a watchtower, perimeter barriers, supply crates, trees, sandbag walls, and concrete cover.
 - 50 allied and 50 opposing soldiers with separated character parts, team targeting, movement, combat cooldowns, hit points, and simple walk animation.
 - Team combat AI: allied units engage hostiles; hostile units engage allied units and the player, with basic line-of-sight checks and player damage.
-- First-person rifle viewmodel with animated recoil, muzzle flashes, synthesized gunfire/reload audio, ammunition handling, headshots, and friendly-fire hits.\n- Player health HUD, kill tracking, remaining-hostile objectives, and mission completion state.\n- Xbox-compatible Gamepad API controls with live connect/disconnect detection, left-stick movement, right-stick aiming, A jump, RT fire, X reload, and L3 sprint.
+- First-person rifle viewmodel with animated recoil, muzzle flashes, synthesized gunfire/reload audio, ammunition handling, headshots, and friendly-fire hits.
+- Player health HUD, kill tracking, remaining-hostile objectives, and mission completion state.
+- Xbox-compatible Gamepad API controls with live connect/disconnect detection, left-stick movement, right-stick aiming, A jump, RT fire, X reload, and L3 sprint.
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
