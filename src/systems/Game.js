@@ -45,9 +45,9 @@ export class Game{
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
-  this.profile=new PlayerProfile();this.settings=new SettingsSystem(this.engine,this.profile);this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
-  const savedWeapon=this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
-  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,maxHealth:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.aiSystem=new TacticalAISystem(this.scene,{player:this.camera,getPlayerHealth:()=>this.player.health,onStatus:message=>this.callbacks.onTacticalStatus?.(message)});this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
+  this.profile=new PlayerProfile();this.settings=new SettingsSystem(this.engine,this.profile);this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.deployment.classId||this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
+  const savedWeapon=this.deployment.weaponId||this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
+  this.inventory.setArmor(this.deployment.armorId||this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,maxHealth:100,team:"allies",countryId:this.deployment.playerFaction||"united-states",opponentCountryId:this.deployment.opponentFaction||"russia",uniformId:this.deployment.uniformId||this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.aiSystem=new TacticalAISystem(this.scene,{player:this.camera,getPlayerHealth:()=>this.player.health,onStatus:message=>this.callbacks.onTacticalStatus?.(message)});this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
@@ -63,7 +63,7 @@ export class Game{
   this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
   this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
-  this.missionSystem=new MissionSystem(this.scene,this.camera,{missionType:document.getElementById("missionSelect")?.value||"secure",onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
+  this.missionSystem=new MissionSystem(this.scene,this.camera,{missionType:this.deployment.missionType||document.getElementById("missionSelect")?.value||"secure",onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
   this.vehicleAISystem=new VehicleAISystem(this.scene,this.camera,this.vehicleSystem,{damagePlayer:amount=>this.damagePlayer(amount),onNotice:message=>this.callbacks.onNotice?.(message)});
   this.battlefieldEffects=new BattlefieldEffectsSystem(this.scene,this.camera,this.mapSystem.mapId);
   this.scene.onBeforeRenderObservable.add(()=>this.update());
@@ -151,7 +151,7 @@ export class Game{
  async start(){
   if(this.running)return;
   this.running=true;this.playerController.enable();this.initializeAudio();
-  this.callbacks.onNotice?.("Sector is active. Move out.");
+  this.callbacks.onNotice?.((this.deployment.playerFaction||"united-states").toUpperCase()+" FORCES DEPLOYED · OPPOSING FACTION: "+(this.deployment.opponentFaction||"russia").toUpperCase());
   this.callbacks.onProfile?.(this.profileSnapshot());this.callbacks.onInventory?.(this.inventory.snapshot());
  }
  update(){
