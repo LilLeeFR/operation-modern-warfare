@@ -1,3 +1,5 @@
+import { getFactionVisual } from "./DeploymentSystem.js";
+
 export class CharacterFactory {
   constructor(scene) {
     this.scene = scene;
@@ -32,9 +34,13 @@ export class CharacterFactory {
       false
     );
     const context = texture.getContext();
-    const palette = team === "allies"
-      ? ["#344b42", "#53604a", "#6b684f", "#293b37", "#77715a"]
-      : ["#59443a", "#74604a", "#3e4035", "#806b50", "#343a32"];
+    const palettes = {
+      woodland: ["#344b42", "#53604a", "#6b684f", "#293b37", "#77715a"],
+      desert: ["#8a7654", "#b39b70", "#675b45", "#c1aa7b", "#514a3a"],
+      winter: ["#6d7779", "#a7afb0", "#46565e", "#d0d2cb", "#59636a"],
+      urban: ["#454c50", "#697174", "#30383d", "#858783", "#555d60"]
+    };
+    const palette = palettes[style] || palettes.woodland;
     context.fillStyle = palette[0];
     context.fillRect(0, 0, 128, 128);
     let seed = team === "allies" ? 9173 : 4127;
@@ -58,15 +64,15 @@ export class CharacterFactory {
     texture.update(false);
     texture.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
     texture.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
-    this.textures.set(team, texture);
+    this.textures.set(textureKey, texture);
     return texture;
   }
 
-  uniformMaterial(team) {
-    const key = team + "-uniform";
+  uniformMaterial(team, style = "woodland") {
+    const key = team + "-" + style + "-uniform";
     if (this.materials.has(key)) return this.materials.get(key);
     const material = this.material(key, new BABYLON.Color3(1, 1, 1));
-    material.diffuseTexture = this.camouflageTexture(team);
+    material.diffuseTexture = this.camouflageTexture(team, style);
     material.specularColor = new BABYLON.Color3(0.08, 0.09, 0.08);
     material.specularPower = 22;
     return material;
@@ -113,12 +119,12 @@ export class CharacterFactory {
     return this.part("cylinder", name, dimensions, parent, position, material, hitMultiplier);
   }
 
-  create(team, position) {
+  create(team, position, factionId = "united-states") {
     const root = new BABYLON.TransformNode(team + "-soldier-root", this.scene);
     root.position.copyFrom(position);
     root.rotationQuaternion = null;
 
-    const uniform = this.uniformMaterial(team);
+    const faction = getFactionVisual(factionId);\n    const uniform = this.uniformMaterial(team, faction.uniformStyle);
     const armor = this.material("armor", new BABYLON.Color3(0.075, 0.09, 0.085));
     const armorEdge = this.material("armor-edge", new BABYLON.Color3(0.16, 0.18, 0.17));
     const skin = this.material("skin", new BABYLON.Color3(0.55, 0.40, 0.29));
@@ -128,8 +134,8 @@ export class CharacterFactory {
       emissive: new BABYLON.Color3(0.015, 0.025, 0.028)
     });
     const teamMark = this.material(
-      team === "allies" ? "ally-mark" : "enemy-mark",
-      team === "allies" ? new BABYLON.Color3(0.10, 0.48, 1) : new BABYLON.Color3(0.78, 0.19, 0.12)
+      team + "-" + faction.id + "-mark",
+      BABYLON.Color3.FromHexString(faction.accent)
     );
     const parts = [];
     const pivots = {};
