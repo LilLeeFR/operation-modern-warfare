@@ -106,12 +106,13 @@ export class WeaponSystem {
 
   applyWeaponProfile() {
     const w=this.definition;
-    const scale=w.id==="sniper"?1.28:w.id==="shotgun"?1.14:w.id==="pistol"?.72:w.id==="smg"?.86:w.id==="lmg"?1.18:1;
+    const scale=w.id==="rocketLauncher"?1.08:w.id==="sniper"?1.28:w.id==="shotgun"?1.14:w.id==="pistol"?.72:w.id==="smg"?.86:w.id==="lmg"?1.18:1;
     this.root.scaling.set(scale,scale,scale);
     this.magazine.scaling.y=w.id==="lmg"?1.35:w.id==="sniper"?.82:1;
     this.muzzle.scaling.setAll(w.id==="shotgun"?1.35:1);
     const rocket = w.id === "rocketLauncher";
     this.parts.forEach(part=>part.setEnabled(!rocket));
+    this.flash.setEnabled(false);
     this.rocketParts?.forEach(part=>part.setEnabled(rocket));
     this.notify();
   }
