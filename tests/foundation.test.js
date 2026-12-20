@@ -17,10 +17,14 @@ test("modular foundation remains integrated with weapon and audio systems", asyn
   await read("../src/systems/PlayerController.js");
 });
 
-test("standard battle retains exactly 50 allies and 50 hostiles", async () => {
+test("standard battle contains one human, 49 allied AI and 50 opposing AI", async () => {
   const game = await read("../src/systems/Game.js");
-  assert.match(game, /i<100/);
-  assert.match(game, /team=i%2===0\?"allies":"hostiles"/);
+  const html = await read("../index.html");
+  assert.match(game, /i<99/);
+  assert.match(game, /team=i%2===0\?"hostiles":"allies"/);
+  assert.match(html, /id="allies">49/);
+  assert.match(html, /id="hostiles">50/);
+  assert.ok(html.includes("1 player + 49 allied AI vs 50 opposing AI"));
 });
 
 test("Xbox Gamepad API polling remains integrated", async () => {

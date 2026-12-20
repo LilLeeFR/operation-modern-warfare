@@ -13,7 +13,7 @@ Open `index.html` through a local static web server, or deploy the repository as
 - Enterable multi-room-style military buildings with separate collision walls, door openings, interior floors, consoles, display panels, roof slabs and windows.
 - A forward operating base layout with command building, barracks, depot, perimeter defenses, radio mast, sandbag positions and helipad.
 - Map-specific scenery including desert bunkers and rock fields, dense forest canopies and field shelters, mountain rock formations and observation posts, coastal water and pier, and industrial factories, storage tanks and pipelines.
-- 50 allied and 50 opposing soldiers with articulated Roblox-inspired body proportions, layered uniforms and armor, helmets, face details, pouches, boots, and team-specific procedural camouflage.
+- 49 allied AI soldiers plus the human player, facing 50 opposing AI soldiers with articulated Roblox-inspired body proportions, layered uniforms and armor, helmets, face details, pouches, boots, and team-specific procedural camouflage.
 - Shared geometry templates and cached materials/textures to reduce duplicate GPU resources across the 100-character formation.
 - Procedural idle breathing, blended movement cycles, articulated elbows/knees, and a staged procedural fall/ragdoll-style elimination pose.
 - Character hand, back, and chest attachment points, with a modular service-rifle attachment system.
