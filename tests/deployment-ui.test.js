@@ -32,6 +32,7 @@ test("actual menu event handlers navigate between PLAY, LOADOUT and ABOUT views"
     elements.set(id, element);
   }
 
+  const storage = new Map();
   const previous = {
     document: globalThis.document,
     window: globalThis.window,
@@ -39,7 +40,7 @@ test("actual menu event handlers navigate between PLAY, LOADOUT and ABOUT views"
   };
   globalThis.document = { getElementById: id => elements.get(id) || null };
   globalThis.window = { addEventListener() {} };
-  globalThis.localStorage = { getItem() { return null; }, setItem() {} };
+  globalThis.localStorage = { getItem(key) { return storage.get(key) || null; }, setItem(key, value) { storage.set(key, value); } };
 
   try {
     await import("../src/game.js?deployment-ui-test");
@@ -58,7 +59,16 @@ test("actual menu event handlers navigate between PLAY, LOADOUT and ABOUT views"
 
     elements.get("menuLoadout").click();
     assert.equal(loadout.hidden, false);
+    elements.get("preClassSelect").value = "medic";
+    elements.get("preWeaponSelect").value = "pistol";
+    elements.get("preArmorSelect").value = "reinforced";
+    elements.get("preUniformSelect").value = "desert";
     elements.get("loadoutDone").click();
+    const saved = JSON.parse(storage.values().next().value);
+    assert.equal(saved.loadouts.default.classId, "medic");
+    assert.equal(saved.loadouts.default.weaponId, "pistol");
+    assert.equal(saved.loadouts.default.armorId, "reinforced");
+    assert.equal(saved.loadouts.default.uniformId, "desert");
     assert.equal(loadout.hidden, true);
     assert.equal(home.hidden, false);
 
