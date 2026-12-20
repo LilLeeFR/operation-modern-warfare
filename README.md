@@ -15,6 +15,6 @@ Open `index.html` through a local static web server, or deploy the repository as
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
-This is the initial foundation milestone, not a finished FPS. This remains an early playable foundation rather than a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, polished character models, advanced animation, sound, mission systems, controller support, mobile touch controls, and production QA remain future work.
+This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, polished character models, advanced animation, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
