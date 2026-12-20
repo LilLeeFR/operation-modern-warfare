@@ -2,8 +2,9 @@ export class InputController{
  constructor(canvas,camera,actions={}){
   this.canvas=canvas;this.camera=camera;this.actions=actions;this.keys=new Set();
   this.sprinting=false;this.enabled=false;this.handlers={};this.previousButtons=[];
-  this.gamepadIndex=-1;this.gamepadSprinting=false;this.lastControllerStatus=false;this.moveAxes={x:0,y:0};
+  this.gamepadIndex=-1;this.gamepadSprinting=false;this.lastControllerStatus=false;this.moveAxes={x:0,y:0};this.settings={controllerSensitivity:2.25,controllerDeadzone:.16,invertControllerY:false};
  }
+ configure(settings={}){this.settings={controllerSensitivity:Math.max(.5,Math.min(4,Number(settings.controllerSensitivity)||2.25)),controllerDeadzone:Math.max(.05,Math.min(.35,Number(settings.controllerDeadzone)||.16)),invertControllerY:!!settings.invertControllerY};}
  enable(){
   if(this.enabled)return;this.enabled=true;
   this.handlers.down=e=>{
@@ -43,7 +44,8 @@ export class InputController{
    return;
   }
   if(this.gamepadIndex!==pad.index){this.gamepadIndex=pad.index;this.previousButtons=[];this.actions.onControllerStatus?.(true);}
-  const axis=(value)=>Math.abs(value)<.16?0:Math.sign(value)*((Math.abs(value)-.16)/.84);
+  const deadzone=this.settings.controllerDeadzone;
+  const axis=(value)=>Math.abs(value)<deadzone?0:Math.sign(value)*((Math.abs(value)-deadzone)/(1-deadzone));
   const lx=axis(pad.axes?.[0]||0),ly=axis(pad.axes?.[1]||0);
   const rx=axis(pad.axes?.[2]||0),ry=axis(pad.axes?.[3]||0);
   this.moveAxes={x:lx,y:ly};
@@ -55,7 +57,7 @@ export class InputController{
    if(movement.lengthSquared()>.001){movement.normalize();this.camera.cameraDirection.addInPlace(movement.scale(this.camera.speed));}
   }
   if(rx||ry){
-   const sensitivity=2.25;
+   const sensitivity=this.settings.controllerSensitivity*(this.settings.invertControllerY?-1:1);
    this.camera.rotation.y+=rx*sensitivity*dt;
    this.camera.rotation.x=Math.max(-1.48,Math.min(1.48,this.camera.rotation.x+ry*sensitivity*dt));
   }
