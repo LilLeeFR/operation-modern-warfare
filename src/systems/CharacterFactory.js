@@ -25,10 +25,11 @@ export class CharacterFactory {
     return material;
   }
 
-  camouflageTexture(team) {
-    if (this.textures.has(team)) return this.textures.get(team);
+  camouflageTexture(team, style = "woodland") {
+    const textureKey = team + "-" + style;
+    if (this.textures.has(textureKey)) return this.textures.get(textureKey);
     const texture = new BABYLON.DynamicTexture(
-      "uniform-camouflage-" + team,
+      "uniform-camouflage-" + team + "-" + style,
       { width: 128, height: 128 },
       this.scene,
       false
