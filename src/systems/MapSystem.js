@@ -148,6 +148,12 @@ export class MapSystem {
     mesh.checkCollisions = collision;
     mesh.isPickable = collision;
     this.meshes.push(mesh);
+    const lower=name.toLowerCase();
+    if(/crate|sandbag|barrier|building-(back|left|right|front)|outer-perimeter|field-cover|bunker-wall|rock-cover/.test(lower)){
+      const kind=/crate/.test(lower)?"wood cover":/sandbag/.test(lower)?"sandbag cover":/building|bunker/.test(lower)?"building wall":"field cover";
+      const health=kind==="wood cover"?95:kind==="sandbag cover"?145:kind==="building wall"?360:230;
+      mesh.metadata={...(mesh.metadata||{}),destructible:{kind,health,maxHealth:health,resistance:kind==="wood cover"?.55:kind==="sandbag cover"?.95:2.2,destroyed:false}};
+    }
     return mesh;
   }
 
@@ -409,8 +415,21 @@ export class MapSystem {
       industrial: () => this.addIndustrialLayout()
     };
     (layouts[this.mapId] || layouts.urban)();
+    this.addExplosiveBarrels();
     this.addPerimeterProps();
     return { mapId: this.mapId, meshCount: this.meshes.length, size: this.size };
+  }
+
+  addExplosiveBarrels(){
+    const metal=this.material("explosive-barrel-metal","#4b5148",{metal:true});
+    const band=this.material("explosive-barrel-band","#a34832",{metal:true});
+    for(const [x,z] of [[-13,-16],[13,-16],[-15,16],[15,16],[-34,8],[34,-8]]){
+      const y=this.heightAt(x,z);
+      const barrel=this.cylinder("explosive-barrel",x,y+.72,z,.82,1.42,metal,true,12);
+      barrel.metadata={...(barrel.metadata||{}),destructible:{kind:"explosive barrel",health:65,maxHealth:65,resistance:1.1,destroyed:false,explosive:true}};
+      const stripe=this.box("explosive-barrel-warning-band",x,y+.86,z,.84,.22,.84,band,false);
+      stripe.isPickable=false;
+    }
   }
 
   addPerimeterProps() {

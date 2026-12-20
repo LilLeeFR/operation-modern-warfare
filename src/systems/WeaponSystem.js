@@ -217,6 +217,8 @@ export class WeaponSystem {
     const w=projectile?.weapon||this.catalog.rocketLauncher,center=position.clone(),radius=w.blastRadius||11,damage=w.blastDamage||145;
     const sphere=BABYLON.MeshBuilder.CreateSphere("rocket-blast",{diameter:.5,segments:10},this.scene);
     sphere.position.copyFrom(center);sphere.material=this.materials.blast;sphere.isPickable=false;this.effects.push({mesh:sphere,life:.48,max:.48,expand:radius*2});
+    for(const vehicle of this.game.vehicleSystem?.vehicles||[]){if(vehicle.alive&&BABYLON.Vector3.Distance(center,vehicle.root.position)<radius)this.game.vehicleSystem.damage(vehicle,damage*.8);}
+    for(const mesh of this.scene.meshes){const destructible=mesh.metadata?.destructible;if(!destructible||destructible.destroyed)continue;if(BABYLON.Vector3.Distance(center,mesh.getAbsolutePosition())<radius)this.game.destructibleSystem?.damage(mesh,damage*.7,center);}
     for(const unit of this.game.soldiers){
       if(!unit.alive)continue;
       const target=unit.root.position.add(new BABYLON.Vector3(0,1,0)),distance=BABYLON.Vector3.Distance(center,target);

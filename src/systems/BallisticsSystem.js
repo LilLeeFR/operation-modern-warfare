@@ -36,12 +36,14 @@ export class BallisticsSystem {
       const next=p.position.add(p.velocity.scale(step)),delta=next.subtract(p.position),segmentLength=delta.length();
       if(segmentLength<=.0001)continue;
       const direction=delta.scale(1/segmentLength),ray=new BABYLON.Ray(p.position,direction,segmentLength);
-      const hit=this.scene.pickWithRay(ray,mesh=>!p.ignoredMeshes.has(mesh)&&(mesh.metadata?.soldier===true||mesh.metadata?.trainingTarget===true||mesh.checkCollisions===true));
+      const hit=this.scene.pickWithRay(ray,mesh=>!p.ignoredMeshes.has(mesh)&&(mesh.metadata?.soldier===true||mesh.metadata?.trainingTarget===true||mesh.metadata?.vehicle||mesh.metadata?.destructible||mesh.checkCollisions===true));
       if(hit?.hit&&hit.pickedMesh){
         const point=hit.pickedPoint||p.position.add(direction.scale(hit.distance));p.distance+=Math.max(0,hit.distance||0);p.position.copyFrom(point);p.mesh.position.copyFrom(point);
         if(p.explosive){this.weaponSystem.explodeRocket(point,p);this.remove(i);continue;}
         const mesh=hit.pickedMesh;
         if(mesh.metadata?.unit||mesh.metadata?.trainingTarget){this.weaponSystem.resolveProjectileImpact(p,hit);this.remove(i);continue;}
+        if(mesh.metadata?.vehicle){this.weaponSystem.game.vehicleSystem?.damage(mesh.metadata.vehicle,p.weapon.damage);this.weaponSystem.spawnImpact(point,hit.getNormal?.(true)||new BABYLON.Vector3(0,1,0));this.remove(i);continue;}
+        if(mesh.metadata?.destructible){this.weaponSystem.game.destructibleSystem?.damage(mesh,p.weapon.damage,point);if(mesh.metadata.destructible.destroyed){p.ignoredMeshes.add(mesh);p.position.addInPlace(direction.scale(.2));p.distance+=.2;p.mesh.position.copyFrom(p.position);continue;}}
         const resistance=this.surfaceResistance(mesh),maxPenetrations=p.weapon.maxPenetrations??2;
         if(p.penetrations<maxPenetrations&&p.energy>resistance){p.energy-=resistance;p.penetrations++;p.ignoredMeshes.add(mesh);p.position.addInPlace(direction.scale(.18));p.distance+=.18;p.mesh.position.copyFrom(p.position);continue;}
         this.weaponSystem.spawnImpact(point,hit.getNormal?.(true)||new BABYLON.Vector3(0,1,0));this.remove(i);continue;

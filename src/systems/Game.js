@@ -14,6 +14,9 @@ import { ProgressionSystem } from "./ProgressionSystem.js";
 import { TrainingSystem } from "./TrainingSystem.js";
 import { AchievementSystem } from "./AchievementSystem.js";
 import { TacticalAISystem } from "./TacticalAISystem.js";
+import { DestructibleSystem } from "./DestructibleSystem.js";
+import { VehicleSystem } from "./VehicleSystem.js";
+import { MissionSystem } from "./MissionSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -34,6 +37,7 @@ export class Game{
   const selectedMap=document.getElementById("mapSelect")?.value||"urban";
   this.mapSystem=new MapSystem(this.scene,{mapId:selectedMap});
   this.mapSystem.build();
+  this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message),onExplode:position=>this.weaponSystem?.explodeRocket(position,{weapon:{blastRadius:7,blastDamage:80}})});
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
@@ -47,11 +51,14 @@ export class Game{
    onPreviousWeapon:()=>this.weaponSystem?.switchWeapon(-1),
    onEquipWeapon:index=>this.weaponSystem?.equip(index),
    onGrenade:()=>this.weaponSystem?.throwGrenade(),
+   onVehicleToggle:()=>this.vehicleSystem?.toggle(),
    onSprint:value=>{this.cameraRig.setSprint(value);},
    onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}
   });
   this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
+  this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
+  this.missionSystem=new MissionSystem(this.scene,this.camera,{onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
   this.scene.onBeforeRenderObservable.add(()=>this.update());
   window.addEventListener("resize",this.resizeHandler=()=>this.engine?.resize());
   this.callbacks.onProgress?.(85,"Placing allied and opposing units…");
@@ -130,9 +137,9 @@ export class Game{
   const hostiles=this.soldiers.filter(s=>s.team==="hostiles"&&s.alive).length;
   if(allies!==this.lastAllyCount||hostiles!==this.lastHostileCount){
    this.lastAllyCount=allies;this.lastHostileCount=hostiles;this.callbacks.onCounts?.(allies,hostiles);
-   this.callbacks.onObjective?.(hostiles===0?"SECTOR SECURED":`Eliminate remaining hostiles: ${hostiles}`);
+   if(!this.missionSystem)this.callbacks.onObjective?.(hostiles===0?"Capture command point to secure sector":`Eliminate remaining hostiles: ${hostiles}`);
   }
-  if(this.running&&hostiles===0)this.finishMission(true);
+  this.remainingHostiles=hostiles;
  }
  async start(){
   if(this.running)return;
@@ -145,6 +152,9 @@ export class Game{
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   this.input.update(dt);
   this.weaponSystem?.update(dt);
+  this.vehicleSystem?.update(dt);
+  this.destructibleSystem?.update(dt);
+  this.missionSystem?.update(dt,this.soldiers,this.remainingHostiles??50);
   this.aiSystem?.update(dt);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
   this.ragdollSystem?.update(dt);
@@ -179,6 +189,7 @@ export class Game{
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
   this.aiSystem?.dispose();this.weaponSystem?.dispose();this.trainingSystem?.dispose();
+  this.missionSystem?.dispose();this.vehicleSystem?.dispose();this.destructibleSystem?.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();

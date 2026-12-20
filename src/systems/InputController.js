@@ -2,7 +2,7 @@ export class InputController{
  constructor(canvas,camera,actions={}){
   this.canvas=canvas;this.camera=camera;this.actions=actions;this.keys=new Set();
   this.sprinting=false;this.enabled=false;this.handlers={};this.previousButtons=[];
-  this.gamepadIndex=-1;this.gamepadSprinting=false;this.lastControllerStatus=false;
+  this.gamepadIndex=-1;this.gamepadSprinting=false;this.lastControllerStatus=false;this.moveAxes={x:0,y:0};
  }
  enable(){
   if(this.enabled)return;this.enabled=true;
@@ -14,6 +14,7 @@ export class InputController{
    if(e.code==="KeyQ")this.actions.onPreviousWeapon?.();
    if(e.code==="KeyE")this.actions.onNextWeapon?.();
    if(e.code==="KeyG")this.actions.onGrenade?.();
+   if(e.code==="KeyV")this.actions.onVehicleToggle?.();
    if(/^Digit[1-8]$/.test(e.code))this.actions.onEquipWeapon?.(Number(e.code.slice(5))-1);
   };
   this.handlers.up=e=>{
@@ -37,6 +38,7 @@ export class InputController{
   let pad=null;
   for(let i=0;i<pads.length;i++){if(pads[i]?.connected){pad=pads[i];break;}}
   if(!pad){
+   this.moveAxes={x:0,y:0};
    if(this.gamepadIndex!==-1){this.gamepadIndex=-1;this.previousButtons=[];this.gamepadSprinting=false;this.actions.onSprint?.(this.sprinting);this.actions.onControllerStatus?.(false);}
    return;
   }
@@ -44,6 +46,7 @@ export class InputController{
   const axis=(value)=>Math.abs(value)<.16?0:Math.sign(value)*((Math.abs(value)-.16)/.84);
   const lx=axis(pad.axes?.[0]||0),ly=axis(pad.axes?.[1]||0);
   const rx=axis(pad.axes?.[2]||0),ry=axis(pad.axes?.[3]||0);
+  this.moveAxes={x:lx,y:ly};
   if(lx||ly){
    const yaw=this.camera.rotation.y;
    const forward=new BABYLON.Vector3(Math.sin(yaw),0,Math.cos(yaw));
@@ -60,6 +63,7 @@ export class InputController{
   const pressed=i=>!!buttons[i]&&(buttons[i].pressed||buttons[i].value>.55);
   const edge=i=>pressed(i)&&!this.previousButtons[i];
   if(edge(0))this.actions.onJump?.();
+  if(edge(1))this.actions.onVehicleToggle?.();
   if(edge(2))this.actions.onReload?.();
   if(edge(3))this.actions.onGrenade?.();
   if(edge(4))this.actions.onNextWeapon?.();
@@ -76,6 +80,6 @@ export class InputController{
   document.removeEventListener("pointerlockchange",this.handlers.lock);this.canvas.removeEventListener("click",this.handlers.click);
   this.canvas.removeEventListener("mousedown",this.handlers.mouse);this.canvas.removeEventListener("mouseup",this.handlers.mouseup);this.canvas.removeEventListener("contextmenu",this.handlers.context);window.removeEventListener("blur",this.handlers.blur);
   document.removeEventListener("visibilitychange",this.handlers.visibility);this.enabled=false;
-  this.keys.clear();this.gamepadIndex=-1;this.previousButtons=[];
+  this.keys.clear();this.gamepadIndex=-1;this.previousButtons=[];this.moveAxes={x:0,y:0};
  }
 }
