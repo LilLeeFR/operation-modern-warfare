@@ -69,3 +69,32 @@ test("soldier damage supports elimination and disposal", async () => {
   assert.match(soldier, /this\.alive = false/);
   assert.match(soldier, /dispose\(\)/);
 });
+
+test("six selectable maps use a shared procedural terrain and environment system", async () => {
+  const maps = await read("../src/systems/MapSystem.js");
+  const game = await read("../src/systems/Game.js");
+  for (const map of ["urban", "desert", "forest", "mountain", "coastal", "industrial"]) {
+    assert.ok(maps.includes(map), map + " map must exist");
+  }
+  for (const feature of ["createTerrain", "heightAt", "addBuilding", "addBase", "addTree", "addRock"]) {
+    assert.ok(maps.includes(feature), feature + " must be implemented");
+  }
+  assert.match(game, /new MapSystem/);
+  assert.match(game, /mapSelect/);
+});
+
+test("buildings include walkable interiors and separate wall geometry", async () => {
+  const maps = await read("../src/systems/MapSystem.js");
+  assert.match(maps, /building-interior-floor/);
+  assert.match(maps, /building-front-left/);
+  assert.match(maps, /building-front-right/);
+  assert.match(maps, /building-door-lintel/);
+  assert.match(maps, /building-roof/);
+});
+
+test("map system owns cleanup for generated environment resources", async () => {
+  const maps = await read("../src/systems/MapSystem.js");
+  const game = await read("../src/systems/Game.js");
+  assert.match(maps, /dispose\(\)/);
+  assert.match(game, /mapSystem\?\.dispose/);
+});

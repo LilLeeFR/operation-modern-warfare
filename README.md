@@ -8,7 +8,11 @@ Open `index.html` through a local static web server, or deploy the repository as
 ## Current foundation
 - Babylon.js engine and responsive full-screen rendering.
 - First-person camera, pointer-lock mouse look, WASD movement, sprint, jump, fire and reload inputs.
-- A low-poly military battlefield with asphalt roads and markings, multi-window outposts, a watchtower, perimeter barriers, supply crates, trees, sandbag walls, and concrete cover.
+- Six selectable, seeded procedural battlefields: urban operations, desert stronghold, forest outpost, mountain pass, coastal defense, and industrial complex.
+- Large 320-by-320 terrain meshes with map-specific height variation, procedural ground textures, road networks, fog and distinct environmental palettes.
+- Enterable multi-room-style military buildings with separate collision walls, door openings, interior floors, consoles, display panels, roof slabs and windows.
+- A forward operating base layout with command building, barracks, depot, perimeter defenses, radio mast, sandbag positions and helipad.
+- Map-specific scenery including desert bunkers and rock fields, dense forest canopies and field shelters, mountain rock formations and observation posts, coastal water and pier, and industrial factories, storage tanks and pipelines.
 - 50 allied and 50 opposing soldiers with articulated Roblox-inspired body proportions, layered uniforms and armor, helmets, face details, pouches, boots, and team-specific procedural camouflage.
 - Shared geometry templates and cached materials/textures to reduce duplicate GPU resources across the 100-character formation.
 - Procedural idle breathing, blended movement cycles, articulated elbows/knees, and a staged procedural fall/ragdoll-style elimination pose.
@@ -22,6 +26,6 @@ Open `index.html` through a local static web server, or deploy the repository as
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
-This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
+This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, destructible environments, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
