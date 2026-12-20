@@ -26,7 +26,8 @@ export class TacticalAISystem{
     const rolePlan=team==="allies"?(COMPOSITIONS[alliedComposition]||COMPOSITIONS.balanced):COMPOSITIONS.balanced;
     members.forEach((unit,index)=>{
      unit.squad=squad;unit.role=rolePlan[index%rolePlan.length];unit.homePosition=unit.root.position.clone();
-     unit.ai={state:"patrol",target:null,targetVisible:false,targetPosition:null,moveTarget:null,desiredRange:ROLES[index%ROLES.length].range,accuracy:ROLES[index%ROLES.length].accuracy,speed:ROLES[index%ROLES.length].speed,order:squad.order,role:unit.role,pathCache:null,nextCoverCheck:0,cover:null,formationOffset:{x:(index%3-1)*2.1,z:(Math.floor(index/3)-.5)*2.4}};
+     const role=ROLES.find(entry=>entry.id===unit.role)||ROLES[1];
+     unit.ai={state:"patrol",target:null,targetVisible:false,targetPosition:null,moveTarget:null,desiredRange:role.range,accuracy:role.accuracy,speed:role.speed,order:squad.order,role:unit.role,pathCache:null,nextCoverCheck:0,cover:null,formationOffset:{x:(index%3-1)*2.1,z:(Math.floor(index/3)-.5)*2.4}};
     });
     this.squads.push(squad);
    }
