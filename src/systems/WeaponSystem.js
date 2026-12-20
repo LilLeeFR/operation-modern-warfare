@@ -126,15 +126,19 @@ export class WeaponSystem {
 
   switchWeapon(direction=1) {
     if(this.reloading)this.cancelReload();
-    this.currentIndex=(this.currentIndex+direction+this.order.length)%this.order.length;
+    let next=this.currentIndex;
+    for(let tries=0;tries<this.order.length;tries++){next=(next+direction+this.order.length)%this.order.length;if(!this.game.progression||this.game.progression.isUnlocked(this.order[next]))break;}
+    if(this.game.progression&&!this.game.progression.isUnlocked(this.order[next]))return;
+    this.currentIndex=next;
     this.applyWeaponProfile();this.applyAttachments();
     this.game.callbacks.onNotice?.(this.definition.name);
   }
 
   equip(index) {
-    if(!Number.isInteger(index)||index<0||index>=this.order.length)return;
+    if(!Number.isInteger(index)||index<0||index>=this.order.length)return false;
+    if(this.game.progression&&!this.game.progression.isUnlocked(this.order[index])){this.game.callbacks.onNotice?.("WEAPON LOCKED — EARN MORE XP");return false;}
     if(this.reloading)this.cancelReload();
-    this.currentIndex=index;this.applyWeaponProfile();this.applyAttachments();
+    this.currentIndex=index;this.applyWeaponProfile();this.applyAttachments();return true;
   }
 
   setAttachment(slot,value) {

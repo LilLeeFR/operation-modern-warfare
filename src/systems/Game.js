@@ -36,7 +36,8 @@ export class Game{
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
   this.profile=new PlayerProfile();this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
-  this.player={health:100,team:"allies"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);this.callbacks.onTrainingProgress?.(hits,total);}});
+  const savedWeapon=this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
+  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);this.callbacks.onTrainingProgress?.(hits,total);}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
