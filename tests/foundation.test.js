@@ -313,6 +313,7 @@ test("deployment configuration validates the original ten country factions and d
   const invalid = new DeploymentSystem().read({ getElementById: () => ({ value: "invalid" }) });
   assert.equal(invalid.playerFaction, "united-states");
   assert.equal(invalid.opponentFaction, "russia");
+  assert.notEqual(invalid.playerFaction, invalid.opponentFaction);
   assert.equal(invalid.mapId, "urban");
   assert.equal(invalid.missionType, "secure");
   assert.equal(invalid.spawnLocation, "base");
