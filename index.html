@@ -27,11 +27,91 @@
 #notice{position:absolute;top:25%;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:#111c25dd;font-weight:800;opacity:0;transition:opacity .2s}
 #loading{position:fixed;inset:auto 0 0;height:3px;background:#ffffff18;z-index:12}#loadingBar{height:100%;width:0;background:#d4a84f;transition:width .2s}
 @media(max-width:650px){#topbar{top:8px;left:8px;right:8px}#bottom{left:8px;right:8px;bottom:50px}.hudbox{padding:8px;font-size:10px}#help{bottom:8px;font-size:9px}#objective{max-width:145px}}
+
+/* Deployment command interface */
+#boot{overflow-y:auto;align-items:center;padding:22px 0}
+.menu-shell{width:min(760px,calc(100% - 28px));margin:auto;padding:clamp(18px,4vw,34px);border:1px solid #71818b66;border-radius:16px;background:linear-gradient(145deg,#15232deF,#0d151dee);box-shadow:0 24px 90px #000b}
+.menu-brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.menu-emblem{width:48px;height:48px;border:2px solid #d4a84f;border-radius:10px;display:grid;place-items:center;color:#e5c477;font-weight:1000;font-size:20px}
+.menu-brand h1{font-size:clamp(23px,5vw,36px);line-height:1;margin:0;letter-spacing:.035em}
+.menu-brand p{margin:7px 0 0;color:#91a3ad;font-size:10px;letter-spacing:.19em;font-weight:800}
+.menu-view[hidden]{display:none!important}
+.menu-actions{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0}
+.menu-actions button,.menu-secondary,.menu-deploy{min-height:50px;border:1px solid #657680;border-radius:7px;background:#1a2a35;color:#f1f4f5;font-weight:900;letter-spacing:.12em;cursor:pointer;padding:13px 18px}
+.menu-actions button:first-child,.menu-deploy{background:#d4a84f;color:#121a20;border-color:#e2bd72}
+.menu-actions button:focus-visible,.menu-secondary:focus-visible,.menu-deploy:focus-visible,.menu-field select:focus-visible{outline:3px solid #8ec7ff;outline-offset:2px}
+.menu-actions button:hover,.menu-secondary:hover{filter:brightness(1.18)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.menu-field span{font-size:10px;letter-spacing:.12em;font-weight:900;color:#aebdc5}
+.menu-field select{width:100%;min-height:42px;padding:9px 10px;border:1px solid #566975;border-radius:6px;background:#1a2a35;color:#f1f4f5;font:inherit}
+.menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.menu-heading h2{font-size:18px;margin:0;letter-spacing:.08em}
+.menu-heading small,.menu-note{color:#91a3ad;font-size:11px;line-height:1.5}
+.menu-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.menu-buttons button{flex:1}
+.menu-secondary{min-height:44px}
+.menu-deploy{min-height:48px}
+.menu-note{margin:14px 0 0}
+.menu-country-preview{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #43535d;border-radius:6px;background:#0d171f;color:#dce5e9;font-size:12px}
+.menu-country-preview strong{color:#e4bd68}
+#bootMessage{color:#b9c7cf;line-height:1.5;margin:14px 0 8px}
+#loading{display:none}
+@media(max-width:560px){.menu-grid{grid-template-columns:1fr}.menu-brand{align-items:flex-start}.menu-emblem{width:40px;height:40px;flex:0 0 40px}.menu-shell{padding:18px}.menu-actions{margin:14px 0}.menu-actions button{min-height:54px}}
+
 </style>
 </head>
 <body>
 <canvas id="renderCanvas" aria-label="3D game viewport"></canvas>
-<div id="boot"><section class="boot-panel"><div class="eyebrow">TACTICAL COMBAT SIMULATION</div><h1>OPERATION:<br>MODERN WARFARE</h1><p id="bootMessage">Preparing the battlefield and initializing the 3D engine.</p><label for="mapSelect" style="display:block;color:#b9c7cf;font-size:12px;font-weight:800;margin:18px 0 7px">SELECT BATTLEFIELD</label><select id="mapSelect" style="width:100%;padding:12px;border-radius:7px;background:#1c2a33;color:#eef3f6;border:1px solid #60717d;margin-bottom:16px"><option value="urban">Urban Operations</option><option value="desert">Desert Stronghold</option><option value="forest">Forest Outpost</option><option value="mountain">Mountain Pass</option><option value="coastal">Coastal Defense</option><option value="industrial">Industrial Complex</option></select><label for="missionSelect" style="display:block;color:#b9c7cf;font-size:12px;font-weight:800;margin:0 0 7px">SELECT MISSION</label><select id="missionSelect" style="width:100%;padding:12px;border-radius:7px;background:#1c2a33;color:#eef3f6;border:1px solid #60717d;margin-bottom:16px"><option value="secure">Secure Sector — clear hostiles and capture command point</option><option value="sabotage">Sabotage — destroy three communications relays and clear hostiles</option><option value="recon">Recon — upload intelligence at the command zone and clear hostiles</option></select><button class="primary" id="startButton" disabled>INITIALIZING…</button><div class="hint">Single-player • 1 player + 49 allied AI vs 50 opposing AI • Browser-based</div></section></div>
+<div id="boot">
+<section class="menu-shell" aria-label="Operation Modern Warfare main menu">
+ <div class="menu-brand"><div class="menu-emblem" aria-hidden="true">OMW</div><div><h1>OPERATION: MODERN WARFARE</h1><p>TACTICAL COMBAT SIMULATION · SINGLE PLAYER</p></div></div>
+ <div id="menuHome" class="menu-view">
+  <div class="menu-actions" aria-label="Main menu">
+   <button id="menuPlay" type="button">PLAY</button>
+   <button id="menuLoadout" type="button">LOADOUT</button>
+   <button id="menuAbout" type="button">ABOUT</button>
+  </div>
+  <div class="menu-country-preview"><span>DEPLOYMENT STATUS</span><strong>1 PLAYER</strong><span>·</span><strong>49 ALLIED AI</strong><span>VS</span><strong>50 ENEMY AI</strong></div>
+  <p class="menu-note">Select PLAY to configure your country, opposing force, battlefield and mission before deployment.</p>
+ </div>
+ <div id="deploymentPanel" class="menu-view" hidden>
+  <div class="menu-heading"><h2>DEPLOYMENT ORDERS</h2><small>PRE-MISSION CONFIGURATION</small></div>
+  <div class="menu-grid">
+   <label class="menu-field"><span>YOUR COUNTRY / FACTION</span><select id="countrySelect">
+    <option value="united-states">🇺🇸 United States</option><option value="japan">🇯🇵 Japan</option><option value="united-kingdom">🇬🇧 United Kingdom</option><option value="germany">🇩🇪 Germany</option><option value="france">🇫🇷 France</option><option value="russia">🇷🇺 Russia</option><option value="china">🇨🇳 China</option><option value="canada">🇨🇦 Canada</option><option value="australia">🇦🇺 Australia</option><option value="italy">🇮🇹 Italy</option>
+   </select></label>
+   <label class="menu-field"><span>OPPOSING COUNTRY / FACTION</span><select id="opponentSelect">
+    <option value="russia">🇷🇺 Russia</option><option value="united-states">🇺🇸 United States</option><option value="japan">🇯🇵 Japan</option><option value="united-kingdom">🇬🇧 United Kingdom</option><option value="germany">🇩🇪 Germany</option><option value="france">🇫🇷 France</option><option value="china">🇨🇳 China</option><option value="canada">🇨🇦 Canada</option><option value="australia">🇦🇺 Australia</option><option value="italy">🇮🇹 Italy</option>
+   </select></label>
+   <label class="menu-field"><span>BATTLEFIELD</span><select id="mapSelect"><option value="urban">Urban Operations</option><option value="desert">Desert Stronghold</option><option value="forest">Forest Outpost</option><option value="mountain">Mountain Pass</option><option value="coastal">Coastal Defense</option><option value="industrial">Industrial Complex</option></select></label>
+   <label class="menu-field"><span>MISSION SCENARIO</span><select id="missionSelect"><option value="secure">Secure Sector — capture command point</option><option value="sabotage">Sabotage — destroy communications relays</option><option value="recon">Recon — upload intelligence</option></select></label>
+   <label class="menu-field"><span>DEPLOYMENT LOCATION</span><select id="spawnSelect"><option value="base">Main operating base</option><option value="forward">Forward staging area</option><option value="east">Eastern approach</option></select></label>
+   <label class="menu-field"><span>INITIAL SQUAD DOCTRINE</span><select id="squadDoctrine"><option value="advance">Advance — push toward objectives</option><option value="hold">Hold — maintain defensive positions</option><option value="flank">Flank — maneuver around opposition</option><option value="defend">Defend — prioritize the sector</option><option value="regroup">Regroup — consolidate the squad</option></select></label>
+  </div>
+  <p class="menu-note">The selected countries determine friendly and opposing faction identities. Your selected battlefield, mission and initial squad doctrine are passed into the live game systems.</p>
+  <div class="menu-buttons"><button class="menu-secondary" id="deploymentBack" type="button">BACK</button><button class="menu-deploy" id="startButton" type="button">DEPLOY</button></div>
+ </div>
+ <div id="loadoutPanel" class="menu-view" hidden>
+  <div class="menu-heading"><h2>OPERATOR LOADOUT</h2><small>PRE-DEPLOYMENT EQUIPMENT</small></div>
+  <div class="menu-grid">
+   <label class="menu-field"><span>COMBAT CLASS</span><select id="preClassSelect"><option value="assault">Assault</option><option value="medic">Medic</option><option value="engineer">Engineer</option><option value="support">Support</option><option value="recon">Recon</option><option value="antiVehicle">Anti-Vehicle</option></select></label>
+   <label class="menu-field"><span>PRIMARY WEAPON</span><select id="preWeaponSelect"><option value="serviceRifle">Service Rifle</option><option value="carbine">Carbine</option><option value="smg">SMG</option><option value="pistol">Pistol</option><option value="shotgun">Shotgun</option><option value="marksman">Marksman</option><option value="sniper">Sniper</option><option value="lmg">LMG</option><option value="rocketLauncher">Rocket Launcher</option></select></label>
+   <label class="menu-field"><span>ARMOR</span><select id="preArmorSelect"><option value="standard">Standard</option><option value="reinforced">Reinforced</option><option value="light">Light</option></select></label>
+   <label class="menu-field"><span>UNIFORM PATTERN</span><select id="preUniformSelect"><option value="woodland">Woodland</option><option value="desert">Desert</option><option value="urban">Urban</option><option value="snow">Snow</option></select></label>
+  </div>
+  <p class="menu-note">Equipment availability still follows player unlocks. Locked weapons cannot bypass progression.</p>
+  <div class="menu-buttons"><button class="menu-secondary" id="loadoutBack" type="button">BACK</button><button class="menu-deploy" id="loadoutDone" type="button">SAVE SELECTION</button></div>
+ </div>
+ <div id="aboutPanel" class="menu-view" hidden>
+  <div class="menu-heading"><h2>ABOUT THE OPERATION</h2><small>PROJECT BRIEF</small></div>
+  <p style="color:#d4dfe4;line-height:1.65">OPERATION: MODERN WARFARE is an independent, browser-based, single-player military FPS built with Babylon.js. You command one human operator alongside friendly AI against an opposing AI force. This is not an online multiplayer session.</p>
+  <p class="menu-note">Battle roster target: exactly 1 human player, 49 friendly AI soldiers and 50 enemy AI soldiers. Actual surviving unit counts change during a match.</p>
+  <div class="menu-buttons"><button class="menu-secondary" id="aboutBack" type="button">BACK</button></div>
+ </div>
+ <p id="bootMessage" role="status">Choose PLAY to prepare your deployment.</p>
+ <div id="loading"><div id="loadingBar"></div></div>
+</section></div>
 <div id="hud"><div id="topbar"><div class="hudbox" id="teamStatus"><div><span>ALLIES</span><b id="allies">49</b></div><div><span>HOSTILES</span><b id="hostiles">50</b></div><div><span>HEALTH</span><b id="health">100</b></div><div><span>KILLS</span><b id="kills">0</b></div></div><div class="hudbox" id="objective">OBJECTIVE<br><strong id="objectiveText">Secure the forward sector</strong></div></div><div id="crosshair"></div><div id="notice"></div><div id="loadoutControls" class="hudbox"><label>WEAPON <select id="weaponSelect"><option value="serviceRifle">Service Rifle</option><option value="carbine">Carbine</option><option value="smg">SMG</option><option value="pistol">Pistol</option><option value="shotgun">Shotgun</option><option value="marksman">Marksman</option><option value="sniper">Sniper</option><option value="lmg">LMG</option><option value="rocketLauncher">Rocket Launcher (LV 10)</option></select></label><label>OPTIC <select id="opticSelect"><option value="iron">Iron</option><option value="red-dot" selected>Red Dot</option><option value="scope">Scope</option></select></label><label>MUZZLE <select id="muzzleSelect"><option value="standard" selected>Standard</option><option value="suppressor">Suppressor</option><option value="compensator">Compensator</option></select></label><label>MAG <select id="magazineSelect"><option value="standard" selected>Standard</option><option value="extended">Extended</option></select></label></div><div id="playerTools" class="hudbox"><span id="profileLevel">LV 1</span><label>CLASS <select id="classSelect"><option value="assault">Assault</option><option value="medic">Medic</option><option value="engineer">Engineer</option><option value="support">Support</option><option value="recon">Recon</option><option value="antiVehicle">Anti-Vehicle</option></select></label><label>ARMOR <select id="armorSelect"><option value="standard">Standard</option><option value="reinforced">Reinforced</option><option value="light">Light</option></select></label><label>UNIFORM <select id="uniformSelect"><option value="woodland">Woodland</option><option value="desert">Desert</option><option value="urban">Urban</option><option value="snow">Snow</option></select></label><button id="saveLoadout">SAVE LOADOUT</button><button id="trainingButton">TRAINING RANGE</button><button id="inventoryToggle">INVENTORY</button><button id="settingsToggle">SETTINGS</button><span id="trainingProgress">0 / 5 TARGETS</span><span id="vehicleStatus" style="font-size:10px;color:#9fd7e8"></span><div id="squadOrders"><strong>FRIENDLY SQUAD ORDERS</strong><button id="order-advance">ADVANCE</button><button id="order-hold">HOLD</button><button id="order-flank">FLANK</button><button id="order-defend">DEFEND</button><button id="order-regroup">REGROUP</button><span id="tacticalStatus">TACTICAL AI INITIALIZING</span></div></div><div id="settingsPanel" class="hudbox" hidden><strong>GAME SETTINGS</strong><div class="setting-row"><label for="qualitySetting">GRAPHICS</label><select id="qualitySetting"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="quality">Quality</option></select></div><div class="setting-row"><label for="adaptiveSetting">ADAPTIVE RESOLUTION</label><input id="adaptiveSetting" type="checkbox" checked></div><div class="setting-row"><label for="sensitivitySetting">CONTROLLER LOOK</label><input id="sensitivitySetting" type="range" min="0.5" max="4" step="0.1" value="2.25"><output id="sensitivityValue">2.3×</output></div><div class="setting-row"><label for="deadzoneSetting">CONTROLLER DEADZONE</label><input id="deadzoneSetting" type="range" min="0.05" max="0.35" step="0.01" value="0.16"><output id="deadzoneValue">0.16</output></div><div class="setting-row"><label for="invertSetting">INVERT CONTROLLER Y</label><input id="invertSetting" type="checkbox"></div><button id="closeSettings">CLOSE</button><div id="performanceStatus" style="font-size:10px;color:#b8c5cc;margin-top:7px">Adaptive performance ready</div></div><div id="inventoryPanel" class="hudbox" hidden><strong>FIELD INVENTORY</strong><div id="inventorySlots"></div><button id="medkitButton">USE MEDKIT</button><button id="fragButton">USE FRAG</button><div id="statsSummary"></div><div id="achievementSummary"></div><div id="challengeSummary"></div></div><div id="bottom"><div class="hudbox"><div id="weapon">SERVICE RIFLE</div><div id="weaponClass">ASSAULT RIFLE</div><div id="controlHints">WASD move · Shift sprint · Space jump · Q/E weapon</div></div><div class="hudbox" style="text-align:right"><div id="ammo">30 / 150</div><div id="grenadePanel">FRAG GRENADES: <b id="grenadeCount">3</b></div><div id="weaponStatus">R reload · Click fire · Right-click aim · G grenade</div></div></div><div id="help">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD · V VEHICLE · XBOX: LS MOVE · RS AIM · A JUMP · RT FIRE · X RELOAD · B VEHICLE · LB/RB WEAPON · Y GRENADE · LT AIM · L3 SPRINT</div></div>
 <div id="loading"><div id="loadingBar"></div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
