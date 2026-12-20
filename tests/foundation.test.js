@@ -134,3 +134,64 @@ test("achievement milestones and repeatable challenge progress are persistent", 
 test("inventory and customization controls expose saved uniform, consumables and statistics", async () => {
  const g=await read("../src/systems/Game.js"),a=await read("../src/game.js"),h=await read("../index.html");for(const token of ["selectUniform(id)","useInventoryItem(id)","profileSnapshot()"])assert.ok(g.includes(token));for(const token of ["uniformSelect","medkitButton","fragButton","inventoryToggle","statsSummary","achievementSummary"])assert.ok(a.includes(token)&&h.includes(token));
 });
+
+test("advanced tactical AI builds squads, shared perception and commander orders", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js");
+ for(const token of ["register(units)","squad.lastSeenAt","updatePerception()","setOrder(order)","commanders","morale","advance","flank","regroup"])assert.ok(a.includes(token));
+});
+test("AI navigation uses a bounded obstacle grid and A-star pathfinding", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js");
+ for(const token of ["buildNavigationGrid()","findPath(start,goal)","getWaypoint(unit,goal)","nearestOpen(cell)","isBlockedAt(x,z)"])assert.ok(a.includes(token));
+});
+test("AI cover, suppression, role behavior and adaptive difficulty are integrated", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js"),s=await read("../src/systems/Soldier.js"),g=await read("../src/systems/Game.js");
+ for(const token of ["findCover(unit,targetPosition)","this.difficulty","taking-cover","ROLES","unit.suppression"])assert.ok(a.includes(token));
+ for(const token of ["this.suppression = 2.8","ai.targetVisible","aiSystem?.getWaypoint"])assert.ok(s.includes(token));
+ for(const token of ["new TacticalAISystem","aiSystem?.register","aiSystem?.update","setTacticalOrder(order)"])assert.ok(g.includes(token));
+});
+test("squad order controls and tactical status are connected exactly once", async () => {
+ const a=await read("../src/game.js"),h=await read("../index.html");
+ assert.ok(a.includes('for(const order of ["advance","hold","flank","defend","regroup"])'));
+ for(const id of ["advance","hold","flank","defend","regroup"])assert.ok(h.includes('id="order-'+id+'"'));
+ assert.equal((h.match(/id="inventoryPanel"/g)||[]).length,1);
+ assert.equal((h.match(/id="uniformSelect"/g)||[]).length,1);
+ assert.equal((a.match(/onInventory:state/g)||[]).length,1);
+});
+
+test("tactical AI creates 20 squads, shares visible targets and adapts combat pressure", async () => {
+ const { TacticalAISystem } = await import("../src/systems/TacticalAISystem.js");
+ const previous = globalThis.BABYLON;
+ class Vector3 {
+  constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+  clone(){return new Vector3(this.x,this.y,this.z);}
+ }
+ globalThis.BABYLON = { Vector3 };
+ try {
+  const units=[];
+  for(let i=0;i<100;i++){
+   const team=i<50?"allies":"hostiles",n=i%50;
+   units.push({team,alive:true,health:100,suppression:0,root:{position:new Vector3(team==="allies"?10+n*.2:-10-n*.2,0,(n%5)*2)},hasLineOfSight:()=>true});
+  }
+  let health=100;
+  const ai=new TacticalAISystem({meshes:[]},{player:{position:new Vector3(0,0,0)},getPlayerHealth:()=>health});
+  ai.register(units);
+  assert.equal(ai.squads.length,20);
+  assert.ok(ai.squads.every(s=>s.members.length===5));
+  assert.equal(ai.setOrder("flank"),true);
+  assert.ok(ai.squads.filter(s=>s.team==="allies").every(s=>s.order==="flank"));
+  ai.update(.4);
+  assert.ok(units.every(u=>u.ai.targetVisible));
+  assert.ok(units.filter(u=>u.team==="allies").every(u=>u.ai.order==="flank"));
+  assert.ok(units.filter(u=>u.team==="allies").some(u=>u.ai.state==="flanking"));
+  const normal=ai.difficulty;
+  health=25;
+  ai.update(.4);
+  assert.ok(ai.difficulty<normal);
+  assert.equal(ai.setOrder("invalid-order"),false);
+  assert.ok(ai.findPath(new Vector3(0,0,0),new Vector3(12,0,8)).length>0);
+  assert.equal(ai.isBlockedAt(0,0),false);
+  ai.dispose();
+ } finally {
+  if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;
+ }
+});

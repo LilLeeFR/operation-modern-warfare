@@ -13,6 +13,7 @@ import { ClassSystem } from "./ClassSystem.js";
 import { ProgressionSystem } from "./ProgressionSystem.js";
 import { TrainingSystem } from "./TrainingSystem.js";
 import { AchievementSystem } from "./AchievementSystem.js";
+import { TacticalAISystem } from "./TacticalAISystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -38,7 +39,7 @@ export class Game{
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
   this.profile=new PlayerProfile();this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
   const savedWeapon=this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
-  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
+  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.aiSystem=new TacticalAISystem(this.scene,{player:this.camera,getPlayerHealth:()=>this.player.health,onStatus:message=>this.callbacks.onTacticalStatus?.(message)});this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
@@ -117,10 +118,11 @@ export class Game{
    const soldier=new Soldier(this.scene,{
     team,position:new BABYLON.Vector3(x,0,z),
     player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory,
-    ragdollSystem:this.ragdollSystem,weaponAttachments:this.weaponAttachmentSystem
+    ragdollSystem:this.ragdollSystem,weaponAttachments:this.weaponAttachmentSystem,aiSystem:this.aiSystem
    });
    this.soldiers.push(soldier);
   }
+  this.aiSystem?.register(this.soldiers);
   this.refreshCounts();
  }
  refreshCounts(){
@@ -143,6 +145,7 @@ export class Game{
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   this.input.update(dt);
   this.weaponSystem?.update(dt);
+  this.aiSystem?.update(dt);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
   this.ragdollSystem?.update(dt);
   this.camera.speed=(this.input.sprinting||this.input.gamepadSprinting)?.62:.35;
@@ -164,6 +167,7 @@ export class Game{
  selectArmor(id){if(!this.inventory.setArmor(id))return false;this.profile.data.loadouts.default.armorId=id;this.profile.save();return true;}
  saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
  startTraining(){this.trainingSystem.start(this.camera.position.add(new BABYLON.Vector3(0,-.2,0)),this.camera.getForwardRay().direction);}
+ setTacticalOrder(order){return this.aiSystem?.setOrder(order)||false;}
 
  finishMission(victory){
   if(!this.running)return;this.running=false;this.playerController?.disable();
@@ -174,7 +178,7 @@ export class Game{
  dispose(){
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
-  this.weaponSystem?.dispose();this.trainingSystem?.dispose();
+  this.aiSystem?.dispose();this.weaponSystem?.dispose();this.trainingSystem?.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();
