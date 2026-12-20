@@ -12,7 +12,7 @@ test("actual menu event handlers navigate between PLAY, LOADOUT and ABOUT views"
     const options = select ? [...select[1].matchAll(/<option value="([^"]+)"/g)].map(match => ({ value: match[1], disabled: false })) : [];
     const listeners = new Map();
     const element = {
-      id, value: options[0]?.value || "", options, style: {}, hidden: /\\shidden(?:\\s|>)/.test(opening),
+      id, value: options[0]?.value || "", options, style: {}, hidden: opening.includes(" hidden"),
       disabled: false, textContent: "", type: "text",
       classList: { toggle() {} },
       addEventListener(type, callback) {
