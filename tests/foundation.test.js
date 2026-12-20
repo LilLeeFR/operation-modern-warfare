@@ -134,3 +134,25 @@ test("achievement milestones and repeatable challenge progress are persistent", 
 test("inventory and customization controls expose saved uniform, consumables and statistics", async () => {
  const g=await read("../src/systems/Game.js"),a=await read("../src/game.js"),h=await read("../index.html");for(const token of ["selectUniform(id)","useInventoryItem(id)","profileSnapshot()"])assert.ok(g.includes(token));for(const token of ["uniformSelect","medkitButton","fragButton","inventoryToggle","statsSummary","achievementSummary"])assert.ok(a.includes(token)&&h.includes(token));
 });
+
+test("advanced tactical AI builds squads, shared perception and commander orders", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js");
+ for(const token of ["register(units)","squad.lastSeenAt","updatePerception()","setOrder(order)","commanders","morale","advance","flank","regroup"])assert.ok(a.includes(token));
+});
+test("AI navigation uses a bounded obstacle grid and A-star pathfinding", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js");
+ for(const token of ["buildNavigationGrid()","findPath(start,goal)","getWaypoint(unit,goal)","nearestOpen(cell)","isBlockedAt(x,z)"])assert.ok(a.includes(token));
+});
+test("AI cover, suppression, role behavior and adaptive difficulty are integrated", async () => {
+ const a=await read("../src/systems/TacticalAISystem.js"),s=await read("../src/systems/Soldier.js"),g=await read("../src/systems/Game.js");
+ for(const token of ["findCover(unit,targetPosition)","this.difficulty","taking-cover","ROLES","unit.suppression"])assert.ok(a.includes(token));
+ for(const token of ["this.suppression = 2.8","ai.targetVisible","aiSystem?.getWaypoint"])assert.ok(s.includes(token));
+ for(const token of ["new TacticalAISystem","aiSystem?.register","aiSystem?.update","setTacticalOrder(order)"])assert.ok(g.includes(token));
+});
+test("squad order controls and tactical status are connected exactly once", async () => {
+ const a=await read("../src/game.js"),h=await read("../index.html");
+ for(const id of ["advance","hold","flank","defend","regroup"])assert.ok(a.includes('order-'+id)&&h.includes('order-'+id));
+ assert.equal((h.match(/id="inventoryPanel"/g)||[]).length,1);
+ assert.equal((h.match(/id="uniformSelect"/g)||[]).length,1);
+ assert.equal((a.match(/onInventory:state/g)||[]).length,1);
+});

@@ -17,6 +17,8 @@ export class Soldier {
     this.parts.forEach(mesh => { mesh.metadata.unit = this; });
     this.ragdollSystem = options.ragdollSystem;
     this.weaponAttachments = options.weaponAttachments;
+    this.aiSystem = options.aiSystem || null;
+    this.suppression = 0;
     this.weaponAttachments?.attach(this.character, "service-rifle", "rightHand");
   }
 
@@ -62,49 +64,52 @@ export class Soldier {
   update(dt, units) {
     if (!this.alive) return;
     this.cooldown -= dt;
-    const target = this.findTarget(units);
-    if (!target) {
+    this.suppression = Math.max(0, this.suppression - dt);
+    const ai = this.ai || null;
+    const target = ai ? ai.target : this.findTarget(units);
+    if (!target && !ai?.moveTarget) {
       this.animation.update(this.character, dt, false);
       return;
     }
-    const targetPosition = target.isPlayer ? target.position : target.root.position;
-    const dx = targetPosition.x - this.root.position.x;
-    const dz = targetPosition.z - this.root.position.z;
-    const distance = Math.hypot(dx, dz);
-    if (distance > 0.01) this.root.rotation.y = Math.atan2(dx, dz);
-    const desiredRange = target.isPlayer ? 13 : 11;
+    const combatPosition = target ? (target.isPlayer ? target.position : target.root.position) : null;
+    const movePosition = ai?.moveTarget || combatPosition;
+    const dx = movePosition.x - this.root.position.x;
+    const dz = movePosition.z - this.root.position.z;
+    const moveDistance = Math.hypot(dx, dz);
+    const combatDistance = combatPosition ? Math.hypot(combatPosition.x - this.root.position.x, combatPosition.z - this.root.position.z) : Infinity;
+    if (moveDistance > 0.01) this.root.rotation.y = Math.atan2(dx, dz);
+    const desiredRange = ai?.targetVisible && ai.state !== "taking-cover" ? (ai.desiredRange || 12) : 1.15;
+    const speed = ai?.speed || (this.team === "hostiles" ? 2.0 : 1.75);
     let moving = false;
-    if (distance > desiredRange) {
-      const speed = this.team === "hostiles" ? 2.0 : 1.75;
-      const step = Math.min(distance - desiredRange, speed * dt);
-      const nx = dx / distance;
-      const nz = dz / distance;
-      const nextX = this.root.position.x + nx * step;
-      const nextZ = this.root.position.z + nz * step;
+    if (moveDistance > desiredRange + 0.35) {
+      const step = Math.min(moveDistance - desiredRange, speed * dt), nx = dx / moveDistance, nz = dz / moveDistance;
+      const nextX = this.root.position.x + nx * step, nextZ = this.root.position.z + nz * step;
       if (!this.blockedAt(nextX, nextZ)) {
-        this.root.position.x = nextX;
-        this.root.position.z = nextZ;
-        moving = true;
+        this.root.position.x = nextX; this.root.position.z = nextZ; moving = true;
       } else {
-        const side = this.root.rotation.y + Math.PI / 2;
-        const sx = Math.cos(side) * step;
-        const sz = -Math.sin(side) * step;
-        if (!this.blockedAt(this.root.position.x + sx, this.root.position.z + sz)) {
-          this.root.position.x += sx;
-          this.root.position.z += sz;
-          moving = true;
+        const waypoint = this.aiSystem?.getWaypoint(this, new BABYLON.Vector3(movePosition.x, 0, movePosition.z));
+        if (waypoint) {
+          const wx = waypoint.x - this.root.position.x, wz = waypoint.z - this.root.position.z, wd = Math.hypot(wx, wz);
+          if (wd > 0.2) {
+            const ws = Math.min(wd, speed * dt), tx = this.root.position.x + wx / wd * ws, tz = this.root.position.z + wz / wd * ws;
+            if (!this.blockedAt(tx, tz)) { this.root.position.x = tx; this.root.position.z = tz; moving = true; }
+          }
+        }
+        if (!moving) {
+          const side = this.root.rotation.y + Math.PI / 2, sx = Math.cos(side) * step, sz = -Math.sin(side) * step;
+          if (!this.blockedAt(this.root.position.x + sx, this.root.position.z + sz)) { this.root.position.x += sx; this.root.position.z += sz; moving = true; }
         }
       }
-    } else if (distance < desiredRange - 3) {
-      const step = Math.min(desiredRange - distance, 1.1 * dt);
-      this.root.position.x -= dx / distance * step;
-      this.root.position.z -= dz / distance * step;
-      moving = true;
+    } else if (ai?.targetVisible && combatDistance < desiredRange - 3) {
+      const tx = combatPosition.x - this.root.position.x, tz = combatPosition.z - this.root.position.z;
+      const step = Math.min(desiredRange - combatDistance, 1.1 * dt);
+      this.root.position.x -= tx / Math.max(.01, combatDistance) * step;
+      this.root.position.z -= tz / Math.max(.01, combatDistance) * step; moving = true;
     }
     this.animation.update(this.character, dt, moving);
-    if (distance < 34 && this.cooldown <= 0 && this.hasLineOfSight(target, distance)) {
+    if (target && combatDistance < 38 && this.cooldown <= 0 && (!ai || ai.targetVisible) && this.hasLineOfSight(target, combatDistance)) {
       this.cooldown = 1.05 + Math.random() * 0.55;
-      const accuracy = target.isPlayer ? 0.28 : 0.58;
+      const accuracy = ai?.accuracy ?? (target.isPlayer ? 0.28 : 0.58);
       if (Math.random() < accuracy) {
         if (target.isPlayer) this.playerDamage(7 + Math.floor(Math.random() * 5));
         else target.damage(9 + Math.floor(Math.random() * 7));
@@ -113,6 +118,7 @@ export class Soldier {
   }
 
   blockedAt(x, z) {
+    if (this.aiSystem) return this.aiSystem.isBlockedAt(x, z);
     const origin = new BABYLON.Vector3(x, 0.85, z);
     return this.scene.meshes.some(mesh =>
       mesh.checkCollisions && !mesh.metadata?.terrain &&
@@ -123,6 +129,7 @@ export class Soldier {
   damage(amount) {
     if (!this.alive) return;
     this.health -= amount;
+    this.suppression = 2.8;
     if (this.health <= 0) {
       this.health = 0;
       this.alive = false;

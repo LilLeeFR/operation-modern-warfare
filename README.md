@@ -46,3 +46,11 @@ No build step is required. Serve the repository root over HTTP for browser modul
 
 - Added achievement milestones for first elimination, confirmed-hit totals, veteran eliminations and training qualification, plus challenge progress.
 - Added a functional inventory panel with medkit healing and frag-grenade use, plus uniform selection and a compact statistics/achievement/challenge summary.
+
+## Advanced AI (Batch 6)
+- Central tactical AI coordinator groups the 100 soldiers into 20 squads, assigns squad roles and leaders, shares recent enemy sightings, and tracks squad morale.
+- Friendly squad commands include advance, hold, flank, defend and regroup.
+- AI perception uses periodic spatial buckets and line-of-sight checks; units investigate shared last-known enemy positions.
+- Suppression and low-health behavior can trigger searches for nearby hard cover; medics provide limited nearby squad healing.
+- A bounded navigation occupancy grid and A* waypoint routing help units navigate around static obstacles.
+- Adaptive combat accuracy responds to team casualty balance and player health.
