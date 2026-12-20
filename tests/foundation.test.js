@@ -292,7 +292,7 @@ test("deployment configuration validates the original ten country factions and d
   assert.equal(getFactionVisual("unknown").id, "united-states");
   const values = {
     countrySelect: "japan", opponentSelect: "japan", mapSelect: "coastal",
-    missionSelect: "recon", spawnSelect: "forward", squadDoctrine: "flank",
+    missionSelect: "recon", spawnSelect: "forward", squadDoctrine: "flank", squadComposition: "recon",
     preClassSelect: "medic", preWeaponSelect: "carbine",
     preArmorSelect: "reinforced", preUniformSelect: "desert"
   };
@@ -305,6 +305,7 @@ test("deployment configuration validates the original ten country factions and d
   assert.equal(deployment.missionType, "recon");
   assert.equal(deployment.spawnLocation, "forward");
   assert.equal(deployment.squadDoctrine, "flank");
+  assert.equal(deployment.squadComposition, "recon");
   assert.equal(deployment.classId, "medic");
   assert.equal(deployment.weaponId, "carbine");
   assert.equal(deployment.armorId, "reinforced");
@@ -318,7 +319,7 @@ test("three-button main menu and deployment choices are wired to actual game sys
   const factory = await read("../src/systems/CharacterFactory.js");
   const primaryButtons = [...html.matchAll(/id="menu(?:Play|Loadout|About)"/g)];
   assert.equal(primaryButtons.length, 3);
-  for (const id of ["countrySelect", "opponentSelect", "mapSelect", "missionSelect", "spawnSelect", "squadDoctrine", "preClassSelect", "preWeaponSelect", "preArmorSelect", "preUniformSelect"]) {
+  for (const id of ["countrySelect", "opponentSelect", "mapSelect", "missionSelect", "spawnSelect", "squadDoctrine", "squadComposition", "preClassSelect", "preWeaponSelect", "preArmorSelect", "preUniformSelect"]) {
     assert.ok(html.includes('id="' + id + '"'), id + " must be present");
   }
   assert.ok(app.includes("deploymentSystem.read()"));
@@ -328,6 +329,11 @@ test("three-button main menu and deployment choices are wired to actual game sys
   assert.ok(game.includes("this.deployment.opponentFaction"));
   assert.ok(game.includes("this.deployment.spawnLocation"));
   assert.ok(game.includes("this.deployment.squadDoctrine"));
+  assert.ok(game.includes("this.deployment.squadComposition"));
+  const tactical = await read("../src/systems/TacticalAISystem.js");
+  assert.ok(tactical.includes("COMPOSITIONS"));
+  assert.ok(tactical.includes("register(units,alliedComposition=\"balanced\")"));
+  assert.ok(tactical.includes("const rolePlan=team===\"allies\""));
   assert.ok(factory.includes("getFactionVisual(factionId)"));
   assert.ok(factory.includes("BABYLON.Color3.FromHexString(faction.accent)"));
 });
