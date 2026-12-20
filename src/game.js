@@ -22,6 +22,7 @@ async function initialize(){
   await game.initialize();
   setProgress(100,"Battlefield ready. Deploy when you are ready.");
   startButton.disabled=false;startButton.textContent="DEPLOY";
+  syncSettingsUI();
  }catch(error){bootMessage.textContent="Initialization failed: "+error.message;startButton.textContent="RETRY";startButton.disabled=false;startButton.onclick=()=>location.reload();console.error(error);}
 }
 function showNotice(message){const el=document.getElementById("notice");el.textContent=message;el.style.opacity="1";clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>el.style.opacity="0",1600);}
@@ -38,6 +39,15 @@ document.getElementById("uniformSelect")?.addEventListener("change",e=>game?.sel
 document.getElementById("medkitButton")?.addEventListener("click",()=>game?.useInventoryItem("medkit"));
 document.getElementById("fragButton")?.addEventListener("click",()=>game?.useInventoryItem("frag"));
 document.getElementById("inventoryToggle")?.addEventListener("click",()=>{const p=document.getElementById("inventoryPanel");if(p)p.hidden=!p.hidden;});
+document.getElementById("settingsToggle")?.addEventListener("click",()=>{const p=document.getElementById("settingsPanel");if(p){p.hidden=!p.hidden;if(!p.hidden)syncSettingsUI();}});
+document.getElementById("closeSettings")?.addEventListener("click",()=>{const p=document.getElementById("settingsPanel");if(p)p.hidden=true;});
+function syncSettingsUI(){const s=game?.settings?.data;if(!s)return;const set=(id,value)=>{const el=document.getElementById(id);if(el)el.type==="checkbox"?el.checked=!!value:el.value=String(value);};set("qualitySetting",s.quality);set("adaptiveSetting",s.adaptiveResolution);set("sensitivitySetting",s.controllerSensitivity);set("deadzoneSetting",s.controllerDeadzone);set("invertSetting",s.invertControllerY);document.getElementById("sensitivityValue").textContent=s.controllerSensitivity.toFixed(1)+"×";document.getElementById("deadzoneValue").textContent=s.controllerDeadzone.toFixed(2);}
+function updateSetting(key,value){if(!game?.settings)return;game.settings.set(key,value);game.input?.configure(game.settings.data);}
+document.getElementById("qualitySetting")?.addEventListener("change",e=>updateSetting("quality",e.target.value));
+document.getElementById("adaptiveSetting")?.addEventListener("change",e=>updateSetting("adaptiveResolution",e.target.checked));
+document.getElementById("sensitivitySetting")?.addEventListener("input",e=>{updateSetting("controllerSensitivity",Number(e.target.value));document.getElementById("sensitivityValue").textContent=Number(e.target.value).toFixed(1)+"×";});
+document.getElementById("deadzoneSetting")?.addEventListener("input",e=>{updateSetting("controllerDeadzone",Number(e.target.value));document.getElementById("deadzoneValue").textContent=Number(e.target.value).toFixed(2);});
+document.getElementById("invertSetting")?.addEventListener("change",e=>updateSetting("invertControllerY",e.target.checked));
 for(const order of ["advance","hold","flank","defend","regroup"])document.getElementById("order-"+order)?.addEventListener("click",()=>game?.setTacticalOrder(order));
 for(const id of ["weaponSelect","opticSelect","muzzleSelect","magazineSelect"]){const el=document.getElementById(id);el?.addEventListener("change",()=>{if(!game?.weaponSystem)return;if(id==="weaponSelect")game.weaponSystem.equip(game.weaponSystem.order.indexOf(el.value));else if(id==="opticSelect")game.weaponSystem.setAttachment("optic",el.value);else if(id==="muzzleSelect")game.weaponSystem.setAttachment("muzzle",el.value);else game.weaponSystem.setAttachment("magazine",el.value);});}
 window.addEventListener("beforeunload",()=>game?.dispose());

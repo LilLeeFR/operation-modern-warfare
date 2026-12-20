@@ -72,6 +72,14 @@ No build step is required. Serve the repository root over HTTP for browser modul
 - New battlefield modules own cleanup, with a fixed vehicle count and bounded transient debris.
 
 
+## Final release, settings and performance (Batch 10)
+- Added persistent graphics presets and adaptive render-resolution scaling to balance image quality against frame time.
+- Added in-game settings for graphics quality, adaptive resolution, Xbox controller look sensitivity, stick deadzone, and inverted vertical look.
+- Controller settings are validated, applied immediately, and saved to the player profile.
+- Corrected player max-health initialization so medkits can reliably restore health.
+- Victory now records wins and completed objectives and awards a completion XP bonus plus kill-based XP. Profile statistics include wins and damage taken.
+- Final automated coverage checks settings validation, scaling adaptation, controller configuration, health and progression accounting.
+
 ## Advanced AI, mission scenarios and battlefield atmosphere (Batch 9)
 - Friendly and hostile squads share short-lived last-known enemy positions so unseen teammates investigate together; squad morale reacts to casualties and suppression.
 - The light patrol is an AI-driven hostile vehicle that follows a route, pursues the player when close, attacks with line-of-sight checks, and can be disabled by combat damage. The recon buggy and armored transport remain player-drivable.

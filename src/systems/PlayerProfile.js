@@ -1,5 +1,5 @@
 const STORAGE_KEY="omw.player-profile.v1";
-const defaults=()=>({version:1,level:1,xp:0,unlocks:["serviceRifle","pistol"],loadouts:{default:{classId:"assault",weaponId:"serviceRifle",armorId:"standard",uniformId:"woodland"}},selectedLoadout:"default",stats:{kills:0,deaths:0,assists:0,objectives:0,shots:0,hits:0,trainingHits:0},settings:{},achievements:{}});
+const defaults=()=>({version:1,level:1,xp:0,unlocks:["serviceRifle","pistol"],loadouts:{default:{classId:"assault",weaponId:"serviceRifle",armorId:"standard",uniformId:"woodland"}},selectedLoadout:"default",stats:{kills:0,deaths:0,wins:0,assists:0,objectives:0,shots:0,hits:0,trainingHits:0,damageTaken:0},settings:{},achievements:{}});
 export class PlayerProfile{
  constructor(storage=globalThis.localStorage){this.storage=storage;this.data=this.load();}
  load(){

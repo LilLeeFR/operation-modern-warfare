@@ -20,6 +20,7 @@ import { MissionSystem } from "./MissionSystem.js";
 import { VehicleAISystem } from "./VehicleAISystem.js";
 import { BattlefieldEffectsSystem } from "./BattlefieldEffectsSystem.js";
 import { BattlefieldAudioSystem } from "./BattlefieldAudioSystem.js";
+import { SettingsSystem } from "./SettingsSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -44,9 +45,9 @@ export class Game{
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
-  this.profile=new PlayerProfile();this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
+  this.profile=new PlayerProfile();this.settings=new SettingsSystem(this.engine,this.profile);this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
   const savedWeapon=this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
-  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.aiSystem=new TacticalAISystem(this.scene,{player:this.camera,getPlayerHealth:()=>this.player.health,onStatus:message=>this.callbacks.onTacticalStatus?.(message)});this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
+  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,maxHealth:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.aiSystem=new TacticalAISystem(this.scene,{player:this.camera,getPlayerHealth:()=>this.player.health,onStatus:message=>this.callbacks.onTacticalStatus?.(message)});this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
@@ -58,6 +59,7 @@ export class Game{
    onSprint:value=>{this.cameraRig.setSprint(value);},
    onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}
   });
+  this.input.configure(this.settings.data);
   this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
   this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
@@ -156,6 +158,7 @@ export class Game{
   if(!this.running)return;
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   this.input.update(dt);
+  this.settings?.update(dt);
   this.weaponSystem?.update(dt);
   this.vehicleSystem?.update(dt);
   this.vehicleAISystem?.update(dt);
@@ -174,6 +177,7 @@ export class Game{
   const now=performance.now();if(now-this.lastPlayerHit<420)return;this.lastPlayerHit=now;
   const armor=this.inventory?.equipment?.armor||"standard";const reduction=armor==="reinforced"?.08:0;this.player.health=Math.max(0,this.player.health-Math.max(1,Math.round(amount*(1-reduction))));
   this.callbacks.onPlayerHealth?.(this.player.health);
+  this.profile?.record("damageTaken",Math.max(1,Math.round(amount*(1-reduction))));
   this.callbacks.onNotice?.("UNDER FIRE");
  }
  fire(){this.weaponSystem?.fire();}
@@ -188,15 +192,18 @@ export class Game{
 
  finishMission(victory){
   if(!this.running)return;this.running=false;this.playerController?.disable();
-  this.callbacks.onMissionEnd?.(victory,this.kills);this.profile.record(victory?"wins":"deaths");this.profile.save();
-  this.callbacks.onNotice?.(victory?"MISSION COMPLETE — SECTOR SECURED":"MISSION FAILED");
+  this.callbacks.onMissionEnd?.(victory,this.kills);this.profile.record(victory?"wins":"deaths");
+  if(victory){this.profile.record("objectives");const reward=250+this.kills*10;const result=this.profile.addXP(reward);this.callbacks.onNotice?.("MISSION COMPLETE · +"+reward+" XP · LEVEL "+result.level);}
+  this.profile.save();
+  if(!victory)this.callbacks.onNotice?.("MISSION FAILED");
+  this.callbacks.onProfile?.(this.profileSnapshot());
  }
  reload(){this.weaponSystem?.reload();}
  dispose(){
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
   this.aiSystem?.dispose();this.weaponSystem?.dispose();this.trainingSystem?.dispose();
-  this.missionSystem?.dispose();this.vehicleAISystem?.dispose();this.vehicleSystem?.dispose();this.battlefieldEffects?.dispose();this.battlefieldAudio?.dispose();this.destructibleSystem?.dispose();
+  this.missionSystem?.dispose();this.vehicleAISystem?.dispose();this.vehicleSystem?.dispose();this.battlefieldEffects?.dispose();this.battlefieldAudio?.dispose();this.destructibleSystem?.dispose();this.settings?.dispose?.();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();
