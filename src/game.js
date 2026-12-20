@@ -19,7 +19,8 @@ async function initialize(deployment){
 
    onTrainingProgress:(hits,total)=>{const el=document.getElementById("trainingProgress");if(el)el.textContent=hits+" / "+total+" TARGETS";},
    onWeapon:state=>{const name=document.getElementById("weapon");if(name)name.textContent=state.name;const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=state.ammo+" / "+state.reserve;const cls=document.getElementById("weaponClass");if(cls)cls.textContent=state.className;const grenades=document.getElementById("grenadeCount");if(grenades)grenades.textContent=state.grenades;const status=document.getElementById("weaponStatus");if(status)status.textContent=state.reloading?"RELOADING · "+Math.round(state.reloadProgress*100)+"%":"BALLISTIC PROJECTILES ACTIVE";const select=document.getElementById("weaponSelect");if(select&&game.weaponSystem&&select.value!==game.weaponSystem.definition.id)select.value=game.weaponSystem.definition.id;},
-   onAim:value=>{const cross=document.getElementById("crosshair");if(cross)cross.classList.toggle("aiming",value);}
+   onAim:value=>{const cross=document.getElementById("crosshair");if(cross)cross.classList.toggle("aiming",value);},
+   onFactionInfo:data=>{const el=document.getElementById("factionInfo");if(el&&data)el.textContent=data.player.flag+" "+data.player.name+"  VS  "+data.opponent.flag+" "+data.opponent.name;}
   },deployment);
   await game.initialize();
   setProgress(100,"Battlefield ready. Deploy when you are ready.");
