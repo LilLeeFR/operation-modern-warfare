@@ -16,6 +16,10 @@ export const MISSION_IDS = Object.freeze(["secure", "sabotage", "recon"]);
 export const SQUAD_ORDERS = Object.freeze(["advance", "hold", "flank", "defend", "regroup"]);
 export const SQUAD_COMPOSITIONS = Object.freeze(["balanced", "assault", "recon", "support", "defensive"]);
 export const SPAWN_LOCATIONS = Object.freeze(["base", "forward", "east"]);
+export const CLASS_IDS = Object.freeze(["assault", "medic", "engineer", "support", "recon", "antiVehicle"]);
+export const WEAPON_IDS = Object.freeze(["serviceRifle", "carbine", "smg", "pistol", "shotgun", "marksman", "sniper", "lmg", "rocketLauncher"]);
+export const ARMOR_IDS = Object.freeze(["standard", "reinforced", "light"]);
+export const UNIFORM_IDS = Object.freeze(["woodland", "desert", "urban", "snow"]);
 
 export function getFactionVisual(factionId) {
   return FACTIONS.find(faction => faction.id === factionId) || FACTIONS[0];
@@ -44,7 +48,10 @@ export class DeploymentSystem {
       spawnLocation: SPAWN_LOCATIONS.includes(spawnLocation) ? spawnLocation : "base",
       squadDoctrine: SQUAD_ORDERS.includes(squadDoctrine) ? squadDoctrine : "advance",
       squadComposition: SQUAD_COMPOSITIONS.includes(squadComposition) ? squadComposition : "balanced",
-      classId, weaponId, armorId, uniformId
+      classId: CLASS_IDS.includes(classId) ? classId : "assault",
+      weaponId: WEAPON_IDS.includes(weaponId) ? weaponId : "serviceRifle",
+      armorId: ARMOR_IDS.includes(armorId) ? armorId : "standard",
+      uniformId: UNIFORM_IDS.includes(uniformId) ? uniformId : "woodland"
     });
   }
 }
