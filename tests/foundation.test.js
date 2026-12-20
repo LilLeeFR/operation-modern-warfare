@@ -127,3 +127,10 @@ test("training range spawns interactive targets and records hits", async () => {
 test("player systems are integrated with game lifecycle and user interface", async () => {
  const g=await read("../src/systems/Game.js"),a=await read("../src/game.js"),h=await read("../index.html");for(const token of ["new PlayerProfile","new InventorySystem","new ClassSystem","new ProgressionSystem","new TrainingSystem","startTraining()","saveLoadout()"])assert.ok(g.includes(token));for(const token of ["classSelect","armorSelect","saveLoadout","trainingButton"])assert.ok(a.includes(token)&&h.includes(token));
 });
+
+test("achievement milestones and repeatable challenge progress are persistent", async () => {
+ const a=await read("../src/systems/AchievementSystem.js");for(const token of ["first_blood","marksman","veteran","range_qualified","challenges()","unlockedAt"])assert.ok(a.includes(token));
+});
+test("inventory and customization controls expose saved uniform, consumables and statistics", async () => {
+ const g=await read("../src/systems/Game.js"),a=await read("../src/game.js"),h=await read("../index.html");for(const token of ["selectUniform(id)","useInventoryItem(id)","profileSnapshot()"])assert.ok(g.includes(token));for(const token of ["uniformSelect","medkitButton","fragButton","inventoryToggle","statsSummary","achievementSummary"])assert.ok(a.includes(token)&&h.includes(token));
+});

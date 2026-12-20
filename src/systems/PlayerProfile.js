@@ -1,11 +1,11 @@
 const STORAGE_KEY="omw.player-profile.v1";
-const defaults=()=>({version:1,level:1,xp:0,unlocks:["serviceRifle","pistol"],loadouts:{default:{classId:"assault",weaponId:"serviceRifle",armorId:"standard",uniformId:"woodland"}},selectedLoadout:"default",stats:{kills:0,deaths:0,assists:0,objectives:0,shots:0,hits:0,trainingHits:0},settings:{}});
+const defaults=()=>({version:1,level:1,xp:0,unlocks:["serviceRifle","pistol"],loadouts:{default:{classId:"assault",weaponId:"serviceRifle",armorId:"standard",uniformId:"woodland"}},selectedLoadout:"default",stats:{kills:0,deaths:0,assists:0,objectives:0,shots:0,hits:0,trainingHits:0},settings:{},achievements:{}});
 export class PlayerProfile{
  constructor(storage=globalThis.localStorage){this.storage=storage;this.data=this.load();}
  load(){
   try{const raw=this.storage?.getItem(STORAGE_KEY);if(!raw)return defaults();const parsed=JSON.parse(raw);
    if(parsed?.version!==1||!Number.isInteger(parsed.level)||!Array.isArray(parsed.unlocks)||!parsed.stats||!parsed.loadouts)throw new Error("Invalid profile schema");
-   return {...defaults(),...parsed,stats:{...defaults().stats,...parsed.stats}};
+   return {...defaults(),...parsed,stats:{...defaults().stats,...parsed.stats},achievements:{...defaults().achievements,...parsed.achievements}};
   }catch(error){return defaults();}
  }
  save(){
