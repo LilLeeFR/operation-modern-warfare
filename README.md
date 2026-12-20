@@ -9,15 +9,19 @@ Open `index.html` through a local static web server, or deploy the repository as
 - Babylon.js engine and responsive full-screen rendering.
 - First-person camera, pointer-lock mouse look, WASD movement, sprint, jump, fire and reload inputs.
 - A low-poly military battlefield with asphalt roads and markings, multi-window outposts, a watchtower, perimeter barriers, supply crates, trees, sandbag walls, and concrete cover.
-- 50 allied and 50 opposing soldiers with separate articulated character parts, shared team materials, target selection, movement, combat cooldowns, hit points, and procedural limb animation.
+- 50 allied and 50 opposing soldiers with articulated Roblox-inspired body proportions, layered uniforms and armor, helmets, face details, pouches, boots, and team-specific procedural camouflage.
+- Shared geometry templates and cached materials/textures to reduce duplicate GPU resources across the 100-character formation.
+- Procedural idle breathing, blended movement cycles, articulated elbows/knees, and a staged procedural fall/ragdoll-style elimination pose.
+- Character hand, back, and chest attachment points, with a modular service-rifle attachment system.
+- A small blue friendly identification marker above allied soldiers.
 - Team combat AI: allied units engage hostiles; hostile units engage allied units and the player, with basic line-of-sight checks and player damage.
 - First-person rifle viewmodel with animated recoil, muzzle flashes, synthesized gunfire/reload audio, ammunition handling, headshots, and friendly-fire hits.
 - Player health HUD, kill tracking, remaining-hostile objectives, and mission completion state.
 - Xbox-compatible Gamepad API controls with live connect/disconnect detection, left-stick movement, right-stick aiming, A jump, RT fire, X reload, and L3 sprint.
-- Dedicated CameraRig, PlayerController, CharacterFactory and AnimationSystem modules.
+- Dedicated CameraRig, PlayerController, CharacterFactory, AnimationSystem, RagdollSystem and WeaponAttachmentSystem modules.
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
-This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, polished character models, advanced animation, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
+This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
