@@ -15,7 +15,8 @@ export class Game{
   this.camera=new BABYLON.UniversalCamera("player-camera",new BABYLON.Vector3(0,2,-12),this.scene);
   this.camera.minZ=.08;this.camera.fov=.92;this.camera.inertia=.12;this.camera.angularSensibility=3200;this.camera.speed=.35;
   this.camera.checkCollisions=true;this.camera.applyGravity=true;this.camera.ellipsoid=new BABYLON.Vector3(.42,.9,.42);
-  this.camera.keysUp=[87];this.camera.keysDown=[83];this.camera.keysLeft=[65];this.camera.keysRight=[68];this.scene.activeCamera=this.camera;\n  this.createWeaponViewModel();
+  this.camera.keysUp=[87];this.camera.keysDown=[83];this.camera.keysLeft=[65];this.camera.keysRight=[68];this.scene.activeCamera=this.camera;
+  this.createWeaponViewModel();
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
   this.scene.environmentTexture=null;this.battlefield=new Battlefield(this.scene);this.battlefield.build();
