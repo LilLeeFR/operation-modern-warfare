@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="OPERATION: MODERN WARFARE — a browser-based tactical FPS prototype.">
+<title>OPERATION: MODERN WARFARE</title>
+<link rel="preconnect" href="https://cdn.babylonjs.com">
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101820;color:#eef3f6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820}#renderCanvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263b49,#101820 70%);z-index:10}
+.boot-panel{width:min(560px,calc(100% - 36px));padding:30px;border:1px solid #60717d66;border-radius:16px;background:#111c25ed;box-shadow:0 24px 80px #0008}
+.eyebrow{letter-spacing:.22em;font-size:11px;color:#8da4b2;font-weight:800}.boot-panel h1{font-size:clamp(27px,6vw,43px);line-height:1.02;margin:12px 0}.boot-panel p{color:#b9c7cf;line-height:1.55}.primary{border:0;border-radius:7px;background:#d4a84f;color:#111820;font-weight:900;padding:13px 20px;font-size:14px;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.hint{font-size:12px;color:#90a3ae;margin-top:16px}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 2px 5px #000}
+#topbar{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hudbox{padding:10px 13px;border:1px solid #ffffff2b;border-radius:8px;background:#101820b8;backdrop-filter:blur(8px);font-size:12px}
+#teamStatus{display:flex;gap:16px;font-weight:800}#teamStatus span{color:#9fb0ba}#teamStatus b{color:#fff;font-size:17px;margin-left:5px}
+#objective{max-width:300px;text-align:right;color:#d9e2e7}
+#crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%)}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#f4f6f3;box-shadow:0 0 3px #000}
+#crosshair:before{width:2px;height:18px;left:9px;top:1px}#crosshair:after{height:2px;width:18px;left:1px;top:9px}
+#bottom{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+#weapon{font-weight:900;font-size:17px}#ammo{font-size:24px;font-weight:900}#status{font-size:12px;color:#b8c5cc;margin-top:5px}
+#help{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:11px;color:#c0cbd1;background:#101820b8;padding:8px 12px;border-radius:6px;white-space:nowrap}
+#notice{position:absolute;top:25%;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:#111c25dd;font-weight:800;opacity:0;transition:opacity .2s}
+#loading{position:fixed;inset:auto 0 0;height:3px;background:#ffffff18;z-index:12}#loadingBar{height:100%;width:0;background:#d4a84f;transition:width .2s}
+@media(max-width:650px){#topbar{top:8px;left:8px;right:8px}#bottom{left:8px;right:8px;bottom:50px}.hudbox{padding:8px;font-size:10px}#help{bottom:8px;font-size:9px}#objective{max-width:145px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas" aria-label="3D game viewport"></canvas>
+<div id="boot"><section class="boot-panel"><div class="eyebrow">TACTICAL COMBAT SIMULATION</div><h1>OPERATION:<br>MODERN WARFARE</h1><p id="bootMessage">Preparing the battlefield and initializing the 3D engine.</p><button class="primary" id="startButton" disabled>INITIALIZING…</button><div class="hint">Single-player • 50 allied soldiers vs 50 opposing soldiers • Browser-based</div></section></div>
+<div id="hud"><div id="topbar"><div class="hudbox" id="teamStatus"><div><span>ALLIES</span><b id="allies">50</b></div><div><span>HOSTILES</span><b id="hostiles">50</b></div></div><div class="hudbox" id="objective">OBJECTIVE<br><strong>Secure the forward sector</strong></div></div><div id="crosshair"></div><div id="notice"></div><div id="bottom"><div class="hudbox"><div id="weapon">SERVICE RIFLE</div><div id="status">WASD move · Shift sprint · Space jump</div></div><div class="hudbox" style="text-align:right"><div id="ammo">30 / 120</div><div id="status">R reload · Click fire</div></div></div><div id="help">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD · ESC RELEASE MOUSE</div></div>
+<div id="loading"><div id="loadingBar"></div></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
