@@ -332,4 +332,18 @@ test("three-button main menu and deployment choices are wired to actual game sys
   assert.ok(factory.includes("BABYLON.Color3.FromHexString(faction.accent)"));
 });
 
+
+test("saved operator loadout is restored, progression-gated and persisted on deployment", async () => {
+  const app = await read("../src/game.js");
+  const game = await read("../src/systems/Game.js");
+  assert.ok(app.includes("const menuProfile=new PlayerProfile()"));
+  assert.ok(app.includes("savedLoadout[key]"));
+  assert.ok(app.includes("option.disabled=!menuProfile.data.unlocks.includes(option.value)"));
+  assert.ok(game.includes("this.saveLoadout();this.callbacks.onProfile"));
+  assert.ok(game.includes("uniformId:this.player.uniformId"));
+  assert.ok(game.includes("this.deployment.classId"));
+  assert.ok(game.includes("this.deployment.weaponId"));
+  assert.ok(game.includes("this.deployment.armorId"));
+});
+
 test("adaptive resolution only changes scaling within supported limits and recovers toward preset",async()=>{const source=await read("../src/systems/SettingsSystem.js");assert.ok(source.includes("Math.min(1.8,scale+.1)"));assert.ok(source.includes("Math.max(this.baseScale(),scale-.05)"));assert.ok(source.includes("this.sampleTime<2"));assert.ok(source.includes("this.profile.save()"));});
