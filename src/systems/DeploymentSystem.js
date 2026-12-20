@@ -14,6 +14,7 @@ export const FACTIONS = Object.freeze([
 export const MAP_IDS = Object.freeze(["urban", "desert", "forest", "mountain", "coastal", "industrial"]);
 export const MISSION_IDS = Object.freeze(["secure", "sabotage", "recon"]);
 export const SQUAD_ORDERS = Object.freeze(["advance", "hold", "flank", "defend", "regroup"]);
+export const SQUAD_COMPOSITIONS = Object.freeze(["balanced", "assault", "recon", "support", "defensive"]);
 export const SPAWN_LOCATIONS = Object.freeze(["base", "forward", "east"]);
 
 export function getFactionVisual(factionId) {
@@ -30,6 +31,7 @@ export class DeploymentSystem {
     const missionType = value("missionSelect") || "secure";
     const spawnLocation = value("spawnSelect") || "base";
     const squadDoctrine = value("squadDoctrine") || "advance";
+    const squadComposition = value("squadComposition") || "balanced";
     const classId = value("preClassSelect") || "assault";
     const weaponId = value("preWeaponSelect") || "serviceRifle";
     const armorId = value("preArmorSelect") || "standard";
@@ -41,6 +43,7 @@ export class DeploymentSystem {
       missionType: MISSION_IDS.includes(missionType) ? missionType : "secure",
       spawnLocation: SPAWN_LOCATIONS.includes(spawnLocation) ? spawnLocation : "base",
       squadDoctrine: SQUAD_ORDERS.includes(squadDoctrine) ? squadDoctrine : "advance",
+      squadComposition: SQUAD_COMPOSITIONS.includes(squadComposition) ? squadComposition : "balanced",
       classId, weaponId, armorId, uniformId
     });
   }
