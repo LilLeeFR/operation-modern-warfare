@@ -1,0 +1,12 @@
+{
+  "name": "operation-modern-warfare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based Babylon.js tactical FPS game",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --check src/game.js && node --check src/systems/Game.js && node --check src/systems/InputController.js && node --check src/systems/Battlefield.js && node --check src/systems/Soldier.js"
+  },
+  "devDependencies": { "serve": "^14.2.4" }
+}
