@@ -1,4 +1,5 @@
 import { Game } from "./systems/Game.js";
+import { DeploymentSystem } from "./systems/DeploymentSystem.js";
 const boot=document.getElementById("boot");
 const startButton=document.getElementById("startButton");
 const bootMessage=document.getElementById("bootMessage");
@@ -6,8 +7,9 @@ const loadingBar=document.getElementById("loadingBar");
 const hud=document.getElementById("hud");
 const canvas=document.getElementById("renderCanvas");
 let game;
+const deploymentSystem=new DeploymentSystem();
 function setProgress(value,message){loadingBar.style.width=value+"%";if(message)bootMessage.textContent=message;}
-async function initialize(){
+async function initialize(deployment){
  try{
   if(!window.BABYLON)throw new Error("Babylon.js did not load. Check your internet connection and refresh.");
   setProgress(15,"Building the rendering engine…");
@@ -18,18 +20,28 @@ async function initialize(){
    onTrainingProgress:(hits,total)=>{const el=document.getElementById("trainingProgress");if(el)el.textContent=hits+" / "+total+" TARGETS";},
    onWeapon:state=>{const name=document.getElementById("weapon");if(name)name.textContent=state.name;const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=state.ammo+" / "+state.reserve;const cls=document.getElementById("weaponClass");if(cls)cls.textContent=state.className;const grenades=document.getElementById("grenadeCount");if(grenades)grenades.textContent=state.grenades;const status=document.getElementById("weaponStatus");if(status)status.textContent=state.reloading?"RELOADING · "+Math.round(state.reloadProgress*100)+"%":"BALLISTIC PROJECTILES ACTIVE";const select=document.getElementById("weaponSelect");if(select&&game.weaponSystem&&select.value!==game.weaponSystem.definition.id)select.value=game.weaponSystem.definition.id;},
    onAim:value=>{const cross=document.getElementById("crosshair");if(cross)cross.classList.toggle("aiming",value);}
-  });
+  },deployment);
   await game.initialize();
   setProgress(100,"Battlefield ready. Deploy when you are ready.");
   startButton.disabled=false;startButton.textContent="DEPLOY";
   syncSettingsUI();
- }catch(error){bootMessage.textContent="Initialization failed: "+error.message;startButton.textContent="RETRY";startButton.disabled=false;startButton.onclick=()=>location.reload();console.error(error);}
+ }catch(error){bootMessage.textContent="Initialization failed: "+error.message;startButton.textContent="RETRY DEPLOYMENT";startButton.disabled=false;game?.dispose();game=null;console.error(error);throw error;}
 }
 function showNotice(message){const el=document.getElementById("notice");el.textContent=message;el.style.opacity="1";clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>el.style.opacity="0",1600);}
 startButton.addEventListener("click",async()=>{
- if(!game)return;
- try{await game.start();boot.style.display="none";hud.style.display="block";canvas.focus();}
- catch(error){showNotice("Unable to deploy: "+error.message);console.error(error);}
+ if(startButton.disabled)return;
+ startButton.disabled=true;
+ try{
+  const deployment=deploymentSystem.read();
+  bootMessage.textContent="Validating deployment orders…";
+  if(!game)await initialize(deployment);
+  await game.start();
+  boot.style.display="none";hud.style.display="block";canvas.focus();
+ }catch(error){
+  bootMessage.textContent="Deployment could not start: "+error.message;
+  startButton.disabled=false;
+  console.error(error);
+ }
 });
 document.getElementById("classSelect")?.addEventListener("change",e=>game?.selectClass(e.target.value));
 document.getElementById("armorSelect")?.addEventListener("change",e=>game?.selectArmor(e.target.value));
@@ -51,4 +63,23 @@ document.getElementById("invertSetting")?.addEventListener("change",e=>updateSet
 for(const order of ["advance","hold","flank","defend","regroup"])document.getElementById("order-"+order)?.addEventListener("click",()=>game?.setTacticalOrder(order));
 for(const id of ["weaponSelect","opticSelect","muzzleSelect","magazineSelect"]){const el=document.getElementById(id);el?.addEventListener("change",()=>{if(!game?.weaponSystem)return;if(id==="weaponSelect")game.weaponSystem.equip(game.weaponSystem.order.indexOf(el.value));else if(id==="opticSelect")game.weaponSystem.setAttachment("optic",el.value);else if(id==="muzzleSelect")game.weaponSystem.setAttachment("muzzle",el.value);else game.weaponSystem.setAttachment("magazine",el.value);});}
 window.addEventListener("beforeunload",()=>game?.dispose());
-initialize();
+
+const menuViews=["menuHome","deploymentPanel","loadoutPanel","aboutPanel"];
+function showMenuView(id){
+ for(const viewId of menuViews){const view=document.getElementById(viewId);if(view)view.hidden=viewId!==id;}
+}
+document.getElementById("menuPlay")?.addEventListener("click",()=>showMenuView("deploymentPanel"));
+document.getElementById("menuLoadout")?.addEventListener("click",()=>showMenuView("loadoutPanel"));
+document.getElementById("menuAbout")?.addEventListener("click",()=>showMenuView("aboutPanel"));
+document.getElementById("deploymentBack")?.addEventListener("click",()=>showMenuView("menuHome"));
+document.getElementById("loadoutBack")?.addEventListener("click",()=>showMenuView("menuHome"));
+document.getElementById("aboutBack")?.addEventListener("click",()=>showMenuView("menuHome"));
+document.getElementById("loadoutDone")?.addEventListener("click",()=>showMenuView("menuHome"));
+document.getElementById("countrySelect")?.addEventListener("change",event=>{
+ const opponent=document.getElementById("opponentSelect");
+ if(opponent&&opponent.value===event.target.value){
+  const alternative=[...opponent.options].find(option=>option.value!==event.target.value);
+  if(alternative)opponent.value=alternative.value;
+ }
+});
+
