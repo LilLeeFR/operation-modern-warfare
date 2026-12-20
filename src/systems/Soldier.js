@@ -76,9 +76,12 @@ export class Soldier{
   }
   this.animate(moving);
   if(distance<34&&this.cooldown<=0&&this.hasLineOfSight(target,distance)){
-   this.cooldown=.72+Math.random()*.48;
-   if(target.isPlayer)this.playerDamage(7+Math.floor(Math.random()*5));
-   else target.damage(9+Math.floor(Math.random()*7));
+   this.cooldown=1.05+Math.random()*.55;
+   const accuracy=target.isPlayer?.28:.58;
+   if(Math.random()<accuracy){
+    if(target.isPlayer)this.playerDamage(7+Math.floor(Math.random()*5));
+    else target.damage(9+Math.floor(Math.random()*7));
+   }
   }
  }
  blockedAt(x,z){
