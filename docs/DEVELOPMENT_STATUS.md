@@ -1,0 +1,166 @@
+# Development Status
+
+## Project
+- Experience: OPERATION: MODERN WARFARE
+- Engine: Roblox
+- Language: Luau
+- Repository: LilLeeFR/operation-modern-warfare
+- Default branch: main
+- Roadmap: exactly 100 stages, ten batches of ten
+
+## Batch 1 — Foundation (Stages 1–10)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 1 | Roblox project architecture and repository setup | Implemented in repository; GitHub sync pending final commit verification |
+| 2 | Roblox Studio and Rojo synchronization foundation | Project mapping and setup guide implemented; Studio connection not yet tested |
+| 3 | Core game initialization and service architecture | Server/client bootstraps and service modules implemented |
+| 4 | Shared modules and server/client communication | Shared config and server-created remotes implemented; live round-trip not Studio-tested |
+| 5 | Input architecture | ContextActionService sprint/crouch bindings implemented |
+| 6 | Camera system | First-person camera policy implemented; device testing pending |
+| 7 | Player controller | Baseline R15 humanoid sprint/crouch controller implemented |
+| 8 | Character architecture | Character lifecycle and R15 validation scaffolding implemented; custom soldier rig is a later art stage |
+| 9 | Animation foundation | Animator lifecycle and safe track-loading foundation implemented; animation assets not yet supplied |
+| 10 | Integrated foundation testing | BLOCKED pending Roblox Studio/Rojo runtime test on the user's computer |
+
+## Verification boundaries
+
+Completed in this environment:
+- Repository identity and push permissions checked.
+- Current main branch inspected; its latest commit had an empty tree, so no existing working source files were deleted by this batch.
+- Project JSON parsed and validated.
+- Required source files and Rojo mappings validated.
+- Python structural validation passed.
+- Luau was reviewed for API usage and module integration.
+
+Not performed:
+- Roblox Studio Play test.
+- Rojo Studio plugin connection on the user's computer.
+- Luau type analysis in Roblox Studio.
+- Client/server runtime test.
+- Xbox controller, touch, or mobile device test.
+- Roblox publishing.
+
+Stages 1–9 are source-implemented and structurally checked, but Stage 10 remains blocked until Studio testing is completed. Do not count Batch 1 as complete yet.
+
+## Exact roadmap — all 100 stages
+
+### Phase 1 — Foundation
+1. Roblox project architecture and repository setup.
+2. Roblox Studio and Rojo synchronization foundation.
+3. Core game initialization and service architecture.
+4. Shared modules and server/client communication.
+5. Input architecture.
+6. Camera system.
+7. Player controller.
+8. Character architecture.
+9. Animation foundation.
+10. Integrated foundation testing.
+
+### Phase 2 — Graphics and characters
+11. Roblox-inspired character proportions.
+12. Character body construction.
+13. Materials and textures.
+14. Military uniforms.
+15. Helmets and armor.
+16. Character animation.
+17. Ragdoll system.
+18. Weapon attachment points.
+19. Visual optimization.
+20. Character quality assurance.
+
+### Phase 3 — Environments and maps
+21. Terrain architecture.
+22. Urban map.
+23. Desert map.
+24. Forest map.
+25. Mountain map.
+26. Coastal map.
+27. Industrial map.
+28. Military bases.
+29. Props, interiors, and destructible environmental objects.
+30. Map optimization and testing.
+
+### Phase 4 — Weapons and combat
+31. Weapon architecture.
+32. Assault rifles.
+33. SMGs and shotguns.
+34. Machine guns.
+35. Sniper rifles and DMRs.
+36. Pistols and secondary weapons.
+37. Rocket launchers and explosives.
+38. Firing, recoil, and damage.
+39. Attachments and gunsmith.
+40. Weapon and combat testing.
+
+### Phase 5 — Player and customization
+41. Inventory.
+42. Armor and equipment.
+43. Uniforms and soldier customization.
+44. Saved loadouts.
+45. Class system.
+46. Player progression.
+47. Weapon unlocks and mastery.
+48. Achievements and challenges.
+49. Statistics and training facility.
+50. Player systems testing.
+
+### Phase 6 — AI
+51. AI architecture.
+52. Friendly AI.
+53. Enemy AI.
+54. Perception and detection.
+55. Cover and navigation.
+56. Squad coordination.
+57. Commanders.
+58. Squad commands and tactical communication.
+59. Difficulty and adaptive behavior.
+60. Full 50-versus-50 AI testing.
+
+### Phase 7 — Destruction
+61. Material damage.
+62. Bullet penetration and surface impacts.
+63. Wood and glass destruction.
+64. Walls and buildings.
+65. Explosions and environmental damage.
+66. Persistent destruction and debris.
+67. Craters and terrain damage.
+68. Fire and environmental reactions.
+69. AI navigation through damaged environments.
+70. Destruction performance testing.
+
+### Phase 8 — Vehicles and bases
+71. Vehicle architecture.
+72. Jeeps and trucks.
+73. Tanks.
+74. Armored personnel carriers.
+75. Helicopters.
+76. Vehicle damage and destruction.
+77. AI vehicle operation.
+78. Transport and passengers.
+79. Base vehicle facilities and spawns.
+80. Vehicle testing and training.
+
+### Phase 9 — Modes and presentation
+81. Teams and country selection.
+82. Map selection and voting.
+83. Deployment UI.
+84. Conquest.
+85. Team Deathmatch.
+86. Capture the Flag and Domination.
+87. Remaining objective modes.
+88. Death and respawn.
+89. Multiplayer-style UI, friendly markers, tactical map, and match-end presentation.
+90. Full match integration testing.
+
+### Phase 10 — Final systems and release
+91. Day/night system.
+92. Weather and environment.
+93. Artillery and air support.
+94. Dynamic events and frontlines.
+95. Audio and communications.
+96. Campaign and territory progression.
+97. Saving and settings.
+98. Controller and Roblox device compatibility.
+99. Final graphics, performance, and integration testing.
+100. Final quality assurance, GitHub synchronization, Roblox publishing, and release verification.

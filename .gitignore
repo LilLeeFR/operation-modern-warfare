@@ -1,0 +1,11 @@
+# Roblox Studio / Rojo generated files
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+.sourcemap.json
+.rojo/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
