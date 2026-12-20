@@ -134,6 +134,7 @@ export class MapSystem {
     terrain.material = groundMat;
     terrain.checkCollisions = true;
     terrain.isPickable = true;
+    terrain.metadata = { terrain: true };
     this.meshes.push(terrain);
     this.terrain = terrain;
     return terrain;
