@@ -59,6 +59,8 @@ test("weapon models attach to named character hand points", async () => {
   const factory = await read("../src/systems/CharacterFactory.js");
   assert.match(weapon, /attachments\?\.\[mount\]/);
   assert.match(soldier, /weaponAttachments\?\.attach/);
+  assert.match(weapon, /weaponAttachment: true/);
+  assert.match(weapon, /isPickable = false/);
   assert.match(factory, /attachments\[label \+ "Hand"\]/);
 });
 
