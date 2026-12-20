@@ -54,3 +54,10 @@ No build step is required. Serve the repository root over HTTP for browser modul
 - Suppression and low-health behavior can trigger searches for nearby hard cover; medics provide limited nearby squad healing.
 - A bounded navigation occupancy grid and A* waypoint routing help units navigate around static obstacles.
 - Adaptive combat accuracy responds to team casualty balance and player health.
+
+## Advanced combat and weapons (Batch 7)
+- Player weapons now use simulated projectiles with per-weapon muzzle velocity, gravity, drag, range limits and short-lived visible tracers rather than resolving every shot instantly.
+- Ballistic rounds can penetrate a limited number of low-resistance surfaces (glass, wood and similar materials); dense structures and metal stop rounds unless explicit material resistance metadata allows penetration.
+- Added an unlockable shoulder-launched rocket with a visible projectile, ballistic flight, line-of-sight radial blast damage and friendly-fire behavior.
+- First-person reloads animate the weapon dip and return, and the HUD reports reload progress and active projectile count.
+- Removed duplicate tactical-order event registration and corrected duplicate weapon-status element IDs discovered during integration review.
