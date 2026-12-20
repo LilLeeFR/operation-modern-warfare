@@ -1,6 +1,9 @@
 import { InputController } from "./InputController.js";
 import { Battlefield } from "./Battlefield.js";
 import { Soldier } from "./Soldier.js";
+import { CharacterFactory } from "./CharacterFactory.js";
+import { CameraRig } from "./CameraRig.js";
+import { PlayerController } from "./PlayerController.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -12,20 +15,20 @@ export class Game{
   this.engine.setHardwareScalingLevel(Math.min(1.5,window.devicePixelRatio>1?1.25:1));
   this.scene=new BABYLON.Scene(this.engine);this.scene.clearColor=new BABYLON.Color4(.48,.61,.69,1);
   this.scene.collisionsEnabled=true;this.scene.gravity=new BABYLON.Vector3(0,-.32,0);
-  this.camera=new BABYLON.UniversalCamera("player-camera",new BABYLON.Vector3(0,2,-12),this.scene);
-  this.camera.minZ=.08;this.camera.fov=.92;this.camera.inertia=.12;this.camera.angularSensibility=3200;this.camera.speed=.35;
-  this.camera.checkCollisions=true;this.camera.applyGravity=true;this.camera.ellipsoid=new BABYLON.Vector3(.42,.9,.42);
-  this.camera.keysUp=[87];this.camera.keysDown=[83];this.camera.keysLeft=[65];this.camera.keysRight=[68];this.scene.activeCamera=this.camera;
+  this.cameraRig=new CameraRig(this.scene,this.canvas);
+  this.camera=this.cameraRig.camera;
   this.createWeaponViewModel();
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
   this.scene.environmentTexture=null;this.battlefield=new Battlefield(this.scene);this.battlefield.build();
+  this.characterFactory=new CharacterFactory(this.scene);
   this.player={health:100,team:"allies"};
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
-   onSprint:value=>{this.camera.speed=value?.62:.35;},
+   onSprint:value=>{this.cameraRig.setSprint(value);},
    onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}
   });
+  this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
   this.scene.onBeforeRenderObservable.add(()=>this.update());
   window.addEventListener("resize",this.resizeHandler=()=>this.engine?.resize());
@@ -96,7 +99,7 @@ export class Game{
    const team=i%2===0?"allies":"hostiles";
    const soldier=new Soldier(this.scene,{
     team,position:new BABYLON.Vector3(x,0,z),material:team==="allies"?allyMat:enemyMat,
-    player:this.camera,playerDamage:amount=>this.damagePlayer(amount)
+    player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory
    });
    this.soldiers.push(soldier);
   }
@@ -113,7 +116,7 @@ export class Game{
  }
  async start(){
   if(this.running)return;
-  this.running=true;this.input.enable();this.camera.attachControl(this.canvas,true);this.initializeAudio();
+  this.running=true;this.playerController.enable();this.initializeAudio();
   this.callbacks.onNotice?.("Sector is active. Move out.");
  }
  update(){
@@ -148,7 +151,7 @@ export class Game{
   }
  }
  finishMission(victory){
-  if(!this.running)return;this.running=false;this.input?.dispose();this.camera?.detachControl();
+  if(!this.running)return;this.running=false;this.playerController?.disable();
   this.callbacks.onMissionEnd?.(victory,this.kills);
   this.callbacks.onNotice?.(victory?"MISSION COMPLETE — SECTOR SECURED":"MISSION FAILED");
  }
@@ -159,7 +162,9 @@ export class Game{
   this.callbacks.onNotice?.("Magazine reloaded");
  }
  dispose(){
-  this.disposed=true;this.engine?.stopRenderLoop();this.input?.dispose();
+  if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
+  for(const soldier of this.soldiers)soldier.dispose();
+  this.characterFactory?.dispose();
   window.removeEventListener("resize",this.resizeHandler);this.scene?.dispose();this.engine?.dispose();
  }
 }
