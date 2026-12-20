@@ -188,7 +188,7 @@ export class WeaponSystem {
       const multiplier=mesh.metadata.hitMultiplier||1;
       const damage=Math.max(1,Math.round(w.damage*falloff*multiplier));
       const wasAlive=unit.alive;unit.damage(damage);
-      if(wasAlive&&!unit.alive){if(unit.team==="hostiles")this.game.progression?.awardKill();this.game.kills++;this.game.callbacks.onKills?.(this.game.kills);}else if(unit.team==="hostiles")this.game.progression?.awardHit();
+      if(wasAlive&&!unit.alive){if(unit.team==="hostiles"){this.game.progression?.awardKill();const unlocked=this.game.achievements?.update("kills")||[];unlocked.forEach(a=>this.game.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.game.callbacks.onProfile?.(this.game.profileSnapshot());}this.game.kills++;this.game.callbacks.onKills?.(this.game.kills);}else if(unit.team==="hostiles"){this.game.progression?.awardHit();const unlocked=this.game.achievements?.update("hits")||[];unlocked.forEach(a=>this.game.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.game.callbacks.onProfile?.(this.game.profileSnapshot());}
       this.game.callbacks.onNotice?.(unit.team==="hostiles"?(unit.alive?"HOSTILE HIT":"HOSTILE ELIMINATED"):"FRIENDLY FIRE");
       this.game.refreshCounts();
       this.game.callbacks.onHit?.({friendly:unit.team==="allies",eliminated:!unit.alive});
