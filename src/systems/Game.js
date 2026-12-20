@@ -137,7 +137,7 @@ export class Game{
    });
    this.soldiers.push(soldier);
   }
-  this.aiSystem?.register(this.soldiers);if(this.deployment.squadDoctrine)this.aiSystem?.setOrder(this.deployment.squadDoctrine);
+  this.aiSystem?.register(this.soldiers,this.deployment.squadComposition||"balanced");if(this.deployment.squadDoctrine)this.aiSystem?.setOrder(this.deployment.squadDoctrine);
   this.refreshCounts();
  }
  refreshCounts(){
