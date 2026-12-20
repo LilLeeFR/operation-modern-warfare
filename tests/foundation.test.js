@@ -310,6 +310,18 @@ test("deployment configuration validates the original ten country factions and d
   assert.equal(deployment.weaponId, "carbine");
   assert.equal(deployment.armorId, "reinforced");
   assert.equal(deployment.uniformId, "desert");
+  const invalid = new DeploymentSystem().read({ getElementById: () => ({ value: "invalid" }) });
+  assert.equal(invalid.playerFaction, "united-states");
+  assert.equal(invalid.opponentFaction, "russia");
+  assert.equal(invalid.mapId, "urban");
+  assert.equal(invalid.missionType, "secure");
+  assert.equal(invalid.spawnLocation, "base");
+  assert.equal(invalid.squadDoctrine, "advance");
+  assert.equal(invalid.squadComposition, "balanced");
+  assert.equal(invalid.classId, "assault");
+  assert.equal(invalid.weaponId, "serviceRifle");
+  assert.equal(invalid.armorId, "standard");
+  assert.equal(invalid.uniformId, "woodland");
 });
 
 test("three-button main menu and deployment choices are wired to actual game systems", async () => {
