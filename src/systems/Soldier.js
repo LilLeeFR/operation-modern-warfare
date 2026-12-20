@@ -3,7 +3,8 @@ import { AnimationSystem } from "./AnimationSystem.js";
 export class Soldier {
   constructor(scene, options) {
     this.scene = scene;
-    this.team = options.team;\n    this.factionId = options.factionId || (this.team === "allies" ? "united-states" : "russia");
+    this.team = options.team;
+    this.factionId = options.factionId || (this.team === "allies" ? "united-states" : "russia");
     this.position = options.position;
     this.alive = true;
     this.health = 100;
