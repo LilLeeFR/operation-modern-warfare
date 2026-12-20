@@ -1,4 +1,4 @@
-const WEAPON_UNLOCKS=Object.freeze({serviceRifle:1,pistol:1,carbine:2,smg:3,shotgun:4,marksman:5,sniper:7,lmg:8});
+const WEAPON_UNLOCKS=Object.freeze({serviceRifle:1,pistol:1,carbine:2,smg:3,shotgun:4,marksman:5,sniper:7,lmg:8,rocketLauncher:10});
 export class ProgressionSystem{
  constructor(profile){this.profile=profile;}
  isUnlocked(id){return this.profile.data.unlocks.includes(id);}

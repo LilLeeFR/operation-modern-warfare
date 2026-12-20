@@ -16,7 +16,7 @@ async function initialize(){
    onInventory:state=>{const slots=document.getElementById("inventorySlots");if(slots)slots.textContent=state.slots.map(s=>s.item?s.item.toUpperCase()+" ×"+s.quantity:"— EMPTY —").join("  |  ");},
 
    onTrainingProgress:(hits,total)=>{const el=document.getElementById("trainingProgress");if(el)el.textContent=hits+" / "+total+" TARGETS";},
-   onWeapon:state=>{const name=document.getElementById("weapon");if(name)name.textContent=state.name;const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=state.ammo+" / "+state.reserve;const cls=document.getElementById("weaponClass");if(cls)cls.textContent=state.className;const grenades=document.getElementById("grenadeCount");if(grenades)grenades.textContent=state.grenades;const select=document.getElementById("weaponSelect");if(select&&game.weaponSystem&&select.value!==game.weaponSystem.definition.id)select.value=game.weaponSystem.definition.id;},
+   onWeapon:state=>{const name=document.getElementById("weapon");if(name)name.textContent=state.name;const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=state.ammo+" / "+state.reserve;const cls=document.getElementById("weaponClass");if(cls)cls.textContent=state.className;const grenades=document.getElementById("grenadeCount");if(grenades)grenades.textContent=state.grenades;const status=document.getElementById("weaponStatus");if(status)status.textContent=state.reloading?"RELOADING · "+Math.round(state.reloadProgress*100)+"%":"BALLISTIC PROJECTILES ACTIVE";const select=document.getElementById("weaponSelect");if(select&&game.weaponSystem&&select.value!==game.weaponSystem.definition.id)select.value=game.weaponSystem.definition.id;},
    onAim:value=>{const cross=document.getElementById("crosshair");if(cross)cross.classList.toggle("aiming",value);}
   });
   await game.initialize();
@@ -38,7 +38,6 @@ document.getElementById("uniformSelect")?.addEventListener("change",e=>game?.sel
 document.getElementById("medkitButton")?.addEventListener("click",()=>game?.useInventoryItem("medkit"));
 document.getElementById("fragButton")?.addEventListener("click",()=>game?.useInventoryItem("frag"));
 document.getElementById("inventoryToggle")?.addEventListener("click",()=>{const p=document.getElementById("inventoryPanel");if(p)p.hidden=!p.hidden;});
-for(const order of ["advance","hold","flank","defend","regroup"])document.getElementById("order-"+order)?.addEventListener("click",()=>game?.setTacticalOrder(order));
 for(const order of ["advance","hold","flank","defend","regroup"])document.getElementById("order-"+order)?.addEventListener("click",()=>game?.setTacticalOrder(order));
 for(const id of ["weaponSelect","opticSelect","muzzleSelect","magazineSelect"]){const el=document.getElementById(id);el?.addEventListener("change",()=>{if(!game?.weaponSystem)return;if(id==="weaponSelect")game.weaponSystem.equip(game.weaponSystem.order.indexOf(el.value));else if(id==="opticSelect")game.weaponSystem.setAttachment("optic",el.value);else if(id==="muzzleSelect")game.weaponSystem.setAttachment("muzzle",el.value);else game.weaponSystem.setAttachment("magazine",el.value);});}
 window.addEventListener("beforeunload",()=>game?.dispose());

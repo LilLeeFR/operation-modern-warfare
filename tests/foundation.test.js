@@ -195,3 +195,51 @@ test("tactical AI creates 20 squads, shares visible targets and adapts combat pr
   if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;
  }
 });
+
+test("ballistics system simulates projectile movement, gravity and active limits", async () => {
+ const { BallisticsSystem } = await import("../src/systems/BallisticsSystem.js");
+ const previous = globalThis.BABYLON;
+ class Vector3 {
+  constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+  clone(){return new Vector3(this.x,this.y,this.z);}
+  normalize(){const n=Math.hypot(this.x,this.y,this.z)||1;this.x/=n;this.y/=n;this.z/=n;return this;}
+  scale(n){return new Vector3(this.x*n,this.y*n,this.z*n);}
+  scaleInPlace(n){this.x*=n;this.y*=n;this.z*=n;return this;}
+  add(v){return new Vector3(this.x+v.x,this.y+v.y,this.z+v.z);}
+  subtract(v){return new Vector3(this.x-v.x,this.y-v.y,this.z-v.z);}
+  length(){return Math.hypot(this.x,this.y,this.z);}
+  copyFrom(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}
+  addInPlace(v){this.x+=v.x;this.y+=v.y;this.z+=v.z;return this;}
+ }
+ class Material {constructor(name){this.name=name;}dispose(){}}
+ class Mesh {constructor(){this.position=new Vector3();this.disposed=false;}dispose(){this.disposed=true;}}
+ globalThis.BABYLON={Vector3,StandardMaterial:Material,Color3:class{constructor(r,g,b){this.r=r;this.g=g;this.b=b;}},MeshBuilder:{CreateSphere:()=>new Mesh()},Ray:class{}};
+ try{
+  const ballistics=new BallisticsSystem({pickWithRay:()=>null},{},2);
+  const weapon={projectileSpeed:100,gravityScale:1,drag:.001,penetration:1,range:100,damage:30};
+  assert.equal(ballistics.spawn({origin:new Vector3(),direction:new Vector3(0,0,1),weapon}),true);
+  const start=ballistics.projectiles[0].position.z;
+  ballistics.update(.05);
+  assert.ok(ballistics.projectiles[0].position.z>start);
+  assert.ok(ballistics.projectiles[0].velocity.y<0);
+  ballistics.spawn({origin:new Vector3(),direction:new Vector3(1,0,0),weapon});
+  ballistics.spawn({origin:new Vector3(),direction:new Vector3(0,1,0),weapon});
+  assert.equal(ballistics.projectiles.length,2);
+  assert.equal(ballistics.surfaceResistance({name:"wooden-door"}),.55);
+  assert.equal(ballistics.surfaceResistance({name:"concrete-wall"}),2.2);
+  assert.equal(ballistics.surfaceResistance({metadata:{ballisticResistance:.4}}),.4);
+  ballistics.dispose();
+  assert.equal(ballistics.projectiles.length,0);
+ }finally{if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;}
+});
+
+test("rocket launcher is level-gated and ballistic weapon HUD is wired once", async () => {
+ const w=await read("../src/systems/WeaponSystem.js"),b=await read("../src/systems/BallisticsSystem.js");
+ const p=await read("../src/systems/ProgressionSystem.js"),h=await read("../index.html"),g=await read("../src/game.js");
+ for(const token of ["projectileSpeed:820","projectileType:\"explosive\"","explodeRocket(","resolveProjectileImpact(","reloadDip","this.ballistics?.update(dt)"])assert.ok(w.includes(token));
+ for(const token of ["surfaceResistance(mesh)","ballisticResistance","p.velocity.y-=9.81","maxPenetrations","pickWithRay"])assert.ok(b.includes(token));
+ assert.ok(p.includes("rocketLauncher:10"));
+ assert.ok(h.includes('value="rocketLauncher"'));
+ assert.equal((h.match(/id="weaponStatus"/g)||[]).length,1);
+ assert.equal((g.match(/setTacticalOrder\(order\)/g)||[]).length,1);
+});
