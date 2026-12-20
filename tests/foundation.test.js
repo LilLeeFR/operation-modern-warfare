@@ -151,7 +151,8 @@ test("AI cover, suppression, role behavior and adaptive difficulty are integrate
 });
 test("squad order controls and tactical status are connected exactly once", async () => {
  const a=await read("../src/game.js"),h=await read("../index.html");
- for(const id of ["advance","hold","flank","defend","regroup"])assert.ok(a.includes('order-'+id)&&h.includes('order-'+id));
+ assert.ok(a.includes('for(const order of ["advance","hold","flank","defend","regroup"])"));
+ for(const id of ["advance","hold","flank","defend","regroup"])assert.ok(h.includes('id="order-'+id+'"'));
  assert.equal((h.match(/id="inventoryPanel"/g)||[]).length,1);
  assert.equal((h.match(/id="uniformSelect"/g)||[]).length,1);
  assert.equal((a.match(/onInventory:state/g)||[]).length,1);
