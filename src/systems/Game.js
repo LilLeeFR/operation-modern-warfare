@@ -130,7 +130,7 @@ export class Game{
    const side=i%2===0?1:-1,row=Math.floor(i/2),x=side*(13+(row%5)*2.2),z=-12+Math.floor(row/5)*5.5;
    const team=i%2===0?"hostiles":"allies";
    const soldier=new Soldier(this.scene,{
-    team,position:new BABYLON.Vector3(x,0,z),factionId:team==="allies"?(this.deployment.playerFaction||"united-states"):(this.deployment.opponentFaction||"russia"),
+    team,position:new BABYLON.Vector3(x,0,z),factionId:team==="allies"?(this.deployment.playerFaction||"united-states"):(this.deployment.opponentFaction||"russia"),uniformStyle:team==="allies"?({woodland:"woodland",desert:"desert",urban:"urban",snow:"winter"}[this.deployment.uniformId||"woodland"]):null,
     player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory,
     ragdollSystem:this.ragdollSystem,weaponAttachments:this.weaponAttachmentSystem,aiSystem:this.aiSystem
    });
