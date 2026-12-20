@@ -21,13 +21,13 @@ export class VehicleSystem {
       wheel.rotation.z=Math.PI/2;wheel.material=rubber;
     }
     const bumper=add(BABYLON.MeshBuilder.CreateBox(name+"-bumper",{width:2.35,height:.18,depth:.22},this.scene),0,.55,1.95);bumper.material=rubber;
-    const vehicle={name,root,parts,health,maxHealth:health,speed,alive:true,material:body};root.metadata={vehicle};for(const mesh of parts)mesh.metadata={vehicle};
+    const vehicle={name,root,parts,health,maxHealth:health,speed,alive:true,material:body,aiControlled:name==="LIGHT PATROL",aiMode:name==="LIGHT PATROL"?"patrol":"player"};root.metadata={vehicle};for(const mesh of parts)mesh.metadata={vehicle};
     this.vehicles.push(vehicle);return vehicle;
   }
   toggle(){
     if(this.active){const v=this.active;this.active=null;this.camera.position.set(v.root.position.x,v.root.position.y+2.2,v.root.position.z-4.5);this.camera.rotation.y=v.root.rotation.y;this.onStatus("");this.onNotice("EXITED "+v.name);return true;}
     let nearest=null,best=7*7;
-    for(const v of this.vehicles){if(!v.alive)continue;const d=BABYLON.Vector3.Distance(this.camera.position,v.root.position);if(d<best){best=d;nearest=v;}}
+    for(const v of this.vehicles){if(!v.alive||v.aiControlled)continue;const d=BABYLON.Vector3.Distance(this.camera.position,v.root.position);if(d<best){best=d;nearest=v;}}
     if(!nearest){this.onNotice("MOVE CLOSER TO A VEHICLE");return false;}
     this.active=nearest;this.onStatus("DRIVING: "+nearest.name+" · V TO EXIT");this.onNotice("ENTERED "+nearest.name);return true;
   }

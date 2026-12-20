@@ -46,7 +46,7 @@ export class TacticalAISystem{
   this.time+=dt;this.accumulator+=dt;
   if(this.accumulator<.32)return;
   const step=this.accumulator;this.accumulator=0;
-  this.updateDifficulty();this.buildSpatialIndex();this.updateSquads(step);this.updatePerception();this.assignOrders();
+  this.updateDifficulty();this.buildSpatialIndex();this.updateSquads(step);this.updatePerception();this.shareSquadIntel();this.assignOrders();
  }
  updateDifficulty(){
   const allies=this.units.filter(u=>u.team==="allies"&&u.alive).length;
@@ -72,11 +72,15 @@ export class TacticalAISystem{
   }
   return found;
  }
+ shareSquadIntel(){
+  for(const squad of this.squads){if(!squad.lastTarget?.alive||this.time-squad.lastSeenAt>4.2)continue;for(const unit of squad.members){if(!unit.alive||unit.ai.targetVisible)continue;unit.ai.target=squad.lastTarget;unit.ai.targetPosition=squad.lastPosition?.clone()||null;unit.ai.state="investigate";}}
+ }
  updateSquads(dt){
   for(const squad of this.squads){
    const alive=squad.members.filter(u=>u.alive);
    squad.casualties=squad.members.length-alive.length;
-   squad.morale=clamp(.45+alive.length/squad.members.length*.55,.45,1);
+   const suppression=alive.length?alive.reduce((sum,u)=>sum+(u.suppression>0?1:0),0)/alive.length:0;
+   squad.morale=clamp(.45+alive.length/squad.members.length*.55-suppression*.16,.35,1);
    if(!squad.leader?.alive){squad.leader=alive[0]||null;if(squad.leader){squad.leader.role="leader";this.onStatus("SQUAD LEADER REASSIGNED · "+squad.id);}}
    const commander=this.commanders[squad.team];
    if(squad.id.endsWith("-01")){commander.leader=squad.leader;commander.morale=squad.morale;}

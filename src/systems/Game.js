@@ -17,6 +17,9 @@ import { TacticalAISystem } from "./TacticalAISystem.js";
 import { DestructibleSystem } from "./DestructibleSystem.js";
 import { VehicleSystem } from "./VehicleSystem.js";
 import { MissionSystem } from "./MissionSystem.js";
+import { VehicleAISystem } from "./VehicleAISystem.js";
+import { BattlefieldEffectsSystem } from "./BattlefieldEffectsSystem.js";
+import { BattlefieldAudioSystem } from "./BattlefieldAudioSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -37,7 +40,7 @@ export class Game{
   const selectedMap=document.getElementById("mapSelect")?.value||"urban";
   this.mapSystem=new MapSystem(this.scene,{mapId:selectedMap});
   this.mapSystem.build();
-  this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message),onExplode:position=>this.weaponSystem?.explodeRocket(position,{weapon:{blastRadius:7,blastDamage:80}})});
+  this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message),onExplode:position=>this.weaponSystem?.explodeRocket(position,{weapon:{blastRadius:7,blastDamage:80}}),onObjective:data=>this.missionSystem?.recordObjectiveDestroyed(data.objectiveId)});
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
@@ -58,7 +61,9 @@ export class Game{
   this.playerController=new PlayerController(this.cameraRig,this.input);
   this.spawnTeams();
   this.vehicleSystem=new VehicleSystem(this.scene,this.camera,this.input,{onNotice:message=>this.callbacks.onNotice?.(message),onStatus:message=>this.callbacks.onVehicleStatus?.(message),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
-  this.missionSystem=new MissionSystem(this.scene,this.camera,{onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
+  this.missionSystem=new MissionSystem(this.scene,this.camera,{missionType:document.getElementById("missionSelect")?.value||"secure",onObjective:message=>this.callbacks.onObjective?.(message),onComplete:()=>this.finishMission(true),heightAt:(x,z)=>this.mapSystem.heightAt(x,z)});
+  this.vehicleAISystem=new VehicleAISystem(this.scene,this.camera,this.vehicleSystem,{damagePlayer:amount=>this.damagePlayer(amount),onNotice:message=>this.callbacks.onNotice?.(message)});
+  this.battlefieldEffects=new BattlefieldEffectsSystem(this.scene,this.camera,this.mapSystem.mapId);
   this.scene.onBeforeRenderObservable.add(()=>this.update());
   window.addEventListener("resize",this.resizeHandler=()=>this.engine?.resize());
   this.callbacks.onProgress?.(85,"Placing allied and opposing units…");
@@ -68,7 +73,7 @@ export class Game{
  initializeAudio(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return;
-  try{this.audioContext=new AudioContextClass();this.audioContext.resume?.().catch(()=>{});}catch(error){console.warn("Game audio unavailable",error);}
+  try{this.audioContext=new AudioContextClass();this.audioContext.resume?.().catch(()=>{});this.battlefieldAudio=new BattlefieldAudioSystem(this.audioContext,this.mapSystem?.mapId||"urban");}catch(error){console.warn("Game audio unavailable",error);}
  }
  playGunshot(){
   const ctx=this.audioContext;if(!ctx)return;
@@ -153,6 +158,8 @@ export class Game{
   this.input.update(dt);
   this.weaponSystem?.update(dt);
   this.vehicleSystem?.update(dt);
+  this.vehicleAISystem?.update(dt);
+  this.battlefieldEffects?.update(dt);
   this.destructibleSystem?.update(dt);
   this.missionSystem?.update(dt,this.soldiers,this.remainingHostiles??50);
   this.aiSystem?.update(dt);
@@ -189,7 +196,7 @@ export class Game{
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
   this.aiSystem?.dispose();this.weaponSystem?.dispose();this.trainingSystem?.dispose();
-  this.missionSystem?.dispose();this.vehicleSystem?.dispose();this.destructibleSystem?.dispose();
+  this.missionSystem?.dispose();this.vehicleAISystem?.dispose();this.vehicleSystem?.dispose();this.battlefieldEffects?.dispose();this.battlefieldAudio?.dispose();this.destructibleSystem?.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();

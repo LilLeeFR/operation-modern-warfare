@@ -1,5 +1,5 @@
 export class DestructibleSystem {
-  constructor(scene,{onNotice=()=>{},onExplode=()=>{}}={}){this.scene=scene;this.onNotice=onNotice;this.onExplode=onExplode;this.debris=[];this.destroyed=0;}
+  constructor(scene,{onNotice=()=>{},onExplode=()=>{},onObjective=()=>{}}={}){this.scene=scene;this.onNotice=onNotice;this.onExplode=onExplode;this.onObjective=onObjective;this.debris=[];this.destroyed=0;}
   register(mesh,kind="cover",health=120,resistance=.8){
     mesh.metadata={...(mesh.metadata||{}),destructible:{kind,health,maxHealth:health,resistance,destroyed:false}};
     return mesh;
@@ -12,6 +12,7 @@ export class DestructibleSystem {
     this.spawnDebris(mesh,impactPoint||mesh.getAbsolutePosition());
     this.onNotice(data.kind.toUpperCase()+" DESTROYED");
     if(data.explosive)this.onExplode(mesh.getAbsolutePosition(),data);
+    if(data.objectiveId)this.onObjective(data);
     return true;
   }
   spawnDebris(mesh,point){

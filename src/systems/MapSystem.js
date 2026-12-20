@@ -416,6 +416,7 @@ export class MapSystem {
     };
     (layouts[this.mapId] || layouts.urban)();
     this.addExplosiveBarrels();
+    this.addMissionObjectives();
     this.addPerimeterProps();
     return { mapId: this.mapId, meshCount: this.meshes.length, size: this.size };
   }
@@ -429,6 +430,17 @@ export class MapSystem {
       barrel.metadata={...(barrel.metadata||{}),destructible:{kind:"explosive barrel",health:65,maxHealth:65,resistance:1.1,destroyed:false,explosive:true}};
       const stripe=this.box("explosive-barrel-warning-band",x,y+.86,z,.84,.22,.84,band,false);
       stripe.isPickable=false;
+    }
+  }
+
+  addMissionObjectives(){
+    const housing=this.material("mission-relay-housing","#343e43",{metal:true}),panel=this.material("mission-relay-panel","#233d42",{metal:true});
+    for(const [index,point] of [[-48,-30],[48,-30],[0,70]].entries()){
+      const [x,z]=point,y=this.heightAt(x,z);this.box("communications-relay-base",x,y+.55,z,1.7,1.1,1.3,housing);
+      const console=this.box("communications-relay-console",x,y+1.55,z,1.2,1.1,.45,panel);
+      console.metadata={...(console.metadata||{}),destructible:{kind:"communications relay",health:140,maxHealth:140,resistance:1.25,destroyed:false,objectiveId:"relay-"+(index+1)}};
+      const aerial=this.cylinder("communications-relay-antenna",x,y+2.7,z,.055,1.5,housing,false,8);aerial.isPickable=false;
+      const light=this.material("communications-relay-light-"+index,"#4fba9b",{emissive:"#207c65"});this.box("communications-relay-status-light",x,y+2.1,z-.28,.18,.12,.08,light,false).isPickable=false;
     }
   }
 
