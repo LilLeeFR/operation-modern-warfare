@@ -28,9 +28,11 @@ export function getFactionVisual(factionId) {
 export class DeploymentSystem {
   read(documentRef = document) {
     const value = id => documentRef.getElementById(id)?.value;
-    const country = value("countrySelect") || "united-states";
-    let opponent = value("opponentSelect") || "russia";
-    if (country === opponent) opponent = FACTIONS.find(faction => faction.id !== country)?.id || "russia";
+    const requestedCountry = value("countrySelect") || "united-states";
+    const requestedOpponent = value("opponentSelect") || "russia";
+    const playerFaction = FACTIONS.some(faction => faction.id === requestedCountry) ? requestedCountry : "united-states";
+    let opponentFaction = FACTIONS.some(faction => faction.id === requestedOpponent) ? requestedOpponent : "russia";
+    if (opponentFaction === playerFaction) opponentFaction = FACTIONS.find(faction => faction.id !== playerFaction)?.id || "russia";
     const mapId = value("mapSelect") || "urban";
     const missionType = value("missionSelect") || "secure";
     const spawnLocation = value("spawnSelect") || "base";
@@ -41,8 +43,8 @@ export class DeploymentSystem {
     const armorId = value("preArmorSelect") || "standard";
     const uniformId = value("preUniformSelect") || "woodland";
     return Object.freeze({
-      playerFaction: FACTIONS.some(faction => faction.id === country) ? country : "united-states",
-      opponentFaction: FACTIONS.some(faction => faction.id === opponent) ? opponent : "russia",
+      playerFaction,
+      opponentFaction,
       mapId: MAP_IDS.includes(mapId) ? mapId : "urban",
       missionType: MISSION_IDS.includes(missionType) ? missionType : "secure",
       spawnLocation: SPAWN_LOCATIONS.includes(spawnLocation) ? spawnLocation : "base",
