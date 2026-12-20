@@ -12,7 +12,7 @@
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 1 | Roblox project architecture and repository setup | Implemented in repository; GitHub sync pending final commit verification |
+| 1 | Roblox project architecture and repository setup | Implemented, committed, pushed, and verified on main (commit 9b57f22) |
 | 2 | Roblox Studio and Rojo synchronization foundation | Project mapping and setup guide implemented; Studio connection not yet tested |
 | 3 | Core game initialization and service architecture | Server/client bootstraps and service modules implemented |
 | 4 | Shared modules and server/client communication | Shared config and server-created remotes implemented; live round-trip not Studio-tested |
