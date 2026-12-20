@@ -12,7 +12,7 @@ export class Soldier {
     this.playerDamage = options.playerDamage || (() => {});
     this.cooldown = Math.random() * 1.2;
     this.animation = new AnimationSystem();
-    this.character = options.factory.create(this.team, options.position, this.factionId);
+    this.character = options.factory.create(this.team, options.position, this.factionId, options.uniformStyle);
     this.root = this.character.root;
     this.parts = this.character.parts;
     this.parts.forEach(mesh => { mesh.metadata.unit = this; });
