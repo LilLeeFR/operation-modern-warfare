@@ -2,21 +2,29 @@ import { InputController } from "./InputController.js";
 import { Battlefield } from "./Battlefield.js";
 import { Soldier } from "./Soldier.js";
 export class Game{
- constructor(canvas,callbacks={}){this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;this.soldiers=[];this.running=false;this.lastShot=0;this.ammo=30;this.reserve=120;this.disposed=false;}
+ constructor(canvas,callbacks={}){
+  this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
+  this.soldiers=[];this.running=false;this.lastShot=0;this.lastPlayerHit=0;this.ammo=30;this.reserve=120;this.disposed=false;
+  this.lastAllyCount=-1;this.lastHostileCount=-1;
+ }
  async initialize(){
-  this.engine=new BABYLON.Engine(this.canvas,true,{preserveDrawingBuffer:false, stencil:true, adaptToDeviceRatio:true});
+  this.engine=new BABYLON.Engine(this.canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
   this.engine.setHardwareScalingLevel(Math.min(1.5,window.devicePixelRatio>1?1.25:1));
   this.scene=new BABYLON.Scene(this.engine);this.scene.clearColor=new BABYLON.Color4(.48,.61,.69,1);
   this.scene.collisionsEnabled=true;this.scene.gravity=new BABYLON.Vector3(0,-.32,0);
   this.camera=new BABYLON.UniversalCamera("player-camera",new BABYLON.Vector3(0,2,-12),this.scene);
-  this.camera.minZ=.08;this.camera.fov=.92;this.camera.inertia=.12;this.camera.angularSensibility=3200;this.camera.speed=.35;this.camera.checkCollisions=true;this.camera.applyGravity=true;this.camera.ellipsoid=new BABYLON.Vector3(.42,.9,.42);this.camera.keysUp=[87];this.camera.keysDown=[83];this.camera.keysLeft=[65];this.camera.keysRight=[68];
-  this.scene.activeCamera=this.camera;
+  this.camera.minZ=.08;this.camera.fov=.92;this.camera.inertia=.12;this.camera.angularSensibility=3200;this.camera.speed=.35;
+  this.camera.checkCollisions=true;this.camera.applyGravity=true;this.camera.ellipsoid=new BABYLON.Vector3(.42,.9,.42);
+  this.camera.keysUp=[87];this.camera.keysDown=[83];this.camera.keysLeft=[65];this.camera.keysRight=[68];this.scene.activeCamera=this.camera;
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
-  this.scene.environmentTexture=null;
-  this.battlefield=new Battlefield(this.scene);this.battlefield.build();
+  this.scene.environmentTexture=null;this.battlefield=new Battlefield(this.scene);this.battlefield.build();
   this.player={health:100,team:"allies"};
-  this.input=new InputController(this.canvas,this.camera,{onFire:()=>this.fire(),onReload:()=>this.reload(),onSprint:value=>{this.camera.speed=value?.62:.35;},onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}});
+  this.input=new InputController(this.canvas,this.camera,{
+   onFire:()=>this.fire(),onReload:()=>this.reload(),
+   onSprint:value=>{this.camera.speed=value?.62:.35;},
+   onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}
+  });
   this.spawnTeams();
   this.scene.onBeforeRenderObservable.add(()=>this.update());
   window.addEventListener("resize",this.resizeHandler=()=>this.engine?.resize());
@@ -25,32 +33,70 @@ export class Game{
   this.engine.runRenderLoop(()=>{if(!this.disposed)this.scene.render();});
  }
  spawnTeams(){
-  const allyMat=new BABYLON.StandardMaterial("ally-uniform",this.scene);allyMat.diffuseColor=new BABYLON.Color3(.13,.28,.39);allyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
-  const enemyMat=new BABYLON.StandardMaterial("enemy-uniform",this.scene);enemyMat.diffuseColor=new BABYLON.Color3(.38,.20,.14);enemyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
-  for(let i=0;i<50;i++){
+  const allyMat=new BABYLON.StandardMaterial("ally-uniform",this.scene);
+  allyMat.diffuseColor=new BABYLON.Color3(.13,.28,.39);allyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
+  const enemyMat=new BABYLON.StandardMaterial("enemy-uniform",this.scene);
+  enemyMat.diffuseColor=new BABYLON.Color3(.38,.20,.14);enemyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
+  for(let i=0;i<100;i++){
    const side=i%2===0?1:-1,row=Math.floor(i/2),x=side*(13+(row%5)*2.2),z=-12+Math.floor(row/5)*5.5;
    const team=i%2===0?"allies":"hostiles";
-   const soldier=new Soldier(this.scene,{team,position:new BABYLON.Vector3(x,0,z),material:team==="allies"?allyMat:enemyMat,player:this.camera});
+   const soldier=new Soldier(this.scene,{
+    team,position:new BABYLON.Vector3(x,0,z),material:team==="allies"?allyMat:enemyMat,
+    player:this.camera,playerDamage:amount=>this.damagePlayer(amount)
+   });
    this.soldiers.push(soldier);
   }
-  this.callbacks.onCounts?.(50,50);
+  this.refreshCounts();
  }
- async start(){if(this.running)return;this.running=true;this.input.enable();this.camera.attachControl(this.canvas,true);this.callbacks.onNotice?.("Sector is active. Move out.");}
+ refreshCounts(){
+  const allies=this.soldiers.filter(s=>s.team==="allies"&&s.alive).length;
+  const hostiles=this.soldiers.filter(s=>s.team==="hostiles"&&s.alive).length;
+  if(allies!==this.lastAllyCount||hostiles!==this.lastHostileCount){
+   this.lastAllyCount=allies;this.lastHostileCount=hostiles;this.callbacks.onCounts?.(allies,hostiles);
+  }
+ }
+ async start(){
+  if(this.running)return;
+  this.running=true;this.input.enable();this.camera.attachControl(this.canvas,true);
+  this.callbacks.onNotice?.("Sector is active. Move out.");
+ }
  update(){
   if(!this.running)return;
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
   this.camera.speed=this.input.sprinting?.62:.35;
-  this.callbacks.onCounts?.(this.soldiers.filter(s=>s.team==="allies"&&s.alive).length,this.soldiers.filter(s=>s.team==="hostiles"&&s.alive).length);
+  this.refreshCounts();
+  if(this.player.health<=0){this.running=false;this.input.keys.clear();this.callbacks.onNotice?.("MISSION FAILED — YOU WERE ELIMINATED");}
+ }
+ damagePlayer(amount){
+  if(!this.running||this.player.health<=0)return;
+  const now=performance.now();if(now-this.lastPlayerHit<180)return;this.lastPlayerHit=now;
+  this.player.health=Math.max(0,this.player.health-amount);
+  this.callbacks.onPlayerHealth?.(this.player.health);
+  this.callbacks.onNotice?.("UNDER FIRE");
  }
  fire(){
   if(!this.running||this.ammo<=0)return;
   const now=performance.now();if(now-this.lastShot<115)return;this.lastShot=now;this.ammo--;
-  document.getElementById("ammo").textContent=this.ammo+" / "+this.reserve;
+  const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=this.ammo+" / "+this.reserve;
   const ray=this.scene.createPickingRay(this.canvas.width/2,this.canvas.height/2,BABYLON.Matrix.Identity(),this.camera,false);
   const hit=this.scene.pickWithRay(ray,m=>m.metadata?.soldier===true);
-  if(hit?.hit&&hit.pickedMesh?.metadata?.unit?.team==="hostiles"){hit.pickedMesh.metadata.unit.damage(34);this.callbacks.onNotice?.("Target hit");}
+  if(hit?.hit&&hit.pickedMesh?.metadata?.unit){
+   const unit=hit.pickedMesh.metadata.unit;
+   const multiplier=hit.pickedMesh.metadata.hitMultiplier||1;
+   unit.damage(Math.round(34*multiplier));
+   this.callbacks.onNotice?.(unit.team==="hostiles"?"HOSTILE HIT": "FRIENDLY FIRE");
+   this.refreshCounts();
+  }
  }
- reload(){if(this.ammo===30||this.reserve<=0)return;const needed=30-this.ammo,take=Math.min(needed,this.reserve);this.ammo+=take;this.reserve-=take;document.getElementById("ammo").textContent=this.ammo+" / "+this.reserve;this.callbacks.onNotice?.("Magazine reloaded");}
- dispose(){this.disposed=true;this.engine?.stopRenderLoop();this.input?.dispose();window.removeEventListener("resize",this.resizeHandler);this.scene?.dispose();this.engine?.dispose();}
+ reload(){
+  if(this.ammo===30||this.reserve<=0)return;
+  const needed=30-this.ammo,take=Math.min(needed,this.reserve);this.ammo+=take;this.reserve-=take;
+  const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=this.ammo+" / "+this.reserve;
+  this.callbacks.onNotice?.("Magazine reloaded");
+ }
+ dispose(){
+  this.disposed=true;this.engine?.stopRenderLoop();this.input?.dispose();
+  window.removeEventListener("resize",this.resizeHandler);this.scene?.dispose();this.engine?.dispose();
+ }
 }
