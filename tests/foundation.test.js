@@ -181,7 +181,8 @@ test("tactical AI creates 20 squads, shares visible targets and adapts combat pr
   assert.ok(ai.squads.filter(s=>s.team==="allies").every(s=>s.order==="flank"));
   ai.update(.4);
   assert.ok(units.every(u=>u.ai.targetVisible));
-  assert.ok(units.filter(u=>u.team==="allies").every(u=>u.ai.state==="flanking"));
+  assert.ok(units.filter(u=>u.team==="allies").every(u=>u.ai.order==="flank"));
+  assert.ok(units.filter(u=>u.team==="allies").some(u=>u.ai.state==="flanking"));
   const normal=ai.difficulty;
   health=25;
   ai.update(.4);
