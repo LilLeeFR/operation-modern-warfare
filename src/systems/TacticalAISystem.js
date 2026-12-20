@@ -1,4 +1,5 @@
 const ORDERS=Object.freeze(["advance","hold","flank","defend","regroup"]);
+const COMPOSITIONS=Object.freeze({balanced:["leader","rifleman","support","scout","medic"],assault:["leader","rifleman","rifleman","rifleman","support"],recon:["leader","scout","scout","rifleman","medic"],support:["leader","support","support","medic","rifleman"],defensive:["leader","support","medic","medic","rifleman"]});
 const ROLES=Object.freeze([
  {id:"leader",range:15,accuracy:.62,speed:1.85},
  {id:"rifleman",range:12,accuracy:.56,speed:1.8},
@@ -16,14 +17,15 @@ export class TacticalAISystem{
   this.spatialCell=24;this.spatial=new Map();this.navCell=3.2;this.navHalf=160;this.navSize=Math.ceil(this.navHalf*2/this.navCell);this.blocked=new Set();this.coverPoints=[];
   this.order="advance";this.difficulty=1;this.disposed=false;this.lastStatus="";
  }
- register(units){
+ register(units,alliedComposition="balanced"){
   this.units=units.slice();this.squads=[];this.commanders={};
   for(const team of ["allies","hostiles"]){
    const roster=this.units.filter(unit=>unit.team===team);
    for(let i=0;i<roster.length;i+=5){
     const members=roster.slice(i,i+5),squad={id:team+"-"+String(Math.floor(i/5)+1).padStart(2,"0"),team,members,leader:members[0],order:team==="allies"?this.order:"advance",anchor:members[0].root.position.clone(),lastTarget:null,lastPosition:null,lastSeenAt:-Infinity,morale:1,casualties:0};
+    const rolePlan=team==="allies"?(COMPOSITIONS[alliedComposition]||COMPOSITIONS.balanced):COMPOSITIONS.balanced;
     members.forEach((unit,index)=>{
-     unit.squad=squad;unit.role=ROLES[index%ROLES.length].id;unit.homePosition=unit.root.position.clone();
+     unit.squad=squad;unit.role=rolePlan[index%rolePlan.length];unit.homePosition=unit.root.position.clone();
      unit.ai={state:"patrol",target:null,targetVisible:false,targetPosition:null,moveTarget:null,desiredRange:ROLES[index%ROLES.length].range,accuracy:ROLES[index%ROLES.length].accuracy,speed:ROLES[index%ROLES.length].speed,order:squad.order,role:unit.role,pathCache:null,nextCoverCheck:0,cover:null,formationOffset:{x:(index%3-1)*2.1,z:(Math.floor(index/3)-.5)*2.4}};
     });
     this.squads.push(squad);
