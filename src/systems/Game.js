@@ -150,12 +150,12 @@ export class Game{
  damagePlayer(amount){
   if(!this.running||this.player.health<=0)return;
   const now=performance.now();if(now-this.lastPlayerHit<420)return;this.lastPlayerHit=now;
-  this.player.health=Math.max(0,this.player.health-amount);
+  const armor=this.inventory?.equipment?.armor||"standard";const reduction=armor==="reinforced"?.08:0;this.player.health=Math.max(0,this.player.health-Math.max(1,Math.round(amount*(1-reduction))));
   this.callbacks.onPlayerHealth?.(this.player.health);
   this.callbacks.onNotice?.("UNDER FIRE");
  }
  fire(){this.weaponSystem?.fire();}
- selectClass(id){if(!this.classSystem.select(id))return false;this.classSystem.apply(this.player);this.callbacks.onNotice?.(this.classSystem.definition.name+" CLASS SELECTED");this.profile.data.loadouts.default.classId=id;this.profile.save();return true;}
+ selectClass(id){if(!this.classSystem.select(id))return false;this.classSystem.apply(this.player);for(const [weaponId,state] of this.weaponSystem.inventory){const base=this.weaponSystem.catalog[weaponId];state.reserve=Math.floor(base.reserve*this.classSystem.definition.ammoMultiplier);}this.callbacks.onNotice?.(this.classSystem.definition.name+" CLASS SELECTED");this.profile.data.loadouts.default.classId=id;this.profile.save();return true;}
  selectArmor(id){if(!this.inventory.setArmor(id))return false;this.profile.data.loadouts.default.armorId=id;this.profile.save();return true;}
  saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
  startTraining(){this.trainingSystem.start(this.camera.position.add(new BABYLON.Vector3(0,-.2,0)),this.camera.getForwardRay().direction);}

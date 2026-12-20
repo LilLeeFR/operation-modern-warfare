@@ -174,7 +174,7 @@ export class WeaponSystem {
     direction.z+=(Math.random()-.5)*spread*2;
     direction.normalize();
     const shot=new BABYLON.Ray(ray.origin,direction,w.range);
-    const hit=this.scene.pickWithRay(shot,m=>m.metadata?.soldier===true||m.checkCollisions===true);
+    const hit=this.scene.pickWithRay(shot,m=>m.metadata?.soldier===true||m.metadata?.trainingTarget===true||m.checkCollisions===true);
     if(!hit?.hit||!hit.pickedMesh)return;
     if(hit.pickedMesh.metadata?.trainingTarget){this.game.trainingSystem?.hit(hit.pickedMesh);this.game.callbacks.onNotice?.("TRAINING TARGET HIT");return;}
     const point=hit.pickedPoint||shot.origin.add(shot.direction.scale(hit.distance));
