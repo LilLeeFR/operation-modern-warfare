@@ -21,6 +21,7 @@ import { VehicleAISystem } from "./VehicleAISystem.js";
 import { BattlefieldEffectsSystem } from "./BattlefieldEffectsSystem.js";
 import { BattlefieldAudioSystem } from "./BattlefieldAudioSystem.js";
 import { SettingsSystem } from "./SettingsSystem.js";
+import { getFactionVisual } from "./DeploymentSystem.js";
 export class Game{
  constructor(canvas,callbacks={},deployment={}){
   this.canvas=canvas;this.callbacks=callbacks;this.deployment=deployment||{};this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -151,6 +152,7 @@ export class Game{
  async start(){
   if(this.running)return;
   this.running=true;this.playerController.enable();this.initializeAudio();
+  this.callbacks.onFactionInfo?.({player:getFactionVisual(this.deployment.playerFaction),opponent:getFactionVisual(this.deployment.opponentFaction)});
   this.callbacks.onNotice?.((this.deployment.playerFaction||"united-states").toUpperCase()+" FORCES DEPLOYED · OPPOSING FACTION: "+(this.deployment.opponentFaction||"russia").toUpperCase());
   this.callbacks.onProfile?.(this.profileSnapshot());this.callbacks.onInventory?.(this.inventory.snapshot());
  }
