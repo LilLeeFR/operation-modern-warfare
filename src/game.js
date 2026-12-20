@@ -83,7 +83,15 @@ document.getElementById("menuAbout")?.addEventListener("click",()=>showMenuView(
 document.getElementById("deploymentBack")?.addEventListener("click",()=>showMenuView("menuHome"));
 document.getElementById("loadoutBack")?.addEventListener("click",()=>showMenuView("menuHome"));
 document.getElementById("aboutBack")?.addEventListener("click",()=>showMenuView("menuHome"));
-document.getElementById("loadoutDone")?.addEventListener("click",()=>showMenuView("menuHome"));
+document.getElementById("loadoutDone")?.addEventListener("click",()=>{
+ const loadout=menuProfile.data.loadouts.default;
+ loadout.classId=document.getElementById("preClassSelect").value;
+ loadout.weaponId=document.getElementById("preWeaponSelect").value;
+ loadout.armorId=document.getElementById("preArmorSelect").value;
+ loadout.uniformId=document.getElementById("preUniformSelect").value;
+ menuProfile.save();
+ showMenuView("menuHome");
+});
 document.getElementById("countrySelect")?.addEventListener("change",event=>{
  const opponent=document.getElementById("opponentSelect");
  if(opponent&&opponent.value===event.target.value){
