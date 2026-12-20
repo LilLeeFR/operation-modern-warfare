@@ -59,7 +59,7 @@ test("weapon models attach to named character hand points", async () => {
   const factory = await read("../src/systems/CharacterFactory.js");
   assert.match(weapon, /attachments\?\.\[mount\]/);
   assert.match(soldier, /weaponAttachments\?\.attach/);
-  assert.match(factory, /rightHand/);
+  assert.match(factory, /attachments\[label \+ "Hand"\]/);
 });
 
 test("soldier damage supports elimination and disposal", async () => {

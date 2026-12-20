@@ -27,6 +27,10 @@ export class WeaponAttachmentSystem {
       { x: 0, y: 0.105, z: 0.22 }, detail);
     this.factory.cylinder("weapon-barrel", { height: 0.42, diameter: 0.035, tessellation: 8 }, root,
       { x: 0, y: 0.01, z: 0.72 }, metal).rotation.x = Math.PI / 2;
+    root.getChildMeshes().forEach(mesh => {
+      mesh.metadata = { weaponAttachment: true };
+      mesh.isPickable = false;
+    });
     root.metadata = { weaponId, attachment: mount };
     character.weaponRoot = root;
     this.attached.add(root);
