@@ -7,6 +7,11 @@ import { PlayerController } from "./PlayerController.js";
 import { RagdollSystem } from "./RagdollSystem.js";
 import { WeaponAttachmentSystem } from "./WeaponAttachmentSystem.js";
 import { WeaponSystem } from "./WeaponSystem.js";
+import { PlayerProfile } from "./PlayerProfile.js";
+import { InventorySystem } from "./InventorySystem.js";
+import { ClassSystem } from "./ClassSystem.js";
+import { ProgressionSystem } from "./ProgressionSystem.js";
+import { TrainingSystem } from "./TrainingSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -30,7 +35,8 @@ export class Game{
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
-  this.player={health:100,team:"allies"};
+  this.profile=new PlayerProfile();this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
+  this.player={health:100,team:"allies"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);this.callbacks.onTrainingProgress?.(hits,total);}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
@@ -128,6 +134,7 @@ export class Game{
   if(this.running)return;
   this.running=true;this.playerController.enable();this.initializeAudio();
   this.callbacks.onNotice?.("Sector is active. Move out.");
+  this.callbacks.onProfile?.({level:this.profile.data.level,xp:this.profile.data.xp,unlocks:this.profile.data.unlocks});
  }
  update(){
   if(!this.running)return;
@@ -148,16 +155,21 @@ export class Game{
   this.callbacks.onNotice?.("UNDER FIRE");
  }
  fire(){this.weaponSystem?.fire();}
+ selectClass(id){if(!this.classSystem.select(id))return false;this.classSystem.apply(this.player);this.callbacks.onNotice?.(this.classSystem.definition.name+" CLASS SELECTED");this.profile.data.loadouts.default.classId=id;this.profile.save();return true;}
+ selectArmor(id){if(!this.inventory.setArmor(id))return false;this.profile.data.loadouts.default.armorId=id;this.profile.save();return true;}
+ saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
+ startTraining(){this.trainingSystem.start(this.camera.position.add(new BABYLON.Vector3(0,-.2,0)),this.camera.getForwardRay().direction);}
+
  finishMission(victory){
   if(!this.running)return;this.running=false;this.playerController?.disable();
-  this.callbacks.onMissionEnd?.(victory,this.kills);
+  this.callbacks.onMissionEnd?.(victory,this.kills);this.profile.record(victory?"wins":"deaths");this.profile.save();
   this.callbacks.onNotice?.(victory?"MISSION COMPLETE — SECTOR SECURED":"MISSION FAILED");
  }
  reload(){this.weaponSystem?.reload();}
  dispose(){
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
-  this.weaponSystem?.dispose();
+  this.weaponSystem?.dispose();this.trainingSystem?.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();

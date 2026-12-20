@@ -35,3 +35,11 @@ Open `index.html` through a local static web server, or deploy the repository as
 This is an early playable foundation, not a finished FPS. Advanced projectile simulation with drag and penetration, per-weapon reload animations, network multiplayer, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, destructible environments, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
+
+## Player systems (Batch 5)
+- Eight-slot inventory with item quantities, validated add/remove operations, equipment snapshots and three armor configurations.
+- Six player classes with distinct health and ammunition role modifiers.
+- Versioned browser profile storage with schema validation, safe serialization and recovery to defaults on malformed data.
+- XP and level progression with level-gated weapon unlocks, kill/hit/shot tracking and training rewards.
+- Saved default loadout for class, weapon, armor and uniform selection.
+- Interactive five-target training lane, hit tracking and training completion feedback.
