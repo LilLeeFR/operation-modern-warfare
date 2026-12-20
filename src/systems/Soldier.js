@@ -45,7 +45,7 @@ export class Soldier{
   const to=target.isPlayer?target.position.add(new BABYLON.Vector3(0,-.15,0)):target.root.position.add(new BABYLON.Vector3(0,1.35,0));
   const direction=to.subtract(from).normalize();
   const ray=new BABYLON.Ray(from,direction,Math.max(0,distance-.8));
-  const hit=this.scene.pickWithRay(ray,m=>m.checkCollisions===true||m.metadata?.soldier===true);
+  const hit=this.scene.pickWithRay(ray,m=>m.metadata?.unit!==this&&(m.checkCollisions===true||m.metadata?.soldier===true));
   return !hit?.hit||hit.pickedMesh?.metadata?.unit===target;
  }
  update(dt,units){
