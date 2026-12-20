@@ -120,13 +120,13 @@ export class CharacterFactory {
     return this.part("cylinder", name, dimensions, parent, position, material, hitMultiplier);
   }
 
-  create(team, position, factionId = "united-states") {
+  create(team, position, factionId = "united-states", uniformStyleOverride = null) {
     const root = new BABYLON.TransformNode(team + "-soldier-root", this.scene);
     root.position.copyFrom(position);
     root.rotationQuaternion = null;
 
     const faction = getFactionVisual(factionId);
-    const uniform = this.uniformMaterial(team, faction.uniformStyle);
+    const uniform = this.uniformMaterial(team, uniformStyleOverride || faction.uniformStyle);
     const armor = this.material("armor", new BABYLON.Color3(0.075, 0.09, 0.085));
     const armorEdge = this.material("armor-edge", new BABYLON.Color3(0.16, 0.18, 0.17));
     const skin = this.material("skin", new BABYLON.Color3(0.55, 0.40, 0.29));
