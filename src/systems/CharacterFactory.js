@@ -125,7 +125,8 @@ export class CharacterFactory {
     root.position.copyFrom(position);
     root.rotationQuaternion = null;
 
-    const faction = getFactionVisual(factionId);\n    const uniform = this.uniformMaterial(team, faction.uniformStyle);
+    const faction = getFactionVisual(factionId);
+    const uniform = this.uniformMaterial(team, faction.uniformStyle);
     const armor = this.material("armor", new BABYLON.Color3(0.075, 0.09, 0.085));
     const armorEdge = this.material("armor-edge", new BABYLON.Color3(0.16, 0.18, 0.17));
     const skin = this.material("skin", new BABYLON.Color3(0.55, 0.40, 0.29));
