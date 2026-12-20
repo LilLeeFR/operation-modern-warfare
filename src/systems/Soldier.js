@@ -115,7 +115,8 @@ export class Soldier {
   blockedAt(x, z) {
     const origin = new BABYLON.Vector3(x, 0.85, z);
     return this.scene.meshes.some(mesh =>
-      mesh.checkCollisions && mesh.getBoundingInfo && mesh.intersectsPoint(origin)
+      mesh.checkCollisions && !mesh.metadata?.terrain &&
+      mesh.getBoundingInfo && mesh.intersectsPoint(origin)
     );
   }
 

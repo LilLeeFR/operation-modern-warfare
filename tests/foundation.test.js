@@ -98,3 +98,8 @@ test("map system owns cleanup for generated environment resources", async () => 
   assert.match(maps, /dispose\(\)/);
   assert.match(game, /mapSystem\?\.dispose/);
 });
+
+test("AI obstacle probes ignore the large terrain collision mesh", async () => {
+  const soldier = await read("../src/systems/Soldier.js");
+  assert.ok(soldier.includes("!mesh.metadata?.terrain"));
+});
