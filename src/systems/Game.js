@@ -12,6 +12,7 @@ import { InventorySystem } from "./InventorySystem.js";
 import { ClassSystem } from "./ClassSystem.js";
 import { ProgressionSystem } from "./ProgressionSystem.js";
 import { TrainingSystem } from "./TrainingSystem.js";
+import { AchievementSystem } from "./AchievementSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -35,9 +36,9 @@ export class Game{
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
-  this.profile=new PlayerProfile();this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
+  this.profile=new PlayerProfile();this.achievements=new AchievementSystem(this.profile);this.inventory=new InventorySystem();this.classSystem=new ClassSystem(this.profile.data.loadouts.default?.classId||"assault");this.progression=new ProgressionSystem(this.profile);this.progression.refreshUnlocks();
   const savedWeapon=this.profile.data.loadouts.default?.weaponId;if(savedWeapon&&this.progression.isUnlocked(savedWeapon))this.weaponSystem.equip(this.weaponSystem.order.indexOf(savedWeapon));
-  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);this.callbacks.onTrainingProgress?.(hits,total);}});
+  this.inventory.setArmor(this.profile.data.loadouts.default?.armorId||"standard");this.player={health:100,team:"allies",uniformId:this.profile.data.loadouts.default?.uniformId||"woodland"};this.classSystem.apply(this.player);this.trainingSystem=new TrainingSystem(this.scene,{onStatus:message=>this.callbacks.onNotice?.(message),onHit:(hits,total)=>{this.profile.record("trainingHits");this.profile.addXP(10);const unlocked=this.achievements.update("trainingHits");unlocked.forEach(a=>this.callbacks.onNotice?.("ACHIEVEMENT UNLOCKED: "+a.name));this.callbacks.onTrainingProgress?.(hits,total);this.callbacks.onProfile?.(this.profileSnapshot());}});
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
    onAim:value=>this.weaponSystem?.setAim(value),
@@ -135,7 +136,7 @@ export class Game{
   if(this.running)return;
   this.running=true;this.playerController.enable();this.initializeAudio();
   this.callbacks.onNotice?.("Sector is active. Move out.");
-  this.callbacks.onProfile?.({level:this.profile.data.level,xp:this.profile.data.xp,unlocks:this.profile.data.unlocks});
+  this.callbacks.onProfile?.(this.profileSnapshot());this.callbacks.onInventory?.(this.inventory.snapshot());
  }
  update(){
   if(!this.running)return;
@@ -157,6 +158,9 @@ export class Game{
  }
  fire(){this.weaponSystem?.fire();}
  selectClass(id){if(!this.classSystem.select(id))return false;this.classSystem.apply(this.player);for(const [weaponId,state] of this.weaponSystem.inventory){const base=this.weaponSystem.catalog[weaponId];state.reserve=Math.floor(base.reserve*this.classSystem.definition.ammoMultiplier);}this.callbacks.onNotice?.(this.classSystem.definition.name+" CLASS SELECTED");this.profile.data.loadouts.default.classId=id;this.profile.save();return true;}
+ selectUniform(id){if(!["woodland","desert","urban","snow"].includes(id))return false;this.profile.data.loadouts.default.uniformId=id;this.player.uniformId=id;this.profile.save();this.callbacks.onNotice?.("UNIFORM SAVED: "+id.toUpperCase());return true;}
+ profileSnapshot(){return {level:this.profile.data.level,xp:this.profile.data.xp,unlocks:this.profile.data.unlocks,stats:this.profile.data.stats,achievements:this.achievements.list(),challenges:this.achievements.challenges()};}
+ useInventoryItem(id){if(id==="medkit"){if(this.player.health>=this.player.maxHealth||!this.inventory.remove("medkit",1))return false;this.player.health=Math.min(this.player.maxHealth,this.player.health+35);this.callbacks.onPlayerHealth?.(this.player.health);}else if(id==="frag"){if(!this.inventory.remove("frag",1))return false;this.weaponSystem.throwGrenade();}else return false;this.callbacks.onInventory?.(this.inventory.snapshot());return true;}
  selectArmor(id){if(!this.inventory.setArmor(id))return false;this.profile.data.loadouts.default.armorId=id;this.profile.save();return true;}
  saveLoadout(){const d=this.profile.data;d.loadouts.default={classId:this.classSystem.id,weaponId:this.weaponSystem.definition.id,armorId:this.inventory.equipment.armor,uniformId:d.loadouts.default?.uniformId||"woodland"};this.profile.save();this.callbacks.onNotice?.("LOADOUT SAVED");return true;}
  startTraining(){this.trainingSystem.start(this.camera.position.add(new BABYLON.Vector3(0,-.2,0)),this.camera.getForwardRay().direction);}

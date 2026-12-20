@@ -43,3 +43,6 @@ No build step is required. Serve the repository root over HTTP for browser modul
 - XP and level progression with level-gated weapon unlocks, kill/hit/shot tracking and training rewards.
 - Saved default loadout for class, weapon, armor and uniform selection.
 - Interactive five-target training lane, hit tracking and training completion feedback.
+
+- Added achievement milestones for first elimination, confirmed-hit totals, veteran eliminations and training qualification, plus challenge progress.
+- Added a functional inventory panel with medkit healing and frag-grenade use, plus uniform selection and a compact statistics/achievement/challenge summary.
