@@ -126,9 +126,9 @@ export class Game{
   this.muzzleFlash.parent=this.weaponRoot;this.muzzleFlash.position.set(0,.02,1.52);this.muzzleFlash.material=flashMat;this.muzzleFlash.isPickable=false;this.muzzleFlash.setEnabled(false);
  }
  spawnTeams(){
-  for(let i=0;i<100;i++){
+  for(let i=0;i<99;i++){
    const side=i%2===0?1:-1,row=Math.floor(i/2),x=side*(13+(row%5)*2.2),z=-12+Math.floor(row/5)*5.5;
-   const team=i%2===0?"allies":"hostiles";
+   const team=i%2===0?"hostiles":"allies";
    const soldier=new Soldier(this.scene,{
     team,position:new BABYLON.Vector3(x,0,z),
     player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory,
