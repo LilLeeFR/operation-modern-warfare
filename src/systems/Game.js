@@ -65,8 +65,9 @@ export class Game{
  update(){
   if(!this.running)return;
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
+  this.input.update(dt);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
-  this.camera.speed=this.input.sprinting?.62:.35;
+  this.camera.speed=(this.input.sprinting||this.input.gamepadSprinting)?.62:.35;
   this.refreshCounts();
   if(this.player.health<=0)this.finishMission(false);
  }
