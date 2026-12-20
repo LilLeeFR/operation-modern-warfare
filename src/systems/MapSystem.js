@@ -415,8 +415,21 @@ export class MapSystem {
       industrial: () => this.addIndustrialLayout()
     };
     (layouts[this.mapId] || layouts.urban)();
+    this.addExplosiveBarrels();
     this.addPerimeterProps();
     return { mapId: this.mapId, meshCount: this.meshes.length, size: this.size };
+  }
+
+  addExplosiveBarrels(){
+    const metal=this.material("explosive-barrel-metal","#4b5148",{metal:true});
+    const band=this.material("explosive-barrel-band","#a34832",{metal:true});
+    for(const [x,z] of [[-13,-16],[13,-16],[-15,16],[15,16],[-34,8],[34,-8]]){
+      const y=this.heightAt(x,z);
+      const barrel=this.cylinder("explosive-barrel",x,y+.72,z,.82,1.42,metal,true,12);
+      barrel.metadata={...(barrel.metadata||{}),destructible:{kind:"explosive barrel",health:65,maxHealth:65,resistance:1.1,destroyed:false,explosive:true}};
+      const stripe=this.box("explosive-barrel-warning-band",x,y+.86,z,.84,.22,.84,band,false);
+      stripe.isPickable=false;
+    }
   }
 
   addPerimeterProps() {

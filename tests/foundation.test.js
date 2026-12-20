@@ -243,3 +243,9 @@ test("rocket launcher is level-gated and ballistic weapon HUD is wired once", as
  assert.equal((h.match(/id="weaponStatus"/g)||[]).length,1);
  assert.equal((g.match(/setTacticalOrder\(order\)/g)||[]).length,1);
 });
+
+
+test("explosive barrel metadata and chain reaction are integrated with battlefield destruction",async()=>{
+ const map=await read("../src/systems/MapSystem.js"),destructible=await read("../src/systems/DestructibleSystem.js"),game=await read("../src/systems/Game.js"),mission=await read("../src/systems/MissionSystem.js");
+ assert.ok(map.includes("addExplosiveBarrels"));assert.ok(map.includes("explosive:true"));assert.ok(destructible.includes("if(data.explosive)this.onExplode"));assert.ok(game.includes("onExplode:position=>"));assert.ok(mission.includes("COMMAND POINT CONTESTED"));assert.ok(mission.includes("this.required=25"));
+});

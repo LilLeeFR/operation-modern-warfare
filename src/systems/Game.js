@@ -37,7 +37,7 @@ export class Game{
   const selectedMap=document.getElementById("mapSelect")?.value||"urban";
   this.mapSystem=new MapSystem(this.scene,{mapId:selectedMap});
   this.mapSystem.build();
-  this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message)});
+  this.destructibleSystem=new DestructibleSystem(this.scene,{onNotice:message=>this.callbacks.onNotice?.(message),onExplode:position=>this.weaponSystem?.explodeRocket(position,{weapon:{blastRadius:7,blastDamage:80}})});
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
