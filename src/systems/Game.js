@@ -4,6 +4,8 @@ import { Soldier } from "./Soldier.js";
 import { CharacterFactory } from "./CharacterFactory.js";
 import { CameraRig } from "./CameraRig.js";
 import { PlayerController } from "./PlayerController.js";
+import { RagdollSystem } from "./RagdollSystem.js";
+import { WeaponAttachmentSystem } from "./WeaponAttachmentSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -22,6 +24,8 @@ export class Game{
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
   this.scene.environmentTexture=null;this.battlefield=new Battlefield(this.scene);this.battlefield.build();
   this.characterFactory=new CharacterFactory(this.scene);
+  this.ragdollSystem=new RagdollSystem();
+  this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
   this.player={health:100,team:"allies"};
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
@@ -90,16 +94,13 @@ export class Game{
   this.muzzleFlash.parent=this.weaponRoot;this.muzzleFlash.position.set(0,.02,1.52);this.muzzleFlash.material=flashMat;this.muzzleFlash.isPickable=false;this.muzzleFlash.setEnabled(false);
  }
  spawnTeams(){
-  const allyMat=new BABYLON.StandardMaterial("ally-uniform",this.scene);
-  allyMat.diffuseColor=new BABYLON.Color3(.13,.28,.39);allyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
-  const enemyMat=new BABYLON.StandardMaterial("enemy-uniform",this.scene);
-  enemyMat.diffuseColor=new BABYLON.Color3(.38,.20,.14);enemyMat.specularColor=new BABYLON.Color3(.12,.12,.12);
   for(let i=0;i<100;i++){
    const side=i%2===0?1:-1,row=Math.floor(i/2),x=side*(13+(row%5)*2.2),z=-12+Math.floor(row/5)*5.5;
    const team=i%2===0?"allies":"hostiles";
    const soldier=new Soldier(this.scene,{
-    team,position:new BABYLON.Vector3(x,0,z),material:team==="allies"?allyMat:enemyMat,
-    player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory
+    team,position:new BABYLON.Vector3(x,0,z),
+    player:this.camera,playerDamage:amount=>this.damagePlayer(amount),factory:this.characterFactory,
+    ragdollSystem:this.ragdollSystem,weaponAttachments:this.weaponAttachmentSystem
    });
    this.soldiers.push(soldier);
   }
@@ -124,6 +125,7 @@ export class Game{
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   this.input.update(dt);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
+  this.ragdollSystem?.update(dt);
   this.camera.speed=(this.input.sprinting||this.input.gamepadSprinting)?.62:.35;
   this.refreshCounts();
   if(this.player.health<=0)this.finishMission(false);
@@ -164,6 +166,7 @@ export class Game{
  dispose(){
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
+  this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   window.removeEventListener("resize",this.resizeHandler);this.scene?.dispose();this.engine?.dispose();
  }
