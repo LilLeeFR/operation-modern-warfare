@@ -3,7 +3,7 @@ import { AnimationSystem } from "./AnimationSystem.js";
 export class Soldier {
   constructor(scene, options) {
     this.scene = scene;
-    this.team = options.team;
+    this.team = options.team;\n    this.factionId = options.factionId || (this.team === "allies" ? "united-states" : "russia");
     this.position = options.position;
     this.alive = true;
     this.health = 100;
@@ -11,7 +11,7 @@ export class Soldier {
     this.playerDamage = options.playerDamage || (() => {});
     this.cooldown = Math.random() * 1.2;
     this.animation = new AnimationSystem();
-    this.character = options.factory.create(this.team, options.position);
+    this.character = options.factory.create(this.team, options.position, this.factionId);
     this.root = this.character.root;
     this.parts = this.character.parts;
     this.parts.forEach(mesh => { mesh.metadata.unit = this; });
