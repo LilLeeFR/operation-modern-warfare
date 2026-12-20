@@ -1,5 +1,6 @@
 import { Game } from "./systems/Game.js";
 import { DeploymentSystem } from "./systems/DeploymentSystem.js";
+import { PlayerProfile } from "./systems/PlayerProfile.js";
 const boot=document.getElementById("boot");
 const startButton=document.getElementById("startButton");
 const bootMessage=document.getElementById("bootMessage");
@@ -8,6 +9,11 @@ const hud=document.getElementById("hud");
 const canvas=document.getElementById("renderCanvas");
 let game;
 const deploymentSystem=new DeploymentSystem();
+const menuProfile=new PlayerProfile();
+const savedLoadout=menuProfile.data.loadouts.default||{};
+for(const [id,key] of [["preClassSelect","classId"],["preWeaponSelect","weaponId"],["preArmorSelect","armorId"],["preUniformSelect","uniformId"]]){const el=document.getElementById(id);if(el&&savedLoadout[key])el.value=savedLoadout[key];}
+const preWeapon=document.getElementById("preWeaponSelect");
+if(preWeapon){for(const option of preWeapon.options)option.disabled=!menuProfile.data.unlocks.includes(option.value);if(preWeapon.selectedOptions[0]?.disabled)preWeapon.value=menuProfile.data.unlocks[0]||"serviceRifle";}
 function setProgress(value,message){loadingBar.style.width=value+"%";if(message)bootMessage.textContent=message;}
 async function initialize(deployment){
  try{
@@ -26,6 +32,8 @@ async function initialize(deployment){
   setProgress(100,"Battlefield ready. Deploy when you are ready.");
   startButton.disabled=false;startButton.textContent="DEPLOY";
   syncSettingsUI();
+  const loadout={classId:game.classSystem.id,weaponId:game.weaponSystem.definition.id,armorId:game.inventory.equipment.armor,uniformId:game.player.uniformId};
+  for(const [id,key] of [["preClassSelect","classId"],["preWeaponSelect","weaponId"],["preArmorSelect","armorId"],["preUniformSelect","uniformId"],["classSelect","classId"],["weaponSelect","weaponId"],["armorSelect","armorId"],["uniformSelect","uniformId"]]){const el=document.getElementById(id);if(el)el.value=loadout[key];}
  }catch(error){bootMessage.textContent="Initialization failed: "+error.message;startButton.textContent="RETRY DEPLOYMENT";startButton.disabled=false;game?.dispose();game=null;console.error(error);throw error;}
 }
 function showNotice(message){const el=document.getElementById("notice");el.textContent=message;el.style.opacity="1";clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>el.style.opacity="0",1600);}
