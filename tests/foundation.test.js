@@ -24,7 +24,7 @@ test("standard battle contains one human, 49 allied AI and 50 opposing AI", asyn
   assert.match(game, /team=i%2===0\?"hostiles":"allies"/);
   assert.match(html, /id="allies">49/);
   assert.match(html, /id="hostiles">50/);
-  assert.ok(html.includes("1 player + 49 allied AI vs 50 opposing AI"));
+  assert.ok(html.includes("49 ALLIED AI") && html.includes("50 ENEMY AI"));
 });
 
 test("Xbox Gamepad API polling remains integrated", async () => {
@@ -269,7 +269,7 @@ test("map cover, explosive barrels and ballistic rounds integrate destructible d
 });
 
 
-test("three selectable mission scenarios enforce distinct completion objectives",async()=>{const mission=await read("../src/systems/MissionSystem.js"),map=await read("../src/systems/MapSystem.js"),game=await read("../src/systems/Game.js"),html=await read("../index.html");for(const mode of ["secure","sabotage","recon"])assert.ok(html.includes('value="'+mode+'"'));assert.ok(mission.includes('this.missionType==="sabotage"'));assert.ok(mission.includes("recordObjectiveDestroyed"));assert.ok(mission.includes("this.required=25")&&mission.includes('if(this.missionType==="recon")this.required=18'));assert.ok(map.includes("communications-relay-console"));assert.ok(map.includes('objectiveId:"relay-"+(index+1)'));assert.ok(game.includes('missionType:document.getElementById("missionSelect")?.value||"secure"'));});
+test("three selectable mission scenarios enforce distinct completion objectives",async()=>{const mission=await read("../src/systems/MissionSystem.js"),map=await read("../src/systems/MapSystem.js"),game=await read("../src/systems/Game.js"),html=await read("../index.html");for(const mode of ["secure","sabotage","recon"])assert.ok(html.includes('value="'+mode+'"'));assert.ok(mission.includes('this.missionType==="sabotage"'));assert.ok(mission.includes("recordObjectiveDestroyed"));assert.ok(mission.includes("this.required=25")&&mission.includes('if(this.missionType==="recon")this.required=18'));assert.ok(map.includes("communications-relay-console"));assert.ok(map.includes('objectiveId:"relay-"+(index+1)'));assert.ok(game.includes('missionType:this.deployment.missionType||document.getElementById("missionSelect")?.value||"secure"'));});
 
 test("hostile patrol vehicle uses autonomous routing and can engage the player",async()=>{const ai=await read("../src/systems/VehicleAISystem.js"),vehicles=await read("../src/systems/VehicleSystem.js"),game=await read("../src/systems/Game.js");for(const token of ["this.route","pursuing","damagePlayer(5","HOSTILE PATROL ENGAGING","dispose()"])assert.ok(ai.includes(token));assert.ok(vehicles.includes('aiControlled:name==="LIGHT PATROL"'));assert.ok(vehicles.includes("||v.aiControlled"));assert.ok(game.includes("new VehicleAISystem"));assert.ok(game.includes("vehicleAISystem?.update(dt)"));});
 
@@ -279,5 +279,57 @@ test("squadmates share last-known enemy intel and squad morale responds to suppr
 
 
 test("final settings validate and persist graphics and controller preferences",async()=>{const settings=await read("../src/systems/SettingsSystem.js"),profile=await read("../src/systems/PlayerProfile.js"),input=await read("../src/systems/InputController.js"),game=await read("../src/systems/Game.js"),html=await read("../index.html");for(const token of ["controllerSensitivity","controllerDeadzone","invertControllerY","adaptiveResolution","applyScale","frameAverage","snapshot()"])assert.ok(settings.includes(token));assert.ok(profile.includes("wins:0"));assert.ok(profile.includes("damageTaken:0"));assert.ok(input.includes("configure(settings={})"));assert.ok(input.includes("const deadzone=this.settings.controllerDeadzone"));assert.ok(game.includes("this.settings?.update(dt)"));assert.ok(game.includes("maxHealth:100"));assert.ok(game.includes('this.profile.record("objectives")'));for(const id of ["qualitySetting","adaptiveSetting","sensitivitySetting","deadzoneSetting","invertSetting","settingsToggle"])assert.ok(html.includes('id="'+id+'"'));});
+
+
+test("deployment configuration validates the original ten country factions and distinct opposing forces", async () => {
+  const { DeploymentSystem, FACTIONS, getFactionVisual } = await import("../src/systems/DeploymentSystem.js");
+  assert.deepEqual(FACTIONS.map(faction => faction.name), [
+    "United States", "Japan", "United Kingdom", "Germany", "France",
+    "Russia", "China", "Canada", "Australia", "Italy"
+  ]);
+  assert.equal(new Set(FACTIONS.map(faction => faction.accent)).size, FACTIONS.length);
+  assert.equal(getFactionVisual("japan").name, "Japan");
+  assert.equal(getFactionVisual("unknown").id, "united-states");
+  const values = {
+    countrySelect: "japan", opponentSelect: "japan", mapSelect: "coastal",
+    missionSelect: "recon", spawnSelect: "forward", squadDoctrine: "flank",
+    preClassSelect: "medic", preWeaponSelect: "carbine",
+    preArmorSelect: "reinforced", preUniformSelect: "desert"
+  };
+  const deployment = new DeploymentSystem().read({
+    getElementById: id => values[id] === undefined ? null : { value: values[id] }
+  });
+  assert.equal(deployment.playerFaction, "japan");
+  assert.notEqual(deployment.opponentFaction, deployment.playerFaction);
+  assert.equal(deployment.mapId, "coastal");
+  assert.equal(deployment.missionType, "recon");
+  assert.equal(deployment.spawnLocation, "forward");
+  assert.equal(deployment.squadDoctrine, "flank");
+  assert.equal(deployment.classId, "medic");
+  assert.equal(deployment.weaponId, "carbine");
+  assert.equal(deployment.armorId, "reinforced");
+  assert.equal(deployment.uniformId, "desert");
+});
+
+test("three-button main menu and deployment choices are wired to actual game systems", async () => {
+  const html = await read("../index.html");
+  const app = await read("../src/game.js");
+  const game = await read("../src/systems/Game.js");
+  const factory = await read("../src/systems/CharacterFactory.js");
+  const primaryButtons = [...html.matchAll(/id="menu(?:Play|Loadout|About)"/g)];
+  assert.equal(primaryButtons.length, 3);
+  for (const id of ["countrySelect", "opponentSelect", "mapSelect", "missionSelect", "spawnSelect", "squadDoctrine", "preClassSelect", "preWeaponSelect", "preArmorSelect", "preUniformSelect"]) {
+    assert.ok(html.includes('id="' + id + '"'), id + " must be present");
+  }
+  assert.ok(app.includes("deploymentSystem.read()"));
+  assert.ok(app.includes("showMenuView"));
+  assert.ok(game.includes("this.deployment.mapId"));
+  assert.ok(game.includes("this.deployment.playerFaction"));
+  assert.ok(game.includes("this.deployment.opponentFaction"));
+  assert.ok(game.includes("this.deployment.spawnLocation"));
+  assert.ok(game.includes("this.deployment.squadDoctrine"));
+  assert.ok(factory.includes("getFactionVisual(factionId)"));
+  assert.ok(factory.includes("BABYLON.Color3.FromHexString(faction.accent)"));
+});
 
 test("adaptive resolution only changes scaling within supported limits and recovers toward preset",async()=>{const source=await read("../src/systems/SettingsSystem.js");assert.ok(source.includes("Math.min(1.8,scale+.1)"));assert.ok(source.includes("Math.max(this.baseScale(),scale-.05)"));assert.ok(source.includes("this.sampleTime<2"));assert.ok(source.includes("this.profile.save()"));});
