@@ -7,7 +7,7 @@ export class MapSystem {
     this.meshes = [];
     this.heightScale = this.mapId === "mountain" ? 22 : this.mapId === "desert" ? 7 : 4;
     this.size = 320;
-    this.grid = 64;
+    this.grid = 128;
     this.randomState = this.seed >>> 0;
     this.palette = this.getPalette();
   }
@@ -71,10 +71,10 @@ export class MapSystem {
   }
 
   createTerrainTexture() {
-    const texture = new BABYLON.DynamicTexture("terrain-texture-" + this.mapId, { width: 256, height: 256 }, this.scene, false);
+    const texture = new BABYLON.DynamicTexture("terrain-texture-" + this.mapId, { width: 512, height: 512 }, this.scene, false);
     const ctx = texture.getContext();
     ctx.fillStyle = this.palette.ground;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
     const colors = this.mapId === "desert"
       ? ["#8f7955", "#c0a779", "#6f624d", "#b69b6c"]
       : this.mapId === "forest"
@@ -82,12 +82,12 @@ export class MapSystem {
         : this.mapId === "coastal"
           ? ["#a99770", "#c4b58c", "#7e896d", "#d1c49d"]
           : ["#555d58", "#777c70", "#424b48", "#8a8877"];
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < 5200; i++) {
       ctx.globalAlpha = 0.12 + this.random() * 0.18;
       ctx.fillStyle = colors[Math.floor(this.random() * colors.length)];
-      const w = 2 + this.random() * 15;
-      const h = 2 + this.random() * 11;
-      ctx.fillRect(this.random() * 256, this.random() * 256, w, h);
+      const w = 3 + this.random() * 24;
+      const h = 3 + this.random() * 18;
+      ctx.fillRect(this.random() * 512, this.random() * 512, w, h);
     }
     ctx.globalAlpha = 1;
     texture.update(false);
@@ -404,7 +404,7 @@ export class MapSystem {
       mountain: "#9aa4a5", coastal: "#8caeb7", industrial: "#788487"
     };
     this.scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
-    this.scene.fogDensity = this.mapId === "desert" ? 0.0011 : 0.0018;
+    this.scene.fogDensity = this.mapId === "desert" ? 0.00022 : 0.00038;
     this.scene.fogColor = BABYLON.Color3.FromHexString(fogColors[this.mapId] || fogColors.urban);
     const layouts = {
       urban: () => this.addUrbanLayout(),
