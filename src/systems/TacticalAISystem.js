@@ -44,7 +44,7 @@ export class TacticalAISystem{
  update(dt){
   if(this.disposed)return;
   this.time+=dt;this.accumulator+=dt;
-  if(this.accumulator<.22)return;
+  if(this.accumulator<.32)return;
   const step=this.accumulator;this.accumulator=0;
   this.updateDifficulty();this.buildSpatialIndex();this.updateSquads(step);this.updatePerception();this.assignOrders();
  }
@@ -94,7 +94,7 @@ export class TacticalAISystem{
    let visible=null,best=76*76;
    const candidates=this.nearbyEnemies(unit);
    candidates.sort((a,b)=>dist2(unit.root.position,a.root.position)-dist2(unit.root.position,b.root.position));
-   for(const enemy of candidates.slice(0,5)){
+   for(const enemy of candidates.slice(0,3)){
     const d=dist2(unit.root.position,enemy.root.position);
     if(d<best&&this.canSee(unit,enemy)){visible=enemy;best=d;break;}
    }
@@ -121,7 +121,7 @@ export class TacticalAISystem{
     if(!unit.alive)continue;
     const ai=unit.ai,role=ROLES.find(r=>r.id===unit.role)||ROLES[1],target=ai.target;
     ai.order=squad.order;ai.desiredRange=role.range;ai.speed=role.speed;
-    ai.accuracy=clamp(role.accuracy*(unit.team==="hostiles"?this.difficulty:1.02),.25,.88);
+    ai.accuracy=clamp(role.accuracy*(unit.team==="hostiles"?this.difficulty:1.02)*(.82+squad.morale*.18),.25,.88);ai.speed=role.speed*(.88+squad.morale*.12);
     const targetPos=ai.targetVisible&&target?(target.isPlayer?target.position:target.root.position):ai.targetPosition;
     if(targetPos&&(squad.order==="hold"||squad.order==="defend")&&unit.suppression<=0&&unit.health>=48){
      ai.moveTarget=new BABYLON.Vector3(unit.homePosition.x+ai.formationOffset.x,unit.homePosition.y,unit.homePosition.z+ai.formationOffset.z);
@@ -170,7 +170,7 @@ export class TacticalAISystem{
    if(!mesh.checkCollisions||mesh.metadata?.terrain||mesh.metadata?.unit||mesh.metadata?.soldier||!mesh.getBoundingInfo)continue;
    try{
     mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox,min=b.minimumWorld,max=b.maximumWorld;
-    if(max.x-min.x>90||max.z-min.z>90)continue;
+    if(max.y-min.y<.65||max.x-min.x>90||max.z-min.z>90)continue;
     const x0=clamp(Math.floor((min.x-half)/cell),0,size-1),x1=clamp(Math.floor((max.x+half)/cell),0,size-1);
     const z0=clamp(Math.floor((min.z-half)/cell),0,size-1),z1=clamp(Math.floor((max.z+half)/cell),0,size-1);
     for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)this.blocked.add(x+":"+z);
