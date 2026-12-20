@@ -8,7 +8,7 @@ Open `index.html` through a local static web server, or deploy the repository as
 ## Current foundation
 - Babylon.js engine and responsive full-screen rendering.
 - First-person camera, pointer-lock mouse look, WASD movement, sprint, jump, fire and reload inputs.
-- A blockout battlefield with terrain, cover, buildings and trees.
+- A low-poly military battlefield with asphalt roads and markings, multi-window outposts, a watchtower, perimeter barriers, supply crates, trees, sandbag walls, and concrete cover.
 - 50 allied and 50 opposing soldiers with separated character parts, team targeting, movement, combat cooldowns, hit points, and simple walk animation.
 - Team combat AI: allied units engage hostiles; hostile units engage allied units and the player, with basic line-of-sight checks and player damage.
 - Player health HUD, headshot multipliers, ammunition/reload handling, friendly-fire hits, kill tracking, and mission completion state.\n- Xbox-compatible Gamepad API controls with live connect/disconnect detection, left-stick movement, right-stick aiming, A jump, RT fire, X reload, and L3 sprint.
