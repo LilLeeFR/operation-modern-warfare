@@ -1,5 +1,5 @@
 import { InputController } from "./InputController.js";
-import { Battlefield } from "./Battlefield.js";
+import { MapSystem } from "./MapSystem.js";
 import { Soldier } from "./Soldier.js";
 import { CharacterFactory } from "./CharacterFactory.js";
 import { CameraRig } from "./CameraRig.js";
@@ -22,7 +22,10 @@ export class Game{
   this.createWeaponViewModel();
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
-  this.scene.environmentTexture=null;this.battlefield=new Battlefield(this.scene);this.battlefield.build();
+  this.scene.environmentTexture=null;
+  const selectedMap=document.getElementById("mapSelect")?.value||"urban";
+  this.mapSystem=new MapSystem(this.scene,{mapId:selectedMap});
+  this.mapSystem.build();
   this.characterFactory=new CharacterFactory(this.scene);
   this.ragdollSystem=new RagdollSystem();
   this.weaponAttachmentSystem=new WeaponAttachmentSystem(this.scene,this.characterFactory);
@@ -168,6 +171,7 @@ export class Game{
   for(const soldier of this.soldiers)soldier.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
+  this.mapSystem?.dispose();
   window.removeEventListener("resize",this.resizeHandler);this.scene?.dispose();this.engine?.dispose();
  }
 }
