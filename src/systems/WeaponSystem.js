@@ -30,6 +30,7 @@ export class WeaponSystem {
     this.effects = [];
     this.ballistics = null;
     this.reloadDuration = 0;
+    this.reloadUiTimer = 0;
     this.grenades = [];
     this.grenadeCount = 3;
     this.attachments = { optic:"red-dot", muzzle:"standard", magazine:"standard" };
@@ -242,7 +243,7 @@ export class WeaponSystem {
   reload() {
     const w=this.definition,state=this.ammoState;
     if(this.reloading||state.ammo>=w.magazine||state.reserve<=0)return;
-    this.reloading=true;this.reloadRemaining=w.reload;this.reloadDuration=w.reload;this.game.playReloadSound();
+    this.reloading=true;this.reloadRemaining=w.reload;this.reloadDuration=w.reload;this.reloadUiTimer=0;this.game.playReloadSound();
     this.game.callbacks.onNotice?.("RELOADING "+w.name);
     this.notify();
   }
@@ -286,6 +287,8 @@ export class WeaponSystem {
     this.ballistics?.update(dt);
     if(this.reloading){
       this.reloadRemaining-=dt;
+      this.reloadUiTimer-=dt;
+      if(this.reloadUiTimer<=0){this.reloadUiTimer=.1;this.notify();}
       if(this.reloadRemaining<=0){
         const w=this.definition,state=this.ammoState,take=Math.min(w.magazine-state.ammo,state.reserve);
         state.ammo+=take;state.reserve-=take;this.reloading=false;this.reloadRemaining=0;this.reloadDuration=0;
