@@ -73,7 +73,7 @@ export class Game{
  }
  damagePlayer(amount){
   if(!this.running||this.player.health<=0)return;
-  const now=performance.now();if(now-this.lastPlayerHit<180)return;this.lastPlayerHit=now;
+  const now=performance.now();if(now-this.lastPlayerHit<420)return;this.lastPlayerHit=now;
   this.player.health=Math.max(0,this.player.health-amount);
   this.callbacks.onPlayerHealth?.(this.player.health);
   this.callbacks.onNotice?.("UNDER FIRE");
