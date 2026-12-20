@@ -11,6 +11,10 @@ export class InputController{
    if(e.code==="ShiftLeft"||e.code==="ShiftRight"){this.sprinting=true;this.actions.onSprint?.(true);}
    if(e.code==="Space"){e.preventDefault();this.actions.onJump?.();}
    if(e.code==="KeyR")this.actions.onReload?.();
+   if(e.code==="KeyQ")this.actions.onPreviousWeapon?.();
+   if(e.code==="KeyE")this.actions.onNextWeapon?.();
+   if(e.code==="KeyG")this.actions.onGrenade?.();
+   if(/^Digit[1-8]$/.test(e.code))this.actions.onEquipWeapon?.(Number(e.code.slice(5))-1);
   };
   this.handlers.up=e=>{
    this.keys.delete(e.code);
@@ -18,12 +22,14 @@ export class InputController{
   };
   this.handlers.click=()=>{if(document.pointerLockElement!==this.canvas)this.canvas.requestPointerLock?.();else this.actions.onFire?.();};
   this.handlers.lock=()=>{if(document.pointerLockElement===this.canvas)this.canvas.addEventListener("mousedown",this.handlers.mouse);else this.canvas.removeEventListener("mousedown",this.handlers.mouse);};
-  this.handlers.mouse=e=>{if(e.button===0)this.actions.onFire?.();};
+  this.handlers.mouse=e=>{if(e.button===0)this.actions.onFire?.();if(e.button===2)this.actions.onAim?.(true);};
+  this.handlers.mouseup=e=>{if(e.button===2)this.actions.onAim?.(false);};
+  this.handlers.blur=()=>{this.actions.onAim?.(false);this.sprinting=false;this.actions.onSprint?.(false);};
   this.handlers.context=e=>e.preventDefault();
   this.handlers.visibility=()=>{if(document.hidden){this.keys.clear();this.sprinting=false;this.actions.onSprint?.(false);}};
   window.addEventListener("keydown",this.handlers.down);window.addEventListener("keyup",this.handlers.up);
   document.addEventListener("pointerlockchange",this.handlers.lock);this.canvas.addEventListener("click",this.handlers.click);
-  this.canvas.addEventListener("contextmenu",this.handlers.context);document.addEventListener("visibilitychange",this.handlers.visibility);
+  this.canvas.addEventListener("contextmenu",this.handlers.context);this.canvas.addEventListener("mouseup",this.handlers.mouseup);window.addEventListener("blur",this.handlers.blur);document.addEventListener("visibilitychange",this.handlers.visibility);
  }
  update(dt){
   if(!this.enabled)return;
@@ -55,6 +61,10 @@ export class InputController{
   const edge=i=>pressed(i)&&!this.previousButtons[i];
   if(edge(0))this.actions.onJump?.();
   if(edge(2))this.actions.onReload?.();
+  if(edge(3))this.actions.onGrenade?.();
+  if(edge(4))this.actions.onNextWeapon?.();
+  if(edge(5))this.actions.onPreviousWeapon?.();
+  this.actions.onAim?.(pressed(6));
   if(pressed(7))this.actions.onFire?.();
   const sprint=pressed(10);
   if(sprint!==this.gamepadSprinting){this.gamepadSprinting=sprint;this.actions.onSprint?.(sprint||this.sprinting);}
@@ -64,7 +74,7 @@ export class InputController{
   if(!this.enabled)return;
   window.removeEventListener("keydown",this.handlers.down);window.removeEventListener("keyup",this.handlers.up);
   document.removeEventListener("pointerlockchange",this.handlers.lock);this.canvas.removeEventListener("click",this.handlers.click);
-  this.canvas.removeEventListener("mousedown",this.handlers.mouse);this.canvas.removeEventListener("contextmenu",this.handlers.context);
+  this.canvas.removeEventListener("mousedown",this.handlers.mouse);this.canvas.removeEventListener("mouseup",this.handlers.mouseup);this.canvas.removeEventListener("contextmenu",this.handlers.context);window.removeEventListener("blur",this.handlers.blur);
   document.removeEventListener("visibilitychange",this.handlers.visibility);this.enabled=false;
   this.keys.clear();this.gamepadIndex=-1;this.previousButtons=[];
  }
