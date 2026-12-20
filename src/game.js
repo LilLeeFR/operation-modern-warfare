@@ -11,7 +11,7 @@ async function initialize(){
  try{
   if(!window.BABYLON)throw new Error("Babylon.js did not load. Check your internet connection and refresh.");
   setProgress(15,"Building the rendering engine…");
-  game=new Game(canvas,{onProgress:setProgress,onCounts:(a,h)=>{document.getElementById("allies").textContent=a;document.getElementById("hostiles").textContent=h;},onNotice:showNotice,onPlayerHealth:value=>{const el=document.getElementById("health");if(el)el.textContent=value;}});
+  game=new Game(canvas,{onProgress:setProgress,onCounts:(a,h)=>{document.getElementById("allies").textContent=a;document.getElementById("hostiles").textContent=h;},onNotice:showNotice,onPlayerHealth:value=>{const el=document.getElementById("health");if(el)el.textContent=value;},onKills:value=>{const el=document.getElementById("kills");if(el)el.textContent=value;},onObjective:value=>{const el=document.getElementById("objectiveText");if(el)el.textContent=value;}});
   await game.initialize();
   setProgress(100,"Battlefield ready. Deploy when you are ready.");
   startButton.disabled=false;startButton.textContent="DEPLOY";
