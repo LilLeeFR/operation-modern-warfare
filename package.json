@@ -1,12 +1,12 @@
 {
   "name": "operation-modern-warfare",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Independent browser-based Roblox-inspired military FPS built with Babylon.js",
   "scripts": {
     "start": "npx serve .",
-    "test": "node --check src/game.js && node --check src/systems/Game.js && node --check src/systems/InputController.js && node --check src/systems/Battlefield.js && node --check src/systems/MapSystem.js && node --check src/systems/Soldier.js && node --check src/systems/CharacterFactory.js && node --check src/systems/CameraRig.js && node --check src/systems/PlayerController.js && node --check src/systems/AnimationSystem.js && node --check src/systems/RagdollSystem.js && node --check src/systems/WeaponAttachmentSystem.js && node --test"
+    "test": "node --check src/game.js && node --check src/systems/Game.js && node --check src/systems/InputController.js && node --check src/systems/Battlefield.js && node --check src/systems/MapSystem.js && node --check src/systems/Soldier.js && node --check src/systems/CharacterFactory.js && node --check src/systems/CameraRig.js && node --check src/systems/PlayerController.js && node --check src/systems/AnimationSystem.js && node --check src/systems/RagdollSystem.js && node --check src/systems/WeaponAttachmentSystem.js && node --check src/systems/WeaponSystem.js && node --test"
   },
   "devDependencies": {
     "serve": "^14.2.4"

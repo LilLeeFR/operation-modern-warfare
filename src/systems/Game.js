@@ -6,6 +6,7 @@ import { CameraRig } from "./CameraRig.js";
 import { PlayerController } from "./PlayerController.js";
 import { RagdollSystem } from "./RagdollSystem.js";
 import { WeaponAttachmentSystem } from "./WeaponAttachmentSystem.js";
+import { WeaponSystem } from "./WeaponSystem.js";
 export class Game{
  constructor(canvas,callbacks={}){
   this.canvas=canvas;this.callbacks=callbacks;this.engine=null;this.scene=null;this.camera=null;this.player=null;
@@ -19,7 +20,7 @@ export class Game{
   this.scene.collisionsEnabled=true;this.scene.gravity=new BABYLON.Vector3(0,-.32,0);
   this.cameraRig=new CameraRig(this.scene,this.canvas);
   this.camera=this.cameraRig.camera;
-  this.createWeaponViewModel();
+  this.weaponSystem=new WeaponSystem(this);
   const hemi=new BABYLON.HemisphericLight("sky-light",new BABYLON.Vector3(0,1,0),this.scene);hemi.intensity=.78;hemi.groundColor=new BABYLON.Color3(.22,.25,.24);
   const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.45,-1,.3),this.scene);sun.position=new BABYLON.Vector3(40,65,-30);sun.intensity=1.15;
   this.scene.environmentTexture=null;
@@ -32,6 +33,11 @@ export class Game{
   this.player={health:100,team:"allies"};
   this.input=new InputController(this.canvas,this.camera,{
    onFire:()=>this.fire(),onReload:()=>this.reload(),
+   onAim:value=>this.weaponSystem?.setAim(value),
+   onNextWeapon:()=>this.weaponSystem?.switchWeapon(1),
+   onPreviousWeapon:()=>this.weaponSystem?.switchWeapon(-1),
+   onEquipWeapon:index=>this.weaponSystem?.equip(index),
+   onGrenade:()=>this.weaponSystem?.throwGrenade(),
    onSprint:value=>{this.cameraRig.setSprint(value);},
    onJump:()=>{if(this.camera.position.y<2.15)this.camera.cameraDirection.y=.19;}
   });
@@ -127,6 +133,7 @@ export class Game{
   if(!this.running)return;
   const dt=Math.min(this.engine.getDeltaTime()/1000,.05);
   this.input.update(dt);
+  this.weaponSystem?.update(dt);
   for(const unit of this.soldiers)unit.update(dt,this.soldiers);
   this.ragdollSystem?.update(dt);
   this.camera.speed=(this.input.sprinting||this.input.gamepadSprinting)?.62:.35;
@@ -140,35 +147,17 @@ export class Game{
   this.callbacks.onPlayerHealth?.(this.player.health);
   this.callbacks.onNotice?.("UNDER FIRE");
  }
- fire(){
-  if(!this.running||this.ammo<=0)return;
-  const now=performance.now();if(now-this.lastShot<115)return;this.lastShot=now;this.ammo--;
-  const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=this.ammo+" / "+this.reserve;
-  const ray=this.scene.createPickingRay(this.canvas.width/2,this.canvas.height/2,BABYLON.Matrix.Identity(),this.camera,false);
-  const hit=this.scene.pickWithRay(ray,m=>m.metadata?.soldier===true);
-  if(hit?.hit&&hit.pickedMesh?.metadata?.unit){
-   const unit=hit.pickedMesh.metadata.unit;
-   const multiplier=hit.pickedMesh.metadata.hitMultiplier||1;
-   const wasAlive=unit.alive;unit.damage(Math.round(34*multiplier));
-   if(wasAlive&&!unit.alive){this.kills++;this.callbacks.onKills?.(this.kills);}
-   this.callbacks.onNotice?.(unit.team==="hostiles"?(unit.alive?"HOSTILE HIT":"HOSTILE ELIMINATED"): "FRIENDLY FIRE");
-   this.refreshCounts();
-  }
- }
+ fire(){this.weaponSystem?.fire();}
  finishMission(victory){
   if(!this.running)return;this.running=false;this.playerController?.disable();
   this.callbacks.onMissionEnd?.(victory,this.kills);
   this.callbacks.onNotice?.(victory?"MISSION COMPLETE — SECTOR SECURED":"MISSION FAILED");
  }
- reload(){
-  if(this.ammo===30||this.reserve<=0)return;
-  const needed=30-this.ammo,take=Math.min(needed,this.reserve);this.ammo+=take;this.reserve-=take;this.playReloadSound();
-  const ammo=document.getElementById("ammo");if(ammo)ammo.textContent=this.ammo+" / "+this.reserve;
-  this.callbacks.onNotice?.("Magazine reloaded");
- }
+ reload(){this.weaponSystem?.reload();}
  dispose(){
   if(this.disposed)return;this.disposed=true;this.engine?.stopRenderLoop();this.playerController?.dispose();
   for(const soldier of this.soldiers)soldier.dispose();
+  this.weaponSystem?.dispose();
   this.weaponAttachmentSystem?.dispose();this.ragdollSystem?.clear();
   this.characterFactory?.dispose();
   this.mapSystem?.dispose();

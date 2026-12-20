@@ -103,3 +103,8 @@ test("AI obstacle probes ignore the large terrain collision mesh", async () => {
   const soldier = await read("../src/systems/Soldier.js");
   assert.ok(soldier.includes("!mesh.metadata?.terrain"));
 });
+
+test("weapon catalog contains eight distinct balanced weapon profiles", async () => { const w=await read("../src/systems/WeaponSystem.js"); for(const id of ["serviceRifle","carbine","smg","pistol","shotgun","marksman","sniper","lmg"]) assert.ok(w.includes(id)); assert.ok(w.includes("pellets:8")); assert.ok(w.includes("fireInterval:")); });
+test("weapon system is integrated with game firing, reloading, update and cleanup", async () => { const g=await read("../src/systems/Game.js"); for(const token of ["new WeaponSystem(this)","weaponSystem?.fire","weaponSystem?.reload","weaponSystem?.update","weaponSystem?.dispose"]) assert.ok(g.includes(token)); });
+test("weapon attachments and timed grenade blast are implemented", async () => { const w=await read("../src/systems/WeaponSystem.js"); for(const token of ["setAttachment(slot,value)","throwGrenade()","explode(grenade)","damagePlayer","this.scene.pickWithRay"]) assert.ok(w.includes(token)); });
+test("keyboard and Xbox inputs support weapon cycling, aiming and grenades", async () => { const i=await read("../src/systems/InputController.js"); for(const token of ["onNextWeapon","onPreviousWeapon","onGrenade","onAim","onEquipWeapon"]) assert.ok(i.includes(token)); const h=await read("../index.html"); for(const token of ["weaponSelect","opticSelect","muzzleSelect","magazineSelect"]) assert.ok(h.includes(token)); });

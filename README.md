@@ -19,13 +19,19 @@ Open `index.html` through a local static web server, or deploy the repository as
 - Character hand, back, and chest attachment points, with a modular service-rifle attachment system.
 - A small blue friendly identification marker above allied soldiers.
 - Team combat AI: allied units engage hostiles; hostile units engage allied units and the player, with basic line-of-sight checks and player damage.
-- First-person rifle viewmodel with animated recoil, muzzle flashes, synthesized gunfire/reload audio, ammunition handling, headshots, and friendly-fire hits.
+- Eight switchable weapon profiles: service rifle, carbine, compact SMG, pistol, shotgun, marksman rifle, precision sniper rifle, and squad LMG.
+- Per-weapon magazines/reserves, distinct fire cadence, damage, effective range, spread, recoil, reload timing, and shotgun pellet patterns.
+- Hitscan ballistic traces with spread, range damage falloff, aiming accuracy, collision-based cover blocking, impact marks, and preserved friendly fire.
+- Animated first-person recoil and muzzle flashes with synthesized gunfire/reload audio.
+- Functional optic, muzzle and magazine attachment selections, including iron/red-dot/scope sights, suppressor/compensator, and extended magazine geometry.
+- Timed frag grenades with ballistic arcs, bounce response, fuse, line-of-sight blast blocking and radial damage.
+- Keyboard/mouse weapon selection, aiming and grenade inputs, plus Xbox bumper weapon cycling, LT aiming and Y grenade support.
 - Player health HUD, kill tracking, remaining-hostile objectives, and mission completion state.
 - Xbox-compatible Gamepad API controls with live connect/disconnect detection, left-stick movement, right-stick aiming, A jump, RT fire, X reload, and L3 sprint.
 - Dedicated CameraRig, PlayerController, CharacterFactory, AnimationSystem, RagdollSystem and WeaponAttachmentSystem modules.
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
-This is an early playable foundation, not a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, destructible environments, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
+This is an early playable foundation, not a finished FPS. Advanced projectile simulation with drag and penetration, per-weapon reload animations, network multiplayer, squad-level tactics, advanced pathfinding and cover use, physically simulated ragdoll physics, destructible environments, expanded mission systems, controller remapping/settings, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
