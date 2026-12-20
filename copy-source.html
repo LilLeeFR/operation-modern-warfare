@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operation Modern Warfare — Copy Source</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px;max-width:1000px;background:#0b1219;color:#edf4f8;font:16px system-ui}h1{font-size:clamp(23px,5vw,34px)}p{color:#b9c8d0;line-height:1.5}.panel{padding:18px;background:#172630;border:1px solid #405866;border-radius:14px;margin:18px 0}button{padding:15px 18px;margin:5px 5px 5px 0;border:0;border-radius:10px;font-weight:850;font-size:15px;background:#dcebf1;color:#10202a;min-height:50px}button:disabled{opacity:.4}button.alt{background:#354b59;color:white}#status{white-space:pre-wrap;color:#a8d9bb;line-height:1.5;margin:14px 0}#bar{height:8px;background:#8bc5df;width:0;border-radius:8px}#track{background:#08121a;border-radius:8px;overflow:hidden}textarea{width:100%;height:48vh;min-height:280px;background:#060c11;color:#eaf2f5;border:1px solid #405866;border-radius:10px;padding:14px;font:12px/1.5 ui-monospace,monospace}.note{font-size:12px;color:#e3c47e}
+</style></head><body>
+<h1>OPERATION: MODERN WARFARE</h1><p>Hosted secure copy tool. Because this page is served over HTTPS, Safari can use its clipboard permission and fetch the repository without the local-file restriction.</p>
+<div class="panel"><b>Repository snapshot</b><p>LilLeeFR/operation-modern-warfare<br>Commit 49e7cc89efba0b9ade723908b72f6b56e5ed0029</p>
+<button id="load">LOAD ALL SOURCE FILES</button><button id="copy" class="alt" disabled>COPY ALL SOURCE</button><div id="track"><div id="bar"></div></div><div id="status">Tap LOAD ALL SOURCE FILES. Keep this tab open until the success message appears.</div>
+<p class="note">All 37 paths are included. The tool will not enable copying unless every file has loaded. If Safari refuses clipboard access, it will select the complete text for manual Copy.</p></div>
+<textarea id="out" spellcheck="false" placeholder="The complete source will appear here…"></textarea>
+<script>
+(()=> {
+const owner="LilLeeFR",repo="operation-modern-warfare",sha="49e7cc89efba0b9ade723908b72f6b56e5ed0029";
+const files=[".assetsignore",".github/workflows/ci.yml","README.md","index.html","package.json","src/game.js","src/systems/AchievementSystem.js","src/systems/AnimationSystem.js","src/systems/BallisticsSystem.js","src/systems/Battlefield.js","src/systems/BattlefieldAudioSystem.js","src/systems/BattlefieldEffectsSystem.js","src/systems/CameraRig.js","src/systems/CharacterFactory.js","src/systems/ClassSystem.js","src/systems/DeploymentSystem.js","src/systems/DestructibleSystem.js","src/systems/Game.js","src/systems/InputController.js","src/systems/InventorySystem.js","src/systems/MapSystem.js","src/systems/MissionSystem.js","src/systems/PlayerController.js","src/systems/PlayerProfile.js","src/systems/ProgressionSystem.js","src/systems/RagdollSystem.js","src/systems/SettingsSystem.js","src/systems/Soldier.js","src/systems/TacticalAISystem.js","src/systems/TrainingSystem.js","src/systems/VehicleAISystem.js","src/systems/VehicleSystem.js","src/systems/WeaponAttachmentSystem.js","src/systems/WeaponSystem.js","tests/deployment-ui.test.js","tests/foundation.test.js","wrangler.jsonc"];
+const $=id=>document.getElementById(id),load=$("load"),copy=$("copy"),out=$("out"),status=$("status"),bar=$("bar");
+let source="";
+const say=t=>status.textContent=t;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchText(url){
+ const res=await fetch(url,{cache:"no-store"});
+ if(!res.ok)throw new Error("HTTP "+res.status+" at "+url);
+ return await res.text();
+}
+async function get(path){
+ const encoded=path.split("/").map(encodeURIComponent).join("/");
+ const urls=[
+  "https://cdn.jsdelivr.net/gh/"+owner+"/"+repo+"@"+sha+"/"+encoded,
+  "https://raw.githubusercontent.com/"+owner+"/"+repo+"/"+sha+"/"+encoded
+ ];
+ let errors=[];
+ for(const url of urls){
+  for(let attempt=1;attempt<=2;attempt++){
+   try{
+    const text=await fetchText(url);
+    if(!text.trim())throw new Error("Empty response");
+    return text;
+   }catch(e){errors.push(e.message);await pause(350*attempt);}
+  }
+ }
+ throw new Error(errors.join(" | "));
+}
+async function run(){
+ load.disabled=true;copy.disabled=true;out.value="";source="";bar.style.width="0%";
+ const pieces=new Array(files.length),failures=[];
+ try{
+  say("Starting…");
+  for(let i=0;i<files.length;i++){
+   const path=files[i];
+   try{const body=await get(path);pieces[i]="\n\n"+"=".repeat(80)+"\nFILE: "+path+"\n"+"=".repeat(80)+"\n\n"+body;}
+   catch(e){failures.push(path+" — "+e.message);}
+   bar.style.width=((i+1)/files.length*100)+"%";
+   say("Processed "+(i+1)+" of "+files.length+" files…");
+  }
+  if(failures.length){
+   say("NOT COMPLETE: "+(files.length-failures.length)+" of "+files.length+" files loaded.\n"+failures.join("\n"));
+   out.value=pieces.filter(Boolean).join("");
+   return;
+  }
+  source="OPERATION: MODERN WARFARE — COMPLETE SOURCE\nRepository: https://github.com/"+owner+"/"+repo+"\nCommit: "+sha+"\nFiles: "+files.length+"\n"+pieces.join("");
+  out.value=source;copy.disabled=false;
+  say("SUCCESS — all "+files.length+" files loaded ("+source.length.toLocaleString()+" characters). Tap COPY ALL SOURCE.");
+ }finally{load.disabled=false;}
+}
+async function copyAll(){
+ if(!source)return;
+ try{
+  await navigator.clipboard.writeText(source);
+  say("COPIED. Switch to Rosebud AI and paste the complete source.");
+ }catch(e){
+  out.focus();out.select();out.setSelectionRange(0,out.value.length);
+  say("Safari did not grant clipboard permission. The complete source is selected; use Safari's Copy command, then paste into Rosebud AI.");
+ }
+}
+load.addEventListener("click",()=>run().catch(e=>say("ERROR: "+e.message)));
+copy.addEventListener("click",copyAll);
+})();
+</script></body></html>
