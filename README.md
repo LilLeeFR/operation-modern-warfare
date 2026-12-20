@@ -9,10 +9,12 @@ Open `index.html` through a local static web server, or deploy the repository as
 - Babylon.js engine and responsive full-screen rendering.
 - First-person camera, pointer-lock mouse look, WASD movement, sprint, jump, fire and reload inputs.
 - A blockout battlefield with terrain, cover, buildings and trees.
-- 50 allied and 50 opposing soldier placeholders with separated body parts and health state.
+- 50 allied and 50 opposing soldiers with separated character parts, team targeting, movement, combat cooldowns, hit points, and simple walk animation.
+- Team combat AI: allied units engage hostiles; hostile units engage allied units and the player, with basic line-of-sight checks and player damage.
+- Player health HUD, headshot multipliers, ammunition/reload handling, and friendly-fire hits.
 - HUD with team counts, objective, weapon and ammunition.
 
 ## Development status
-This is the initial foundation milestone, not a finished FPS. Weapon ballistics, squad tactics, polished character models, advanced animation, sound, mission systems, controller support, mobile touch controls, and production QA remain future work.
+This is the initial foundation milestone, not a finished FPS. This remains an early playable foundation rather than a finished FPS. Full weapon ballistics, squad-level tactics, advanced pathfinding and cover use, polished character models, advanced animation, sound, mission systems, controller support, mobile touch controls, and production QA remain future work.
 
 No build step is required. Serve the repository root over HTTP for browser module loading.
