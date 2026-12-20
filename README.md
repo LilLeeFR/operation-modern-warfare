@@ -70,3 +70,11 @@ No build step is required. Serve the repository root over HTTP for browser modul
 - Vehicles and the command capture marker follow the selected map's procedural terrain height.
 - Mission completion now requires clearing the hostile force and capturing the command point while it is not contested. Capture HUD updates are change-driven rather than written every frame.
 - New battlefield modules own cleanup, with a fixed vehicle count and bounded transient debris.
+
+
+## Advanced AI, mission scenarios and battlefield atmosphere (Batch 9)
+- Friendly and hostile squads share short-lived last-known enemy positions so unseen teammates investigate together; squad morale reacts to casualties and suppression.
+- The light patrol is an AI-driven hostile vehicle that follows a route, pursues the player when close, attacks with line-of-sight checks, and can be disabled by combat damage. The recon buggy and armored transport remain player-drivable.
+- Choose Secure Sector, Sabotage, or Recon before deployment. Sabotage requires destroying three communications relay consoles as well as clearing hostiles; Recon requires holding the command zone to upload intelligence; Secure Sector retains the capture-point objective.
+- Map-aware weather uses bounded rain, dust, or ash particles. Procedural ambient wind/rain audio is created through Web Audio after deployment and disposed with the game.
+- All new systems are modular, have explicit cleanup, and are covered by integration tests.
