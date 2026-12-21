@@ -13,6 +13,7 @@ local MatchService = require(script.Parent.MatchService)
 local SupportService = require(script.Parent.SupportService)
 local DynamicEventService = require(script.Parent.DynamicEventService)
 local RadioService = require(script.Parent.RadioService)
+local CampaignService = require(script.Parent.CampaignService)
 local AIService = require(script.Parent.AIService)
 local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -396,6 +397,14 @@ local function handleAction(player,action,payload)
         player:SetAttribute("Country", countryId)
         player:SetAttribute("FactionName", CountryConfig.Countries[countryId].FactionName)
         player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
+        local enemyCountryId = CountryConfig.CampaignOrder[1]
+        for index, orderedCountry in CountryConfig.CampaignOrder do
+            if orderedCountry == countryId then
+                enemyCountryId = CountryConfig.CampaignOrder[index % #CountryConfig.CampaignOrder + 1]
+                break
+            end
+        end
+        player:SetAttribute("EnemyCountry", enemyCountryId)
         player:SetAttribute("Team", teamName)
         player:SetAttribute("MatchEnded", false)
         player:SetAttribute("InMatch", true)
@@ -496,6 +505,8 @@ local function handleAction(player,action,payload)
                 end
             end)
         end
+    elseif action=="CampaignSync" then
+        CampaignService.SendProgress(player)
     elseif action=="RadioCallout" then
         local ok, message = RadioService.SendPlayerCallout(player, payload)
         if not ok and stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
