@@ -1,31 +1,38 @@
 local GameConfig = {
-    ProjectName = "OPERATION: MODERN WARFARE",
-    ProjectVersion = "0.7.0-alpha",
+    ProjectName = "SWORDMASTERS",
+    ProjectVersion = "0.1.0-alpha",
+    ExperienceType = "MedievalFantasySandbox",
+    Platform = "PC",
+    MaximumPlayers = 4,
     MinimumPlayers = 1,
-    MaximumPlayers = 1,
-    MatchDurationSeconds = 60 * 60,
-
-    Teams = {
-        Friendly = {
-            Name = "Friendly",
-            MarkerColor = Color3.fromRGB(45, 145, 255),
-        },
-        Enemy = {
-            Name = "Enemy",
-        },
-    },
 
     Character = {
         ExpectedRigType = Enum.HumanoidRigType.R15,
         WalkSpeed = 16,
-        SprintSpeed = 22,
+        SprintSpeed = 23,
         CrouchSpeed = 8,
         JumpPower = 50,
+        UseJumpPower = true,
     },
 
     Input = {
-        SprintToggle = false,
-        CrouchToggle = false,
+        Menu = Enum.KeyCode.M,
+        Sprint = Enum.KeyCode.LeftShift,
+        Crouch = Enum.KeyCode.C,
+        Interact = Enum.KeyCode.E,
+        Jump = Enum.KeyCode.Space,
+    },
+
+    World = {
+        Name = "The Shattered Kingdom",
+        Seed = 18473,
+        StreamingEnabled = true,
+    },
+
+    Sandbox = {
+        AllowNPCSpawning = true,
+        AllowObjectManipulation = true,
+        RequireResetConfirmation = true,
     },
 }
 
