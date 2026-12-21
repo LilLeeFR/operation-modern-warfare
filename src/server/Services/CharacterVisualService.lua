@@ -456,6 +456,18 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
                 CFrame.new(0, head.Y * 0.035, -(head.Z * 0.5 + 0.145)), Color3.fromRGB(9, 10, 10), Enum.Material.SmoothPlastic)
             fittedPlate("Head", "HelmetChin", Vector3.new(0.76, 0.20, 0.22),
                 CFrame.new(0, -head.Y * 0.27, -(head.Z * 0.5 + 0.10)), steel)
+            -- Small dark ventilation perforations beneath the eye slit give the
+            -- great helm a real faceplate pattern instead of a blank motorcycle visor.
+            for row = 1, 2 do
+                for column = 1, 7 do
+                    local x = -head.X * 0.27 + (column - 1) * head.X * 0.09
+                    local y = -head.Y * (row == 1 and 0.10 or 0.17)
+                    weldArmorPiece(character, "Head", "HelmetVent_" .. row .. "_" .. column,
+                        Vector3.new(0.025, 0.025, 0.018),
+                        CFrame.new(x, y, -(head.Z * 0.5 + 0.155)),
+                        Color3.fromRGB(12, 12, 11), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+                end
+            end
             fittedPlate("Head", "HelmetLeftCheek", Vector3.new(0.22, 0.66, 0.92),
                 CFrame.new(-head.X * 0.40, -head.Y * 0.12, 0), steel)
             fittedPlate("Head", "HelmetRightCheek", Vector3.new(0.22, 0.66, 0.92),
