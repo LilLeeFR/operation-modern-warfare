@@ -265,6 +265,15 @@ function MatchService.StartMatch(player, modeId, teamName)
     return true
 end
 
+function MatchService.ReturnToMenu()
+    if current then current.Active = false end
+    current = nil
+    if objectiveFolder then objectiveFolder:Destroy() objectiveFolder = nil end
+    workspace:SetAttribute("OMW_MatchActive", false)
+    workspace:SetAttribute("OMW_MatchMode", nil)
+    workspace:SetAttribute("OMW_ObjectivePosition", nil)
+end
+
 function MatchService.RecordKill(team)
     if not current or not current.Active or current.ModeId ~= "TeamDeathmatch" then return end
     if current.Scores[team] then
