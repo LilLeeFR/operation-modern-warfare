@@ -517,3 +517,10 @@ These are code-level corrections, not a claim of successful Roblox Studio runtim
 
 ## AI combat presentation follow-through
 Friendly and enemy NPCs now emit short-lived replicated shot tracers and muzzle flashes when they fire at a target with line of sight. Effects are created only on actual AI attack ticks and are cleaned up automatically by Debris. This improves battlefield readability without changing server-authoritative damage. Full-battle effect visibility and performance still require Roblox Studio verification.
+
+
+## Phase 6 — AI commander follow-through (Stage 57)
+
+The AI service now runs a server-side squad commander scheduler every 12 seconds. It assigns living friendly and enemy squads to active objectives, spreads squads across objectives to avoid every squad converging on one point, prioritizes neutral/enemy-held objectives for attacks, and assigns defensive positions when all active objectives are friendly-held. Squad members consume the assigned strategic position through their existing pathfinding movement. Friendly squad objective changes are surfaced through the tactical radio.
+
+This is a functional strategic-order foundation, not a complete commander simulation. Reinforcement allocation, dynamic threat scoring, multi-squad maneuver plans, and full Studio verification remain outstanding. Static source checks confirm the scheduler and objective-order integration are present; live 50-versus-50 behavior has not been tested in Roblox Studio.
