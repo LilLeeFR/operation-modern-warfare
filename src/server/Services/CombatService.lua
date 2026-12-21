@@ -54,6 +54,7 @@ local function applyShot(player,origin,direction,stats)
         local shotDirection=(CFrame.lookAt(Vector3.zero,direction.Unit)*CFrame.Angles(pitch,yaw,0)).LookVector
         local remaining = stats.Range
         local rayOrigin = origin
+        local penetrationEnergy = stats.Penetration or 0
         for _ = 1, 4 do
             if remaining <= 0 then break end
             local result=workspace:Raycast(rayOrigin,shotDirection*remaining,params)
@@ -69,11 +70,18 @@ local function applyShot(player,origin,direction,stats)
             end
             if VehicleService.ApplyDamage(result.Instance, stats.Damage * classMultiplier, player) then break end
             if result.Instance:FindFirstAncestorOfClass("Model") and result.Instance:FindFirstAncestorOfClass("Model"):GetAttribute("OMW_Vehicle") == true then break end
-            local destroyed = DestructionService.ApplyImpact(result, stats.Damage * classMultiplier, shotDirection)
-            if not destroyed then break end
+            local canPenetrate, energySpent, thickness = DestructionService.ApplyImpact(
+                result,
+                stats.Damage * classMultiplier,
+                shotDirection,
+                penetrationEnergy
+            )
+            if not canPenetrate then break end
+            penetrationEnergy = math.max(0, penetrationEnergy - (energySpent or 0))
             local traveled = (result.Position - rayOrigin).Magnitude
-            remaining -= traveled + 0.12
-            rayOrigin = result.Position + shotDirection * 0.12
+            local passDistance = math.max(0.1, thickness or 0.1) + 0.12
+            remaining -= traveled + passDistance
+            rayOrigin = result.Position + shotDirection * passDistance
             table.insert(params.FilterDescendantsInstances, result.Instance)
         end
     end
