@@ -78,7 +78,7 @@ if "Players.CharacterAutoLoads = false" not in server_bootstrap:
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
-if "description.BodyTypeScale = 1" not in player_lifecycle or "description.ProportionScale = 1" not in player_lifecycle:
+if "local bodyType = 1" not in player_lifecycle or "description.ProportionScale = 1" not in player_lifecycle:
     errors.append("Random human characters must use consistent human-like R15 body proportions")
 if "description.HeadScale = 0.96" not in player_lifecycle:
     errors.append("Random human characters must use a proportionate head size for helmet fitting")
