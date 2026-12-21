@@ -263,3 +263,20 @@ The first AI implementation creates 49 friendly and 50 enemy NPCs, uses server-s
 
 ### Current Phase 6 verification
 Repository integration was updated across AI service/config, remotes, player systems, client command panel, structural validator, and AI documentation. This is code-level integration only. Deployment diagnostics now verify the 49/50 team counts, model roots, Humanoids, and squad membership, and record AI think-cycle duration. The 99-NPC battle, squad movement, medic behavior, command UI, and performance have not been run in Roblox Studio. Stage 60 has code-level diagnostics but remains unverified until the full battle is run in Studio.
+
+
+## Phase 7 — Destruction (Stages 61–68 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 61 | Material damage | Server-side material health profiles and per-part damage attributes added for destructible map geometry. |
+| 62 | Bullet penetration and surface impacts | Server raycasts create short-lived impact marks; bullets can continue through destructible parts that they destroy, with a bounded four-hit trace. |
+| 63 | Wood and glass destruction | Glass, wood, and wood-plank materials have lower health thresholds and produce physical debris when destroyed. |
+| 64 | Walls and buildings | Generated building wall segments, door headers, piers, and interior dividers are marked destructible; each segment can be damaged and removed independently. |
+| 65 | Explosions and environmental damage | Explosive impacts damage nearby destructible geometry, produce debris, and can ignite nearby wood surfaces. |
+| 66 | Persistent destruction and debris | Destroyed geometry remains absent for the current server session; debris is temporary and cleaned up automatically. |
+| 67 | Craters and terrain damage | Explosions carve a small crater from Roblox Terrain where terrain exists. Generated ground is primarily a Part, so crater effects do not cut through that ground slab. |
+| 68 | Fire and environmental reactions | Short-lived fire effects are added to nearby damaged wood; fire is intentionally temporary to control performance. |
+
+### Phase 7 verification boundaries
+Code-level destruction integration has been added to the server combat raycast and explosion path. Roblox Studio tests are still required for material thresholds, penetration, building stability after wall removal, terrain crater appearance, debris physics, and performance. AI pathfinding adaptation and destruction stress testing remain outstanding (Stages 69–70).
