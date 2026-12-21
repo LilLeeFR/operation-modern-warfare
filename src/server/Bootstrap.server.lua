@@ -24,6 +24,7 @@ if not mapReady then
     Logger.Warn("Map generation did not complete; check the messages above for the cause.")
 end
 
+CampaignService.Initialize()
 PlayerSystemsService.Initialize()
 Players.CharacterAutoLoads = false
 PlayerService.Initialize()
