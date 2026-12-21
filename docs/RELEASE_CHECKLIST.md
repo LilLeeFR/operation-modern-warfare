@@ -9,6 +9,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Confirm GitHub Actions passes on the exact branch head.
 - [ ] Confirm Rojo 7.x builds the project without mapping errors.
 - [ ] Confirm `StarterPlayer.CharacterRigType` is R6 and the place supports up to four players.
+- [ ] Publish a private test experience and enable Studio Access to API Services for DataStore tests.
 
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
@@ -20,6 +21,8 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Verify M opens/closes the sandbox menu and all buttons are selectable and usable.
 - [ ] Spawn each approved prop; verify placement, collisions, physics, and owner attribution.
 - [ ] Verify the per-player and global prop caps, request throttling, and owner-only clear behavior.
+- [ ] Verify saved props restore after rejoin and are limited to validated owner-owned prop types and positions.
+- [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
 - [ ] Verify cottage doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
 - [ ] Profile terrain generation, prop physics, and client/server performance.
