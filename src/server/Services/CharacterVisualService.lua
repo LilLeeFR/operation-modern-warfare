@@ -50,6 +50,28 @@ local function createArmorAccessory(name: string, attachmentName: string, size: 
     return accessory
 end
 
+local function ensureAttachment(parent: Instance, name: string, position: Vector3)
+    local attachment = parent:FindFirstChild(name)
+    if attachment and attachment:IsA("Attachment") then
+        return attachment
+    end
+    attachment = Instance.new("Attachment")
+    attachment.Name = name
+    attachment.Position = position
+    attachment.Parent = parent
+    return attachment
+end
+
+local function ensureWeaponAttachmentPoints(character: Model)
+    local config = Config.WeaponAttachments
+    for _, definition in pairs(config) do
+        local part = character:FindFirstChild(definition.Part)
+        if part and part:IsA("BasePart") then
+            ensureAttachment(part, definition.Name, definition.Position)
+        end
+    end
+end
+
 local function addArmor(character: Model, armorName: string)
     local armor = Config.ArmorMaterials[armorName]
     if not armor then
@@ -61,6 +83,10 @@ local function addArmor(character: Model, armorName: string)
     if not humanoid or not upperTorso then
         return
     end
+
+    ensureAttachment(upperTorso, "BodyFrontAttachment", Vector3.new(0, 0, -0.5))
+    ensureAttachment(upperTorso, "LeftShoulderAttachment", Vector3.new(-1, 0.45, 0))
+    ensureAttachment(upperTorso, "RightShoulderAttachment", Vector3.new(1, 0.45, 0))
 
     local chest = createArmorAccessory(
         "SWORDMASTERS_" .. armorName .. "_Chest",
@@ -122,13 +148,23 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     setScale(humanoid, "BodyDepthScale", profile.Depth)
     setScale(humanoid, "HeadScale", profile.Head)
     setBodyColors(character, profile)
+    ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
     character:SetAttribute("SwordmastersVisualProfile", profileName or Config.DefaultProfile)
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
+    local animator = humanoid:FindFirstChildOfClass("Animator")
+    if not animator then
+        animator = Instance.new("Animator")
+        animator.Parent = humanoid
+    end
 
     addArmor(character, profile.Armor)
     appliedCharacters[character] = true
     return true
+end
+
+function CharacterVisualService.EnsureWeaponAttachmentPoints(character: Model)
+    ensureWeaponAttachmentPoints(character)
 end
 
 function CharacterVisualService.Initialize()
