@@ -703,8 +703,12 @@ local function think(agent, player)
         local targetRoot = target.Parent and target.Parent:FindFirstChild("HumanoidRootPart")
         distance = targetRoot and (targetRoot.Position - model.PrimaryPart.Position).Magnitude or nil
     end
+    if not target and agent.SetWeaponReady then agent.SetWeaponReady(false) end
     local roleSupporting = supportNearby(agent, player)
-    if roleSupporting then return end
+    if roleSupporting then
+        if agent.SetWeaponReady then agent.SetWeaponReady(false) end
+        return
+    end
     local personality = agent.Personality or PERSONALITIES[1]
     local healthRatio = humanoid.MaxHealth > 0 and humanoid.Health / humanoid.MaxHealth or 1
     if agent.Command == "Default" and healthRatio <= personality.RetreatHealth then
