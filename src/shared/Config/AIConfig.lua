@@ -18,6 +18,10 @@ local AIConfig = {
     SharedTargetDuration = 4,
     MedicRange = 34,
     MedicHealAmount = 10,
+    EngineerRange = 48,
+    EngineerRepairAmount = 5,
+    ReconDetectionMultiplier = 1.35,
+    SupportDamageMultiplier = 1.12,
     DifficultyProfiles = {
         Easy = {DamageScale = 0.65, DetectionScale = 0.8},
         Normal = {DamageScale = 1, DetectionScale = 1},
