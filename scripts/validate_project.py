@@ -244,6 +244,16 @@ building_interactions = read("src/server/Services/BuildingInteractionService.lua
 for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10"):
     if token not in building_interactions:
         errors.append(f"Interactive building doors are missing required behavior: {token}")
+for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"):
+    if token not in world_generation:
+        errors.append(f"Generated cottage interiors are missing: {token}")
+world_quality = read("src/server/Services/WorldQualityService.lua")
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"):
+    if token not in world_quality:
+        errors.append(f"World quality checks do not verify cottage interior feature: {token}")
+#
+    if token not in building_interactions:
+        errors.append(f"Interactive building doors are missing required behavior: {token}")
 
 if errors:
     print("SWORDMASTERS validation failed:")
