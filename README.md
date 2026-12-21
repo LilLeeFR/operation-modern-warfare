@@ -13,7 +13,7 @@ The project now contains integrated systems for:
 - Dynamic day/night, weather, artillery support, supply drops, reinforcement waves, frontline shifts, and tactical radio callouts.
 - Persistent player profiles and campaign progression, plus server/client performance diagnostics.
 
-**This is still a development build, not a released or fully verified game.** All eight match modes have initial mechanics, but the complete game still needs Studio runtime testing and additional high-quality authored assets. Character/weapon/vehicle visuals still need authored high-quality meshes, textures, animations, effects, and licensed/original audio. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
+**This is still a development build, not a released or fully verified game.** All eight match modes have initial mechanics, but the complete game still needs Studio runtime testing and additional high-quality authored assets. AI soldiers now use proportioned R15 rigs with combat gear and default movement animations, but final authored uniforms, weapon/vehicle meshes, bespoke animations, effects, and licensed/original audio are still needed. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
 
 See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) for the 100-stage status, [docs/MATCH_MODES.md](docs/MATCH_MODES.md) for mode rules, and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for release gates.
 
