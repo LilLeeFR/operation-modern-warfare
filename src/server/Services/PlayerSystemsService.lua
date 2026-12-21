@@ -9,6 +9,7 @@ local MapService = require(script.Parent.MapService)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
+local MatchService = require(script.Parent.MatchService)
 local AIService = require(script.Parent.AIService)
 local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -374,7 +375,7 @@ local function handleAction(player,action,payload)
         local countryId = typeof(payload.Country) == "string" and payload.Country or CountryConfig.DefaultCountry
         if typeof(mapId) ~= "string" or not MapConfig.Maps[mapId] then return end
         if teamName ~= "Friendly" and teamName ~= "Enemy" then return end
-        if not GameModeConfig.Modes[modeId] or not CountryConfig.Countries[countryId] then return end
+        if not GameModeConfig.Modes[modeId] or GameModeConfig.Modes[modeId].Enabled ~= true or not CountryConfig.Countries[countryId] then return end
         if player:GetAttribute("InMatch") == true then return end
         workspace:SetAttribute("OMW_SelectedMap", mapId)
         if not MapService.Initialize() then
@@ -390,7 +391,9 @@ local function handleAction(player,action,payload)
         player:SetAttribute("FactionName", CountryConfig.Countries[countryId].FactionName)
         player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
         player:SetAttribute("Team", teamName)
+        player:SetAttribute("MatchEnded", false)
         player:SetAttribute("InMatch", true)
+        MatchService.StartMatch(player, modeId, teamName)
         player:LoadCharacter()
         AIService.StartMatch(player)
         VehicleService.AssignAIDrivers()
@@ -486,6 +489,16 @@ local function handleAction(player,action,payload)
                 end
             end)
         end
+    elseif action=="ReturnToMenu" and player:GetAttribute("MatchEnded") == true then
+        AIService.Stop()
+        VehicleService.ClearMatchVehicles()
+        player:SetAttribute("InMatch", false)
+        player:SetAttribute("MatchEnded", false)
+        player:SetAttribute("Team", nil)
+        player:SetAttribute("SelectedMap", nil)
+        player:SetAttribute("SelectedMode", nil)
+        player:SetAttribute("Country", nil)
+        if player.Character then player.Character:Destroy() end
     elseif action=="ReturnFromTraining" then
         if player:GetAttribute("InTraining") ~= true then return end
         VehicleService.RemoveTrainingVehicle()
