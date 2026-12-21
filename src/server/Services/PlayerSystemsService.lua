@@ -144,6 +144,8 @@ local function save(player)
         return false
     end
     local snapshot = table.clone(profile)
+    snapshot.Settings = table.clone(profile.Settings)
+    snapshot.Inventory = table.clone(profile.Inventory)
     local ok, result = pcall(function()
         return store:UpdateAsync("Player_" .. player.UserId,function()
             return snapshot
