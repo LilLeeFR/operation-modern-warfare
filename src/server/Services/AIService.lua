@@ -740,7 +740,18 @@ local function think(agent, player)
 end
 
 local function runDiagnostics()
-    local friendly, enemy, invalid = 0, 0, 0
+    local friendly, enemy, invalid, leaderCount = 0, 0, 0, 0
+    local validRoles = {Assault = true, Medic = true, Engineer = true, Support = true, Recon = true}
+    local validPersonalities = {
+        Aggressive = true,
+        Defensive = true,
+        Cautious = true,
+        Supportive = true,
+        ObjectiveFocused = true,
+        Recon = true,
+    }
+    local squadLeaders = {}
+
     for _, agent in agents do
         if agent.Team == "Friendly" then
             friendly += 1
@@ -749,19 +760,54 @@ local function runDiagnostics()
         else
             invalid += 1
         end
-        if not agent.Model.Parent or not agent.Model.PrimaryPart or agent.Humanoid.Parent ~= agent.Model then
+
+        if not agent.Model.Parent or agent.Model.Parent ~= npcFolder
+            or not agent.Model.PrimaryPart or agent.Humanoid.Parent ~= agent.Model
+            or agent.Humanoid.Health <= 0 then
             invalid += 1
         end
+        if not validRoles[agent.Role] or not validPersonalities[agent.Personality and agent.Personality.Name]
+            or agent.Model:GetAttribute("Role") ~= agent.Role
+            or agent.Model:GetAttribute("AIPersonality") ~= (agent.Personality and agent.Personality.Name) then
+            invalid += 1
+        end
+
         local squad = squads[agent.SquadId]
-        if not squad or not table.find(squad.Members, agent) then
+        if not squad or not table.find(squad.Members, agent) or squad.Team ~= agent.Team then
+            invalid += 1
+        end
+        if agent.Model:GetAttribute("SquadLeader") == true then
+            leaderCount += 1
+            squadLeaders[agent.SquadId] = (squadLeaders[agent.SquadId] or 0) + 1
+        end
+    end
+
+    local squadCount = 0
+    for squadId, squad in squads do
+        squadCount += 1
+        if #squad.Members == 0 or squadLeaders[squadId] ~= 1 then
             invalid += 1
         end
     end
-    local passed = friendly == AIConfig.FriendlyCount and enemy == AIConfig.EnemyCount and invalid == 0
+
+    local total = friendly + enemy
+    local passed = friendly == AIConfig.FriendlyCount
+        and enemy == AIConfig.EnemyCount
+        and total == AIConfig.FriendlyCount + AIConfig.EnemyCount
+        and leaderCount == squadCount
+        and invalid == 0
+
     workspace:SetAttribute("OMW_AIDiagnosticPassed", passed)
     workspace:SetAttribute("OMW_AIFriendlyCount", friendly)
     workspace:SetAttribute("OMW_AIEnemyCount", enemy)
-    print(string.format("[OMW AI QA] %s | friendly=%d enemy=%d invalid=%d squads=%d", passed and "PASS" or "FAIL", friendly, enemy, invalid, #agents > 0 and (function() local count=0 for _ in squads do count+=1 end return count end)() or 0))
+    workspace:SetAttribute("OMW_AITotalCount", total)
+    workspace:SetAttribute("OMW_AISquadCount", squadCount)
+    workspace:SetAttribute("OMW_AILeaderCount", leaderCount)
+    workspace:SetAttribute("OMW_AIInvalidCount", invalid)
+    print(string.format(
+        "[OMW AI QA] %s | friendly=%d enemy=%d total=%d squads=%d leaders=%d invalid=%d",
+        passed and "PASS" or "FAIL", friendly, enemy, total, squadCount, leaderCount, invalid
+    ))
     return passed
 end
 
