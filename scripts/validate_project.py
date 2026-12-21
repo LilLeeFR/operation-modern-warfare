@@ -483,8 +483,9 @@ def main() -> None:
         if required not in player_appearance:
             fail(f"player soldier appearance upgrade missing: {required}")
     player_movement = (ROOT / "src/client/Controllers/PlayerController.lua").read_text(encoding="utf-8")
-    if "HipHeight" not in player_movement or "CameraOffset" not in player_movement:
-        fail("player crouch stance presentation is missing")
+    for required in ("HipHeight", "CameraOffset", "BindToRenderStep", "pose(\"LeftKnee\"", "pose(\"RightKnee\"", "pose(\"Waist\""):
+        if required not in player_movement:
+            fail(f"player crouch/sprint animation presentation is missing: {required}")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
     print("PASS: map pipeline, weapon definitions, and server-authoritative combat integration validated.")
     print("NOTE: Structural validation is not Luau analysis or Roblox Studio runtime testing.")
