@@ -11,6 +11,8 @@ local stateRemote
 local atmosphere
 local clouds
 local colorCorrection
+local bloom
+local sunRays
 local currentWeather = "Clear"
 local clockTime = EnvironmentConfig.StartingClockTime
 local random = Random.new()
@@ -23,6 +25,11 @@ local function applyLighting()
     Lighting.OutdoorAmbient = Color3.fromRGB(35, 40, 50):Lerp(Color3.fromRGB(145, 145, 135), daylight)
     Lighting.Ambient = Color3.fromRGB(22, 25, 34):Lerp(Color3.fromRGB(105, 105, 100), daylight)
     Lighting.GlobalShadows = true
+    Lighting.ShadowSoftness = 0.35
+    Lighting.EnvironmentDiffuseScale = 0.38
+    Lighting.EnvironmentSpecularScale = 0.52
+    if bloom then bloom.Intensity = 0.1 + daylight * 0.08 end
+    if sunRays then sunRays.Intensity = 0.012 + daylight * 0.028 end
     if colorCorrection then
         colorCorrection.Brightness = -0.08 + daylight * 0.06
         colorCorrection.Contrast = 0.12 - daylight * 0.05
@@ -77,6 +84,23 @@ function EnvironmentService.Initialize()
     if not clouds then
         clouds = Instance.new("Clouds")
         clouds.Parent = workspace.Terrain
+    end
+    bloom = Lighting:FindFirstChild("OMW_CinematicBloom")
+    if not bloom then
+        bloom = Instance.new("BloomEffect")
+        bloom.Name = "OMW_CinematicBloom"
+        bloom.Size = 22
+        bloom.Threshold = 1.15
+        bloom.Intensity = 0.1
+        bloom.Parent = Lighting
+    end
+    sunRays = Lighting:FindFirstChild("OMW_SunRays")
+    if not sunRays then
+        sunRays = Instance.new("SunRaysEffect")
+        sunRays.Name = "OMW_SunRays"
+        sunRays.Spread = 0.72
+        sunRays.Intensity = 0.02
+        sunRays.Parent = Lighting
     end
     colorCorrection = Lighting:FindFirstChild("OMW_EnvironmentColor")
     if not colorCorrection then
