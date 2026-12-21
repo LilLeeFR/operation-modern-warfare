@@ -29,6 +29,11 @@ Do not publish a public release until every applicable item below has been verif
 - [ ] Verify campaign progression can record all twenty countries, not only a partial country list.
 - [ ] Verify player and campaign DataStore save retries, failed-load protection, rejoin persistence, and shutdown behavior.
 - [ ] Test settings panel scaling and every interaction on desktop, tablet, and phone viewport sizes.
+- [ ] Inspect AI soldier proportions, every role-specific gear layout, friendly/enemy uniform colors, and idle/walk/run/jump/fall/weapon-ready animations in Roblox Studio.
+- [ ] Inspect first-person weapon alignment for every weapon category, aim-down-sights alignment, muzzle flash placement, reload/magazine movement, sprint lowering, and camera sway.
+- [ ] Inspect new building trim, sector signs, rooftop equipment, base props, vehicle details, headlight effects, and helicopter skids on every map theme.
+- [ ] Navigate every main-menu, soldier-menu, gunsmith, and settings control using keyboard/mouse, touch, and Xbox GUI focus navigation.
+- [ ] Physically test the full Xbox mapping: L3 sprint, B crouch/back/vehicle exit, RT fire, LT aim, X reload, Y gunsmith, View tactical map, R3 soldier menu, Start settings, D-pad consumables, RB/LB helicopter vertical controls, and analog vehicle steering.
 - [ ] Verify all meshes, textures, uniforms, animations, weapon effects, UI, and sounds.
 - [ ] Confirm every third-party asset is properly licensed and documented; use original/licensed audio only.
 - [ ] Test keyboard/mouse, Xbox controller, and touch controls on supported devices.
