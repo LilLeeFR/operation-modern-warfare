@@ -199,7 +199,7 @@ local function buildBase(parent, palette, teamName, origin, color)
     local mast = makePart(base, "RadioMast", Vector3.new(0.55, 24, 0.55),
         CFrame.new(x + 52, 13, z - 38), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     makePart(base, "RadioMastCrossbar", Vector3.new(8, 0.35, 0.35),
-        mast.CFrame * CFrame.new(0, 7, 0), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
+        mast.CFrame * CFrame.new(0, 7, 0), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     return base
 end
 
