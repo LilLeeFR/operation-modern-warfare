@@ -4,6 +4,9 @@ local Terrain = workspace.Terrain
 local DestructionService = {}
 local debrisFolder
 local MAX_DEBRIS_PER_BLAST = 12
+local destroyedPartCount = 0
+local impactCount = 0
+local explosionCount = 0
 
 local MATERIAL_HEALTH = {
     [Enum.Material.Glass] = 18,
@@ -45,7 +48,14 @@ end
 
 local function spawnDebris(source, direction, count)
     if not debrisFolder then
-        debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
+        destroyedPartCount = 0
+    impactCount = 0
+    explosionCount = 0
+    workspace:SetAttribute("OMW_DestroyedPartCount", 0)
+    workspace:SetAttribute("OMW_DestructionImpactCount", 0)
+    workspace:SetAttribute("OMW_DestructionExplosionCount", 0)
+    workspace:SetAttribute("OMW_NavigationRevision", 0)
+    debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
         if not debrisFolder then
             debrisFolder = Instance.new("Folder")
             debrisFolder.Name = "OMW_DestructionDebris"
@@ -97,6 +107,8 @@ end
 function DestructionService.ApplyImpact(result, damage, direction)
     local part = result and result.Instance
     if not part or not part:IsA("BasePart") then return false end
+    impactCount += 1
+    workspace:SetAttribute("OMW_DestructionImpactCount", impactCount)
     createImpactMark(result.Position, result.Normal, part.Material)
     if not getDestructibleRoot(part) then return false end
 
@@ -115,6 +127,9 @@ function DestructionService.ApplyImpact(result, damage, direction)
     local wasGlass = part.Material == Enum.Material.Glass
     spawnDebris(part, direction, wasGlass and 3 or 5)
     part:Destroy()
+    destroyedPartCount += 1
+    workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
+    workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
     return true
 end
 
@@ -122,10 +137,13 @@ function DestructionService.ApplyExplosion(position, radius, damage)
     local overlap = OverlapParams.new()
     overlap.FilterType = Enum.RaycastFilterType.Exclude
     local map = workspace:FindFirstChild("OMW_ActiveMap")
-    overlap.FilterDescendantsInstances = map and {map:FindFirstChild("MilitaryBases")} or {}
+    overlap.FilterDescendantsInstances = {}
     local hitParts = workspace:GetPartBoundsInRadius(position, radius, overlap)
+    explosionCount += 1
+    workspace:SetAttribute("OMW_DestructionExplosionCount", explosionCount)
     local damaged = {}
     local ignited = 0
+    local destroyedThisBlast = 0
     for _, part in hitParts do
         if part:IsA("BasePart") and getDestructibleRoot(part) and not damaged[part] then
             damaged[part] = true
@@ -139,8 +157,12 @@ function DestructionService.ApplyExplosion(position, radius, damage)
                 part:SetAttribute("OMW_Health", math.max(0, health))
                 part:SetAttribute("OMW_Damaged", true)
                 if health <= 0 then
-                    spawnDebris(part, part.Position - position, 4)
+                    if destroyedThisBlast < 6 then spawnDebris(part, part.Position - position, 4) end
+                    destroyedThisBlast += 1
                     part:Destroy()
+                    destroyedPartCount += 1
+                    workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
+                    workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
                 elseif ignited < 8 then
                     ignite(part)
                     ignited += 1
