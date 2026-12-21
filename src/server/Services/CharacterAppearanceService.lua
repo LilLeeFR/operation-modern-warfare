@@ -133,6 +133,64 @@ function CharacterAppearanceService.Apply(character: Model)
     if CharacterConfig.Appearance.AddBackpack then
         makeGear(folder, "TacticalPack", Vector3.new(0.72, 0.82, 0.28), CFrame.new(0, 0.02, 0.48), CharacterConfig.Appearance.GearColor, torso)
     end
+    local lowerTorso = findPart(character, {"LowerTorso", "Torso"})
+    local leftUpperArm = findPart(character, {"LeftUpperArm", "Left Arm"})
+    local leftLowerLeg = findPart(character, {"LeftLowerLeg", "Left Leg"})
+    local rightLowerLeg = findPart(character, {"RightLowerLeg", "Right Leg"})
+    local leftFoot = findPart(character, {"LeftFoot", "Left Leg"})
+    local rightFoot = findPart(character, {"RightFoot", "Right Leg"})
+    local leftHand = findPart(character, {"LeftHand", "Left Arm"})
+    local rightHand = findPart(character, {"RightHand", "Right Arm"})
+    local darkGear = CharacterConfig.Appearance.GearDarkColor
+    local gearColor = CharacterConfig.Appearance.GearColor
+    local goggles = makeGear(folder, "CombatGoggles", Vector3.new(0.92, 0.2, 0.14),
+        CFrame.new(0, 0.02, -0.53), Color3.fromRGB(35, 45, 43), head)
+    goggles.Material = Enum.Material.Glass
+    goggles.Transparency = 0.16
+    makeGear(folder, "HelmetCommsEarCup", Vector3.new(0.18, 0.38, 0.34),
+        CFrame.new(0.48, -0.04, 0), darkGear, head)
+    makeGear(folder, "HelmetCommsMic", Vector3.new(0.07, 0.07, 0.34),
+        CFrame.new(0.28, -0.32, -0.2), darkGear, head)
+    if torso then
+        makeGear(folder, "VestShoulderStrapLeft", Vector3.new(0.18, 0.72, 0.16),
+            CFrame.new(-0.48, 0.12, -0.28), darkGear, torso)
+        makeGear(folder, "VestShoulderStrapRight", Vector3.new(0.18, 0.72, 0.16),
+            CFrame.new(0.48, 0.12, -0.28), darkGear, torso)
+    end
+    if lowerTorso then
+        makeGear(folder, "UtilityBeltPouchLeft", Vector3.new(0.3, 0.3, 0.22),
+            CFrame.new(-0.42, -0.08, -0.34), darkGear, lowerTorso)
+        makeGear(folder, "UtilityBeltPouchRight", Vector3.new(0.3, 0.3, 0.22),
+            CFrame.new(0.42, -0.08, -0.34), darkGear, lowerTorso)
+    end
+    if leftLowerLeg then
+        makeGear(folder, "LeftKneePad", Vector3.new(0.38, 0.38, 0.16),
+            CFrame.new(0, 0.1, -0.15), darkGear, leftLowerLeg)
+    end
+    if rightLowerLeg then
+        makeGear(folder, "RightKneePad", Vector3.new(0.38, 0.38, 0.16),
+            CFrame.new(0, 0.1, -0.15), darkGear, rightLowerLeg)
+    end
+    if leftFoot then
+        makeGear(folder, "LeftCombatBoot", Vector3.new(0.42, 0.2, 0.56),
+            CFrame.new(0, -0.06, -0.08), Color3.fromRGB(35, 42, 37), leftFoot)
+    end
+    if rightFoot then
+        makeGear(folder, "RightCombatBoot", Vector3.new(0.42, 0.2, 0.56),
+            CFrame.new(0, -0.06, -0.08), Color3.fromRGB(35, 42, 37), rightFoot)
+    end
+    if leftHand then
+        makeGear(folder, "LeftTacticalGlove", Vector3.new(0.2, 0.14, 0.24),
+            CFrame.new(0, 0, -0.04), darkGear, leftHand)
+    end
+    if rightHand then
+        makeGear(folder, "RightTacticalGlove", Vector3.new(0.2, 0.14, 0.24),
+            CFrame.new(0, 0, -0.04), darkGear, rightHand)
+    end
+    if leftUpperArm then
+        makeGear(folder, "FactionShoulderPatch", Vector3.new(0.12, 0.34, 0.36),
+            CFrame.new(-0.28, 0.02, 0), Color3.fromRGB(58, 104, 79), leftUpperArm)
+    end
     addWeaponAttachments(character)
     character:SetAttribute("OMWAppearanceApplied", true)
     return true
