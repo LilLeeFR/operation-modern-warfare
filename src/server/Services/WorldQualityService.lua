@@ -19,10 +19,17 @@ function WorldQualityService.Validate()
             for _, building in ipairs(buildings:GetDescendants()) do
                 if building:IsA("Model") and building.Name == "MedievalCottage" then
                     cottageCount += 1
-                    for _, requiredPart in ipairs({"Door", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"}) do
+                    for _, requiredPart in ipairs({"Door", "InteriorTableTop", "BedMattress", "StorageChestBase", "StorageChestLid", "HearthStoneBase"}) do
                         if not building:FindFirstChild(requiredPart, true) then
                             table.insert(issues, "cottage " .. requiredPart)
                         end
+                    end
+                    local chestBase = building:FindFirstChild("StorageChestBase", true)
+                    local chestLid = building:FindFirstChild("StorageChestLid", true)
+                    local chestPrompt = chestBase and chestBase:FindFirstChild("OpenCloseChest")
+                    local chestHinge = chestLid and chestLid:FindFirstChild("InteractiveChestHinge")
+                    if not chestPrompt or not chestPrompt:IsA("ProximityPrompt") or not chestHinge or not chestHinge:IsA("HingeConstraint") then
+                        table.insert(issues, "interactive hinged storage chest")
                     end
                 end
             end
