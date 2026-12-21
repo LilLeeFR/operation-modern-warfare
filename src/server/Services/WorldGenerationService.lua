@@ -138,6 +138,39 @@ local function generateWaterFeatures()
     Workspace:SetAttribute("SwordmastersLakeCount", #lakeSites)
 end
 
+local function generateRiver()
+    local terrain = Workspace.Terrain
+    local segmentCount = 0
+    local startX = -1700
+    local endX = 1700
+    local step = 48
+    local worldStartX = -MapConfig.WorldSize.X / 2
+    local worldStartZ = -MapConfig.WorldSize.Y / 2
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+
+    for x = startX, endX, step do
+        local z = -1050 + math.sin(x / 650) * 160
+        local cellX = math.floor((x - worldStartX) / chunkSize)
+        local cellZ = math.floor((z - worldStartZ) / chunkSize)
+        local regionName = chooseRegion(cellX, cellZ)
+        local surfaceY = terrainHeight(x, z, regionName)
+
+        terrain:FillBall(
+            Vector3.new(x, surfaceY - 8, z),
+            34,
+            Enum.Material.Air
+        )
+        terrain:FillBlock(
+            CFrame.new(x, surfaceY - 25, z),
+            Vector3.new(60, 28, 60),
+            Enum.Material.Water
+        )
+        segmentCount += 1
+    end
+
+    Workspace:SetAttribute("SwordmastersRiverSegmentCount", segmentCount)
+end
+
 local function addBuildingPart(model: Model, name: string, size: Vector3, cframe: CFrame, material: Enum.Material, color: Color3, canCollide: boolean?)
     local part = Instance.new("Part")
     part.Name = name
@@ -506,6 +539,7 @@ function WorldGenerationService.Initialize()
     removeTemplateBaseplate()
     generateTerrain()
     generateWaterFeatures()
+    generateRiver()
     generateMainRoad()
     generateVillage()
     generateRuinedFortress()
