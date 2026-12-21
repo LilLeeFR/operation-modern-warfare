@@ -59,13 +59,18 @@ end
 
 local function renderTacticalMap(payload)
     clearMapMarkers()
+    local playerTeam = payload.Team or "Friendly"
+    local blue = Color3.fromRGB(35, 125, 220)
+    local red = Color3.fromRGB(190, 55, 48)
+    local ownColor = playerTeam == "Friendly" and blue or red
+    local enemyColor = playerTeam == "Friendly" and red or blue
     if typeof(payload.BasePositions) == "table" then
-        addMapMarker(payload.BasePositions.Friendly, "B", Color3.fromRGB(35, 125, 220), 25)
-        addMapMarker(payload.BasePositions.Enemy, "B", Color3.fromRGB(190, 55, 48), 25)
+        addMapMarker(payload.BasePositions.Friendly, "B", playerTeam == "Friendly" and ownColor or enemyColor, 25)
+        addMapMarker(payload.BasePositions.Enemy, "B", playerTeam == "Enemy" and ownColor or enemyColor, 25)
     end
     for _, objective in payload.Objectives or {} do
-        local color = objective.Owner == "Friendly" and Color3.fromRGB(35, 125, 220)
-            or (objective.Owner == "Enemy" and Color3.fromRGB(190, 55, 48) or Color3.fromRGB(125, 130, 135))
+        local color = objective.Owner == playerTeam and ownColor
+            or (objective.Owner == "Neutral" and Color3.fromRGB(125, 130, 135) or enemyColor)
         addMapMarker(objective.Position, objective.Id, color, objective.Active and 26 or 20)
     end
 end
@@ -78,13 +83,16 @@ end
 local function render(payload)
     local objectiveText = ""
     for _, objective in payload.Objectives or {} do
-        objectiveText ..= objective.Id .. ":" .. string.upper(objective.Owner) .. " " .. tostring(objective.Progress) .. "%   "
+        local ownerLabel = objective.Owner == payload.Team and "OURS" or (objective.Owner == "Neutral" and "NEUTRAL" or "ENEMY")
+        objectiveText ..= objective.Id .. ":" .. ownerLabel .. " " .. tostring(objective.Progress) .. "%   "
     end
     if payload.Mode == "CaptureTheFlag" and payload.Flags then
-        objectiveText = "FRIENDLY FLAG: " .. (payload.Flags.Friendly and "CARRIED" or "HOME")
-            .. "   ENEMY FLAG: " .. (payload.Flags.Enemy and "CARRIED" or "HOME")
+        local ownFlagTeam = payload.Team or "Friendly"
+        local enemyFlagTeam = ownFlagTeam == "Friendly" and "Enemy" or "Friendly"
+        objectiveText = "YOUR FLAG: " .. (payload.Flags[ownFlagTeam] and "CARRIED" or "HOME")
+            .. "   ENEMY FLAG: " .. (payload.Flags[enemyFlagTeam] and "CARRIED" or "HOME")
     elseif payload.Mode == "SearchAndDestroy" then
-        objectiveText = "ROUND " .. tostring(payload.Round or 1) .. "   "
+        objectiveText = "ROUND " .. tostring(payload.Round or 1) .. "  •  " .. tostring(payload.BombRole or "OPERATIVE") .. "   "
             .. (payload.BombPlanted and ("BOMB ARMED: " .. tostring(payload.BombTimer) .. "s") or ("ROUND TIME: " .. tostring(payload.RoundTime) .. "s"))
     end
     local factionLine = tostring(payload.FriendlyFactionName or "FRIENDLY") .. "  " .. tostring(payload.FriendlyScore or 0)
