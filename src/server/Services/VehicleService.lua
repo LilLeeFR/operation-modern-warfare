@@ -352,6 +352,9 @@ function VehicleService.Initialize()
         for _, state in vehicles do
             local occupant = state.Seat.Occupant
             if not occupant or Players:GetPlayerFromCharacter(occupant.Parent) ~= player then continue end
+            local validContext = state.Team == "Training" and player:GetAttribute("InTraining") == true
+                or state.Team ~= "Training" and player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == state.Team
+            if not validContext then return end
             if action == "Vertical" and state.Config.Kind == "Air" and typeof(value) == "number" then
                 state.VerticalInput = math.clamp(value, -1, 1)
                 return
