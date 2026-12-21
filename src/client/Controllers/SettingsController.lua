@@ -5,6 +5,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.SettingsConfig)
+local CursorController = require(script.Parent.CursorController)
+local PlayerController = require(script.Parent.PlayerController)
 
 local Controller = {}
 local player = Players.LocalPlayer
@@ -50,6 +52,12 @@ local function makeButton(text, position, size, callback)
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
     button.Activated:Connect(callback)
     return button
+end
+
+local function setOpen(open)
+    panel.Visible = open
+    CursorController.SetMenuOpen("Settings", open)
+    PlayerController.SetMenuLocked(open or player:GetAttribute("InMatch") ~= true)
 end
 
 local function render()
@@ -142,9 +150,9 @@ function Controller.Initialize()
         updateSetting("Subtitles", not settings.Subtitles)
     end)
     makeButton("CLOSE", UDim2.new(1, -102, 1, -54), UDim2.fromOffset(80, 36), function()
-        panel.Visible = false
+        setOpen(false)
     end)
-    openButton.Activated:Connect(function() panel.Visible = not panel.Visible end)
+    openButton.Activated:Connect(function() setOpen(not panel.Visible) end)
 
     stateRemote.OnClientEvent:Connect(function(kind, data)
         if kind == "Profile" and typeof(data) == "table" and typeof(data.Settings) == "table" then
@@ -155,7 +163,9 @@ function Controller.Initialize()
     end)
     UserInputService.InputBegan:Connect(function(input, processed)
         if input.KeyCode == Enum.KeyCode.Escape and panel.Visible then
-            panel.Visible = false
+            setOpen(false)
+        elseif input.KeyCode == Enum.KeyCode.P then
+            setOpen(not panel.Visible)
         end
     end)
     gui.Parent = player:WaitForChild("PlayerGui")
