@@ -10,15 +10,18 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
     "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
+    "src/shared/Config/PlayerSystemsConfig.lua",
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/CharacterAppearanceService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/PlayerSystemsService.lua",
+    "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
+    "src/client/Controllers/PlayerSystemsController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -53,7 +56,7 @@ def main() -> None:
         fail("Rojo service mappings do not match expected source folders")
 
     bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
-    for required in ("MapService.Initialize()", "CombatService.Initialize()"):
+    for required in ("MapService.Initialize()", "PlayerSystemsService.Initialize()", "CombatService.Initialize()"):
         if required not in bootstrap:
             fail(f"server bootstrap missing initialization: {required}")
     map_config = (ROOT / "src/shared/Config/MapConfig.lua").read_text(encoding="utf-8")
@@ -82,6 +85,20 @@ def main() -> None:
             fail(f"weapon client integration missing: {required}")
     if not (ROOT / "docs/WEAPONS_AND_COMBAT.md").is_file():
         fail("weapon and combat documentation is missing")
+    player_config = (ROOT / "src/shared/Config/PlayerSystemsConfig.lua").read_text(encoding="utf-8")
+    for required in ("Assault", "Medic", "Engineer", "Recon", "Support", "WeaponUnlockLevels", "Achievements"):
+        if required not in player_config:
+            fail(f"player systems configuration missing: {required}")
+    player_service = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
+    for required in ("DataStoreService", "CanEquipWeapon", "AwardKill", "SaveLoadout", "Training", "UseItem"):
+        if required not in player_service:
+            fail(f"player systems service missing integration: {required}")
+    player_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
+    for required in ("PlayerSystemsRequest", "SaveLoadout", "SelectClass", "UseItem", "Training"):
+        if required not in player_controller:
+            fail(f"player systems UI missing integration: {required}")
+    if not (ROOT / "docs/PLAYER_SYSTEMS.md").is_file():
+        fail("player systems documentation is missing")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
