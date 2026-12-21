@@ -39,6 +39,7 @@ local function buildPayload()
             Owner = zone.Owner,
             Progress = math.floor(zone.Progress),
             Active = zone.Active,
+            Position = zone.Position,
         })
     end
     return {
