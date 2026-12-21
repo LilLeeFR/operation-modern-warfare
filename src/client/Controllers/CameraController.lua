@@ -1,14 +1,25 @@
 local Players = game:GetService("Players")
-
+local Workspace = game:GetService("Workspace")
 local CameraController = {}
-local player = Players.LocalPlayer
+
+local function bindCharacter(character: Model)
+    local camera = Workspace.CurrentCamera
+    if not camera then
+        return
+    end
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    if humanoid and humanoid:IsA("Humanoid") then
+        camera.CameraType = Enum.CameraType.Custom
+        camera.CameraSubject = humanoid
+    end
+end
 
 function CameraController.Initialize()
-    -- LockFirstPerson delegates camera collision, character transparency, and
-    -- device-specific look input to Roblox's supported camera controller.
-    player.CameraMode = Enum.CameraMode.LockFirstPerson
-    player.CameraMinZoomDistance = 0.5
-    player.CameraMaxZoomDistance = 0.5
+    local player = Players.LocalPlayer
+    player.CharacterAdded:Connect(bindCharacter)
+    if player.Character then
+        task.spawn(bindCharacter, player.Character)
+    end
 end
 
 return CameraController
