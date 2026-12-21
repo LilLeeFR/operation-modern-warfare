@@ -1,0 +1,30 @@
+local WeaponConfig = {
+    StartingWeapon = "M4A1",
+    MaxRange = 650,
+    ReloadSeconds = 2.2,
+    Weapons = {
+        M4A1 = {Name="M4A1", Category="Assault Rifle", Damage=24, HeadshotMultiplier=1.7, FireRate=0.105, Magazine=30, Reserve=120, Reload=2.2, Range=500, Automatic=true, Spread=1.2, Pellets=1, ExplosiveRadius=0},
+        AK12 = {Name="AK-12", Category="Assault Rifle", Damage=27, HeadshotMultiplier=1.6, FireRate=0.11, Magazine=30, Reserve=120, Reload=2.35, Range=500, Automatic=true, Spread=1.4, Pellets=1, ExplosiveRadius=0},
+        SCARH = {Name="SCAR-H", Category="Assault Rifle", Damage=34, HeadshotMultiplier=1.7, FireRate=0.16, Magazine=20, Reserve=100, Reload=2.5, Range=600, Automatic=true, Spread=1.5, Pellets=1, ExplosiveRadius=0},
+        MP5 = {Name="MP5", Category="SMG", Damage=19, HeadshotMultiplier=1.6, FireRate=0.075, Magazine=30, Reserve=150, Reload=1.9, Range=260, Automatic=true, Spread=1.8, Pellets=1, ExplosiveRadius=0},
+        Vector = {Name="Vector", Category="SMG", Damage=17, HeadshotMultiplier=1.6, FireRate=0.055, Magazine=25, Reserve=150, Reload=1.8, Range=220, Automatic=true, Spread=2.1, Pellets=1, ExplosiveRadius=0},
+        M870 = {Name="M870", Category="Shotgun", Damage=10, HeadshotMultiplier=1.35, FireRate=0.75, Magazine=6, Reserve=42, Reload=2.6, Range=110, Automatic=false, Spread=5.5, Pellets=9, ExplosiveRadius=0},
+        M249 = {Name="M249", Category="Machine Gun", Damage=23, HeadshotMultiplier=1.5, FireRate=0.085, Magazine=100, Reserve=200, Reload=5.2, Range=550, Automatic=true, Spread=2.1, Pellets=1, ExplosiveRadius=0},
+        M240B = {Name="M240B", Category="Machine Gun", Damage=31, HeadshotMultiplier=1.5, FireRate=0.12, Magazine=50, Reserve=150, Reload=4.7, Range=650, Automatic=true, Spread=1.7, Pellets=1, ExplosiveRadius=0},
+        M24 = {Name="M24", Category="Sniper Rifle", Damage=90, HeadshotMultiplier=2.2, FireRate=1.25, Magazine=5, Reserve=40, Reload=2.8, Range=900, Automatic=false, Spread=0.15, Pellets=1, ExplosiveRadius=0},
+        MK14 = {Name="MK14", Category="DMR", Damage=48, HeadshotMultiplier=1.8, FireRate=0.28, Magazine=20, Reserve=100, Reload=2.5, Range=700, Automatic=false, Spread=0.55, Pellets=1, ExplosiveRadius=0},
+        M9 = {Name="M9", Category="Pistol", Damage=22, HeadshotMultiplier=1.6, FireRate=0.2, Magazine=15, Reserve=60, Reload=1.5, Range=180, Automatic=false, Spread=1.5, Pellets=1, ExplosiveRadius=0},
+        M1911 = {Name="M1911", Category="Pistol", Damage=36, HeadshotMultiplier=1.7, FireRate=0.28, Magazine=8, Reserve=48, Reload=1.6, Range=190, Automatic=false, Spread=1.0, Pellets=1, ExplosiveRadius=0},
+        RPG7 = {Name="RPG-7", Category="Launcher", Damage=100, HeadshotMultiplier=1, FireRate=1.5, Magazine=1, Reserve=4, Reload=3.5, Range=450, Automatic=false, Spread=0.4, Pellets=1, ExplosiveRadius=18},
+        Frag = {Name="Fragmentation Grenade", Category="Explosive", Damage=85, HeadshotMultiplier=1, FireRate=1.1, Magazine=1, Reserve=3, Reload=1.8, Range=90, Automatic=false, Spread=2.5, Pellets=1, ExplosiveRadius=16},
+    },
+    Attachments = {
+        OpticRedDot = {Slot="Optic", Damage=1, Range=1.05, Spread=0.85},
+        Optic4x = {Slot="Optic", Damage=1, Range=1.2, Spread=0.75},
+        Suppressor = {Slot="Muzzle", Damage=0.95, Range=0.9, Spread=0.95},
+        Compensator = {Slot="Muzzle", Damage=1, Range=1, Spread=0.72},
+        VerticalGrip = {Slot="Underbarrel", Damage=1, Range=1, Spread=0.78},
+        ExtendedMagazine = {Slot="Magazine", Magazine=1.33, Reserve=1},
+    },
+}
+return table.freeze(WeaponConfig)
