@@ -245,6 +245,10 @@ sandbox_controller = read("src/client/Controllers/SandboxController.lua")
 for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "CONFIRM CLEAR"):
     if token not in sandbox_controller:
         errors.append(f"Sandbox menu is missing required control or feedback: {token}")
+player_controller = read("src/client/Controllers/PlayerController.lua")
+for token in ("Enum.HumanoidRigType.R6", "RootJoint", '"Left Shoulder"', '"Right Shoulder"', "SetMenuLocked", "menuLocked"):
+    if token not in player_controller:
+        errors.append(f"R6 player controller is missing required movement behavior: {token}")
 movement_controller = read("src/client/Controllers/InputController.lua")
 for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprinting(false)", "PlayerController.SetCrouching(true)", "PlayerController.SetCrouching(false)"):
     if token not in movement_controller:
