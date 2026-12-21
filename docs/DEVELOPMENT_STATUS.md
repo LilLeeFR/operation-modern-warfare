@@ -462,3 +462,16 @@ Implemented centralized material-specific durability and damage response in `Des
 
 ### Phase 7 integration follow-through
 Explosive damage to humanoids now also checks blast line of sight, preventing the separate character-damage pass from bypassing cover. The character overlap query is capped at 200 parts. Destruction service initialization is centralized in the server bootstrap and no longer repeated inside CombatService. The expanded structural validator checks these integration points.
+
+## Visual quality and controller upgrade — 0.7.0-alpha
+
+This is a follow-through visual/usability pass after the 100-stage roadmap. It preserves the existing game architecture and connects improvements to current systems rather than replacing them.
+
+- AI soldiers: varied friendly/hostile uniform palettes; added layered helmets, goggles, comms, plate/pouch details, gloves, knee pads, boots, and class-role equipment. Added jump/fall animation states, speed-aware locomotion, weapon-ready pose, smoother target-facing, and occasional combat strafing.
+- First-person weapons: added sleeves/gloves and receiver/rail details, equip transitions, camera sway and movement bob, sprint lowering, crouch offset, aim-down-sights blend, aim FOV, reload/magazine movement, and muzzle flash/light.
+- Environments and vehicles: generated building facade/rooftop details, sector signs, security lights, base sandbags/crates/drums/radio mast, vehicle grilles/lights/windows/faction markings/wheel details, helicopter landing skids, and restrained bloom/sun rays.
+- Menus: redesigned main-menu visual hierarchy and button focus/hover feedback; reorganized soldier command center into Profile, Loadout, Inventory, Squad, and Training tabs; improved settings, gunsmith, and match-result button feedback.
+- Player movement: crouch now changes hip height and camera offset, rather than only changing movement speed.
+- Xbox controls: L3 sprint, B crouch/back, RT fire, LT aim, X reload, Y gunsmith, View/Select tactical map, R3 soldier command center, Start settings, D-pad consumables, and context-sensitive B vehicle exit. Helicopter vertical movement uses RB/LB; vehicle-seat driving and camera aiming use Roblox's standard gamepad controls.
+
+**Verification boundary:** these changes are committed source-level improvements and are covered by new structural assertions. They have not been visually inspected or runtime-tested in Roblox Studio. Public/default animation asset availability, generated R15 gear placement, first-person weapon alignment, GUI navigation, physical Xbox controls, vehicle handling, and performance with 99 AI plus effects must be checked in Studio. The game still uses procedural blockout geometry and default animation assets; bespoke skinned soldier meshes, custom uniform textures, authored animation packs, licensed audio, and polished weapon/vehicle meshes remain future art work. Do not treat the source update as proof that graphics are literally 100% complete.
