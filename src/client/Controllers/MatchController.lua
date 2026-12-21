@@ -1,0 +1,121 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local MainMenuController = require(script.Parent.MainMenuController)
+
+local Controller = {}
+local initialized = false
+local player = Players.LocalPlayer
+local gui
+local hud
+local hudText
+local resultPanel
+local resultText
+local returnButton
+local requestRemote
+
+local function formatTime(seconds)
+    seconds = math.max(0, math.floor(seconds or 0))
+    return string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function render(payload)
+    local objectiveText = ""
+    for _, objective in payload.Objectives or {} do
+        objectiveText ..= objective.Id .. ":" .. string.upper(objective.Owner) .. "   "
+    end
+    hudText.Text = string.format("%s  |  %s\nBLUE %d  -  %d RED\n%s",
+        string.upper(payload.ModeName or payload.Mode or "MATCH"),
+        formatTime(payload.TimeRemaining),
+        payload.FriendlyScore or 0,
+        payload.EnemyScore or 0,
+        objectiveText)
+    hud.Visible = true
+end
+
+function Controller.Initialize()
+    if initialized then return end
+    initialized = true
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local stateRemote = remotes:WaitForChild(RemoteNames.MatchState)
+    requestRemote = remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
+
+    gui = Instance.new("ScreenGui")
+    gui.Name = "OMW_MatchHUD"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 40
+
+    hud = Instance.new("Frame")
+    hud.Name = "MatchStatus"
+    hud.AnchorPoint = Vector2.new(0.5, 0)
+    hud.Position = UDim2.new(0.5, 0, 0, 16)
+    hud.Size = UDim2.fromOffset(540, 94)
+    hud.BackgroundColor3 = Color3.fromRGB(9, 16, 22)
+    hud.BackgroundTransparency = 0.15
+    hud.BorderSizePixel = 0
+    hud.Visible = false
+    hud.Parent = gui
+    Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 8)
+    hudText = Instance.new("TextLabel")
+    hudText.BackgroundTransparency = 1
+    hudText.Size = UDim2.new(1, -20, 1, -10)
+    hudText.Position = UDim2.fromOffset(10, 5)
+    hudText.Font = Enum.Font.GothamBold
+    hudText.TextColor3 = Color3.fromRGB(240, 245, 247)
+    hudText.TextSize = 14
+    hudText.TextWrapped = true
+    hudText.Parent = hud
+
+    resultPanel = Instance.new("Frame")
+    resultPanel.Name = "MatchResult"
+    resultPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+    resultPanel.Position = UDim2.fromScale(0.5, 0.5)
+    resultPanel.Size = UDim2.fromOffset(480, 250)
+    resultPanel.BackgroundColor3 = Color3.fromRGB(10, 18, 25)
+    resultPanel.BorderSizePixel = 0
+    resultPanel.Visible = false
+    resultPanel.Parent = gui
+    Instance.new("UICorner", resultPanel).CornerRadius = UDim.new(0, 12)
+    resultText = Instance.new("TextLabel")
+    resultText.BackgroundTransparency = 1
+    resultText.Position = UDim2.fromOffset(20, 24)
+    resultText.Size = UDim2.new(1, -40, 0, 125)
+    resultText.Font = Enum.Font.GothamBlack
+    resultText.TextColor3 = Color3.fromRGB(245, 248, 250)
+    resultText.TextSize = 25
+    resultText.TextWrapped = true
+    resultText.Parent = resultPanel
+    returnButton = Instance.new("TextButton")
+    returnButton.Position = UDim2.new(0.5, -145, 1, -72)
+    returnButton.Size = UDim2.fromOffset(290, 48)
+    returnButton.BackgroundColor3 = Color3.fromRGB(35, 91, 143)
+    returnButton.BorderSizePixel = 0
+    returnButton.Text = "RETURN TO MAIN MENU"
+    returnButton.TextColor3 = Color3.new(1, 1, 1)
+    returnButton.TextSize = 16
+    returnButton.Font = Enum.Font.GothamBold
+    returnButton.Parent = resultPanel
+    Instance.new("UICorner", returnButton).CornerRadius = UDim.new(0, 7)
+    returnButton.Activated:Connect(function()
+        requestRemote:FireServer("ReturnToMenu")
+        resultPanel.Visible = false
+        hud.Visible = false
+        MainMenuController.ShowMenu()
+    end)
+
+    stateRemote.OnClientEvent:Connect(function(kind, payload)
+        if typeof(payload) ~= "table" then return end
+        if kind == "Started" or kind == "Update" then
+            render(payload)
+        elseif kind == "Ended" then
+            hud.Visible = false
+            resultText.Text = string.upper(payload.Winner or "DRAW") .. " VICTORY\n" .. tostring(payload.ModeName or "MATCH") .. "\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\n" .. tostring(payload.Reason or "")
+            resultPanel.Visible = true
+        end
+    end)
+    gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+return Controller
