@@ -84,7 +84,7 @@ def main() -> None:
         if vehicle not in vehicle_config:
             fail(f"vehicle configuration missing: {vehicle}")
     vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
-    for required in ("SpawnForMatch", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed"):
+    for required in ("SpawnForMatch", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed", "PassengerSeat_"):
         if required not in vehicle_service:
             fail(f"vehicle service missing integration: {required}")
     player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
