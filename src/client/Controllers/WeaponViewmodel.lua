@@ -1,5 +1,7 @@
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 
 local WeaponViewmodel = {}
@@ -10,6 +12,12 @@ local currentId
 local currentAttachmentKey
 local renderBound = false
 local recoil = 0
+local sway = Vector2.zero
+local lastCameraCFrame
+local reloadStartedAt = 0
+local reloadDuration = 1.65
+local bobClock = 0
+local player = Players.LocalPlayer
 
 local function addPart(name, size, offset, color, material, shape)
     local part = Instance.new("Part")
@@ -59,6 +67,18 @@ local function build(weaponId, attachments)
         addPart("LauncherTube", Vector3.new(0.3, 0.3, 1.45), CFrame.new(0, 0.05, -0.5), metal, Enum.Material.Metal, Enum.PartType.Cylinder)
         addPart("LauncherGrip", Vector3.new(0.15, 0.25, 0.16), CFrame.new(0, -0.25, 0.15), grip)
     end
+    addPart("EjectionPort", Vector3.new(0.035, 0.09, 0.19), CFrame.new(0.12, 0.035, -0.08), Color3.fromRGB(12, 15, 17), Enum.Material.Metal)
+    addPart("ChargingHandle", Vector3.new(0.055, 0.075, 0.18), CFrame.new(-0.13, 0.1, 0.12), metal)
+    addPart("BoltCatch", Vector3.new(0.055, 0.12, 0.1), CFrame.new(-0.13, -0.035, 0.18), metal)
+    addPart("TriggerGuard", Vector3.new(0.13, 0.035, 0.18), CFrame.new(0, -0.22, length * 0.2), metal)
+    addPart("Trigger", Vector3.new(0.035, 0.11, 0.035), CFrame.new(0, -0.18, length * 0.2), metal)
+    addPart("LeftHandguardRail", Vector3.new(0.045, 0.055, length * 0.42), CFrame.new(-0.12, 0.08, -length * 0.55), metal)
+    addPart("RightHandguardRail", Vector3.new(0.045, 0.055, length * 0.42), CFrame.new(0.12, 0.08, -length * 0.55), metal)
+    addPart("StockButtpad", Vector3.new(0.22, 0.23, 0.07), CFrame.new(0, -0.015, length * 0.88), Color3.fromRGB(16, 19, 19), Enum.Material.Rubber)
+    addPart("LeftSleeve", Vector3.new(0.24, 0.25, 0.72), CFrame.new(-0.34, -0.28, 0.32) * CFrame.Angles(math.rad(-16), math.rad(-12), math.rad(18)), Color3.fromRGB(78, 91, 69), Enum.Material.Fabric)
+    addPart("LeftGlove", Vector3.new(0.22, 0.15, 0.24), CFrame.new(-0.29, -0.2, -0.12), Color3.fromRGB(35, 42, 36), Enum.Material.Fabric)
+    addPart("RightSleeve", Vector3.new(0.24, 0.25, 0.66), CFrame.new(0.48, -0.3, 0.42) * CFrame.Angles(math.rad(-12), math.rad(8), math.rad(-18)), Color3.fromRGB(78, 91, 69), Enum.Material.Fabric)
+    addPart("RightGlove", Vector3.new(0.22, 0.15, 0.24), CFrame.new(0.48, -0.22, 0.02), Color3.fromRGB(35, 42, 36), Enum.Material.Fabric)
     if attachments then
         if attachments.Optic then
             local opticHeight = attachments.Optic == "Optic4x" and 0.28 or 0.22
@@ -78,14 +98,43 @@ local function build(weaponId, attachments)
     currentId = weaponId
 end
 
-local function render()
+local function render(deltaTime)
     camera = workspace.CurrentCamera
     if not camera or not model then return end
     if model.Parent ~= camera then model.Parent = camera end
-    recoil = math.max(0, recoil - 0.045)
-    local base = CFrame.new(0.68, -0.67 + recoil * 0.12, -1.25 + recoil * 0.16) * CFrame.Angles(math.rad(-2 - recoil * 5), math.rad(2), math.rad(1))
+    deltaTime = math.min(deltaTime or 1 / 60, 0.05)
+    recoil = math.max(0, recoil - deltaTime * 2.8)
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local moving = humanoid and humanoid.MoveDirection.Magnitude > 0.08
+    local sprinting = player:GetAttribute("IsSprinting") == true
+    local crouching = player:GetAttribute("IsCrouching") == true
+    local mouseDelta = UserInputService:GetMouseDelta()
+    local targetSway = Vector2.new(-mouseDelta.X, -mouseDelta.Y) * 0.00115
+    targetSway = Vector2.new(math.clamp(targetSway.X, -0.045, 0.045), math.clamp(targetSway.Y, -0.045, 0.045))
+    sway = sway:Lerp(targetSway, math.clamp(deltaTime * 12, 0, 1))
+    if moving then bobClock += deltaTime * (sprinting and 13 or 8) else bobClock += deltaTime * 2 end
+    local bobX = moving and math.sin(bobClock) * (sprinting and 0.035 or 0.018) or 0
+    local bobY = moving and math.abs(math.cos(bobClock)) * (sprinting and 0.045 or 0.024) or 0
+    local sprintDrop = sprinting and 0.2 or 0
+    local crouchRaise = crouching and 0.035 or 0
+    local reloadAmount = 0
+    local reloadElapsed = os.clock() - reloadStartedAt
+    if reloadStartedAt > 0 and reloadElapsed < reloadDuration then
+        reloadAmount = math.sin(math.clamp(reloadElapsed / reloadDuration, 0, 1) * math.pi)
+    elseif reloadStartedAt > 0 then
+        reloadStartedAt = 0
+    end
+    local base = CFrame.new(0.68 + bobX + sway.X * 0.55, -0.67 + recoil * 0.12 + bobY + crouchRaise - sprintDrop - reloadAmount * 0.12, -1.25 + recoil * 0.16 + reloadAmount * 0.1)
+        * CFrame.Angles(math.rad(-2 - recoil * 5 + (sprinting and 12 or 0) + reloadAmount * 12 + sway.Y * 18), math.rad(2 + sway.X * 24), math.rad(1 - sway.X * 22 + (sprinting and -7 or 0)))
     for _, entry in parts do
-        entry.instance.CFrame = camera.CFrame * base * entry.offset
+        local offset = entry.offset
+        if entry.instance.Name == "Magazine" and reloadStartedAt > 0 then
+            local phase = math.clamp(reloadElapsed / reloadDuration, 0, 1)
+            local magazineDrop = phase < 0.34 and phase / 0.34 or (phase < 0.62 and 1 - (phase - 0.34) / 0.28 or 0)
+            offset = offset * CFrame.new(0, -magazineDrop * 0.32, 0)
+        end
+        entry.instance.CFrame = camera.CFrame * base * offset
     end
 end
 
@@ -106,6 +155,10 @@ end
 
 function WeaponViewmodel.Kick()
     recoil = math.min(1, recoil + 0.22)
+end
+
+function WeaponViewmodel.Reload()
+    reloadStartedAt = os.clock()
 end
 
 function WeaponViewmodel.Destroy()
