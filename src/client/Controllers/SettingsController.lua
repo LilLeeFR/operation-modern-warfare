@@ -4,6 +4,7 @@ local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.SettingsConfig)
@@ -109,6 +110,17 @@ end
 
 local function setOpen(open)
     panel.Visible = open
+    if open then
+        task.defer(function()
+            if not panel or not panel.Visible then return end
+            for _, descendant in panel:GetDescendants() do
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                    GuiService.SelectedObject = descendant
+                    break
+                end
+            end
+        end)
+    end
     CursorController.SetMenuOpen("Settings", open)
     PlayerController.SetMenuLocked(open or player:GetAttribute("InMatch") ~= true)
 end
