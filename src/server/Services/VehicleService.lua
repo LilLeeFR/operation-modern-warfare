@@ -145,8 +145,8 @@ local function createVehicle(typeId, team, spawnCFrame)
         end
         addPart(model, root, "FrontBumper", Vector3.new(definition.BodySize.X * 0.94, 0.55, 0.65), Vector3.new(0, -0.25, -definition.BodySize.Z * 0.52), Color3.fromRGB(38, 43, 40), Enum.Material.Metal)
     elseif typeId == "Helicopter" then
-        addVisual("LandingSkidL", Vector3.new(0.28, 0.28, 16), Vector3.new(-4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder)
-        addVisual("LandingSkidR", Vector3.new(0.28, 0.28, 16), Vector3.new(4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder)
+        addVisual("LandingSkidL", Vector3.new(0.28, 0.28, 16), Vector3.new(-4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0))
+        addVisual("LandingSkidR", Vector3.new(0.28, 0.28, 16), Vector3.new(4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0))
         for _, side in {-1, 1} do
             addVisual("SkidSupport", Vector3.new(0.22, 2.2, 0.22), Vector3.new(side * 3.7, -1.15, -4), Color3.fromRGB(39, 46, 42), Enum.Material.Metal)
             addVisual("SkidSupport", Vector3.new(0.22, 2.2, 0.22), Vector3.new(side * 3.7, -1.15, 4), Color3.fromRGB(39, 46, 42), Enum.Material.Metal)
@@ -154,7 +154,7 @@ local function createVehicle(typeId, team, spawnCFrame)
         addPart(model, root, "TailBoom", Vector3.new(1.1, 1.1, 13), Vector3.new(0, 0.5, definition.BodySize.Z * 0.68), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "TailFin", Vector3.new(0.45, 4, 2), Vector3.new(0, 2, definition.BodySize.Z * 1.18), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "RotorMast", Vector3.new(0.8, 2.2, 0.8), Vector3.new(0, 3.1, 0), Color3.fromRGB(45, 50, 48), Enum.Material.Metal)
-        local rotorHub = addPart(model, root, "MainRotorHub", Vector3.new(1.4, 0.6, 1.4), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal, Enum.PartType.Cylinder)
+        local rotorHub = addPart(model, root, "MainRotorHub", Vector3.new(1.4, 0.6, 1.4), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, 0, math.pi / 2))
         addPart(model, rotorHub, "MainRotorBladeA", Vector3.new(1.2, 0.2, 25), Vector3.zero, Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
         addPart(model, rotorHub, "MainRotorBladeB", Vector3.new(25, 0.2, 1.2), Vector3.zero, Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
         for _, joint in root:GetChildren() do
