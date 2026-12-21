@@ -102,6 +102,10 @@ local function save(player)
 end
 
 function CampaignService.RecordResult(player, winner)
+    local loadStarted = os.clock()
+    while loaded[player] and not profiles[player] and os.clock() - loadStarted < 15 do
+        task.wait(0.1)
+    end
     if not profiles[player] then profiles[player] = newProfile() end
     local profile = profiles[player]
     local playerTeam = player:GetAttribute("Team")
