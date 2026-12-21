@@ -1,0 +1,18 @@
+# SWORDMASTERS character pipeline
+
+## R15 rig standard
+Player and humanoid NPC presentation is based on Roblox R15 rigs. The runtime visual service checks the rig type and waits for UpperTorso before applying attachment-based armor. It refuses to silently apply R15 offsets to an incompatible rig.
+
+## Visual profiles
+`CharacterVisualConfig` defines body proportions, body colors, armor families, and material palettes for Wanderer, Guard, Knight, and Legendary profiles. The server applies the Wanderer profile on player character spawn. NPC systems can call `CharacterVisualService.ApplyProfile(model, "Guard")`, `"Knight"`, or `"Legendary"` when those NPCs are introduced.
+
+The current armor geometry is built from Roblox instances and standard R15 accessory attachment points. It is a functional silhouette and attachment foundation, not a claim that bespoke high-detail meshes, layered clothing, helmets, texture maps, or custom animation assets are complete. Those require authored and licensed assets and Studio visual review.
+
+## Ragdoll API
+The server-side `RagdollService.SetRagdoll(character, true)` temporarily replaces non-root Motor6D articulation with constrained joints. Call with `false` to restore the original Motor6D enabled states and remove temporary attachments and constraints. The service is not exposed to clients and is not yet wired to combat/death events; those systems are scheduled for later roadmap phases.
+
+## Animation
+Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later stages.
+
+## Studio QA
+Verify all four profiles on R15 rigs, check accessory alignment while walking and jumping, verify no accessory collision or mass issues, and test ragdoll/restore on a disposable test rig. Ragdoll physics and attachment alignment must be visually checked in Roblox Studio before production use.
