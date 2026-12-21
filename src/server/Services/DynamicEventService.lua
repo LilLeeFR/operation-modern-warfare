@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AIService = require(script.Parent.AIService)
 local MatchService = require(script.Parent.MatchService)
 local WeaponService = require(script.Parent.WeaponService)
+local EnvironmentService = require(script.Parent.EnvironmentService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
@@ -13,6 +14,7 @@ local playerSystemsRemote
 local weaponStateRemote
 local runTokens = {}
 local random = Random.new()
+local activeSupplyDrop
 
 local function notify(player, message)
     if playerSystemsRemote and player.Parent == Players then
@@ -21,6 +23,10 @@ local function notify(player, message)
 end
 
 local function spawnSupplyDrop(player)
+    if activeSupplyDrop and activeSupplyDrop.Parent then
+        notify(player, "SUPPLY DROP INTEL — A CRATE IS ALREADY ACTIVE")
+        return false
+    end
     local objective = workspace:GetAttribute("OMW_ObjectivePosition")
     local center = typeof(objective) == "Vector3" and objective or Vector3.new(0, 0, 0)
     local desired = center + Vector3.new(random:NextNumber(-55, 55), 0, random:NextNumber(-55, 55))
@@ -37,6 +43,10 @@ local function spawnSupplyDrop(player)
     crate.Color = Color3.fromRGB(68, 108, 68)
     crate:SetAttribute("SupplyDrop", true)
     crate.Parent = workspace
+    activeSupplyDrop = crate
+    crate.Destroying:Connect(function()
+        if activeSupplyDrop == crate then activeSupplyDrop = nil end
+    end)
 
     local prompt = Instance.new("ProximityPrompt")
     prompt.ActionText = "Collect Supplies"
@@ -61,6 +71,7 @@ local function spawnSupplyDrop(player)
     end)
     Debris:AddItem(crate, 120)
     notify(player, "SUPPLY DROP INBOUND — CHECK THE OBJECTIVE AREA")
+    return true
 end
 
 local function runEvents(player, token)
@@ -69,7 +80,7 @@ local function runEvents(player, token)
         task.wait(210)
         if player.Parent ~= Players or player:GetAttribute("InMatch") ~= true or runTokens[player] ~= token then return end
         eventCount += 1
-        local eventId = (eventCount - 1) % 3 + 1
+        local eventId = (eventCount - 1) % 4 + 1
         if eventId == 1 then
             spawnSupplyDrop(player)
             Logger.Info("Dynamic event: supply drop.")
@@ -87,6 +98,18 @@ local function runEvents(player, token)
                 notify(player, "BATTLEFIELD INTEL — NO ACTIVE OBJECTIVE TO SHIFT")
             end
             Logger.Info("Dynamic event: frontline shift.")
+        elseif eventId == 4 then
+            local weatherIds = {"Clear", "Rain", "Fog", "Sandstorm", "Storm"}
+            local currentWeather = workspace:GetAttribute("OMW_Weather") or "Clear"
+            local choices = {}
+            for _, weatherId in weatherIds do
+                if weatherId ~= currentWeather then table.insert(choices, weatherId) end
+            end
+            local nextWeather = choices[random:NextInteger(1, #choices)]
+            if EnvironmentService.SetWeather(nextWeather) then
+                notify(player, "WEATHER FRONT MOVING IN — " .. string.upper(nextWeather))
+                Logger.Info("Dynamic event: weather front " .. nextWeather .. ".")
+            end
         end
     end
 end
