@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
 local VehicleService = {}
 local vehicles = {}
@@ -79,6 +80,12 @@ local function createVehicle(typeId, team, spawnCFrame)
         for _, side in {-1, 1} do
             addPart(model, root, "CargoRail", Vector3.new(0.35, 1.5, definition.BodySize.Z * 0.42), Vector3.new(side * definition.BodySize.X * 0.47, 1.8, definition.BodySize.Z * 0.25), Color3.fromRGB(54, 65, 52), Enum.Material.Metal)
         end
+    elseif typeId == "Helicopter" then
+        addPart(model, root, "TailBoom", Vector3.new(1.1, 1.1, 13), Vector3.new(0, 0.5, definition.BodySize.Z * 0.68), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
+        addPart(model, root, "TailFin", Vector3.new(0.45, 4, 2), Vector3.new(0, 2, definition.BodySize.Z * 1.18), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
+        addPart(model, root, "RotorMast", Vector3.new(0.8, 2.2, 0.8), Vector3.new(0, 3.1, 0), Color3.fromRGB(45, 50, 48), Enum.Material.Metal)
+        addPart(model, root, "MainRotorBladeA", Vector3.new(1.2, 0.2, 25), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
+        addPart(model, root, "MainRotorBladeB", Vector3.new(25, 0.2, 1.2), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
     elseif typeId == "Jeep" then
         for _, side in {-1, 1} do
             addPart(model, root, "RollBar", Vector3.new(0.35, 2.5, 0.35), Vector3.new(side * definition.BodySize.X * 0.4, 2, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
@@ -161,15 +168,29 @@ local function createVehicle(typeId, team, spawnCFrame)
         Vector3.new(-2, 1.25, 2.8), Vector3.new(2, 1.25, 2.8),
         Vector3.new(-2, 1.25, definition.BodySize.Z * 0.34), Vector3.new(2, 1.25, definition.BodySize.Z * 0.34),
         Vector3.new(0, 1.25, definition.BodySize.Z * 0.4),
+        Vector3.new(-2, 1.25, -2.8), Vector3.new(2, 1.25, -2.8),
     }
     for seatIndex = 2, definition.Seats do
         local offset = passengerOffsets[seatIndex - 1]
         if offset then createSeat("PassengerSeat_" .. seatIndex, "Seat", offset, "Ride") end
     end
 
-    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, LastOccupant = nil}
+    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, LastOccupant = nil, VerticalInput = 0}
     table.insert(vehicles, state)
     model.Parent = vehicleFolder
+    if definition.Kind == "Air" then
+        local attachment = Instance.new("Attachment")
+        attachment.Name = "VehicleLiftAttachment"
+        attachment.Parent = root
+        local lift = Instance.new("VectorForce")
+        lift.Name = "VehicleLift"
+        lift.Attachment0 = attachment
+        lift.RelativeTo = Enum.ActuatorRelativeTo.World
+        lift.ApplyAtCenterOfMass = true
+        lift.Force = Vector3.new(0, root.AssemblyMass * workspace.Gravity, 0)
+        lift.Parent = root
+        state.Lift = lift
+    end
     pcall(function() root:SetNetworkOwner(nil) end)
 
     seat:GetPropertyChangedSignal("Occupant"):Connect(function()
@@ -191,21 +212,30 @@ end
 local function updateVehicle(state, deltaTime)
     local model, root, seat, definition = state.Model, state.Root, state.Seat, state.Config
     if not model.Parent or model:GetAttribute("VehicleDestroyed") then return end
+    if state.Lift and state.Lift.Parent then
+        state.Lift.Force = Vector3.new(0, root.AssemblyMass * workspace.Gravity, 0)
+    end
     local occupant = seat.Occupant
     if not occupant or occupant.Health <= 0 then
         local velocity = root.AssemblyLinearVelocity
-        root.AssemblyLinearVelocity = Vector3.new(velocity.X * 0.96, velocity.Y, velocity.Z * 0.96)
-        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+        local damping = definition.Kind == "Air" and 0.985 or 0.96
+        root.AssemblyLinearVelocity = Vector3.new(velocity.X * damping, definition.Kind == "Air" and velocity.Y * damping or velocity.Y, velocity.Z * damping)
+        root.AssemblyAngularVelocity = Vector3.zero
         return
     end
     local throttle = seat.ThrottleFloat
     local steer = seat.SteerFloat
     local forward = root.CFrame.LookVector
     local velocity = root.AssemblyLinearVelocity
-    local desired = Vector3.new(forward.X, 0, forward.Z) * throttle * definition.MaxSpeed
     local alpha = math.clamp(definition.Acceleration * deltaTime, 0, 1)
+    local desired = Vector3.new(forward.X, 0, forward.Z) * throttle * definition.MaxSpeed
     local horizontal = Vector3.new(velocity.X, 0, velocity.Z):Lerp(desired, alpha)
-    root.AssemblyLinearVelocity = Vector3.new(horizontal.X, velocity.Y, horizontal.Z)
+    if definition.Kind == "Air" then
+        local vertical = velocity.Y + (state.VerticalInput * definition.VerticalSpeed - velocity.Y) * alpha
+        root.AssemblyLinearVelocity = Vector3.new(horizontal.X, vertical, horizontal.Z)
+    else
+        root.AssemblyLinearVelocity = Vector3.new(horizontal.X, velocity.Y, horizontal.Z)
+    end
     local speedFactor = math.clamp(horizontal.Magnitude / math.max(1, definition.MaxSpeed), 0.15, 1)
     root.AssemblyAngularVelocity = Vector3.new(0, -steer * definition.TurnRate * speedFactor, 0)
 end
@@ -218,6 +248,19 @@ function VehicleService.Initialize()
         vehicleFolder.Name = "OMW_Vehicles"
         vehicleFolder.Parent = workspace
     end
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local vehicleRequest = remotes:WaitForChild(RemoteNames.VehicleRequest)
+    vehicleRequest.OnServerEvent:Connect(function(player, action, value)
+        if action ~= "Vertical" or typeof(value) ~= "number" then return end
+        local vertical = math.clamp(value, -1, 1)
+        for _, state in vehicles do
+            local occupant = state.Seat.Occupant
+            if state.Config.Kind == "Air" and occupant and Players:GetPlayerFromCharacter(occupant.Parent) == player then
+                state.VerticalInput = vertical
+                return
+            end
+        end
+    end)
     heartbeatConnection = RunService.Heartbeat:Connect(function(deltaTime)
         for _, state in vehicles do updateVehicle(state, math.min(deltaTime, 0.1)) end
     end)
