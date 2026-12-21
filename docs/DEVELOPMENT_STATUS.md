@@ -545,3 +545,10 @@ Adaptive difficulty now samples player health and team score differential, compu
 Expanded the deployment diagnostics to verify the configured 49 friendly and 50 enemy NPCs (99 AI plus the human player), total NPC count, live model roots/Humanoids, role and personality assignments, squad membership/team consistency, and exactly one leader per squad. The service publishes pass/fail and count attributes and prints a structured Output summary.
 
 **Stage 60 is not fully complete:** these checks are implemented but have not been executed in Roblox Studio, and they do not prove sustained 50-versus-50 combat performance. The full live-battle test must verify 100 total combatants, AI navigation/combat/respawns, squad behavior, and server/client performance under load. No Studio runtime result is claimed.
+
+
+## Phase 7 — Destruction (Stage 61: material damage)
+
+Implemented centralized material-specific durability and damage response in `DestructionService.lua`. Profiles now cover glass, wood, fabric, plastic, multiple metal types, concrete/brick/asphalt masonry, rock/stone, earth, sand, grass, and ice. Each profile defines gameplay health plus separate bullet and explosion damage multipliers. Per-part health is initialized once and tracked through server-owned attributes; explicit per-part max-health overrides remain supported. Added structural validation for the material profile table and documentation in `docs/DESTRUCTION_SYSTEM.md`.
+
+**Verification:** GitHub source updates are committed. Automated structural validation is configured to check material profile integration; Luau compilation and Roblox Studio material-damage tests have not yet been performed. The material values are gameplay balance settings, not real-world structural ratings.
