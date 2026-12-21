@@ -92,7 +92,16 @@ def main() -> None:
     for mode in ("Conquest", "TeamDeathmatch", "CaptureTheFlag", "Domination", "SearchAndDestroy", "Headquarters", "Frontline", "Hardpoint"):
         if mode not in mode_config:
             fail(f"game mode missing: {mode}")
+    player_systems_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
+    for direction in ("Up", "Down", "Left", "Right"):
+        if f"Enum.KeyCode.DPad{direction}" not in player_systems_controller:
+            fail(f"valid gamepad D-pad binding missing: {direction}")
+    if "Enum.KeyCode.ButtonDPad" in player_systems_controller:
+        fail("invalid ButtonDPad KeyCode enum remains in player systems controller")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
+    for required in ("createBattlefieldBackdrop", "ViewportFrame", "FirstJoinLoadingScreen", "SKIP INTRO", "FriendlyRifleman"):
+        if required not in main_menu:
+            fail(f"cinematic menu/loading presentation missing: {required}")
     if "CAMPAIGN OPERATION" not in main_menu or "CampaignSync" not in main_menu:
         fail("campaign progress is not displayed in the main menu")
     for required in ("ModeSelection", "CountrySelection", "selectedMode", "selectedCountry", "GameModeConfig", "CountryConfig"):
