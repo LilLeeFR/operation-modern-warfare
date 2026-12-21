@@ -32,9 +32,6 @@
         "Client": {
           "$path": "src/client"
         }
-      },
-      "$properties": {
-        "CharacterRigType": "R6"
       }
     }
   }
