@@ -111,31 +111,55 @@ local function spawnDebris(source, direction, count)
             debrisFolder.Parent = workspace
         end
     end
+
+    local isGlass = source.Material == Enum.Material.Glass
+    local isWood = source.Material == Enum.Material.Wood or source.Material == Enum.Material.WoodPlanks
     local spawned = math.min(count, MAX_DEBRIS_PER_BLAST)
     for index = 1, spawned do
-        local chunk = Instance.new("Part")
-        chunk.Name = "DestructionDebris"
-        chunk.Size = Vector3.new(
-            math.max(0.45, source.Size.X * 0.22),
-            math.max(0.4, source.Size.Y * 0.24),
-            math.max(0.4, source.Size.Z * 0.24)
-        )
+        local chunk = isGlass and Instance.new("WedgePart") or Instance.new("Part")
+        chunk.Name = isGlass and "GlassShard" or (isWood and "WoodSplinter" or "DestructionDebris")
+        if isGlass then
+            chunk.Size = Vector3.new(
+                math.random(10, 22) / 100,
+                math.random(12, 28) / 100,
+                math.random(18, 42) / 100
+            )
+        elseif isWood then
+            chunk.Size = Vector3.new(
+                math.random(12, 22) / 100,
+                math.random(16, 30) / 100,
+                math.random(45, 105) / 100
+            )
+        else
+            chunk.Size = Vector3.new(
+                math.max(0.45, source.Size.X * 0.22),
+                math.max(0.4, source.Size.Y * 0.24),
+                math.max(0.4, source.Size.Z * 0.24)
+            )
+        end
         chunk.Material = source.Material
         chunk.Color = source.Color
+        chunk.Transparency = isGlass and math.max(0.18, source.Transparency) or 0
         chunk.CFrame = source.CFrame * CFrame.new(
             (math.random() - 0.5) * source.Size.X * 0.55,
             (math.random() - 0.5) * source.Size.Y * 0.55,
             (math.random() - 0.5) * source.Size.Z * 0.55
+        ) * CFrame.Angles(
+            math.random() * math.pi,
+            math.random() * math.pi,
+            math.random() * math.pi
         )
         chunk.Anchored = false
-        chunk.CanCollide = true
+        chunk.CanCollide = not isGlass
         chunk.CanTouch = false
         chunk.CanQuery = false
         chunk.Parent = debrisFolder
+
         local impulse = direction.Magnitude > 0 and direction.Unit or Vector3.new(0, 1, 0)
-        chunk.AssemblyLinearVelocity = impulse * math.random(8, 19) + Vector3.new(0, math.random(5, 14), 0)
-        chunk.AssemblyAngularVelocity = Vector3.new(math.random(-5, 5), math.random(-5, 5), math.random(-5, 5))
-        Debris:AddItem(chunk, 10)
+        local speed = isGlass and math.random(12, 24) or (isWood and math.random(9, 18) or math.random(8, 19))
+        chunk.AssemblyLinearVelocity = impulse * speed + Vector3.new(0, math.random(5, 14), 0)
+        chunk.AssemblyAngularVelocity = Vector3.new(math.random(-8, 8), math.random(-8, 8), math.random(-8, 8))
+        Debris:AddItem(chunk, isGlass and 3 or 10)
     end
 end
 
