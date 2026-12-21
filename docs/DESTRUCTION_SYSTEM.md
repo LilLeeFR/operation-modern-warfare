@@ -43,3 +43,13 @@ Bullet impact marks are retained in a dedicated match folder, with a hard cap of
 
 ## Stage 67 — Terrain craters
 The generated terrain is now exposed instead of being covered by a solid ground slab. Explosion crater carving therefore modifies the visible Roblox Terrain surface, not hidden terrain beneath a Part. The crater is carved using a bounded radius and remains within the Terrain system's normal replication/physics behavior. Roblox Studio verification is still required to inspect crater depth, edges, and navigation safety.
+
+
+## Stage 68 — Fire and environmental reactions
+Explosion-ignited destructible wood now burns for a limited duration, takes ongoing durability damage, emits smoke, and can spread to nearby visible destructible wood. Fire spread uses a small spatial query, line-of-sight checks, a maximum of two new ignitions per spread pulse, and a hard cap of 12 active fires. Burning through a structural support also updates the building collapse state and AI navigation revision. This is a bounded environmental hazard system; it does not yet apply direct burn damage to characters.
+
+## Stage 69 — AI navigation through damaged environments
+Every destroyed structural part and roof-collapse event increments `OMW_NavigationRevision`. AI movement checks that revision before reusing a path and recomputes paths when the map has changed; blocked-path callbacks also invalidate the current goal for a fresh route attempt. The AI service exposes a navigation-refresh counter for Studio diagnostics. This makes the navigation system respond to destruction, but it does not guarantee every damaged building remains traversable in all layouts.
+
+## Stage 70 — Destruction performance controls
+Destruction workloads are bounded: up to 200 candidate parts per explosion query, 12 debris pieces per blast, 180 persistent debris pieces, 240 persistent impact marks, 12 active fires, and 8 candidates per fire-spread query. Debris becomes anchored/non-colliding after settling. Server performance diagnostics sample debris, impact marks, active fires, blast candidate count, server FPS, and frame time and emit warnings when budgets are approached. These are guardrails and telemetry, not measured proof of stable performance under a full match.
