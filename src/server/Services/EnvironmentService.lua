@@ -57,7 +57,6 @@ end
 function EnvironmentService.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     stateRemote = remotes:WaitForChild(RemoteNames.EnvironmentState)
-    Lighting.Technology = Enum.Technology.Future
     Lighting.GlobalShadows = true
     atmosphere = Lighting:FindFirstChild("OMW_Atmosphere")
     if not atmosphere then
