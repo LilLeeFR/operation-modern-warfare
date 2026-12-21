@@ -29,7 +29,6 @@ end
 local function createArmorAccessory(name: string, attachmentName: string, size: Vector3, material: Enum.Material, color: Color3, offset: Vector3)
     local accessory = Instance.new("Accessory")
     accessory.Name = name
-    accessory.AccessoryType = Enum.AccessoryType.Unknown
 
     local handle = Instance.new("Part")
     handle.Name = "Handle"
