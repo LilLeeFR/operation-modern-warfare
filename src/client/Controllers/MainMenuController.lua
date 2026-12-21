@@ -29,6 +29,8 @@ local deployAttempt = 0
 local teamStatus
 local factionLabel
 local campaignLabel
+local mapSelectionLabel
+local deploymentSummary
 local stateRemote
 
 local function button(parent, text, position, size, callback, color)
@@ -202,7 +204,10 @@ function Controller.Initialize()
     mapConstraint.MinSize = Vector2.new(300, 300)
     mapConstraint.MaxSize = Vector2.new(570, 430)
     mapConstraint.Parent = mapPanel
-    label(mapPanel, "CHOOSE YOUR MAP", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
+    label(mapPanel, "MAP BALLOT  /  SELECT DEPLOYMENT MAP", UDim2.fromOffset(22, 12), UDim2.new(1, -44, 0, 42))
+    mapSelectionLabel = label(mapPanel, "CURRENT SELECTION: " .. MapConfig.Maps[selectedMap].DisplayName, UDim2.fromOffset(22, 48), UDim2.new(1, -44, 0, 22))
+    mapSelectionLabel.TextSize = 13
+    mapSelectionLabel.TextXAlignment = Enum.TextXAlignment.Left
     local mapList = Instance.new("ScrollingFrame")
     mapList.Name = "MapList"
     mapList.BackgroundTransparency = 1
@@ -210,11 +215,11 @@ function Controller.Initialize()
     mapList.CanvasSize = UDim2.new()
     mapList.ScrollBarThickness = 6
     mapList.ScrollingDirection = Enum.ScrollingDirection.Y
-    mapList.Position = UDim2.fromOffset(22, 74)
-    mapList.Size = UDim2.new(1, -44, 1, -96)
+    mapList.Position = UDim2.fromOffset(22, 76)
+    mapList.Size = UDim2.new(1, -44, 1, -98)
     mapList.Parent = mapPanel
     local grid = Instance.new("UIGridLayout")
-    grid.CellSize = UDim2.new(0.5, -8, 0, 88)
+    grid.CellSize = UDim2.new(0.5, -8, 0, 104)
     grid.CellPadding = UDim2.fromOffset(12, 12)
     grid.Parent = mapList
     grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -225,12 +230,14 @@ function Controller.Initialize()
     table.sort(ids)
     for _, id in ids do
         local definition = MapConfig.Maps[id]
-        local mapButton = button(mapList, definition.DisplayName .. "\n" .. string.upper(definition.Theme), UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+        local mapButton = button(mapList, definition.DisplayName .. "\n" .. string.upper(definition.Theme) .. "\n" .. (definition.Description or ""), UDim2.new(), UDim2.new(1, 0, 1, 0), function()
             selectedMap = id
+            mapSelectionLabel.Text = "CURRENT SELECTION: " .. definition.DisplayName
             mapPanel.Visible = false
             countryPanel.Visible = true
         end)
-        mapButton.TextSize = 16
+        mapButton.TextSize = 13
+        mapButton.BackgroundColor3 = id == selectedMap and Color3.fromRGB(35, 91, 143) or Color3.fromRGB(38, 58, 68)
     end
 
     countryPanel = panel("CountrySelection", UDim2.fromScale(0.86, 0.82))
@@ -264,6 +271,12 @@ function Controller.Initialize()
         local countryButton = button(countryList, definition.DisplayName .. "\n" .. definition.Callsign, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
             selectedCountry = id
             factionLabel.Text = "FACTION: " .. definition.DisplayName
+            local opponentId = CountryConfig.CampaignOrder[1]
+            for orderIndex, countryId in CountryConfig.CampaignOrder do
+                if countryId == id then opponentId = CountryConfig.CampaignOrder[orderIndex % #CountryConfig.CampaignOrder + 1] break end
+            end
+            local opponent = CountryConfig.Countries[opponentId]
+            deploymentSummary.Text = "OPERATION: " .. MapConfig.Maps[selectedMap].DisplayName .. "  /  " .. GameModeConfig.Modes[selectedMode].DisplayName .. "\nYOUR FACTION: " .. definition.FactionName .. "  vs  " .. opponent.FactionName
             countryPanel.Visible = false
             teamPanel.Visible = true
         end)
@@ -277,18 +290,23 @@ function Controller.Initialize()
     teamPanel = panel("TeamSelection", UDim2.fromScale(0.82, 0.72))
     local teamConstraint = Instance.new("UISizeConstraint")
     teamConstraint.MinSize = Vector2.new(300, 260)
-    teamConstraint.MaxSize = Vector2.new(480, 340)
+    teamConstraint.MaxSize = Vector2.new(480, 390)
     teamConstraint.Parent = teamPanel
     label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 48))
     factionLabel = label(teamPanel, "FACTION: " .. CountryConfig.Countries[selectedCountry].DisplayName, UDim2.fromOffset(22, 62), UDim2.new(1, -44, 0, 26))
     factionLabel.TextSize = 14
-    teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 90), UDim2.new(1, -44, 0, 30))
+    deploymentSummary = label(teamPanel, "", UDim2.fromOffset(22, 100), UDim2.new(1, -44, 0, 54))
+    deploymentSummary.TextSize = 12
+    deploymentSummary.Font = Enum.Font.GothamMedium
+    deploymentSummary.TextWrapped = true
+    deploymentSummary.TextXAlignment = Enum.TextXAlignment.Left
+    teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 158), UDim2.new(1, -44, 0, 30))
     teamStatus.TextSize = 13
     teamStatus.Font = Enum.Font.GothamMedium
-    button(teamPanel, "FRIENDLY FORCES", UDim2.fromOffset(35, 132), UDim2.new(1, -70, 0, 62), function()
+    button(teamPanel, "FRIENDLY FORCES", UDim2.fromOffset(35, 198), UDim2.new(1, -70, 0, 56), function()
         deploy("Friendly")
     end, Color3.fromRGB(35, 91, 143))
-    button(teamPanel, "ENEMY FORCES", UDim2.fromOffset(35, 210), UDim2.new(1, -70, 0, 62), function()
+    button(teamPanel, "ENEMY FORCES", UDim2.fromOffset(35, 266), UDim2.new(1, -70, 0, 56), function()
         deploy("Enemy")
     end, Color3.fromRGB(145, 55, 48))
 
