@@ -137,8 +137,12 @@ if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in vis
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
+map_config = read("src/shared/Config/MapConfig.lua")
+if "TerrainChunkSize = 128" not in map_config:
+    errors.append("World terrain must use the improved 128-stud detail grid")
+
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerated", "SwordmastersWorldQuality", "SwordmastersFortressCount", "SwordmastersVillageBuildingCount"):
+for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerated", "SwordmastersWorldQuality", "SwordmastersFortressCount", "SwordmastersVillageBuildingCount", "SwordmastersRiverSegmentCount", "SwordmastersSpawnPlatform"):
     if token not in world_quality:
         errors.append(f"World quality assurance is missing required behavior: {token}")
 
@@ -147,7 +151,7 @@ if "SwordmastersSpawnPlatform" not in world_generation or "spawn.CFrame = CFrame
     errors.append("World generation must place a solid spawn platform before player loading")
 if "SwordmastersSpawnPlatform" not in world_quality or "spawn.Position.Y - spawn.Size.Y / 2" not in world_quality:
     errors.append("World quality checks must validate spawn platform clearance")
-for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateRiver", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "SwordmastersRiverSegmentCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
 
