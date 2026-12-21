@@ -97,6 +97,16 @@ def main() -> None:
     for required in ("PlayerSystemsRequest", "SaveLoadout", "SelectClass", "UseItem", "Training"):
         if required not in player_controller:
             fail(f"player systems UI missing integration: {required}")
+    player_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
+    if player_bootstrap.index("PlayerSystemsService.Initialize()") > player_bootstrap.index("CombatService.Initialize()"):
+        fail("player systems must initialize before combat")
+    player_service = (ROOT / "src/server/Services/PlayerService.lua").read_text(encoding="utf-8")
+    if "PlayerSystemsService.ApplyCharacter(player)" not in player_service:
+        fail("saved customization is not applied after character appearance")
+    remote_service = (ROOT / "src/server/Services/RemoteService.lua").read_text(encoding="utf-8")
+    for remote in ("PlayerSystemsRequest", "PlayerSystemsState"):
+        if f"RemoteNames.{remote}" not in remote_service:
+            fail(f"player systems remote is missing: {remote}")
     if not (ROOT / "docs/PLAYER_SYSTEMS.md").is_file():
         fail("player systems documentation is missing")
     if (ROOT / "index.html").exists():
