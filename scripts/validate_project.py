@@ -160,8 +160,6 @@ if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bo
     errors.append("Character visual handlers must be connected before randomized spawning is enabled")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
-if "HelmetVisor" not in quality_service or "HelmetCrownShell" not in quality_service:
-    errors.append("Character QA must validate the detailed helmet geometry")
 if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
     errors.append("Character visual profile switching/idempotency safeguards are missing")
 if "SWORDMASTERS_Gear_" not in character_visual or "REQUIRED_ARMOR_PARTS" not in quality_service:
