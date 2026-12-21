@@ -4,10 +4,15 @@ local UserInputService = game:GetService("UserInputService")
 local CursorController = {}
 local player = Players.LocalPlayer
 local openMenus = {}
+local manuallyUnlocked = false
+local initialized = false
+
+local function isUnlocked()
+    return manuallyUnlocked or next(openMenus) ~= nil
+end
 
 local function apply()
-    local hasOpenMenu = next(openMenus) ~= nil
-    if hasOpenMenu then
+    if isUnlocked() then
         player.CameraMode = Enum.CameraMode.Classic
         UserInputService.MouseBehavior = Enum.MouseBehavior.Default
         UserInputService.MouseIconEnabled = true
@@ -16,6 +21,19 @@ local function apply()
         UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
         UserInputService.MouseIconEnabled = false
     end
+end
+
+function CursorController.Initialize()
+    if initialized then return end
+    initialized = true
+
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then
+            manuallyUnlocked = not manuallyUnlocked
+            apply()
+        end
+    end)
 end
 
 function CursorController.SetMenuOpen(menuName: string, isOpen: boolean)
@@ -29,7 +47,12 @@ end
 
 function CursorController.CloseAll()
     table.clear(openMenus)
+    manuallyUnlocked = false
     apply()
+end
+
+function CursorController.IsUnlocked()
+    return isUnlocked()
 end
 
 return CursorController
