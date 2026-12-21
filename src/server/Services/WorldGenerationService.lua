@@ -205,8 +205,8 @@ local function createCottage(parent: Instance, x: number, groundY: number, z: nu
     addBuildingPart(cottage, "FrontLeftWall", Vector3.new(9, 16, 1), CFrame.new(x - 8.5, groundY + 10, z - 10.5), Enum.Material.WoodPlanks, wallColor)
     addBuildingPart(cottage, "FrontRightWall", Vector3.new(9, 16, 1), CFrame.new(x + 8.5, groundY + 10, z - 10.5), Enum.Material.WoodPlanks, wallColor)
     addBuildingPart(cottage, "DoorHeader", Vector3.new(8, 3, 1), CFrame.new(x, groundY + 16.5, z - 10.5), Enum.Material.Wood, wallColor)
-    addBuildingPart(cottage, "Door", Vector3.new(5, 11, 0.6), CFrame.new(x, groundY + 6.5, z - 10.1), Enum.Material.Wood, Color3.fromRGB(76, 48, 30))
-    addBuildingPart(cottage, "DoorHandle", Vector3.new(0.35, 0.6, 0.25), CFrame.new(x + 1.6, groundY + 6.5, z - 9.7), Enum.Material.Metal, Color3.fromRGB(180, 157, 105), false)
+    addBuildingPart(cottage, "Door", Vector3.new(5, 11, 0.6), CFrame.new(x, groundY + 7.5, z - 10.1), Enum.Material.Wood, Color3.fromRGB(76, 48, 30))
+    addBuildingPart(cottage, "DoorHandle", Vector3.new(0.35, 0.6, 0.25), CFrame.new(x + 1.6, groundY + 7.5, z - 9.7), Enum.Material.Metal, Color3.fromRGB(180, 157, 105), false)
 
     for _, side in ipairs({-1, 1}) do
         addBuildingPart(
