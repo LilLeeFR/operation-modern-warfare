@@ -24,12 +24,16 @@ Do not publish a public release until every applicable item below has been verif
 - [ ] Test supply drops, resupply, reinforcement waves, and frontline shifts.
 
 ## Environment and presentation
-- [ ] Test day/night transitions and all weather profiles.
-- [ ] Test radio callouts and subtitles.
+- [ ] Test the full 30-minute day/night cycle, twilight lighting, all five weather profiles, storm lightning, fog visibility, and local weather particles.
+- [ ] Test radio callouts/subtitles and verify tagged radio sounds route through the independent radio volume bus; add only original/licensed audio assets with documented sources.
+- [ ] Verify campaign progression can record all twenty countries, not only a partial country list.
+- [ ] Verify player and campaign DataStore save retries, failed-load protection, rejoin persistence, and shutdown behavior.
+- [ ] Test settings panel scaling and every interaction on desktop, tablet, and phone viewport sizes.
 - [ ] Verify all meshes, textures, uniforms, animations, weapon effects, UI, and sounds.
 - [ ] Confirm every third-party asset is properly licensed and documented; use original/licensed audio only.
 - [ ] Test keyboard/mouse, Xbox controller, and touch controls on supported devices.
-- [ ] Profile client FPS and server frame time with all 99 AI soldiers, vehicles, weather, destruction, and effects active.
+- [ ] Profile client FPS and server frame time with all 99 AI soldiers, vehicles, weather, destruction, and support effects active; record MicroProfiler captures and confirm the 100-combatant target stays within the agreed budget.
+- [ ] Confirm the performance HUD client/server FPS and server Healthy/Watch/Critical tier agree with MicroProfiler observations.
 
 ## Persistence
 - [ ] Verify player profile save/load across rejoin.
@@ -40,6 +44,8 @@ Do not publish a public release until every applicable item below has been verif
 ## Release
 - [ ] Resolve all Studio Output errors and warnings.
 - [ ] Complete the full QA pass on the exact commit intended for release.
+- [ ] Verify GitHub Actions structural validation on the exact release commit and separately complete every Roblox Studio runtime test above.
+- [ ] Keep the experience private until all blocking runtime, device, persistence, performance, and asset-license checks pass.
 - [ ] Build and archive the release place file.
 - [ ] Publish only after all blocking tests pass.
 - [ ] Record the release version and commit SHA.
