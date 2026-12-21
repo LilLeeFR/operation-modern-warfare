@@ -13,11 +13,17 @@ end
 
 local function apply()
     if isUnlocked() then
+        -- Move out of first-person while unlocked; Roblox's camera module
+        -- otherwise keeps the pointer centered in first-person mode.
         player.CameraMode = Enum.CameraMode.Classic
+        player.CameraMinZoomDistance = 6
+        player.CameraMaxZoomDistance = 12
         UserInputService.MouseBehavior = Enum.MouseBehavior.Default
         UserInputService.MouseIconEnabled = true
     else
         player.CameraMode = Enum.CameraMode.LockFirstPerson
+        player.CameraMinZoomDistance = 0.5
+        player.CameraMaxZoomDistance = 0.5
         UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
         UserInputService.MouseIconEnabled = false
     end
