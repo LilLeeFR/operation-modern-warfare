@@ -408,7 +408,6 @@ local function handleAction(player,action,payload)
         player:SetAttribute("Country", countryId)
         player:SetAttribute("FactionName", CountryConfig.Countries[countryId].FactionName)
         player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
-        player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
         local enemyCountryId = CountryConfig.CampaignOrder[1]
         for index, orderedCountry in CountryConfig.CampaignOrder do
             if orderedCountry == countryId then
