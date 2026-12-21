@@ -520,6 +520,11 @@ function PlayerSystemsService.Initialize()
             weaponStateRemote:FireClient(player,"State",weaponState)
         end
         applyCharacterProfile(player)
+        if player:GetAttribute("InTraining") == true then
+            local trainingRoot = character:FindFirstChild("HumanoidRootPart")
+            if trainingRoot then trainingRoot.CFrame = CFrame.new(0, 7, 905) end
+            VehicleService.SpawnTrainingVehicle(player)
+        end
         local humanoid=character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid",10)
         if humanoid and humanoid:IsA("Humanoid") then
             humanoid.Died:Connect(function()
