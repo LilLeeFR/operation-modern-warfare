@@ -4,6 +4,7 @@ local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponService = require(script.Parent.WeaponService)
 local PlayerSystemsService = require(script.Parent.PlayerSystemsService)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+local DestructionService = require(script.Parent.DestructionService)
 
 local CombatService = {}
 local lastRequest = {}
@@ -50,8 +51,12 @@ local function applyShot(player,origin,direction,stats)
         local yaw=math.rad((math.random()-0.5)*stats.Spread)
         local pitch=math.rad((math.random()-0.5)*stats.Spread)
         local shotDirection=(CFrame.lookAt(Vector3.zero,direction.Unit)*CFrame.Angles(pitch,yaw,0)).LookVector
-        local result=workspace:Raycast(origin,shotDirection*stats.Range,params)
-        if result then
+        local remaining = stats.Range
+        local rayOrigin = origin
+        for _ = 1, 4 do
+            if remaining <= 0 then break end
+            local result=workspace:Raycast(rayOrigin,shotDirection*remaining,params)
+            if not result then break end
             impactPosition=impactPosition or result.Position
             local model=result.Instance:FindFirstAncestorOfClass("Model")
             local humanoid=model and model:FindFirstChildOfClass("Humanoid")
@@ -59,7 +64,14 @@ local function applyShot(player,origin,direction,stats)
                 local damage=stats.Damage*classMultiplier
                 if result.Instance.Name=="Head" then damage*=stats.HeadshotMultiplier end
                 hitDamage[humanoid]=(hitDamage[humanoid] or 0)+damage
+                break
             end
+            local destroyed = DestructionService.ApplyImpact(result, stats.Damage * classMultiplier, shotDirection)
+            if not destroyed then break end
+            local traveled = (result.Position - rayOrigin).Magnitude
+            remaining -= traveled + 0.12
+            rayOrigin = result.Position + shotDirection * 0.12
+            table.insert(params.FilterDescendantsInstances, result.Instance)
         end
     end
 
@@ -72,6 +84,7 @@ local function applyShot(player,origin,direction,stats)
         visual.BlastPressure=0
         visual.DestroyJointRadiusPercent=0
         visual.Parent=workspace
+        DestructionService.ApplyExplosion(impactPosition, stats.ExplosiveRadius, stats.Damage * classMultiplier)
         local overlap=OverlapParams.new()
         overlap.FilterType=Enum.RaycastFilterType.Exclude
         overlap.FilterDescendantsInstances={character}
@@ -91,6 +104,7 @@ local function applyShot(player,origin,direction,stats)
 end
 
 function CombatService.Initialize()
+    DestructionService.Initialize()
     local remotes=ReplicatedStorage:WaitForChild("Remotes")
     local request=remotes:WaitForChild(RemoteNames.WeaponRequest)
     local stateRemote=remotes:WaitForChild(RemoteNames.WeaponState)
