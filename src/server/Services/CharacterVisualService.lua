@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
+local MeshArmorService = require(script.Parent.MeshArmorService)
 
 local CharacterVisualService = {}
 local appliedCharacters = setmetatable({}, { __mode = "k" })
@@ -575,6 +576,11 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     addLayeredArmor(character, profile.Armor, profile.Helmet == true)
+    character:SetAttribute("SwordmastersMeshArmorApplied", false)
+    local meshApplied, meshMessage = MeshArmorService.Apply(character)
+    if not meshApplied and meshMessage then
+        warn("[SWORDMASTERS] Mesh armor fitting skipped: " .. tostring(meshMessage))
+    end
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
     character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
@@ -587,6 +593,7 @@ function CharacterVisualService.EnsureWeaponAttachmentPoints(character: Model)
 end
 
 function CharacterVisualService.Initialize()
+    MeshArmorService.Initialize()
     local function bindPlayer(player: Player)
         player.CharacterAdded:Connect(function(character)
             task.spawn(function()
