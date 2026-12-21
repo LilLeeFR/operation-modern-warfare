@@ -540,6 +540,10 @@ local function handleAction(player,action,payload)
         local ok, message = SupportService.RequestArtillery(player)
         if stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
         if not ok then Logger.Warn(player.Name .. " artillery request denied: " .. tostring(message)) end
+    elseif action=="RequestAirSupport" then
+        local ok, message = SupportService.RequestAirSupport(player)
+        if stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
+        if not ok then Logger.Warn(player.Name .. " air support request denied: " .. tostring(message)) end
     elseif action=="ReturnToMenu" and player:GetAttribute("MatchEnded") == true then
         DynamicEventService.StopMatch(player)
         AIService.Stop()
