@@ -2,16 +2,15 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source commit:** `2817bdb6f8f28822887586f5fc439e376239021e`  
-**Latest documentation commit before this report update:** `b489e45f6784244531a13a551e0708e17bf501d7`  
+**Validated branch head:** `81592a5cb7594abec99df76ed1c62d6a94036d4e`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50929992143` — completed successfully
+**GitHub Actions run:** `50930280033` — completed successfully
 
 ## Result
 
 **Result: Structural validation passed.**
 
-The automated workflow passed on the exact development branch head. The validation covers project configuration, required source files, bootstrap wiring, R6 project settings, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
+The automated workflow passed on the exact development branch head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
 
 ## Implemented source systems included in this pass
 
@@ -43,4 +42,4 @@ The automated workflow passed on the exact development branch head. The validati
 
 ## Follow-up validation note
 
-The streaming configuration and validator changes were committed on the active development branch. GitHub Actions run `50929992143` completed successfully against source commit `2817bdb6f8f28822887586f5fc439e376239021e`. A later documentation-only checklist commit followed that source validation. This still does not constitute a Rojo build or Roblox Studio runtime test.
+GitHub Actions run `50930280033` completed successfully against branch head `81592a5cb7594abec99df76ed1c62d6a94036d4e`. The run passed structural validation, built the Roblox place with Rojo, and uploaded the `SWORDMASTERS-Rojo-build` artifact. This confirms the project can be serialized by Rojo; it still does not execute Luau or substitute for Roblox Studio runtime testing.
