@@ -574,3 +574,14 @@ Implemented centralized material-specific durability and damage response in `Des
 | 67 | Craters and terrain damage | Removed the solid ground slab that hid generated Terrain; explosion crater carving now acts on the visible Terrain surface. |
 
 **Verification boundary:** structural checks are being expanded, but the building collapse threshold, explosion occlusion, debris appearance/caps, and crater carving have not been inspected in Roblox Studio. The roof collapse is a scripted structural rule, not a full building physics simulation.
+
+
+## Phase 7 — Destruction (Stages 68–70)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 68 | Fire and environmental reactions | Explosion-ignited wood now takes ongoing burn damage, emits smoke, and can spread fire to nearby visible destructible wood. Active fires and spread queries are capped. Burning through a support updates collapse and navigation state. |
+| 69 | AI navigation through damaged environments | Destruction increments the shared navigation revision; AI invalidates/recomputes paths when it detects a revision change and retries after blocked waypoints. Added a navigation refresh diagnostic counter. |
+| 70 | Destruction performance testing | Added hard budgets for blast candidates, per-blast debris, persistent debris, impact marks, active fires, and fire-spread queries. Performance monitoring now tracks destruction workload alongside server FPS and frame time. |
+
+**Stage 70 verification limitation:** the budget controls and telemetry are implemented, but no Roblox Studio MicroProfiler or full 100-combatant performance run has been performed. Do not treat configured caps as proof that the game meets its performance target.
