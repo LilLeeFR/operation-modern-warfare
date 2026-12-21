@@ -242,6 +242,8 @@ def main() -> None:
             fail(f"server respawn or national base integration missing: {required}")
     if "NationalInsignia" not in ai_service or "FactionCountry" not in ai_service:
         fail("AI soldiers are not assigned selected national faction identity")
+    if 'team == "Friendly" and "●" or "HOSTILE"' not in ai_service or "MaxDistance = 220" not in ai_service:
+        fail("friendly blue-dot and hostile-only overhead markers are missing")
     for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap", "aboutPanel", 'button(mainPanel, "ABOUT"', "CHOOSE GAME MODE"):
         if required not in main_menu:
             fail(f"map ballot/deployment summary UI missing: {required}")
