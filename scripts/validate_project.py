@@ -113,6 +113,9 @@ def main() -> None:
     for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire", "OMW_NavigationRevision", "OMW_DestroyedPartCount"):
         if required not in destruction:
             fail(f"destruction system missing integration: {required}")
+    for required in ("MATERIAL_PROFILES", "BulletMultiplier", "ExplosionMultiplier", "OMW_MaterialClass", "getOrInitializeHealth", "Enum.Material.Glass", "Enum.Material.Wood", "Enum.Material.Concrete", "Enum.Material.Metal", "Enum.Material.Rock"):
+        if required not in destruction:
+            fail(f"material damage profile missing: {required}")
     map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
     for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
         if required not in map_builder:
