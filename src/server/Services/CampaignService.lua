@@ -89,9 +89,11 @@ local function save(player)
     local profile = profiles[player]
     if not profile then return end
     local key = "Player_" .. player.UserId
+    local snapshot = table.clone(profile)
+    snapshot.ConqueredCountries = table.clone(profile.ConqueredCountries)
     local ok, err = pcall(function()
         store:UpdateAsync(key, function()
-            return profile
+            return snapshot
         end)
     end)
     if not ok then
