@@ -399,13 +399,14 @@ function VehicleService.ExitAIDrivers(team)
     return exited
 end
 
-function VehicleService.AssignAIDrivers()
+function VehicleService.AssignAIDrivers(requestedTeam)
     local npcFolder = workspace:FindFirstChild("OMW_AI")
     local map = workspace:FindFirstChild("OMW_ActiveMap")
     local bases = map and map:FindFirstChild("MilitaryBases")
     if not npcFolder or not bases then return 0 end
     local assigned = 0
     for _, team in {"Friendly", "Enemy"} do
+        if not requestedTeam or requestedTeam == team then
         local targetTeam = team == "Friendly" and "Enemy" or "Friendly"
         local targetBase = bases:FindFirstChild(targetTeam .. "MilitaryBase")
         local targetApron = targetBase and targetBase:FindFirstChild("BaseApron")
@@ -431,6 +432,7 @@ function VehicleService.AssignAIDrivers()
             state.AITarget = targetApron.Position
             state.Seat:Sit(soldier)
             assigned += 1
+        end
         end
     end
     workspace:SetAttribute("OMW_AIVehicleDrivers", assigned)
