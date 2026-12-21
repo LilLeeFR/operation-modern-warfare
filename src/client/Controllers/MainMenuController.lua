@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -118,6 +119,18 @@ local function label(parent, text, position, size)
     return item
 end
 
+local function focusFirstButton(container)
+    task.defer(function()
+        if not container or not container.Visible then return end
+        for _, descendant in container:GetDescendants() do
+            if descendant:IsA("GuiButton") and descendant.Visible and descendant.Selectable then
+                GuiService.SelectedObject = descendant
+                return
+            end
+        end
+    end)
+end
+
 local function showMain()
     mainPanel.Visible = true
     aboutPanel.Visible = false
@@ -129,6 +142,7 @@ local function showMain()
     CursorController.SetMenuOpen("MainMenu", true)
     PlayerController.SetMenuLocked(true)
     if playMenuButton then GuiService.SelectedObject = playMenuButton end
+    focusFirstButton(mainPanel)
 end
 
 local function showModes()
@@ -139,6 +153,7 @@ local function showModes()
     countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = true
+    focusFirstButton(modePanel)
 end
 
 local function showMaps()
@@ -148,6 +163,7 @@ local function showMaps()
     countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = true
+    focusFirstButton(mapPanel)
 end
 
 local function finishDeployment()
@@ -391,6 +407,7 @@ function Controller.Initialize()
             deploymentSummary.Text = "OPERATION: " .. MapConfig.Maps[selectedMap].DisplayName .. "  /  " .. GameModeConfig.Modes[selectedMode].DisplayName .. "\nYOUR FACTION: " .. definition.FactionName .. "  vs  " .. opponent.FactionName
             countryPanel.Visible = false
             teamPanel.Visible = true
+            focusFirstButton(teamPanel)
         end)
         countryButton.TextSize = 14
         countryButton.BackgroundColor3 = definition.Color
@@ -429,12 +446,15 @@ function Controller.Initialize()
         elseif teamPanel.Visible then
             teamPanel.Visible = false
             countryPanel.Visible = true
+            focusFirstButton(countryPanel)
         elseif countryPanel.Visible then
             countryPanel.Visible = false
             mapPanel.Visible = true
+            focusFirstButton(mapPanel)
         elseif mapPanel.Visible then
             mapPanel.Visible = false
             modePanel.Visible = true
+            focusFirstButton(modePanel)
         elseif modePanel.Visible then
             showMain()
         else
@@ -458,6 +478,13 @@ function Controller.Initialize()
         end
     end)
     request:FireServer("CampaignSync")
+    ContextActionService:BindActionAtPriority("OMW_MenuBack", function(_, inputState)
+        if inputState == Enum.UserInputState.Begin and backButton.Visible then
+            backButton:Activate()
+            return Enum.ContextActionResult.Sink
+        end
+        return Enum.ContextActionResult.Pass
+    end, false, 4000, Enum.KeyCode.ButtonB, Enum.KeyCode.Escape, Enum.KeyCode.Backspace)
     player:GetAttributeChangedSignal("InMatch"):Connect(function()
         if player:GetAttribute("InMatch") == true then
             finishDeployment()
