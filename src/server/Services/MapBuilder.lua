@@ -188,16 +188,16 @@ local function buildBase(parent, palette, teamName, origin, color)
     end
     for crateIndex = 1, 4 do
         local crate = makePart(base, "SupplyCrate", Vector3.new(4, 4, 4),
-            CFrame.new(x + 43 + (crateIndex % 2) * 5, 3, z + (crateIndex - 1) * 5 - 8), Color3.fromRGB(89, 78, 57), Enum.Material.WoodPlanks)
+            CFrame.new(x - 52, 3, z + 10 + (crateIndex - 1) * 5), Color3.fromRGB(89, 78, 57), Enum.Material.WoodPlanks)
         crate:SetAttribute("OMW_Destructible", true)
     end
     for drumIndex = 1, 2 do
         local drum = makePart(base, "FuelDrum", Vector3.new(3.2, 5, 3.2),
-            CFrame.new(x - 52, 3.5, z - 12 + drumIndex * 7), Color3.fromRGB(78, 87, 76), Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
+            CFrame.new(x - 52, 3.5, z - 28 + (drumIndex - 1) * 8), Color3.fromRGB(78, 87, 76), Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
         drum:SetAttribute("OMW_Destructible", true)
     end
     local mast = makePart(base, "RadioMast", Vector3.new(0.55, 24, 0.55),
-        CFrame.new(x + 50, 13, z + 36), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
+        CFrame.new(x + 52, 13, z - 38), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
     makePart(base, "RadioMastCrossbar", Vector3.new(8, 0.35, 0.35),
         mast.CFrame * CFrame.new(0, 7, 0), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
     return base
