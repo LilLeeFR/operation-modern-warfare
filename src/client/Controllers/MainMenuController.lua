@@ -18,6 +18,9 @@ local mapPanel
 local teamPanel
 local backButton
 local selectedMap = MapConfig.DefaultMap
+local deployPending = false
+local deployAttempt = 0
+local teamStatus
 
 local function button(parent, text, position, size, callback, color)
     local item = Instance.new("TextButton")
@@ -138,8 +141,11 @@ function Controller.Initialize()
         mapButton.TextSize = 16
     end
 
-    teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 310))
+    teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 340))
     label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 20), UDim2.new(1, -44, 0, 48))
+    teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 66), UDim2.new(1, -44, 0, 30))
+    teamStatus.TextSize = 13
+    teamStatus.Font = Enum.Font.GothamMedium
     button(teamPanel, "FRIENDLY FORCES", UDim2.fromOffset(35, 100), UDim2.new(1, -70, 0, 62), function()
         deploy("Friendly")
     end, Color3.fromRGB(35, 91, 143))
@@ -163,6 +169,11 @@ function Controller.Initialize()
     teamPanel.Visible = false
     backButton.Visible = false
     gui.Parent = player:WaitForChild("PlayerGui")
+    player:GetAttributeChangedSignal("InMatch"):Connect(function()
+        if player:GetAttribute("InMatch") == true then
+            finishDeployment()
+        end
+    end)
     showMain()
 end
 
