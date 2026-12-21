@@ -23,13 +23,11 @@ Three objectives are advanced in sequence. Capturing the active objective advanc
 ### Hardpoint
 The active control zone rotates on a timed interval. Only the active hardpoint generates score.
 
-## Not yet enabled
-
 ### Capture the Flag
-The mode definition and menu entry exist, but flag pickup, carrying, return, and capture rules are not implemented. The mode is disabled in the menu and rejected by the server until those rules are complete.
+Each team has a flag at its base. The player can take the opposing flag, carry it back to their own base, and score. A carried flag returns to its base if its carrier is eliminated or leaves the match. Five captures win.
 
 ### Search & Destroy
-The mode definition and menu entry exist, but bomb planting, defusing, round resets, and attacker/defender round logic are not implemented. The mode is disabled in the menu and rejected by the server until those rules are complete.
+The attacker/defender roles alternate between rounds. Attackers plant the bomb at the defending base; defenders can defuse it. When the player is defending, the opposing AI side automatically plants after the opening round window. Bomb detonation or round timeout awards a round point. Six rounds won ends the match.
 
 ## Match lifecycle and scoring
 The server owns the match timer, score, capture progress, objective ownership, and winner determination. Match state is sent to the client for the HUD. Reaching the score limit or running out of time ends the match. The result panel displays the winner/draw and score. Returning to the main menu clears the match AI, vehicles, objective markers, and match attributes.
