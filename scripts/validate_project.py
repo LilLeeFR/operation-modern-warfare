@@ -48,6 +48,8 @@ required = [
     "src/server/Services/CharacterVisualService.lua",
     "src/server/Services/RagdollService.lua",
     "src/server/Services/CharacterQualityService.lua",
+    "src/server/Services/SandboxService.lua",
+    "src/server/Services/BuildingInteractionService.lua",
     "src/shared/Config/CharacterVisualConfig.lua",
     "docs/SWORDMASTERS_CHARACTERS.md",
     "src/client/Bootstrap.client.lua",
@@ -55,6 +57,8 @@ required = [
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua",
     "src/client/Controllers/AnimationController.lua",
+    "src/client/Controllers/PlayerController.lua",
+    "src/client/Controllers/SandboxController.lua",
     "src/shared/Config/GameConfig.lua",
     "src/shared/Config/MapConfig.lua",
     "src/shared/Config/EnvironmentConfig.lua",
@@ -101,6 +105,8 @@ if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server
     errors.append("Military services must not be started by the SWORDMASTERS server bootstrap")
 
 client_bootstrap = read("src/client/Bootstrap.client.lua")
+if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
+    errors.append("Player movement and sandbox menu controllers must be initialized by the client bootstrap")
 for name in ("InputController", "CameraController", "CharacterController", "AnimationController"):
     if f"{name}.Initialize()" not in client_bootstrap:
         errors.append(f"Client bootstrap does not initialize {name}")
@@ -170,6 +176,8 @@ if "Enum.HumanoidRigType.R6" not in mesh_armor or '"Right Arm"' not in mesh_armo
 appearance_service = read("src/server/Services/CharacterAppearanceService.lua")
 if 'Expected a complete R15 character' in appearance_service:
     errors.append("Character appearance service must not reject R6 characters")
+if "SandboxService.Initialize()" not in server_bootstrap or "BuildingInteractionService.Initialize()" not in server_bootstrap:
+    errors.append("Sandbox props and interactive building doors must be initialized by the server bootstrap")
 if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
 if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.EnableSpawning()")):
@@ -215,6 +223,27 @@ if "SwordmastersSpawnPlatform" not in world_quality or "spawn.Position.Y - spawn
 for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateRiver", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "SwordmastersRiverSegmentCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
+
+
+sandbox_service = read("src/server/Services/SandboxService.lua")
+for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "ClearOwned"', "payload.Confirmed ~= true"):
+    if token not in sandbox_service:
+        errors.append(f"Server sandbox validation is missing required protection or behavior: {token}")
+for kind in ("WoodenCrate", "StoneBlock", "Barrel"):
+    if kind not in sandbox_service:
+        errors.append(f"Sandbox prop allowlist is missing: {kind}")
+sandbox_controller = read("src/client/Controllers/SandboxController.lua")
+for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "CONFIRM CLEAR"):
+    if token not in sandbox_controller:
+        errors.append(f"Sandbox menu is missing required control or feedback: {token}")
+movement_controller = read("src/client/Controllers/InputController.lua")
+for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprinting(false)", "PlayerController.SetCrouching(true)", "PlayerController.SetCrouching(false)"):
+    if token not in movement_controller:
+        errors.append(f"R6 movement input is missing: {token}")
+building_interactions = read("src/server/Services/BuildingInteractionService.lua")
+for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10"):
+    if token not in building_interactions:
+        errors.append(f"Interactive building doors are missing required behavior: {token}")
 
 if errors:
     print("SWORDMASTERS validation failed:")
