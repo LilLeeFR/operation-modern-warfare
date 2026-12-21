@@ -50,6 +50,7 @@ required = [
     "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/SandboxService.lua",
     "src/server/Services/BuildingInteractionService.lua",
+    "src/server/Services/NPCService.lua",
     "src/shared/Config/CharacterVisualConfig.lua",
     "docs/SWORDMASTERS_CHARACTERS.md",
     "src/client/Bootstrap.client.lua",
@@ -176,8 +177,10 @@ if "Enum.HumanoidRigType.R6" not in mesh_armor or '"Right Arm"' not in mesh_armo
 appearance_service = read("src/server/Services/CharacterAppearanceService.lua")
 if 'Expected a complete R15 character' in appearance_service:
     errors.append("Character appearance service must not reject R6 characters")
-if "SandboxService.Initialize()" not in server_bootstrap or "BuildingInteractionService.Initialize()" not in server_bootstrap:
+if "SandboxService.Initialize()" not in server_bootstrap or "BuildingInteractionService.Initialize()" not in server_bootstrap or "NPCService.Initialize()" not in server_bootstrap:
     errors.append("Sandbox props and interactive building doors must be initialized by the server bootstrap")
+if not (server_bootstrap.find("WorldGenerationService.Initialize()") < server_bootstrap.find("NPCService.Initialize()") < server_bootstrap.find("WorldQualityService.Initialize()")):
+    errors.append("Village NPCs must spawn after world generation and before final world quality validation")
 if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
 if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.EnableSpawning()")):
@@ -248,9 +251,13 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6"):
     if token not in world_quality:
-        errors.append(f"World quality checks do not verify cottage interior feature: {token}")
+        errors.append(f"World quality checks do not verify required world feature: {token}")
+npc_service = read("src/server/Services/NPCService.lua")
+for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter"):
+    if token not in npc_service:
+        errors.append(f"Peaceful R6 civilian service is missing required behavior: {token}")
 
 if errors:
     print("SWORDMASTERS validation failed:")
