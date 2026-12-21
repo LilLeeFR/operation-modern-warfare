@@ -71,6 +71,16 @@ def main() -> None:
             fail(f"map builder is missing theme support: {theme}")
     if "OMW_ActiveMap" not in map_builder or "MilitaryBases" not in map_builder:
         fail("map builder is missing its active-map or base hierarchy")
+    map_service = (ROOT / "src/server/Services/MapService.lua").read_text(encoding="utf-8")
+    for required in (
+        "ReplicatedStorage.Shared.Config.MapConfig",
+        "script.Parent.MapBuilder",
+        "script.Parent.TerrainService",
+        "TerrainService.Prepare(",
+        "MapBuilder.Build(",
+    ):
+        if required not in map_service:
+            fail(f"map service is not connected to the themed map pipeline: missing {required}")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
