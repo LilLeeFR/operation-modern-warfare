@@ -72,6 +72,8 @@ server_bootstrap = read("src/server/Bootstrap.server.lua")
 for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
+if "Players.CharacterAutoLoads = false" not in server_bootstrap or "player:LoadCharacter()" not in server_bootstrap:
+    errors.append("Players must spawn only after world generation completes")
 if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server_bootstrap):
     errors.append("Military services must not be started by the SWORDMASTERS server bootstrap")
 
@@ -132,7 +134,7 @@ if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.l
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
 world_generation = read("src/server/Services/WorldGenerationService.lua")
-for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount"):
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
 
