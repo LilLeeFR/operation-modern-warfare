@@ -241,7 +241,7 @@ for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrai
 
 
 sandbox_service = read("src/server/Services/SandboxService.lua")
-for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE"):
+for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "GetStatus"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE"):
     if token not in sandbox_service:
         errors.append(f"Server sandbox validation is missing required protection or behavior: {token}")
 for kind in ("WoodenCrate", "StoneBlock", "Barrel"):
