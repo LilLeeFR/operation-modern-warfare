@@ -13,6 +13,24 @@ function WorldQualityService.Validate()
                 table.insert(issues, folderName .. " folder")
             end
         end
+        local buildings = world:FindFirstChild("Buildings")
+        local cottageCount = 0
+        if buildings then
+            for _, building in ipairs(buildings:GetChildren()) do
+                if building:IsA("Model") and building.Name == "MedievalCottage" then
+                    cottageCount += 1
+                    for _, requiredPart in ipairs({"Door", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"}) do
+                        if not building:FindFirstChild(requiredPart, true) then
+                            table.insert(issues, "cottage " .. requiredPart)
+                        end
+                    end
+                end
+            end
+        end
+        if cottageCount < 1 then
+            table.insert(issues, "furnished enterable cottage")
+        end
+
         local spawn = world:FindFirstChild("SwordmastersSpawn")
         if not spawn or not spawn:IsA("SpawnLocation") then
             table.insert(issues, "valid world spawn")
