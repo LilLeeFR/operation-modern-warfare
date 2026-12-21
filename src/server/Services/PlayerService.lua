@@ -22,6 +22,7 @@ local function configureCharacter(player: Player, character: Model)
         return
     end
 
+    character:SetAttribute("Team", player:GetAttribute("Team"))
     humanoid.WalkSpeed = GameConfig.Character.WalkSpeed
     humanoid.UseJumpPower = true
     humanoid.JumpPower = GameConfig.Character.JumpPower
