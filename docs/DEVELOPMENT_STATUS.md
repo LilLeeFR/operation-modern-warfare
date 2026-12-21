@@ -411,3 +411,12 @@ Death/respawn presentation and timing still require Roblox Studio runtime testin
 | 92 | Dynamic weather | Clear, rain, fog, and sandstorm profiles update Atmosphere and Terrain Clouds. Rain/sandstorm particle effects and a weather HUD are client-side. Weather changes on a timed interval and is replicated to players. |
 
 Day/night lighting, weather visibility, particle performance, and weather transitions require Roblox Studio testing on target devices.
+
+
+## Phase 10 — Support systems (Stage 93 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 93 | Artillery and air support | Added a server-validated artillery support request with cooldown, target warning markers, three delayed impacts, area damage, vehicle damage, destructible-environment damage, and client notifications. Air support aircraft remain future work. |
+
+Artillery targeting, damage balance, effects, and performance require Roblox Studio runtime testing.
