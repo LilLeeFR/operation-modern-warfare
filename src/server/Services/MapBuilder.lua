@@ -32,12 +32,12 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     model:SetAttribute("OMW_Destructible", true)
     model:SetAttribute("OMW_InteriorReady", true)
     model.Parent = parent
-    local y = 6 + height / 2
+    local y = height / 2
     local wall = palette.Wall
     local thickness = 2
     local doorWidth, doorHeight = 7, 10
 
-    makePart(model, "InteriorFloor", Vector3.new(width, 1, depth), CFrame.new(x, 6.5, z), palette.Roof, Enum.Material.Concrete)
+    makePart(model, "InteriorFloor", Vector3.new(width, 1, depth), CFrame.new(x, 0.5, z), palette.Roof, Enum.Material.Concrete)
     makePart(model, "NorthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z - depth / 2), wall, Enum.Material.Concrete)
     makePart(model, "SouthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z + depth / 2), wall, Enum.Material.Concrete)
     makePart(model, "WestWall", Vector3.new(thickness, height, depth), CFrame.new(x - width / 2, y, z), wall, Enum.Material.Concrete)
@@ -46,19 +46,19 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     local sideWidth = (width - doorWidth) / 2
     makePart(model, "FrontLeftPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x - (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
     makePart(model, "FrontRightPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x + (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
-    makePart(model, "DoorHeader", Vector3.new(doorWidth, height - doorHeight, thickness), CFrame.new(x, 6 + doorHeight + (height - doorHeight) / 2, z - depth / 2), wall, Enum.Material.Concrete)
-    makePart(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, 7 + height, z), palette.Roof, Enum.Material.Metal)
+    makePart(model, "DoorHeader", Vector3.new(doorWidth, height - doorHeight, thickness), CFrame.new(x, doorHeight + (height - doorHeight) / 2, z - depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, height + 1, z), palette.Roof, Enum.Material.Metal)
 
     local floorCount = math.max(1, math.floor(height / 16))
     for floor = 1, floorCount do
-        local wy = 7 + floor * (height / (floorCount + 1))
+        local wy = 1 + floor * (height / (floorCount + 1))
         for side = -1, 1, 2 do
             local window = makePart(model, "WindowGlass", Vector3.new(5, 4, 0.35), CFrame.new(x + side * width * 0.28, wy, z - depth / 2 - 0.2), Color3.fromRGB(74, 105, 119), Enum.Material.Glass, {CanCollide = false, Transparency = 0.32})
             window:SetAttribute("OMW_Destructible", true)
         end
     end
-    makePart(model, "InteriorDivider", Vector3.new(1.5, 10, depth * 0.48), CFrame.new(x - width * 0.12, 12, z), palette.Roof, Enum.Material.Concrete)
-    local door = makePart(model, "Door", Vector3.new(doorWidth - 0.5, doorHeight, 0.8), CFrame.new(x, 11, z - depth / 2 - 0.5), Color3.fromRGB(53, 57, 55), Enum.Material.Metal)
+    makePart(model, "InteriorDivider", Vector3.new(1.5, 10, depth * 0.48), CFrame.new(x - width * 0.12, 6, z), palette.Roof, Enum.Material.Concrete)
+    local door = makePart(model, "Door", Vector3.new(doorWidth - 0.5, doorHeight, 0.8), CFrame.new(x, doorHeight / 2, z - depth / 2 - 0.5), Color3.fromRGB(53, 57, 55), Enum.Material.Metal)
     door:SetAttribute("OMW_Destructible", true)
     door:SetAttribute("OMW_Door", true)
     return model
@@ -181,7 +181,7 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     local spawns = Instance.new("Folder")
     spawns.Name = "SpawnLocations"
     spawns.Parent = root
-    for index, position in ipairs({Vector3.new(-220, 2, -220), Vector3.new(220, 2, 220), Vector3.new(-220, 2, 220), Vector3.new(220, 2, -220)}) do
+    for index, position in ipairs({Vector3.new(-220, 0.5, -220), Vector3.new(220, 0.5, 220), Vector3.new(-220, 0.5, 220), Vector3.new(220, 0.5, -220)}) do
         local spawn = Instance.new("SpawnLocation")
         spawn.Name = "BattleSpawn_" .. index
         spawn.Size = Vector3.new(12, 1, 12)
