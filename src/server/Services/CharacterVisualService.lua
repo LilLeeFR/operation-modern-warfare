@@ -115,45 +115,79 @@ local function addArmor(character: Model, armorName: string)
 
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     local upperTorso = character:FindFirstChild("UpperTorso")
-    if not humanoid or not upperTorso then
+    local lowerTorso = character:FindFirstChild("LowerTorso")
+    local leftLowerArm = character:FindFirstChild("LeftLowerArm")
+    local rightLowerArm = character:FindFirstChild("RightLowerArm")
+    if not humanoid or not upperTorso or not lowerTorso then
         return
     end
 
     ensureAttachment(upperTorso, "BodyFrontAttachment", Vector3.new(0, 0, -0.5))
     ensureAttachment(upperTorso, "LeftShoulderAttachment", Vector3.new(-1, 0.45, 0))
     ensureAttachment(upperTorso, "RightShoulderAttachment", Vector3.new(1, 0.45, 0))
+    ensureAttachment(lowerTorso, "SwordmastersWaistAttachment", Vector3.new(0, 0.2, 0))
+    if leftLowerArm then
+        ensureAttachment(leftLowerArm, "SwordmastersLeftBracerAttachment", Vector3.new(0, -0.2, 0))
+    end
+    if rightLowerArm then
+        ensureAttachment(rightLowerArm, "SwordmastersRightBracerAttachment", Vector3.new(0, -0.2, 0))
+    end
 
+    local isLeather = armorName == "Leather"
     local chest = createArmorAccessory(
         "SWORDMASTERS_" .. armorName .. "_Chest",
         "BodyFrontAttachment",
-        Vector3.new(2.05, 2.15, 0.42),
+        isLeather and Vector3.new(1.85, 1.8, 0.34) or Vector3.new(2.05, 2.0, 0.42),
         armor.Material,
         armor.Color,
         Vector3.zero
     )
     humanoid:AddAccessory(chest)
 
-    local shoulderSize = armorName == "Leather" and Vector3.new(0.85, 0.42, 0.9) or Vector3.new(1.0, 0.55, 1.05)
-    local shoulderOffset = Vector3.new(0, -0.05, 0)
-    local left = createArmorAccessory(
-        "SWORDMASTERS_" .. armorName .. "_LeftPauldron",
-        "LeftShoulderAttachment",
-        shoulderSize,
-        armor.Material,
-        armor.Color,
-        shoulderOffset
-    )
-    humanoid:AddAccessory(left)
+    local shoulderSize = isLeather and Vector3.new(0.78, 0.38, 0.82) or Vector3.new(0.95, 0.5, 1.0)
+    for _, side in ipairs({
+        { Name = "LeftPauldron", Attachment = "LeftShoulderAttachment" },
+        { Name = "RightPauldron", Attachment = "RightShoulderAttachment" },
+    }) do
+        humanoid:AddAccessory(createArmorAccessory(
+            "SWORDMASTERS_" .. armorName .. "_" .. side.Name,
+            side.Attachment,
+            shoulderSize,
+            armor.Material,
+            armor.Color,
+            Vector3.new(0, -0.05, 0)
+        ))
+    end
 
-    local right = createArmorAccessory(
-        "SWORDMASTERS_" .. armorName .. "_RightPauldron",
-        "RightShoulderAttachment",
-        shoulderSize,
-        armor.Material,
-        armor.Color,
-        shoulderOffset
-    )
-    humanoid:AddAccessory(right)
+    humanoid:AddAccessory(createArmorAccessory(
+        "SWORDMASTERS_" .. armorName .. "_WaistBelt",
+        "SwordmastersWaistAttachment",
+        Vector3.new(1.9, 0.24, 0.62),
+        isLeather and Enum.Material.Leather or Enum.Material.Metal,
+        isLeather and Color3.fromRGB(64, 39, 24) or Color3.fromRGB(74, 76, 82),
+        Vector3.zero
+    ))
+
+    if leftLowerArm then
+        humanoid:AddAccessory(createArmorAccessory(
+            "SWORDMASTERS_" .. armorName .. "_LeftBracer",
+            "SwordmastersLeftBracerAttachment",
+            Vector3.new(0.58, 0.52, 0.58),
+            armor.Material,
+            armor.Color,
+            Vector3.zero
+        ))
+    end
+    if rightLowerArm then
+        humanoid:AddAccessory(createArmorAccessory(
+            "SWORDMASTERS_" .. armorName .. "_RightBracer",
+            "SwordmastersRightBracerAttachment",
+            Vector3.new(0.58, 0.52, 0.58),
+            armor.Material,
+            armor.Color,
+            Vector3.zero
+        ))
+    end
 end
 
 function CharacterVisualService.ApplyProfile(character: Model, profileName: string?)
