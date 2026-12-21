@@ -493,3 +493,7 @@ AI soldier generation now attempts proportioned R15 humanoid rigs, with welded c
 
 
 AI soldier R15 rigs now include a visible procedural service rifle with receiver, barrel, stock, magazine, and optic details, in addition to helmet, plate carrier, backpack, shoulder armor, and team patch.
+
+
+## AI role behavior update
+Medic AI heals nearby injured friendly soldiers; Engineer AI seeks and repairs damaged friendly vehicles; Recon AI receives an extended detection radius; Support AI receives a modest damage multiplier. Full commander strategy, AI vehicle repair animations, resupply, and more advanced role tactics remain incomplete.
