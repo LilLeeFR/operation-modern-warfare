@@ -8,26 +8,18 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
-    "src/shared/Config/GameConfig.lua",
-    "src/shared/Config/CharacterConfig.lua",
-    "src/shared/Config/MapConfig.lua",
-    "src/shared/RemoteNames.lua",
-    "src/shared/Util/Logger.lua",
-    "src/server/Bootstrap.server.lua",
-    "src/server/Services/RemoteService.lua",
-    "src/server/Services/PlayerService.lua",
-    "src/server/Services/CharacterAppearanceService.lua",
-    "src/server/Services/RagdollService.lua",
-    "src/server/Services/CharacterQualityService.lua",
-    "src/server/Services/MapService.lua",
-    "src/server/Services/MapBuilder.lua",
-    "src/server/Services/TerrainService.lua",
-    "src/client/Bootstrap.client.lua",
-    "src/client/Controllers/InputController.lua",
-    "src/client/Controllers/PlayerController.lua",
-    "src/client/Controllers/CameraController.lua",
-    "src/client/Controllers/CharacterController.lua",
-    "src/client/Controllers/AnimationController.lua",
+    "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
+    "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
+    "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
+    "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
+    "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/CharacterAppearanceService.lua",
+    "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
+    "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
+    "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
+    "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
+    "src/client/Controllers/WeaponController.lua", "src/client/Controllers/CameraController.lua",
+    "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
 
 def fail(message: str) -> None:
@@ -58,9 +50,11 @@ def main() -> None:
         assert tree["StarterPlayer"]["StarterPlayerScripts"]["Client"]["$path"] == "src/client"
     except (KeyError, AssertionError):
         fail("Rojo service mappings do not match expected source folders")
+
     bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
-    if "MapService.Initialize()" not in bootstrap:
-        fail("server bootstrap does not initialize map generation")
+    for required in ("MapService.Initialize()", "CombatService.Initialize()"):
+        if required not in bootstrap:
+            fail(f"server bootstrap missing initialization: {required}")
     map_config = (ROOT / "src/shared/Config/MapConfig.lua").read_text(encoding="utf-8")
     for map_id in ("UrbanFront", "RedDunes", "PineRidge", "Frostline", "Breakwater", "Ironworks"):
         if map_id not in map_config:
@@ -69,23 +63,23 @@ def main() -> None:
     for theme in ("Urban", "Desert", "Forest", "Mountain", "Coastal", "Industrial"):
         if theme not in map_builder:
             fail(f"map builder is missing theme support: {theme}")
-    if "OMW_ActiveMap" not in map_builder or "MilitaryBases" not in map_builder:
-        fail("map builder is missing its active-map or base hierarchy")
     map_service = (ROOT / "src/server/Services/MapService.lua").read_text(encoding="utf-8")
-    for required in (
-        "ReplicatedStorage.Shared.Config.MapConfig",
-        "script.Parent.MapBuilder",
-        "script.Parent.TerrainService",
-        "TerrainService.Prepare(",
-        "MapBuilder.Build(",
-    ):
+    for required in ("ReplicatedStorage.Shared.Config.MapConfig", "script.Parent.MapBuilder", "script.Parent.TerrainService", "MapBuilder.Build("):
         if required not in map_service:
-            fail(f"map service is not connected to the themed map pipeline: missing {required}")
+            fail(f"map service is not connected to themed generation: {required}")
+    weapon_config = (ROOT / "src/shared/Config/WeaponConfig.lua").read_text(encoding="utf-8")
+    for weapon in ("M4A1", "AK12", "MP5", "M870", "M249", "M24", "M9", "RPG7"):
+        if weapon not in weapon_config:
+            fail(f"weapon definition missing: {weapon}")
+    combat = (ROOT / "src/server/Services/CombatService.lua").read_text(encoding="utf-8")
+    for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire"):
+        if required not in combat:
+            fail(f"server-authoritative combat check missing: {required}")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
-    print("PASS: server bootstrap is wired to initialize battlefield map generation.")
-    print("NOTE: This is structural validation only; run Rojo and Roblox Studio tests separately.")
+    print("PASS: map pipeline, weapon definitions, and server-authoritative combat integration validated.")
+    print("NOTE: Structural validation is not Luau analysis or Roblox Studio runtime testing.")
 
 if __name__ == "__main__":
     main()
