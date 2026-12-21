@@ -431,6 +431,13 @@ function VehicleService.RemoveTrainingVehicle()
     for index = #vehicles, 1, -1 do
         local state = vehicles[index]
         if state.Team == "Training" then
+            local vehicleId = state.Model:GetAttribute("VehicleId")
+            for _, player in Players:GetPlayers() do
+                if player:GetAttribute("VehicleId") == vehicleId then
+                    player:SetAttribute("InVehicle", false)
+                    player:SetAttribute("VehicleId", nil)
+                end
+            end
             state.Model:Destroy()
             table.remove(vehicles, index)
         end
