@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
 local MatchService = require(script.Parent.MatchService)
 local RadioService = require(script.Parent.RadioService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local AIService = {}
 local active = false
@@ -247,10 +248,12 @@ end
 local function findTarget(agent)
     local best, bestDistance
     local origin = agent.Model.PrimaryPart.Position
+    local roleRange = agent.Role == "Recon" and AIConfig.ReconDetectionMultiplier or 1
+    local detectionRange = AIConfig.DetectionRange * roleRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1)
     for _, other in agents do
         if other.Team ~= agent.Team and other.Humanoid.Health > 0 and other.Model.Parent and other.Model.PrimaryPart then
             local distance = (other.Model.PrimaryPart.Position - origin).Magnitude
-            if distance <= AIConfig.DetectionRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1) and (not bestDistance or distance < bestDistance) then
+            if distance <= detectionRange and (not bestDistance or distance < bestDistance) then
                 best, bestDistance = other.Humanoid, distance
             end
         end
@@ -301,25 +304,36 @@ local function moveToward(agent, destination)
 end
 
 local function supportNearby(agent)
-    if agent.Role ~= "Medic" then return end
     local root = agent.Model.PrimaryPart
-    if not root then return end
-    local best, bestDistance
-    for _, ally in agents do
-        if ally.Team == agent.Team and ally ~= agent and ally.Humanoid.Health > 0 and ally.Model.Parent and ally.Model.PrimaryPart then
-            local distance = (ally.Model.PrimaryPart.Position - root.Position).Magnitude
-            if distance <= AIConfig.MedicRange and ally.Humanoid.Health < ally.Humanoid.MaxHealth and (not bestDistance or distance < bestDistance) then
-                best, bestDistance = ally, distance
+    if not root then return false end
+    if agent.Role == "Medic" then
+        local best, bestDistance
+        for _, ally in agents do
+            if ally.Team == agent.Team and ally ~= agent and ally.Humanoid.Health > 0 and ally.Model.Parent and ally.Model.PrimaryPart then
+                local distance = (ally.Model.PrimaryPart.Position - root.Position).Magnitude
+                if distance <= AIConfig.MedicRange and ally.Humanoid.Health < ally.Humanoid.MaxHealth and (not bestDistance or distance < bestDistance) then
+                    best, bestDistance = ally, distance
+                end
             end
         end
-    end
-    if best then
-        if bestDistance > 6 then
-            moveToward(agent, best.Model.PrimaryPart.Position)
-        else
-            best.Humanoid.Health = math.min(best.Humanoid.MaxHealth, best.Humanoid.Health + AIConfig.MedicHealAmount)
+        if best then
+            if bestDistance > 6 then
+                moveToward(agent, best.Model.PrimaryPart.Position)
+            else
+                best.Humanoid.Health = math.min(best.Humanoid.MaxHealth, best.Humanoid.Health + AIConfig.MedicHealAmount)
+            end
+            return true
         end
-        return true
+    elseif agent.Role == "Engineer" then
+        local vehiclePosition, distance = VehicleService.FindDamagedVehicle(agent.Team, root.Position, AIConfig.EngineerRange)
+        if vehiclePosition then
+            if distance > 7 then
+                moveToward(agent, vehiclePosition)
+            else
+                VehicleService.RepairNearby(agent.Team, root.Position, 12, AIConfig.EngineerRepairAmount)
+            end
+            return true
+        end
     end
     return false
 end
@@ -364,8 +378,8 @@ local function think(agent, player)
         local targetRoot = target.Parent and target.Parent:FindFirstChild("HumanoidRootPart")
         distance = targetRoot and (targetRoot.Position - model.PrimaryPart.Position).Magnitude or nil
     end
-    local medicSupporting = supportNearby(agent)
-    if agent.Role == "Medic" and medicSupporting then return end
+    local roleSupporting = supportNearby(agent)
+    if roleSupporting then return end
     if agent.Command == "Hold" and agent.CommandPosition then
         if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 7 then moveToward(agent, agent.CommandPosition) end
         if not target then return end
@@ -393,7 +407,7 @@ local function think(agent, player)
                 if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
                     local healthBefore = target.Health
-                    target:TakeDamage(AIConfig.AttackDamage * damageScale)
+                    target:TakeDamage(AIConfig.AttackDamage * damageScale * (agent.Role == "Support" and AIConfig.SupportDamageMultiplier or 1))
                     if healthBefore > 0 and target.Health <= 0 then
                         MatchService.RecordKill(agent.Team)
                     end
