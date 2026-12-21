@@ -26,6 +26,8 @@ local function applyMovement()
     if menuLocked then
         currentHumanoid.WalkSpeed = 0
         currentHumanoid.JumpPower = 0
+        currentHumanoid.HipHeight = baseHipHeight
+        currentHumanoid.CameraOffset = baseCameraOffset
         return
     end
 
@@ -107,6 +109,13 @@ end
 function PlayerController.Initialize()
     RunService:BindToRenderStep("OMW_PlayerMovementPose", Enum.RenderPriority.Last.Value, updateMovementPose)
     player.CharacterAdded:Connect(PlayerController.BindCharacter)
+    player:GetAttributeChangedSignal("InVehicle"):Connect(function()
+        if player:GetAttribute("InVehicle") == true then
+            sprinting = false
+            crouching = false
+            applyMovement()
+        end
+    end)
     if player.Character then
         task.spawn(PlayerController.BindCharacter, player.Character)
     end
