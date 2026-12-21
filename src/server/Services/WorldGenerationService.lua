@@ -229,6 +229,46 @@ local function createCottage(parent: Instance, x: number, groundY: number, z: nu
     end
 
     addBuildingPart(cottage, "Chimney", Vector3.new(3, 9, 3), CFrame.new(x - 8, groundY + 24, z + 5), Enum.Material.Cobblestone, stoneColor)
+
+    -- Furnished interior blockout: a shared table, benches, sleeping area,
+    -- storage chest, and a stone hearth make each cottage enterable and legible.
+    local furnitureWood = Color3.fromRGB(83, 57, 38)
+    local furnitureLight = Color3.fromRGB(145, 108, 72)
+    addBuildingPart(cottage, "InteriorTableTop", Vector3.new(7, 0.45, 4), CFrame.new(x, groundY + 4.15, z + 1), Enum.Material.WoodPlanks, furnitureLight)
+    for _, offset in ipairs({
+        Vector3.new(-3, 0, -1.5), Vector3.new(3, 0, -1.5),
+        Vector3.new(-3, 0, 1.5), Vector3.new(3, 0, 1.5),
+    }) do
+        addBuildingPart(cottage, "InteriorTableLeg", Vector3.new(0.45, 2.0, 0.45),
+            CFrame.new(x + offset.X, groundY + 3.0, z + 1 + offset.Z), Enum.Material.Wood, furnitureWood)
+    end
+    addBuildingPart(cottage, "InteriorBenchLeft", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(x, groundY + 3.3, z - 2.8), Enum.Material.WoodPlanks, furnitureWood)
+    addBuildingPart(cottage, "InteriorBenchRight", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(x, groundY + 3.3, z + 4.8), Enum.Material.WoodPlanks, furnitureWood)
+
+    addBuildingPart(cottage, "BedFrame", Vector3.new(5.5, 0.8, 8),
+        CFrame.new(x - 7, groundY + 2.65, z + 4.5), Enum.Material.Wood, furnitureWood)
+    addBuildingPart(cottage, "BedMattress", Vector3.new(5.2, 0.65, 7.7),
+        CFrame.new(x - 7, groundY + 3.35, z + 4.5), Enum.Material.Fabric, Color3.fromRGB(173, 158, 129))
+    addBuildingPart(cottage, "BedHeadboard", Vector3.new(5.5, 2.8, 0.45),
+        CFrame.new(x - 7, groundY + 3.8, z + 8.25), Enum.Material.WoodPlanks, furnitureWood)
+
+    addBuildingPart(cottage, "StorageChestBase", Vector3.new(3.6, 1.8, 2.4),
+        CFrame.new(x + 7.2, groundY + 2.9, z - 4.5), Enum.Material.Wood, furnitureWood)
+    addBuildingPart(cottage, "StorageChestLid", Vector3.new(3.8, 0.45, 2.6),
+        CFrame.new(x + 7.2, groundY + 4.0, z - 4.5), Enum.Material.WoodPlanks, furnitureLight)
+    addBuildingPart(cottage, "StorageChestBand", Vector3.new(0.18, 1.9, 2.55),
+        CFrame.new(x + 7.2, groundY + 2.9, z - 4.5), Enum.Material.Metal, Color3.fromRGB(89, 84, 72), false)
+
+    addBuildingPart(cottage, "HearthStoneBase", Vector3.new(5.2, 1.4, 3.6),
+        CFrame.new(x + 7.4, groundY + 2.7, z + 6.2), Enum.Material.Cobblestone, stoneColor)
+    addBuildingPart(cottage, "HearthBack", Vector3.new(5.2, 5.5, 0.8),
+        CFrame.new(x + 7.4, groundY + 5.6, z + 8.0), Enum.Material.Cobblestone, stoneColor)
+    addBuildingPart(cottage, "HearthOpening", Vector3.new(2.7, 2.3, 0.25),
+        CFrame.new(x + 7.4, groundY + 3.7, z + 7.55), Enum.Material.Basalt, Color3.fromRGB(28, 25, 22), false)
+    addBuildingPart(cottage, "WallShelf", Vector3.new(5, 0.35, 1.2),
+        CFrame.new(x - 7, groundY + 9, z + 9.6), Enum.Material.WoodPlanks, furnitureLight)
     return cottage
 end
 
