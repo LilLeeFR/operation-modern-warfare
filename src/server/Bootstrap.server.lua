@@ -7,6 +7,7 @@ local MapService = require(script.Parent.Services.MapService)
 local PlayerService = require(script.Parent.Services.PlayerService)
 local PlayerSystemsService = require(script.Parent.Services.PlayerSystemsService)
 local CombatService = require(script.Parent.Services.CombatService)
+local DestructionService = require(script.Parent.Services.DestructionService)
 
 RemoteService.Initialize()
 
@@ -18,6 +19,7 @@ end
 PlayerSystemsService.Initialize()
 Players.CharacterAutoLoads = false
 PlayerService.Initialize()
+DestructionService.Initialize()
 CombatService.Initialize()
 
 Logger.Info("Server foundation, player systems, and combat systems initialized.")
