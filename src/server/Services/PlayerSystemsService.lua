@@ -458,23 +458,37 @@ local function handleAction(player,action,payload)
             sync(player)
         end
     elseif action=="Training" then
-        if player:GetAttribute("InMatch") == true then return end
+        if player:GetAttribute("InMatch") == true or player:GetAttribute("InTraining") == true then return end
         ensureTrainingFacility()
         local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        returnPositions[player]=root and root.CFrame or false
+        player:SetAttribute("InTraining", true)
         if root then
-            returnPositions[player]=root.CFrame
-            player:SetAttribute("InTraining", true)
             root.CFrame=CFrame.new(0,7,905)
             VehicleService.SpawnTrainingVehicle(player)
+        else
+            player:LoadCharacter()
+            task.defer(function()
+                local character=player.Character or player.CharacterAdded:Wait()
+                local trainingRoot=character:WaitForChild("HumanoidRootPart",10)
+                if trainingRoot and player:GetAttribute("InTraining") == true then
+                    trainingRoot.CFrame=CFrame.new(0,7,905)
+                    VehicleService.SpawnTrainingVehicle(player)
+                end
+            end)
         end
     elseif action=="ReturnFromTraining" then
+        if player:GetAttribute("InTraining") ~= true then return end
+        VehicleService.RemoveTrainingVehicle()
+        player:SetAttribute("InTraining", false)
         local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-        if root and returnPositions[player] then
-            VehicleService.RemoveTrainingVehicle()
-            player:SetAttribute("InTraining", false)
-            root.CFrame=returnPositions[player]
-            returnPositions[player]=nil
+        local previousPosition=returnPositions[player]
+        if root and previousPosition then
+            root.CFrame=previousPosition
+        elseif player.Character then
+            player.Character:Destroy()
         end
+        returnPositions[player]=nil
     end
 end
 
