@@ -111,6 +111,9 @@ if "SwordmastersWeaponGrip" not in character_visual and "WeaponAttachments" not 
     errors.append("Character weapon attachment points are not configured")
 if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
+quality_service = read("src/server/Services/CharacterQualityService.lua")
+if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
+    errors.append("Character QA must wait for visual profile setup before validation")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
