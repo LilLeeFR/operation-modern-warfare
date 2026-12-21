@@ -267,6 +267,13 @@ function Controller.Initialize()
         end
         return Enum.ContextActionResult.Pass
     end, false, 3200, Enum.KeyCode.ButtonStart)
+    ContextActionService:BindActionAtPriority("OMW_SettingsBack", function(_, state)
+        if state == Enum.UserInputState.Begin and panel.Visible then
+            setOpen(false)
+            return Enum.ContextActionResult.Sink
+        end
+        return Enum.ContextActionResult.Pass
+    end, false, 3400, Enum.KeyCode.ButtonB)
     gui.Parent = player:WaitForChild("PlayerGui")
     apply()
 end
