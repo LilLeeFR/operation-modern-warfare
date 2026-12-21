@@ -14,14 +14,14 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -164,6 +164,25 @@ def main() -> None:
         if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
             fail(f"AI command remote integration missing: {required}")
     if "VehicleRequest" not in remote_names or "VehicleRequest" not in remote_service or "VehicleRequest" not in vehicle_service or "VehicleRequest" not in vehicle_controller:
+        fail("vehicle control remote integration is missing")
+    if "MatchState" not in remote_names or "MatchState" not in remote_service:
+        fail("match state remote is missing")
+    match_service = (ROOT / "src/server/Services/MatchService.lua").read_text(encoding="utf-8")
+    for required in ("StartMatch", "RecordKill", "ReturnToMenu", "Objective_", "TimeRemaining", "ScoreLimit", "MatchEnded", "Frontline", "Hardpoint"):
+        if required not in match_service:
+            fail(f"match system missing integration: {required}")
+    if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
+        fail("match scoring or lifecycle is not connected")
+    match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
+    if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller:
+        fail("match HUD or result flow is missing")
+    if "MatchService.Initialize()" not in server_bootstrap:
+        fail("match service is not initialized")
+    if "MatchController.Initialize()" not in (ROOT / "src/client/Bootstrap.client.lua").read_text(encoding="utf-8"):
+        fail("match controller is not initialized by the client bootstrap")
+    if not (ROOT / "docs/MATCH_MODES.md").is_file():
+        fail("match mode documentation is missing")
+    if "VehicleRequest" not in remote_names
         fail("vehicle control remote integration is missing")
     server_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
     if "VehicleService.Initialize()" not in server_bootstrap:
