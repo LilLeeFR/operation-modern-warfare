@@ -91,6 +91,15 @@ function WorldQualityService.Validate()
         end
     end
 
+    local clockTime = Workspace:GetAttribute("SwordmastersClockTime")
+    local daylight = Workspace:GetAttribute("SwordmastersDaylight")
+    if type(clockTime) ~= "number" or clockTime < 0 or clockTime >= 24 then
+        table.insert(issues, "active world clock")
+    end
+    if type(daylight) ~= "number" or daylight < 0 or daylight > 1 then
+        table.insert(issues, "day-night lighting state")
+    end
+
     if Workspace:GetAttribute("SwordmastersWorldGenerated") ~= true then
         table.insert(issues, "world generation completion flag")
     end
