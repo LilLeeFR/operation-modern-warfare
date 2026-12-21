@@ -207,7 +207,32 @@ local function supportNearby(agent)
         else
             best.Humanoid.Health = math.min(best.Humanoid.MaxHealth, best.Humanoid.Health + AIConfig.MedicHealAmount)
         end
+        return true
     end
+    return false
+end
+
+local function findCoverPosition(agent, targetRoot)
+    local root = agent.Model.PrimaryPart
+    if not root then return nil end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {agent.Model, targetRoot.Parent}
+    local bestPosition, bestDistance
+    for sample = 1, 8 do
+        local angle = (sample / 8) * math.pi * 2
+        local candidate = root.Position + Vector3.new(math.cos(angle) * 9, 0, math.sin(angle) * 9)
+        local origin = candidate + Vector3.new(0, 1.5, 0)
+        local direction = targetRoot.Position + Vector3.new(0, 1.2, 0) - origin
+        local hit = workspace:Raycast(origin, direction, params)
+        if hit and hit.Instance.CanCollide then
+            local distance = (candidate - root.Position).Magnitude
+            if not bestDistance or distance < bestDistance then
+                bestPosition, bestDistance = candidate, distance
+            end
+        end
+    end
+    return bestPosition
 end
 
 local function think(agent, player)
@@ -223,8 +248,8 @@ local function think(agent, player)
         local targetRoot = target.Parent and target.Parent:FindFirstChild("HumanoidRootPart")
         distance = targetRoot and (targetRoot.Position - model.PrimaryPart.Position).Magnitude or nil
     end
-    supportNearby(agent)
-    if agent.Role == "Medic" and not target then return end
+    local medicSupporting = supportNearby(agent)
+    if agent.Role == "Medic" and medicSupporting then return end
     if agent.Command == "Hold" and agent.CommandPosition then
         if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 7 then moveToward(agent, agent.CommandPosition) end
         if not target then return end
@@ -252,6 +277,9 @@ local function think(agent, player)
                 if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
                     target:TakeDamage(AIConfig.AttackDamage * damageScale)
+                elseif not hasLineOfSight then
+                    local coverPosition = findCoverPosition(agent, targetRoot)
+                    if coverPosition then moveToward(agent, coverPosition) end
                 end
             end
         end
