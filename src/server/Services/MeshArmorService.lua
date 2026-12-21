@@ -80,7 +80,7 @@ local function loadTemplate(): (boolean, string?)
     end
     loaded:Destroy()
 
-    if copied < 6 then
+    if copied < 3 then
         safeTemplate:Destroy()
         return false, "The Creator Store model exposed only " .. tostring(copied) .. " usable non-weapon geometry pieces; keeping the safe procedural armor."
     end
@@ -203,7 +203,7 @@ function MeshArmorService.Apply(character: Model): (boolean, string?)
     for _ in pairs(mappedBodyParts) do
         mappedCount += 1
     end
-    if added < 6 or mappedCount < 4 then
+    if added < 3 or mappedCount < 2 then
         for _, child in ipairs(character:GetChildren()) do
             if string.sub(child.Name, 1, 23) == "SWORDMASTERS_Gear_Mesh_" then
                 child:Destroy()
