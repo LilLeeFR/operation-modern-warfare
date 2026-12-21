@@ -777,9 +777,11 @@ function AIService.IssueCommand(player, command)
     if not valid[command] then return false end
     if command == "EnterVehicle" then
         VehicleService.AssignAIDrivers(player:GetAttribute("Team"))
+        RadioService.Send(player, "COMMAND", "Squad vehicle boarding order issued.")
         return true
     elseif command == "ExitVehicle" then
         VehicleService.ExitAIDrivers(player:GetAttribute("Team"))
+        RadioService.Send(player, "COMMAND", "Squad vehicle dismount order issued.")
         return true
     end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -794,6 +796,17 @@ function AIService.IssueCommand(player, command)
             agent.LastGoal = nil
         end
     end
+    local callouts = {
+        Follow = "Squad, form up and follow my position.",
+        Hold = "Squad, hold your current position.",
+        Defend = "Squad, defend the marked forward position.",
+        Attack = "Squad, attack the nearest hostile objective.",
+        Regroup = "Squad, regroup around my position.",
+        Move = "Squad, advance to the designated movement point.",
+        Support = "Squad, stay close and provide support.",
+        Protect = "Squad, protect my position.",
+    }
+    RadioService.Send(player, "COMMAND", callouts[command] or "Squad order acknowledged.")
     return true
 end
 
