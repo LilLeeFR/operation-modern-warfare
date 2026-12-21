@@ -1,0 +1,26 @@
+# Weapons and combat foundation
+
+## Included weapon families
+The current weapon configuration includes assault rifles (M4A1, AK-12, SCAR-H), SMGs (MP5, Vector), shotgun (M870), machine guns (M249, M240B), sniper rifle (M24), DMR (MK14), pistols (M9, M1911), launcher (RPG-7), and fragmentation grenade.
+
+## Current controls
+- Mouse 1 / gamepad RT / on-screen FIRE: fire.
+- R: reload; gamepad X / on-screen RELOAD: reload.
+- 1–5: quick equip M4A1, MP5, M249, M24, or M9.
+- G / gamepad Y / on-screen LOADOUT: open the loadout and gunsmith panel.
+- The panel can select any configured weapon and equip an optic, muzzle, underbarrel, or magazine attachment.
+
+## Architecture
+- `src/shared/Config/WeaponConfig.lua`: weapon and attachment definitions.
+- `src/server/Services/WeaponService.lua`: per-player weapon state, ammunition, reload, equip, and attachment validation.
+- `src/server/Services/CombatService.lua`: server-validated remote requests, fire-rate enforcement, server raycasts, pellet spread, headshot multipliers, and explosive area damage.
+- `src/client/Controllers/WeaponController.lua`: input, loadout UI, HUD, and state synchronization.
+- `src/client/Controllers/WeaponViewmodel.lua`: local first-person weapon geometry and recoil motion.
+
+## Security and limitations
+The server owns ammunition, reloads, fire-rate checks, hit detection, and damage. Client shot origins are checked against the character head and direction vectors are validated. This is a baseline single-player combat foundation, not a final competitive anti-cheat system.
+
+The current weapon visuals are procedural Roblox Parts, not finished authored weapon meshes or texture assets. The launcher and grenade currently use raycast impact placement with an explosive radius; full ballistic projectile flight, grenade cooking/throw arcs, reload animations, shell ejection, muzzle flash, impact decals, sound design, and weapon-specific animation assets remain future polish work. Attachments currently modify stats and visible first-person geometry; they are not a complete production gunsmith progression/unlock system.
+
+## Verification
+Run `python scripts/validate_project.py` from the repository root. The structural validator does not compile Luau or replace Roblox Studio Play tests. Verify every weapon family, reload, attachment changes, mobile controls, controller input, damage, and respawn behavior in Studio before treating combat as runtime-verified.
