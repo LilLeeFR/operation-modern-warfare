@@ -1,5 +1,37 @@
 # Development Status
 
+## SWORDMASTERS restart branch — current verified source state
+
+Active development branch: `swordmasters/restart-foundation`. Do not merge or push this work to `main`.
+
+Implemented in source:
+- R6 project configuration and randomized player character loading.
+- R6 knight armor visuals and runtime character-quality checks.
+- Procedural 4,096-by-4,096-stud world with four region types, lakes, a winding river, road, vegetation, village, and ruined fortress.
+- World quality diagnostics and delayed player spawning until world generation finishes.
+- M-key sandbox menu with an allowlist of physical props; server-side request validation, placement, object caps, rate limiting, and owner-only cleanup.
+- E-key proximity interactions for hinged cottage doors.
+- Sprint and crouch input routed through the player controller, with R6 Motor6D pose mapping.
+- Structural validation for the new safe sandbox, door, and movement systems.
+
+Automated GitHub Actions validation must be checked on the exact current branch head after every batch. It checks source structure only; it does not compile or execute Luau in Roblox Studio.
+
+Not yet complete:
+- Full enterable interiors and interactive furniture/containers.
+- Civilian and other non-combat NPC simulation.
+- Magic and advanced non-weapon object manipulation.
+- Individual-piece building destruction and structural collapse.
+- Player/world persistence and shared-world lifecycle.
+- Complete multiplayer and performance validation.
+- Custom animation assets and final authored art.
+- Roblox Studio visual, physics, and device testing.
+
+Weapon-use and combat features are not included in this development pass. Do not treat legacy military modules or legacy status tables below as implemented SWORDMASTERS gameplay.
+
+---
+
+# Development Status
+
 ## Project
 - Experience: OPERATION: MODERN WARFARE
 - Engine: Roblox
