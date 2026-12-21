@@ -1,0 +1,148 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
+
+local CharacterVisualService = {}
+local appliedCharacters = setmetatable({}, { __mode = "k" })
+
+local function setBodyColors(character: Model, profile)
+    local colors = character:FindFirstChildOfClass("BodyColors")
+    if not colors then
+        colors = Instance.new("BodyColors")
+        colors.Parent = character
+    end
+    colors.HeadColor3 = profile.HeadColor
+    colors.TorsoColor3 = profile.BodyColor
+    colors.LeftArmColor3 = profile.LeftArmColor
+    colors.RightArmColor3 = profile.RightArmColor
+    colors.LeftLegColor3 = profile.LeftLegColor
+    colors.RightLegColor3 = profile.RightLegColor
+end
+
+local function setScale(humanoid: Humanoid, name: string, value: number)
+    local scale = humanoid:FindFirstChild(name)
+    if scale and scale:IsA("NumberValue") then
+        scale.Value = value
+    end
+end
+
+local function createArmorAccessory(name: string, attachmentName: string, size: Vector3, material: Enum.Material, color: Color3, offset: Vector3)
+    local accessory = Instance.new("Accessory")
+    accessory.Name = name
+    accessory.AccessoryType = Enum.AccessoryType.Unknown
+
+    local handle = Instance.new("Part")
+    handle.Name = "Handle"
+    handle.Size = size
+    handle.Material = material
+    handle.Color = color
+    handle.CanCollide = false
+    handle.CanTouch = false
+    handle.CanQuery = false
+    handle.Massless = true
+    handle.Anchored = false
+    handle.Parent = accessory
+
+    local attachment = Instance.new("Attachment")
+    attachment.Name = attachmentName
+    attachment.Position = offset
+    attachment.Parent = handle
+    return accessory
+end
+
+local function addArmor(character: Model, armorName: string)
+    local armor = Config.ArmorMaterials[armorName]
+    if not armor then
+        return
+    end
+
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local upperTorso = character:FindFirstChild("UpperTorso")
+    if not humanoid or not upperTorso then
+        return
+    end
+
+    local chest = createArmorAccessory(
+        "SWORDMASTERS_" .. armorName .. "_Chest",
+        "BodyFrontAttachment",
+        Vector3.new(2.05, 2.15, 0.42),
+        armor.Material,
+        armor.Color,
+        Vector3.zero
+    )
+    humanoid:AddAccessory(chest)
+
+    local shoulderSize = armorName == "Leather" and Vector3.new(0.85, 0.42, 0.9) or Vector3.new(1.0, 0.55, 1.05)
+    local shoulderOffset = Vector3.new(0, -0.05, 0)
+    local left = createArmorAccessory(
+        "SWORDMASTERS_" .. armorName .. "_LeftPauldron",
+        "LeftShoulderAttachment",
+        shoulderSize,
+        armor.Material,
+        armor.Color,
+        shoulderOffset
+    )
+    humanoid:AddAccessory(left)
+
+    local right = createArmorAccessory(
+        "SWORDMASTERS_" .. armorName .. "_RightPauldron",
+        "RightShoulderAttachment",
+        shoulderSize,
+        armor.Material,
+        armor.Color,
+        shoulderOffset
+    )
+    humanoid:AddAccessory(right)
+end
+
+function CharacterVisualService.ApplyProfile(character: Model, profileName: string?)
+    if appliedCharacters[character] then
+        return true
+    end
+
+    local profile = Config.Profiles[profileName or Config.DefaultProfile]
+    if not profile then
+        return false, "Unknown character visual profile."
+    end
+
+    local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 10)
+    if not humanoid or not humanoid:IsA("Humanoid") then
+        return false, "Character has no Humanoid."
+    end
+    if humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+        return false, "SWORDMASTERS visual profiles require an R15 character."
+    end
+
+    setScale(humanoid, "BodyHeightScale", profile.Height)
+    setScale(humanoid, "BodyWidthScale", profile.Width)
+    setScale(humanoid, "BodyDepthScale", profile.Depth)
+    setScale(humanoid, "HeadScale", profile.Head)
+    setBodyColors(character, profile)
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+    character:SetAttribute("SwordmastersVisualProfile", profileName or Config.DefaultProfile)
+    character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
+
+    addArmor(character, profile.Armor)
+    appliedCharacters[character] = true
+    return true
+end
+
+function CharacterVisualService.Initialize()
+    local function bindPlayer(player: Player)
+        player.CharacterAdded:Connect(function(character)
+            task.spawn(function()
+                CharacterVisualService.ApplyProfile(character, Config.DefaultProfile)
+            end)
+        end)
+        if player.Character then
+            task.spawn(CharacterVisualService.ApplyProfile, player.Character, Config.DefaultProfile)
+        end
+    end
+
+    Players.PlayerAdded:Connect(bindPlayer)
+    for _, player in Players:GetPlayers() do
+        bindPlayer(player)
+    end
+end
+
+return CharacterVisualService
