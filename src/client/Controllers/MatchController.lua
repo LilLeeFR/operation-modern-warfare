@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MainMenuController = require(script.Parent.MainMenuController)
@@ -15,11 +17,62 @@ local resultText
 local returnButton
 local radioText
 local radioToken = 0
+local mapPanel
+local mapPlot
+local mapPlayerMarker
+local mapMarkers = {}
+local mapVisible = false
+local mapRenderConnection
+local mapToggleButton
 local requestRemote
 
 local function formatTime(seconds)
     seconds = math.max(0, math.floor(seconds or 0))
     return string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function clearMapMarkers()
+    for _, marker in mapMarkers do marker:Destroy() end
+    table.clear(mapMarkers)
+end
+
+local function mapPoint(position)
+    return UDim2.fromScale(math.clamp((position.X + 256) / 512, 0.04, 0.96), math.clamp((position.Z + 256) / 512, 0.04, 0.96))
+end
+
+local function addMapMarker(position, text, color, size)
+    if typeof(position) ~= "Vector3" then return end
+    local marker = Instance.new("TextLabel")
+    marker.AnchorPoint = Vector2.new(0.5, 0.5)
+    marker.Position = mapPoint(position)
+    marker.Size = UDim2.fromOffset(size or 22, size or 22)
+    marker.BackgroundColor3 = color
+    marker.BorderSizePixel = 0
+    marker.Text = text
+    marker.TextColor3 = Color3.new(1, 1, 1)
+    marker.TextSize = 12
+    marker.Font = Enum.Font.GothamBlack
+    marker.Parent = mapPlot
+    Instance.new("UICorner", marker).CornerRadius = UDim.new(1, 0)
+    table.insert(mapMarkers, marker)
+end
+
+local function renderTacticalMap(payload)
+    clearMapMarkers()
+    if typeof(payload.BasePositions) == "table" then
+        addMapMarker(payload.BasePositions.Friendly, "B", Color3.fromRGB(35, 125, 220), 25)
+        addMapMarker(payload.BasePositions.Enemy, "B", Color3.fromRGB(190, 55, 48), 25)
+    end
+    for _, objective in payload.Objectives or {} do
+        local color = objective.Owner == "Friendly" and Color3.fromRGB(35, 125, 220)
+            or (objective.Owner == "Enemy" and Color3.fromRGB(190, 55, 48) or Color3.fromRGB(125, 130, 135))
+        addMapMarker(objective.Position, objective.Id, color, objective.Active and 26 or 20)
+    end
+end
+
+local function setMapVisible(visible)
+    mapVisible = visible
+    if mapPanel then mapPanel.Visible = visible end
 end
 
 local function render(payload)
@@ -34,12 +87,14 @@ local function render(payload)
         objectiveText = "ROUND " .. tostring(payload.Round or 1) .. "   "
             .. (payload.BombPlanted and ("BOMB ARMED: " .. tostring(payload.BombTimer) .. "s") or ("ROUND TIME: " .. tostring(payload.RoundTime) .. "s"))
     end
-    hudText.Text = string.format("%s  |  %s\nBLUE %d  -  %d RED\n%s",
+    local factionLine = tostring(payload.FriendlyFactionName or "FRIENDLY") .. "  " .. tostring(payload.FriendlyScore or 0)
+        .. "  -  " .. tostring(payload.EnemyScore or 0) .. "  " .. tostring(payload.EnemyFactionName or "ENEMY")
+    hudText.Text = string.format("%s  |  %s\n%s\n%s",
         string.upper(payload.ModeName or payload.Mode or "MATCH"),
         formatTime(payload.TimeRemaining),
-        payload.FriendlyScore or 0,
-        payload.EnemyScore or 0,
+        factionLine,
         objectiveText)
+    if mapPanel and mapPanel.Visible then renderTacticalMap(payload) end
     hud.Visible = true
 end
 
@@ -67,6 +122,20 @@ function Controller.Initialize()
     hud.Visible = false
     hud.Parent = gui
     Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 8)
+    mapToggleButton = Instance.new("TextButton")
+    mapToggleButton.Name = "TacticalMapToggle"
+    mapToggleButton.AnchorPoint = Vector2.new(1, 0)
+    mapToggleButton.Position = UDim2.new(1, -8, 0, 7)
+    mapToggleButton.Size = UDim2.fromOffset(92, 25)
+    mapToggleButton.BackgroundColor3 = Color3.fromRGB(35, 91, 143)
+    mapToggleButton.BorderSizePixel = 0
+    mapToggleButton.Text = "MAP  [M]"
+    mapToggleButton.TextColor3 = Color3.new(1, 1, 1)
+    mapToggleButton.TextSize = 12
+    mapToggleButton.Font = Enum.Font.GothamBold
+    mapToggleButton.Parent = hud
+    Instance.new("UICorner", mapToggleButton).CornerRadius = UDim.new(0, 5)
+    mapToggleButton.Activated:Connect(function() setMapVisible(not mapVisible) end)
     hudText = Instance.new("TextLabel")
     hudText.BackgroundTransparency = 1
     hudText.Size = UDim2.new(1, -20, 1, -10)
@@ -76,6 +145,71 @@ function Controller.Initialize()
     hudText.TextSize = 14
     hudText.TextWrapped = true
     hudText.Parent = hud
+
+    mapPanel = Instance.new("Frame")
+    mapPanel.Name = "TacticalMap"
+    mapPanel.AnchorPoint = Vector2.new(1, 0)
+    mapPanel.Position = UDim2.new(1, -20, 0, 122)
+    mapPanel.Size = UDim2.fromOffset(310, 310)
+    mapPanel.BackgroundColor3 = Color3.fromRGB(8, 16, 22)
+    mapPanel.BackgroundTransparency = 0.08
+    mapPanel.BorderSizePixel = 0
+    mapPanel.Visible = false
+    mapPanel.Parent = gui
+    Instance.new("UICorner", mapPanel).CornerRadius = UDim.new(0, 10)
+    local mapTitle = Instance.new("TextLabel")
+    mapTitle.BackgroundTransparency = 1
+    mapTitle.Position = UDim2.fromOffset(12, 8)
+    mapTitle.Size = UDim2.new(1, -24, 0, 25)
+    mapTitle.Font = Enum.Font.GothamBlack
+    mapTitle.Text = "TACTICAL MAP  •  M / VIEW"
+    mapTitle.TextColor3 = Color3.fromRGB(230, 238, 245)
+    mapTitle.TextSize = 14
+    mapTitle.Parent = mapPanel
+    mapPlot = Instance.new("Frame")
+    mapPlot.Name = "MapPlot"
+    mapPlot.Position = UDim2.fromOffset(18, 40)
+    mapPlot.Size = UDim2.fromOffset(274, 250)
+    mapPlot.BackgroundColor3 = Color3.fromRGB(43, 53, 49)
+    mapPlot.BorderSizePixel = 0
+    mapPlot.ClipsDescendants = true
+    mapPlot.Parent = mapPanel
+    Instance.new("UICorner", mapPlot).CornerRadius = UDim.new(0, 6)
+    for index = 1, 3 do
+        local line = Instance.new("Frame")
+        line.BorderSizePixel = 0
+        line.BackgroundColor3 = Color3.fromRGB(100, 112, 104)
+        line.BackgroundTransparency = 0.55
+        if index == 1 then
+            line.Size = UDim2.new(1, 0, 0, 1)
+            line.Position = UDim2.fromScale(0, 0.5)
+        elseif index == 2 then
+            line.Size = UDim2.new(0, 1, 1, 0)
+            line.Position = UDim2.fromScale(0.5, 0)
+        else
+            line.Size = UDim2.new(1, 0, 0, 1)
+            line.Position = UDim2.fromScale(0, 0.25)
+        end
+        line.Parent = mapPlot
+    end
+    mapPlayerMarker = Instance.new("Frame")
+    mapPlayerMarker.Name = "PlayerPosition"
+    mapPlayerMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+    mapPlayerMarker.Size = UDim2.fromOffset(11, 11)
+    mapPlayerMarker.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    mapPlayerMarker.BorderSizePixel = 0
+    mapPlayerMarker.ZIndex = 5
+    mapPlayerMarker.Parent = mapPlot
+    Instance.new("UICorner", mapPlayerMarker).CornerRadius = UDim.new(1, 0)
+    local mapLegend = Instance.new("TextLabel")
+    mapLegend.BackgroundTransparency = 1
+    mapLegend.Position = UDim2.fromOffset(12, 290)
+    mapLegend.Size = UDim2.new(1, -24, 0, 15)
+    mapLegend.Font = Enum.Font.GothamMedium
+    mapLegend.Text = "B BASE   A/B/C OBJECTIVE   WHITE YOU"
+    mapLegend.TextColor3 = Color3.fromRGB(205, 215, 220)
+    mapLegend.TextSize = 10
+    mapLegend.Parent = mapPanel
 
     resultPanel = Instance.new("Frame")
     resultPanel.Name = "MatchResult"
@@ -128,6 +262,18 @@ function Controller.Initialize()
         MainMenuController.ShowMenu()
     end)
 
+    UserInputService.InputBegan:Connect(function(input, processed)
+        if processed then return end
+        if input.KeyCode == Enum.KeyCode.M or input.KeyCode == Enum.KeyCode.ButtonSelect then
+            if hud.Visible then setMapVisible(not mapVisible) end
+        end
+    end)
+    mapRenderConnection = RunService.RenderStepped:Connect(function()
+        if not mapVisible or not mapPlayerMarker then return end
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if root then mapPlayerMarker.Position = mapPoint(root.Position) end
+    end)
+
     stateRemote.OnClientEvent:Connect(function(kind, payload)
         if typeof(payload) ~= "table" then return end
         if kind == "Started" or kind == "Update" then
@@ -143,6 +289,7 @@ function Controller.Initialize()
             end)
         elseif kind == "Ended" then
             hud.Visible = false
+            setMapVisible(false)
             resultText.Text = (payload.Winner == "Draw" and "MATCH DRAW" or string.upper(payload.Winner or "TEAM") .. " VICTORY") .. "\n" .. tostring(payload.ModeName or "MATCH") .. "\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\n" .. tostring(payload.Reason or "")
             resultPanel.Visible = true
         end
