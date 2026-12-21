@@ -1,12 +1,9 @@
 local Players = game:GetService("Players")
 local CharacterQualityService = {}
 
-local REQUIRED_R15_PARTS = {
-    "Head", "UpperTorso", "LowerTorso",
-    "LeftUpperArm", "LeftLowerArm", "LeftHand",
-    "RightUpperArm", "RightLowerArm", "RightHand",
-    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
-    "RightUpperLeg", "RightLowerLeg", "RightFoot",
+local REQUIRED_R6_PARTS = {
+    "Head", "Torso", "HumanoidRootPart",
+    "Left Arm", "Right Arm", "Left Leg", "Right Leg",
 }
 
 local REQUIRED_ARMOR_PARTS = {
@@ -51,11 +48,11 @@ function CharacterQualityService.Validate(character: Model)
     local missing = {}
     if not humanoid then
         table.insert(missing, "Humanoid")
-    elseif humanoid.RigType ~= Enum.HumanoidRigType.R15 then
-        table.insert(missing, "R15 rig")
+    elseif humanoid.RigType ~= Enum.HumanoidRigType.R6 then
+        table.insert(missing, "R6 rig")
     end
 
-    for _, partName in ipairs(REQUIRED_R15_PARTS) do
+    for _, partName in ipairs(REQUIRED_R6_PARTS) do
         if not character:FindFirstChild(partName) then
             table.insert(missing, partName)
         end
@@ -104,17 +101,16 @@ function CharacterQualityService.Validate(character: Model)
         table.insert(missing, "Animator")
     end
 
-    local rightHand = character:FindFirstChild("RightHand")
-    local upperTorso = character:FindFirstChild("UpperTorso")
-    local lowerTorso = character:FindFirstChild("LowerTorso")
-    if rightHand and not rightHand:FindFirstChild("SwordmastersWeaponGrip") then
-        table.insert(missing, "weapon grip attachment")
+    local rightArm = character:FindFirstChild("Right Arm")
+    local torso = character:FindFirstChild("Torso")
+    if rightArm and not rightArm:FindFirstChild("SwordmastersWeaponGrip") then
+        table.insert(missing, "R6 weapon grip attachment")
     end
-    if upperTorso and not upperTorso:FindFirstChild("SwordmastersBackWeapon") then
-        table.insert(missing, "back weapon attachment")
+    if torso and not torso:FindFirstChild("SwordmastersBackWeapon") then
+        table.insert(missing, "R6 back weapon attachment")
     end
-    if lowerTorso and not lowerTorso:FindFirstChild("SwordmastersHipWeapon") then
-        table.insert(missing, "hip weapon attachment")
+    if torso and not torso:FindFirstChild("SwordmastersHipWeapon") then
+        table.insert(missing, "R6 hip weapon attachment")
     end
 
     if #missing > 0 then
