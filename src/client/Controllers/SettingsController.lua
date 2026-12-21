@@ -1,0 +1,165 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local SettingsConfig = require(ReplicatedStorage.Shared.Config.SettingsConfig)
+
+local Controller = {}
+local player = Players.LocalPlayer
+local initialized = false
+local request
+local stateRemote
+local gui
+local panel
+local volumeLabel
+local sensitivityLabel
+local crosshairButton
+local subtitlesButton
+local settings = table.clone(SettingsConfig.Defaults)
+
+local function apply()
+    SoundService.Volume = settings.MasterVolume
+    UserInputService.MouseDeltaSensitivity = settings.MouseSensitivity
+    player:SetAttribute("ShowCrosshair", settings.Crosshair)
+    player:SetAttribute("ShowSubtitles", settings.Subtitles)
+    if volumeLabel then volumeLabel.Text = string.format("MASTER VOLUME  %d%%", math.floor(settings.MasterVolume * 100 + 0.5)) end
+    if sensitivityLabel then sensitivityLabel.Text = string.format("MOUSE SENSITIVITY  %.1fx", settings.MouseSensitivity) end
+    if crosshairButton then crosshairButton.Text = "CROSSHAIR  " .. (settings.Crosshair and "ON" or "OFF") end
+    if subtitlesButton then subtitlesButton.Text = "RADIO SUBTITLES  " .. (settings.Subtitles and "ON" or "OFF") end
+end
+
+local function updateSetting(key, value)
+    settings[key] = value
+    apply()
+    request:FireServer("UpdateSettings", {Key = key, Value = value})
+end
+
+local function makeButton(text, position, size, callback)
+    local button = Instance.new("TextButton")
+    button.Position = position
+    button.Size = size
+    button.BackgroundColor3 = Color3.fromRGB(35, 48, 58)
+    button.BorderSizePixel = 0
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(240, 244, 247)
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Parent = panel
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+    button.Activated:Connect(callback)
+    return button
+end
+
+local function render()
+    apply()
+end
+
+function Controller.Initialize()
+    if initialized then return end
+    initialized = true
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    request = remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
+    stateRemote = remotes:WaitForChild(RemoteNames.PlayerSystemsState)
+
+    gui = Instance.new("ScreenGui")
+    gui.Name = "OMW_Settings"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 110
+    local openButton = Instance.new("TextButton")
+    openButton.Name = "OpenSettings"
+    openButton.AnchorPoint = Vector2.new(1, 0)
+    openButton.Position = UDim2.new(1, -18, 0, 18)
+    openButton.Size = UDim2.fromOffset(118, 36)
+    openButton.BackgroundColor3 = Color3.fromRGB(19, 29, 38)
+    openButton.BorderSizePixel = 0
+    openButton.Text = "SETTINGS"
+    openButton.TextColor3 = Color3.fromRGB(240, 244, 247)
+    openButton.TextSize = 13
+    openButton.Font = Enum.Font.GothamBold
+    openButton.Parent = gui
+    Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 6)
+
+    panel = Instance.new("Frame")
+    panel.Name = "SettingsPanel"
+    panel.AnchorPoint = Vector2.new(0.5, 0.5)
+    panel.Position = UDim2.fromScale(0.5, 0.5)
+    panel.Size = UDim2.fromOffset(430, 340)
+    panel.BackgroundColor3 = Color3.fromRGB(13, 20, 27)
+    panel.BorderSizePixel = 0
+    panel.Visible = false
+    panel.Parent = gui
+    Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.fromOffset(20, 12)
+    title.Size = UDim2.new(1, -40, 0, 34)
+    title.Text = "GAME SETTINGS"
+    title.TextColor3 = Color3.fromRGB(245, 248, 250)
+    title.TextSize = 19
+    title.Font = Enum.Font.GothamBlack
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = panel
+
+    volumeLabel = Instance.new("TextLabel")
+    volumeLabel.BackgroundTransparency = 1
+    volumeLabel.Position = UDim2.fromOffset(22, 62)
+    volumeLabel.Size = UDim2.fromOffset(220, 34)
+    volumeLabel.TextColor3 = Color3.fromRGB(225, 232, 236)
+    volumeLabel.TextSize = 14
+    volumeLabel.Font = Enum.Font.GothamBold
+    volumeLabel.TextXAlignment = Enum.TextXAlignment.Left
+    volumeLabel.Parent = panel
+    makeButton("-", UDim2.fromOffset(270, 60), UDim2.fromOffset(48, 38), function()
+        updateSetting("MasterVolume", math.max(0, math.floor((settings.MasterVolume - 0.1) * 10 + 0.5) / 10))
+    end)
+    makeButton("+", UDim2.fromOffset(326, 60), UDim2.fromOffset(48, 38), function()
+        updateSetting("MasterVolume", math.min(1, math.floor((settings.MasterVolume + 0.1) * 10 + 0.5) / 10))
+    end)
+
+    sensitivityLabel = Instance.new("TextLabel")
+    sensitivityLabel.BackgroundTransparency = 1
+    sensitivityLabel.Position = UDim2.fromOffset(22, 112)
+    sensitivityLabel.Size = UDim2.fromOffset(220, 34)
+    sensitivityLabel.TextColor3 = Color3.fromRGB(225, 232, 236)
+    sensitivityLabel.TextSize = 14
+    sensitivityLabel.Font = Enum.Font.GothamBold
+    sensitivityLabel.TextXAlignment = Enum.TextXAlignment.Left
+    sensitivityLabel.Parent = panel
+    makeButton("-", UDim2.fromOffset(270, 110), UDim2.fromOffset(48, 38), function()
+        updateSetting("MouseSensitivity", math.max(SettingsConfig.MinimumSensitivity, settings.MouseSensitivity - 0.1))
+    end)
+    makeButton("+", UDim2.fromOffset(326, 110), UDim2.fromOffset(48, 38), function()
+        updateSetting("MouseSensitivity", math.min(SettingsConfig.MaximumSensitivity, settings.MouseSensitivity + 0.1))
+    end)
+
+    crosshairButton = makeButton("CROSSHAIR  ON", UDim2.fromOffset(22, 164), UDim2.new(1, -44, 0, 42), function()
+        updateSetting("Crosshair", not settings.Crosshair)
+    end)
+    subtitlesButton = makeButton("RADIO SUBTITLES  ON", UDim2.fromOffset(22, 216), UDim2.new(1, -44, 0, 42), function()
+        updateSetting("Subtitles", not settings.Subtitles)
+    end)
+    makeButton("CLOSE", UDim2.new(1, -102, 1, -54), UDim2.fromOffset(80, 36), function()
+        panel.Visible = false
+    end)
+    openButton.Activated:Connect(function() panel.Visible = not panel.Visible end)
+
+    stateRemote.OnClientEvent:Connect(function(kind, data)
+        if kind == "Profile" and typeof(data) == "table" and typeof(data.Settings) == "table" then
+            settings = table.clone(SettingsConfig.Defaults)
+            for key, value in data.Settings do settings[key] = value end
+            render()
+        end
+    end)
+    UserInputService.InputBegan:Connect(function(input, processed)
+        if input.KeyCode == Enum.KeyCode.Escape and panel.Visible then
+            panel.Visible = false
+        end
+    end)
+    gui.Parent = player:WaitForChild("PlayerGui")
+    apply()
+end
+
+return Controller
