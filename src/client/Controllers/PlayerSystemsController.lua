@@ -48,7 +48,8 @@ local function renderHotbar()
     if not profile then return end
     for item,button in hotbarButtons do
         local count=profile.Inventory[item] or 0
-        button.Text=item.."\n"..tostring(count).." remaining"
+        local slot=({Medkit=1,ArmorPlate=2,AmmoCrate=3,SmokeGrenade=4})[item]
+        button.Text=tostring(slot).."  |  "..item.."\n"..tostring(count).." remaining"
         button.TextColor3=count>0 and Color3.fromRGB(242,246,248) or Color3.fromRGB(135,145,150)
         button.BackgroundColor3=count>0 and Color3.fromRGB(42,57,62) or Color3.fromRGB(25,31,35)
     end
@@ -117,11 +118,9 @@ local function render()
             request:FireServer("SelectUniform",uniform)
         end)
     end
-    addLabel("INVENTORY — select an item to use",22)
+    addLabel("INVENTORY — use the numbered slots at the bottom of the screen",30)
     for _,item in {"Medkit","ArmorPlate","AmmoCrate","SmokeGrenade"} do
-        addButton(item.."  x"..tostring(profile.Inventory[item] or 0),function()
-            request:FireServer("UseItem",item)
-        end)
+        addLabel(item.."  x"..tostring(profile.Inventory[item] or 0),22)
     end
     addLabel("EQUIPMENT",22)
     local options={
@@ -177,6 +176,10 @@ end
 
 local function toggle()
     if panel then setPanelVisible(not panel.Visible) end
+end
+
+function Controller.OpenMenu()
+    if panel then setPanelVisible(true) end
 end
 
 function Controller.Initialize()
