@@ -31,7 +31,11 @@ local function applyMovement()
         return
     end
 
-    currentHumanoid.HipHeight = math.max(0.5, baseHipHeight - (crouching and 0.65 or 0))
+    if currentHumanoid.RigType == Enum.HumanoidRigType.R6 then
+        currentHumanoid.HipHeight = baseHipHeight
+    else
+        currentHumanoid.HipHeight = math.max(0.5, baseHipHeight - (crouching and 0.65 or 0))
+    end
     currentHumanoid.CameraOffset = baseCameraOffset + Vector3.new(0, crouching and -0.5 or 0, 0)
     currentHumanoid.JumpPower = crouching and 0 or GameConfig.Character.JumpPower
     if crouching then
@@ -95,15 +99,23 @@ local function updateMovementPose(deltaTime)
         if not joint or not joint.Parent then return end
         joint.Transform = joint.Transform * CFrame.Angles(math.rad(crouchX * crouchBlend + sprintX * sprintBlend), 0, math.rad(crouchZ * crouchBlend))
     end
-    pose("Waist", 13, -5, 0)
-    pose("LeftHip", -24, 0, -3)
-    pose("RightHip", -24, 0, 3)
-    pose("LeftKnee", 48, 0, 0)
-    pose("RightKnee", 48, 0, 0)
-    pose("LeftAnkle", -22, 0, 0)
-    pose("RightAnkle", -22, 0, 0)
-    pose("LeftShoulder", -12, -7, -4)
-    pose("RightShoulder", -12, -7, 4)
+    if currentHumanoid and currentHumanoid.RigType == Enum.HumanoidRigType.R6 then
+        pose("RootJoint", 12, -4, 0)
+        pose("Left Hip", -9, 0, -2)
+        pose("Right Hip", -9, 0, 2)
+        pose("Left Shoulder", -10, -6, -4)
+        pose("Right Shoulder", -10, -6, 4)
+    else
+        pose("Waist", 13, -5, 0)
+        pose("LeftHip", -24, 0, -3)
+        pose("RightHip", -24, 0, 3)
+        pose("LeftKnee", 48, 0, 0)
+        pose("RightKnee", 48, 0, 0)
+        pose("LeftAnkle", -22, 0, 0)
+        pose("RightAnkle", -22, 0, 0)
+        pose("LeftShoulder", -12, -7, -4)
+        pose("RightShoulder", -12, -7, 4)
+    end
 end
 
 function PlayerController.Initialize()
