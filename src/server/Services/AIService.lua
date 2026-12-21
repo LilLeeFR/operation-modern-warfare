@@ -167,6 +167,11 @@ end
 local function moveToward(agent, destination)
     local root = agent.Model.PrimaryPart
     if not root then return end
+    local navigationRevision = workspace:GetAttribute("OMW_NavigationRevision") or 0
+    if agent.LastNavigationRevision ~= navigationRevision then
+        agent.LastGoal = nil
+        agent.LastNavigationRevision = navigationRevision
+    end
     if agent.LastGoal and (agent.LastGoal - destination).Magnitude < AIConfig.RepathDistance then return end
     agent.LastGoal = destination
     local path = PathfindingService:CreatePath({
