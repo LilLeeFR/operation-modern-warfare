@@ -265,7 +265,7 @@ local function findTarget(agent)
             local root = character and character:FindFirstChild("HumanoidRootPart")
             if humanoid and humanoid.Health > 0 and root then
                 local distance = (root.Position - origin).Magnitude
-                if distance <= AIConfig.DetectionRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1) and (not bestDistance or distance < bestDistance) then
+                if distance <= detectionRange and (not bestDistance or distance < bestDistance) then
                     best, bestDistance = humanoid, distance
                 end
             end
