@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
+local WeaponViewmodel = require(script.Parent.WeaponViewmodel)
 
 local WeaponController = {}
 local player = Players.LocalPlayer
@@ -173,6 +174,7 @@ local function fireOnce()
     if not currentState or currentState.reloading or currentState.ammo <= 0 then return end
     local camera = workspace.CurrentCamera
     if camera then
+        WeaponViewmodel.Kick()
         request:FireServer("Fire", {origin=camera.CFrame.Position, direction=camera.CFrame.LookVector})
     end
 end
@@ -207,6 +209,7 @@ function WeaponController.Initialize()
     stateRemote.OnClientEvent:Connect(function(kind, state)
         if kind == "State" and typeof(state) == "table" then
             currentState = state
+            WeaponViewmodel.SetWeapon(state.weaponId, state.attachments)
             updateHud()
         end
     end)
