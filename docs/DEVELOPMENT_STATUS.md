@@ -468,3 +468,12 @@ Settings persistence and input/audio behavior require Studio verification across
 | 98 | Controller and device compatibility | Added on-screen touch buttons for sprint/crouch/fire/reload, Xbox sprint/crouch/fire/reload bindings, helicopter ascend/descend touch/gamepad bindings, and persistent sensitivity/volume/crosshair/subtitle settings. |
 
 Roblox Studio device-emulation and physical Xbox/mobile testing remain required. Vehicle driving and camera behavior may still need per-device tuning.
+
+
+## Phase 10 — Final performance and graphics (Stage 99 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 99 | Graphics and performance optimization | Added server diagnostics for FPS/frame time, active AI, vehicles and debris, warning thresholds, and a client FPS display. Existing AI thinking is staggered, destruction debris is capped/cleaned, and weather/vehicle systems use bounded update loops. Final visual polish and device profiling remain incomplete. |
+
+Performance counters are diagnostics, not proof of stable frame rates. Profile the complete 99-NPC battle and all effects in Roblox Studio on target hardware.
