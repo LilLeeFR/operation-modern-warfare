@@ -40,14 +40,6 @@ local REQUIRED_ARMOR_PARTS = {
     "SWORDMASTERS_Gear_Underlayer_RightTrousersLower",
     "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot",
     "SWORDMASTERS_Gear_Underlayer_RightLeatherBoot",
-    "SWORDMASTERS_Gear_LUpperArmArmorShell",
-    "SWORDMASTERS_Gear_RUpperArmArmorShell",
-    "SWORDMASTERS_Gear_LForearmArmorShell",
-    "SWORDMASTERS_Gear_RForearmArmorShell",
-    "SWORDMASTERS_Gear_LThighArmorShell",
-    "SWORDMASTERS_Gear_RThighArmorShell",
-    "SWORDMASTERS_Gear_LShinArmorShell",
-    "SWORDMASTERS_Gear_RShinArmorShell",
 }
 
 function CharacterQualityService.Validate(character: Model)
