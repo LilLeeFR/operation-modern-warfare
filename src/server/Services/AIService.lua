@@ -792,14 +792,15 @@ function AIService.StartMatch(player)
                         ownScore, opposingScore = snapshot.EnemyScore, snapshot.FriendlyScore
                     end
                 end
-                local damageScale, detectionScale = 1, 1
-                if healthRatio < 0.3 then
-                    damageScale, detectionScale = 0.75, 0.85
-                elseif healthRatio > 0.8 and ownScore - opposingScore >= 20 then
-                    damageScale, detectionScale = 1.15, 1.1
-                end
-                workspace:SetAttribute("OMW_AIDamageScale", damageScale)
-                workspace:SetAttribute("OMW_AIDetectionScale", detectionScale)
+                local scorePressure = math.clamp((ownScore - opposingScore) / 100, -1, 1)
+                local healthPressure = math.clamp((healthRatio - 0.55) / 0.45, -1, 1)
+                local performancePressure = math.clamp(healthPressure * 0.65 + scorePressure * 0.35, -1, 1)
+                local targetDamageScale = math.clamp(1 + performancePressure * 0.16, 0.84, 1.16)
+                local targetDetectionScale = math.clamp(1 + performancePressure * 0.1, 0.9, 1.1)
+                local currentDamageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
+                local currentDetectionScale = workspace:GetAttribute("OMW_AIDetectionScale") or 1
+                workspace:SetAttribute("OMW_AIDamageScale", currentDamageScale + (targetDamageScale - currentDamageScale) * 0.35)
+                workspace:SetAttribute("OMW_AIDetectionScale", currentDetectionScale + (targetDetectionScale - currentDetectionScale) * 0.35)
             end
             task.wait(AIConfig.ThinkInterval)
         end
