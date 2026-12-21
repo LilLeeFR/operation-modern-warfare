@@ -61,3 +61,8 @@ Sprint and crouch input are routed through the shared player controller. R6 crou
 ## Remaining completion boundary
 
 This branch is not the finished 100-stage game. More detailed interactive interiors and containers, expanded peaceful NPC roles/schedules, magic, advanced object manipulation, structural destruction, persistence, shared-world lifecycle, and complete multiplayer testing remain unfinished. Weapon-use and combat development is outside the work that can be completed here. Structural checks do not prove that Roblox physics, prompts, animation, or multiplayer behave correctly in Studio.
+
+
+## Day-night environment
+
+`DayNightService` advances the world clock through a complete 24-hour cycle using `EnvironmentConfig.DayLengthSeconds` (30 minutes by default). It smoothly updates clock time, brightness, ambient lighting, and workspace time/daylight attributes. The service does not change the configured rendering technology. Visual lighting quality and time-of-day appearance still require Studio inspection.
