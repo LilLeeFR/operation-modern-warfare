@@ -15,6 +15,7 @@ local renderConnection
 local vehicleRequest
 local FLIGHT_UP = "OMW_HelicopterUp"
 local FLIGHT_DOWN = "OMW_HelicopterDown"
+local VEHICLE_EXIT = "OMW_VehicleExit"
 local lastTurretUpdate = 0
 
 local function setVisible(visible)
@@ -78,12 +79,28 @@ function Controller.Initialize()
     local bindFlightControls
     local function bindCharacter(character)
         bindFlightControls(false)
+        ContextActionService:UnbindAction(VEHICLE_EXIT)
         if seatedConnection then seatedConnection:Disconnect() end
         local humanoid = character:WaitForChild("Humanoid", 10)
         if not humanoid then return end
         seatedConnection = humanoid.Seated:Connect(function(active, seat)
             setVisible(active and seat and (seat:IsA("VehicleSeat") or seat:IsA("Seat")) or false)
             local vehicle = seat and seat:FindFirstAncestorOfClass("Model")
+            local occupied = active and seat and (seat:IsA("VehicleSeat") or seat:IsA("Seat"))
+            if occupied then
+                ContextActionService:BindActionAtPriority(VEHICLE_EXIT, function(_, state)
+                    if state == Enum.UserInputState.Begin then
+                        local currentCharacter = player.Character
+                        local currentHumanoid = currentCharacter and currentCharacter:FindFirstChildOfClass("Humanoid")
+                        if currentHumanoid then currentHumanoid.Sit = false end
+                    end
+                    return Enum.ContextActionResult.Sink
+                end, true, 3000, Enum.KeyCode.E, Enum.KeyCode.ButtonB)
+                ContextActionService:SetTitle(VEHICLE_EXIT, "EXIT")
+                ContextActionService:SetPosition(VEHICLE_EXIT, UDim2.new(1, -105, 1, -285))
+            else
+                ContextActionService:UnbindAction(VEHICLE_EXIT)
+            end
             bindFlightControls(active and vehicle and vehicle:GetAttribute("VehicleType") == "Helicopter")
         end)
     end
@@ -128,9 +145,9 @@ function Controller.Initialize()
         local occupied = vehicle and vehicle:GetAttribute("OccupiedSeats") or 0
         local capacity = vehicle and vehicle:GetAttribute("VehicleSeatCapacity") or 1
         if name == "Helicopter" then
-            status.Text = string.format("HELICOPTER  |  %d STUDS/S  |  HULL %d%%\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT  •  SEATS %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
+            status.Text = string.format("HELICOPTER  |  %d STUDS/S  |  HULL %d%%\nWASD / STICK FLY  •  RB UP  •  LB DOWN  •  B EXIT  •  SEATS %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
         elseif name == "Tank" then
-            status.Text = string.format("MAIN BATTLE TANK  |  %d STUDS/S  |  HULL %d%%\nWASD DRIVE  •  AIM TURRET WITH CAMERA  •  E EXIT  •  CREW %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
+            status.Text = string.format("MAIN BATTLE TANK  |  %d STUDS/S  |  HULL %d%%\nWASD / STICK DRIVE  •  AIM TURRET WITH CAMERA  •  B EXIT  •  CREW %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
             if seat and seat.Name == "DriverSeat" and os.clock() - lastTurretUpdate >= 0.12 and vehicleRequest then
                 local camera = workspace.CurrentCamera
                 if camera then
@@ -139,7 +156,7 @@ function Controller.Initialize()
                 end
             end
         else
-            status.Text = string.format("%s  |  %d STUDS/S  |  HULL %d%%\nWASD DRIVE  •  E EXIT  •  SEATS %d/%d", string.upper(tostring(name)), math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
+            status.Text = string.format("%s  |  %d STUDS/S  |  HULL %d%%\nWASD / STICK DRIVE  •  B EXIT  •  SEATS %d/%d", string.upper(tostring(name)), math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
         end
     end)
 end
