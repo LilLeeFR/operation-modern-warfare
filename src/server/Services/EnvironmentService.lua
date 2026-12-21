@@ -13,6 +13,7 @@ local clouds
 local colorCorrection
 local bloom
 local sunRays
+local depthOfField
 local currentWeather = "Clear"
 local clockTime = EnvironmentConfig.StartingClockTime
 local random = Random.new()
@@ -25,11 +26,19 @@ local function applyLighting()
     Lighting.OutdoorAmbient = Color3.fromRGB(35, 40, 50):Lerp(Color3.fromRGB(145, 145, 135), daylight)
     Lighting.Ambient = Color3.fromRGB(22, 25, 34):Lerp(Color3.fromRGB(105, 105, 100), daylight)
     Lighting.GlobalShadows = true
-    Lighting.ShadowSoftness = 0.35
+    Lighting.ShadowSoftness = 0.42
     Lighting.EnvironmentDiffuseScale = 0.38
-    Lighting.EnvironmentSpecularScale = 0.52
+    Lighting.EnvironmentSpecularScale = 0.62
+    Lighting.FogStart = 0
+    Lighting.FogEnd = 1800
     if bloom then bloom.Intensity = 0.1 + daylight * 0.08 end
-    if sunRays then sunRays.Intensity = 0.012 + daylight * 0.028 end
+    if sunRays then sunRays.Intensity = 0.01 + daylight * 0.025 end
+    if depthOfField then
+        depthOfField.FocusDistance = 120
+        depthOfField.InFocusRadius = 90
+        depthOfField.NearIntensity = 0
+        depthOfField.FarIntensity = 0.035 + daylight * 0.015
+    end
     if colorCorrection then
         colorCorrection.Brightness = -0.08 + daylight * 0.06
         colorCorrection.Contrast = 0.12 - daylight * 0.05
@@ -80,6 +89,9 @@ function EnvironmentService.Initialize()
         atmosphere.Name = "OMW_Atmosphere"
         atmosphere.Parent = Lighting
     end
+    atmosphere.Offset = 0.18
+    atmosphere.Glare = 0.12
+    atmosphere.Decay = Color3.fromRGB(105, 115, 130)
     clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
     if not clouds then
         clouds = Instance.new("Clouds")
@@ -102,6 +114,17 @@ function EnvironmentService.Initialize()
         sunRays.Intensity = 0.02
         sunRays.Parent = Lighting
     end
+    depthOfField = Lighting:FindFirstChild("OMW_CinematicDepthOfField")
+    if not depthOfField then
+        depthOfField = Instance.new("DepthOfFieldEffect")
+        depthOfField.Name = "OMW_CinematicDepthOfField"
+        depthOfField.Parent = Lighting
+    end
+    depthOfField.Enabled = true
+    depthOfField.NearIntensity = 0
+    depthOfField.FarIntensity = 0.04
+    depthOfField.FocusDistance = 120
+    depthOfField.InFocusRadius = 90
     colorCorrection = Lighting:FindFirstChild("OMW_EnvironmentColor")
     if not colorCorrection then
         colorCorrection = Instance.new("ColorCorrectionEffect")
