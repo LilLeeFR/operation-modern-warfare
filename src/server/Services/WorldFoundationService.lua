@@ -1,5 +1,6 @@
 local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
+local StarterPlayer = game:GetService("StarterPlayer")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local EnvironmentConfig = require(ReplicatedStorage.Shared.Config.EnvironmentConfig)
@@ -38,7 +39,19 @@ local function configureLighting()
     atmosphere.Decay = EnvironmentConfig.Atmosphere.Decay
 end
 
+local function removeCompetingSpawnLocations(primarySpawn: SpawnLocation)
+    for _, descendant in ipairs(Workspace:GetDescendants()) do
+        if descendant:IsA("SpawnLocation") and descendant ~= primarySpawn then
+            descendant:Destroy()
+        end
+    end
+    primarySpawn.Enabled = true
+    primarySpawn.Neutral = true
+end
+
 function WorldFoundationService.Initialize()
+    StarterPlayer.CharacterRigType = Enum.HumanoidRigType.R15
+
     local world = ensureFolder(Workspace, "SWORDMASTERS_World")
     ensureFolder(world, "Environment")
     ensureFolder(world, "Buildings")
@@ -48,7 +61,10 @@ function WorldFoundationService.Initialize()
     ensureFolder(world, "DestructionDebris")
 
     local spawn = world:FindFirstChild("SwordmastersSpawn")
-    if not spawn then
+    if not spawn or not spawn:IsA("SpawnLocation") then
+        if spawn then
+            spawn:Destroy()
+        end
         spawn = Instance.new("SpawnLocation")
         spawn.Name = "SwordmastersSpawn"
         spawn.Size = Vector3.new(12, 1, 12)
@@ -60,6 +76,7 @@ function WorldFoundationService.Initialize()
         spawn.Color = Color3.fromRGB(91, 103, 83)
         spawn.Parent = world
     end
+    removeCompetingSpawnLocations(spawn)
 
     Workspace:SetAttribute("SwordmastersWorldName", GameConfig.World.Name)
     Workspace:SetAttribute("SwordmastersWorldSeed", GameConfig.World.Seed)
