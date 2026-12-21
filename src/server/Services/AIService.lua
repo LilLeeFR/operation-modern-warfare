@@ -386,6 +386,13 @@ local function think(agent, player)
     elseif agent.Command == "Defend" and agent.CommandPosition and (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 14 then
         moveToward(agent, agent.CommandPosition)
         if not target then return end
+    elseif agent.Command == "Move" and agent.CommandPosition then
+        if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 8 then
+            moveToward(agent, agent.CommandPosition)
+        else
+            agent.Command = "Hold"
+        end
+        if not target then return end
     end
     if target and distance then
         local targetModel = target.Parent
@@ -436,7 +443,7 @@ local function think(agent, player)
         if typeof(objectivePosition) == "Vector3" then
             moveToward(agent, objectivePosition)
         end
-    elseif agent.Team == "Friendly" and player.Character and (agent.Command == "Default" or agent.Command == "Follow" or agent.Command == "Regroup") then
+    elseif agent.Team == "Friendly" and player.Character and (agent.Command == "Default" or agent.Command == "Follow" or agent.Command == "Regroup" or agent.Command == "Support" or agent.Command == "Protect" or agent.Command == "Attack") then
         local root = player.Character:FindFirstChild("HumanoidRootPart")
         if root then
             local offset = Vector3.new(random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance), 0, random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance))
@@ -513,12 +520,20 @@ end
 
 function AIService.IssueCommand(player, command)
     if not active or player:GetAttribute("InMatch") ~= true then return false end
-    local valid = {Follow = true, Hold = true, Defend = true, Attack = true, Regroup = true}
+    local valid = {Follow = true, Hold = true, Defend = true, Attack = true, Regroup = true, Move = true, Support = true, Protect = true, EnterVehicle = true, ExitVehicle = true}
     if not valid[command] then return false end
+    if command == "EnterVehicle" then
+        VehicleService.AssignAIDrivers()
+        return true
+    elseif command == "ExitVehicle" then
+        VehicleService.ExitAIDrivers(player:GetAttribute("Team"))
+        return true
+    end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     if not root then return false end
     local position = root.Position
-    if command == "Defend" then position = position + root.CFrame.LookVector * 35 end
+    if command == "Defend" then position = position + root.CFrame.LookVector * 35
+    elseif command == "Move" then position = position + root.CFrame.LookVector * 65 end
     for _, agent in agents do
         if agent.Team == player:GetAttribute("Team") and agent.Humanoid.Health > 0 then
             agent.Command = command
