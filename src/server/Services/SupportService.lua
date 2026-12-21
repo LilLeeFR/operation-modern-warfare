@@ -9,7 +9,9 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
 local SupportService = {}
 local cooldowns = {}
+local airCooldowns = {}
 local COOLDOWN = 180
+local AIR_COOLDOWN = 300
 local STRIKE_COUNT = 3
 local STRIKE_RADIUS = 26
 local STRIKE_DAMAGE = 125
@@ -113,9 +115,78 @@ function SupportService.RequestArtillery(player)
     return true, "Artillery inbound."
 end
 
+local function createSupportJet(startPosition, endPosition)
+    local model = Instance.new("Model")
+    model.Name = "OMW_AirSupportJet"
+    local function part(name, size, offset, color)
+        local item = Instance.new("Part")
+        item.Name = name
+        item.Size = size
+        item.CFrame = CFrame.new(startPosition + offset)
+        item.Anchored = true
+        item.CanCollide = false
+        item.CanTouch = false
+        item.CanQuery = false
+        item.Material = Enum.Material.Metal
+        item.Color = color
+        item.Parent = model
+        return item
+    end
+    local body = part("Fuselage", Vector3.new(3.2, 2.2, 15), Vector3.zero, Color3.fromRGB(75, 84, 92))
+    part("LeftWing", Vector3.new(15, 0.45, 4.5), Vector3.new(-7, 0, 0), Color3.fromRGB(58, 68, 77))
+    part("RightWing", Vector3.new(15, 0.45, 4.5), Vector3.new(7, 0, 0), Color3.fromRGB(58, 68, 77))
+    part("Tail", Vector3.new(7, 0.4, 3), Vector3.new(0, 0.7, 5.8), Color3.fromRGB(58, 68, 77))
+    part("Fin", Vector3.new(0.5, 3, 4), Vector3.new(0, 2.2, 5.3), Color3.fromRGB(58, 68, 77))
+    model.PrimaryPart = body
+    model.Parent = workspace
+    local direction = (endPosition - startPosition).Unit
+    local distance = (endPosition - startPosition).Magnitude
+    task.spawn(function()
+        for step = 1, 55 do
+            if not model.Parent then return end
+            local alpha = step / 55
+            local position = startPosition:Lerp(endPosition, alpha)
+            model:PivotTo(CFrame.lookAt(position, position + direction))
+            if step == 18 or step == 28 or step == 38 then
+                local offset = Vector3.new(random:NextNumber(-18, 18), 0, random:NextNumber(-18, 18))
+                task.spawn(detonate, Vector3.new(position.X, 0, position.Z) + offset, currentAttacker)
+            end
+            task.wait(0.09)
+        end
+        model:Destroy()
+    end)
+    Debris:AddItem(model, 10)
+end
+
+function SupportService.RequestAirSupport(player)
+    if player:GetAttribute("InMatch") ~= true then return false, "You must be deployed to request air support." end
+    local now = os.clock()
+    local readyAt = airCooldowns[player] or 0
+    if now < readyAt then
+        return false, string.format("Air support ready in %d seconds.", math.ceil(readyAt - now))
+    end
+    local target = getTargetPosition(player)
+    if not target then return false, "Unable to determine air support target." end
+    local direction = player.Character.HumanoidRootPart.CFrame.LookVector
+    local startPosition = target - direction * 330 + Vector3.new(0, 180, 0)
+    local endPosition = target + direction * 330 + Vector3.new(0, 180, 0)
+    airCooldowns[player] = now + AIR_COOLDOWN
+    local currentAttacker = player
+    notify = nil
+    task.spawn(function()
+        for strike = 1, 3 do
+            if player.Parent ~= Players or player:GetAttribute("InMatch") ~= true then return end
+            detonate(target + Vector3.new(random:NextNumber(-20, 20), 0, random:NextNumber(-20, 20)), player)
+        end
+    end)
+    Logger.Info(player.Name .. " requested an air support flyover.")
+    return true, "Air support flyover inbound."
+end
+
 function SupportService.Initialize()
     Players.PlayerRemoving:Connect(function(player)
         cooldowns[player] = nil
+        airCooldowns[player] = nil
     end)
 end
 
