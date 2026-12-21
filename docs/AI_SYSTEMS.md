@@ -11,7 +11,8 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 - PathfindingService movement with Humanoid:MoveTo fallback.
 - Friendly soldiers regroup toward the player when no target is visible.
 - Defeated NPCs are replaced after a delay.
-- Staggered thinking reduces synchronized decision spikes.
+- Staggered thinking reduces synchronized decision spikes. The server records each AI think-cycle duration as `workspace` attribute `OMW_AIThinkCycleSeconds`.
+- Deployment diagnostics verify the configured friendly/enemy counts, model roots, Humanoids, and squad membership, then publish `OMW_AIDiagnosticPassed`, `OMW_AIFriendlyCount`, and `OMW_AIEnemyCount` workspace attributes.
 
 ### Squad coordination and roles
 - Soldiers are grouped into seven-person squads and assigned a squad ID, leader flag, and role.
@@ -25,4 +26,4 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 The server supports Easy, Normal, Hard, and Expert profiles using configurable damage and detection multipliers. Normal is the match default. These profiles are available through the AI service API; a player-facing difficulty selector and a fully tuned adaptive difficulty loop are not yet complete.
 
 ### Remaining limitations
-NPCs still use welded blockout bodies rather than final articulated soldier rigs and authored animations. Tactical cover selection, engineer vehicle repair, support resupply, full commander strategy, enemy squad orders, personality-driven tactics, weapon-specific ballistics, and complete friendly-fire awareness remain incomplete. Pathfinding quality, 99-NPC performance, and all command/role behaviors require Roblox Studio runtime testing.
+NPCs still use welded blockout bodies rather than final articulated soldier rigs and authored animations. Tactical cover selection, engineer vehicle repair, support resupply, full commander strategy, enemy squad orders, personality-driven tactics, weapon-specific ballistics, and complete friendly-fire awareness remain incomplete. Pathfinding quality, 99-NPC performance, and all command/role behaviors require Roblox Studio runtime testing. The automated deployment diagnostics are not a substitute for a complete 50-versus-50 live battle test.
