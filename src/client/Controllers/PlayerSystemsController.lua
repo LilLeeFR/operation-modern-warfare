@@ -182,6 +182,10 @@ function Controller.OpenMenu()
     if panel then setPanelVisible(true) end
 end
 
+function Controller.CloseMenu()
+    if panel then setPanelVisible(false) end
+end
+
 function Controller.Initialize()
     if initialized then return end
     initialized=true
@@ -225,6 +229,18 @@ function Controller.Initialize()
             return
         end
         if not processed and input.KeyCode==Enum.KeyCode.K then toggle() end
+        if not processed and profile then
+            local itemByKey={
+                [Enum.KeyCode.One]="Medkit",
+                [Enum.KeyCode.Two]="ArmorPlate",
+                [Enum.KeyCode.Three]="AmmoCrate",
+                [Enum.KeyCode.Four]="SmokeGrenade",
+            }
+            local item=itemByKey[input.KeyCode]
+            if item and (profile.Inventory[item] or 0)>0 then
+                request:FireServer("UseItem",item)
+            end
+        end
     end)
     ContextActionService:BindAction("OMW_PlayerSystemsMenu",function(_,state)
         if state==Enum.UserInputState.Begin then toggle() end
