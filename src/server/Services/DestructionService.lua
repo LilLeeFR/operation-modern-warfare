@@ -163,6 +163,47 @@ local function spawnDebris(source, direction, count)
     end
 end
 
+
+local function findStructure(part)
+    local ancestor = part.Parent
+    while ancestor and ancestor ~= workspace do
+        if ancestor:GetAttribute("OMW_Structure") == true then return ancestor end
+        ancestor = ancestor.Parent
+    end
+    return nil
+end
+
+local function updateStructureAfterPartDestroyed(structure, destroyedRole, direction)
+    if not structure or not structure.Parent then return end
+    if destroyedRole == "Roof" then
+        structure:SetAttribute("OMW_StructureCollapsed", true)
+        return
+    end
+    if destroyedRole ~= "Support" or structure:GetAttribute("OMW_StructureCollapsed") == true then return end
+
+    local remainingSupports = 0
+    for _, descendant in structure:GetDescendants() do
+        if descendant:IsA("BasePart") and descendant:GetAttribute("OMW_StructuralRole") == "Support" then
+            remainingSupports += 1
+        end
+    end
+    local originalSupports = structure:GetAttribute("OMW_SupportCount") or 0
+    local collapseThreshold = math.max(1, math.floor(originalSupports * 0.3))
+    if originalSupports <= 0 or remainingSupports > collapseThreshold then return end
+
+    structure:SetAttribute("OMW_StructureCollapsed", true)
+    for _, descendant in structure:GetDescendants() do
+        if descendant:IsA("BasePart") and descendant:GetAttribute("OMW_StructuralRole") == "Roof" then
+            spawnDebris(descendant, direction, 8)
+            descendant:Destroy()
+            destroyedPartCount += 1
+        end
+    end
+    workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
+    workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
+    structure:SetAttribute("OMW_RemainingSupports", remainingSupports)
+end
+
 local function ignite(part)
     if part:GetAttribute("OMW_OnFire") or (part.Material ~= Enum.Material.Wood and part.Material ~= Enum.Material.WoodPlanks) then return end
     part:SetAttribute("OMW_OnFire", true)
@@ -203,11 +244,14 @@ function DestructionService.ApplyImpact(result, damage, direction, penetrationEn
 
     if isDestructible and health <= 0 then
         local wasGlass = part.Material == Enum.Material.Glass
+        local structure = findStructure(part)
+        local structuralRole = part:GetAttribute("OMW_StructuralRole")
         spawnDebris(part, direction, wasGlass and 3 or 5)
         part:Destroy()
         destroyedPartCount += 1
         workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
         workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
+        updateStructureAfterPartDestroyed(structure, structuralRole, direction)
         return true, 0, thickness
     end
 
@@ -243,12 +287,15 @@ function DestructionService.ApplyExplosion(position, radius, damage)
                 part:SetAttribute("OMW_LastDamage", appliedDamage)
                 part:SetAttribute("OMW_Damaged", true)
                 if health <= 0 then
+                    local structure = findStructure(part)
+                    local structuralRole = part:GetAttribute("OMW_StructuralRole")
                     if destroyedThisBlast < 6 then spawnDebris(part, part.Position - position, 4) end
                     destroyedThisBlast += 1
                     part:Destroy()
                     destroyedPartCount += 1
                     workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
                     workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
+                    updateStructureAfterPartDestroyed(structure, structuralRole, part.Position - position)
                 elseif ignited < 8 then
                     ignite(part)
                     ignited += 1
