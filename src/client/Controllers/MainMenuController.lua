@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local PlayerController = require(script.Parent.PlayerController)
+local CursorController = require(script.Parent.CursorController)
 local WeaponController = require(script.Parent.WeaponController)
 local PlayerSystemsController = require(script.Parent.PlayerSystemsController)
 
@@ -81,6 +82,8 @@ function MainMenuController.Initialize()
     buttons.Parent = menu
 
     makeButton(buttons, "PLAY", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 56), function()
+        CursorController.SetMenuOpen("MainMenu", false)
+        CursorController.CloseAll()
         request:FireServer("StartMatch")
         PlayerController.SetMenuLocked(false)
         menu.Visible = false
@@ -89,6 +92,7 @@ function MainMenuController.Initialize()
     makeButton(buttons, "LOADOUT", UDim2.fromOffset(0, 70), UDim2.new(1, 0, 0, 56), function()
         menu.Visible = false
         backButton.Visible = true
+        CursorController.SetMenuOpen("MainMenu", true)
         WeaponController.OpenMenu()
         PlayerSystemsController.OpenMenu()
     end)
@@ -102,6 +106,7 @@ function MainMenuController.Initialize()
     backButton.Visible = false
 
     gui.Parent = player:WaitForChild("PlayerGui")
+    CursorController.SetMenuOpen("MainMenu", true)
     PlayerController.SetMenuLocked(true)
 end
 
