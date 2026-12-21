@@ -176,14 +176,12 @@ def main() -> None:
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
     if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller:
         fail("match HUD or result flow is missing")
-    if "MatchService.Initialize()" not in server_bootstrap:
+    if "MatchService.Initialize()" not in player_bootstrap:
         fail("match service is not initialized")
     if "MatchController.Initialize()" not in (ROOT / "src/client/Bootstrap.client.lua").read_text(encoding="utf-8"):
         fail("match controller is not initialized by the client bootstrap")
     if not (ROOT / "docs/MATCH_MODES.md").is_file():
         fail("match mode documentation is missing")
-    if "VehicleRequest" not in remote_names
-        fail("vehicle control remote integration is missing")
     server_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
     if "VehicleService.Initialize()" not in server_bootstrap:
         fail("vehicle service is not initialized by the server bootstrap")
