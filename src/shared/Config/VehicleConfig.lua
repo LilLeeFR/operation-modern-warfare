@@ -18,6 +18,9 @@ local VehicleConfig = {
             Color = Color3.fromRGB(73, 86, 64),
             Seats = 4,
             Kind = "Ground",
+            ReverseSpeed = 24,
+            BrakeDeceleration = 95,
+            WheelRadius = 1.1,
         },
         Truck = {
             DisplayName = "Military Transport Truck",
@@ -29,6 +32,9 @@ local VehicleConfig = {
             Color = Color3.fromRGB(68, 78, 62),
             Seats = 6,
             Kind = "Ground",
+            ReverseSpeed = 18,
+            BrakeDeceleration = 72,
+            WheelRadius = 1.25,
         },
         APC = {
             DisplayName = "Armored Personnel Carrier",
@@ -40,6 +46,9 @@ local VehicleConfig = {
             Color = Color3.fromRGB(72, 82, 67),
             Seats = 8,
             Kind = "Ground",
+            ReverseSpeed = 15,
+            BrakeDeceleration = 68,
+            WheelRadius = 1.35,
         },
         Tank = {
             DisplayName = "Main Battle Tank",
@@ -51,6 +60,9 @@ local VehicleConfig = {
             Color = Color3.fromRGB(65, 76, 58),
             Seats = 2,
             Kind = "Tracked",
+            ReverseSpeed = 12,
+            BrakeDeceleration = 62,
+            TrackWidth = 2.4,
         },
         Helicopter = {
             DisplayName = "Utility Helicopter",
@@ -63,6 +75,8 @@ local VehicleConfig = {
             Seats = 6,
             Kind = "Air",
             VerticalSpeed = 34,
+            BrakeDeceleration = 18,
+            RotorRPM = 9,
         },
         FighterJet = {
             DisplayName = "Multirole Fighter",
