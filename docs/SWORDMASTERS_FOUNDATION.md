@@ -1,0 +1,38 @@
+# SWORDMASTERS Foundation
+
+## Project identity
+
+SWORDMASTERS is a PC keyboard-and-mouse medieval fantasy physics sandbox built for Roblox with Luau and Rojo.
+
+The restart branch is `swordmasters/restart-foundation`. The original repository and its history are preserved. Military gameplay is no longer started by either bootstrap.
+
+## Architecture
+
+- `src/shared/Config`: frozen shared game, world, and environment configuration.
+- `src/shared/RemoteNames.lua`: canonical remote identifiers.
+- `src/server/Bootstrap.server.lua`: server composition root.
+- `src/server/Services`: server-owned lifecycle, world foundation, and networking services.
+- `src/client/Bootstrap.client.lua`: client composition root.
+- `src/client/Controllers`: input, camera, character, and animation controllers.
+
+## Runtime folders
+
+The server creates `Workspace.SWORDMASTERS_World` with folders for environment, buildings, interactables, NPCs, spawned objects, and destruction debris. These folders are stable integration points for later stages.
+
+## Networking rules
+
+All gameplay-changing remotes are created by the server. Future handlers must validate player permissions, argument types, distance, rate limits, and server-owned state. Never accept client-authoritative damage or world-reset commands.
+
+## Current controls
+
+- WASD: movement (Roblox default controls)
+- Mouse: camera (Roblox default controls)
+- Left Shift: sprint
+- M: reserved for the sandbox menu in a later phase
+- C: reserved for crouch in a later phase
+
+Sprint is implemented in this foundation. Menu, crouch, combat, magic, and object manipulation are not yet implemented.
+
+## Verification limits
+
+Source and project configuration are committed through GitHub. Roblox Studio Play/Start Server tests, Luau runtime checks, multiplayer tests, and performance profiling still require the user's local Studio session.
