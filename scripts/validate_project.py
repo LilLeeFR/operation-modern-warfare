@@ -149,6 +149,8 @@ for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerat
 world_generation = read("src/server/Services/WorldGenerationService.lua")
 if "SwordmastersSpawnPlatform" not in world_generation or "spawn.CFrame = CFrame.new(spawnX, spawnY + MapConfig.Build.SpawnHeight, spawnZ)" not in world_generation:
     errors.append("World generation must place a solid spawn platform before player loading")
+if "spawnCenter).Magnitude > 58" not in world_generation or "math.abs(z - roadCenterZ) > 18" not in world_generation:
+    errors.append("Vegetation must not obstruct the player spawn or main road")
 if "SwordmastersSpawnPlatform" not in world_quality or "spawn.Position.Y - spawn.Size.Y / 2" not in world_quality:
     errors.append("World quality checks must validate spawn platform clearance")
 for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateRiver", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "SwordmastersRiverSegmentCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
