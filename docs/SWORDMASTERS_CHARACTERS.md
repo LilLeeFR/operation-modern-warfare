@@ -25,7 +25,7 @@ The server-side RagdollService.SetRagdoll(character, true) temporarily replaces 
 Roblox's native R6 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later roadmap stages.
 
 ## Studio QA
-Verify multiple respawns produce different human-like R15 appearances, verify the personal avatar is not loaded, and inspect armor alignment from front, side, and back. Check that shoulder, elbow, wrist, hip, knee, and ankle joints remain clear during movement and jumping. Verify the helmet eye slit is visible and the armor does not clip through the head or body. Test ragdoll/restore on a disposable test rig. Source-level validation cannot replace these Studio runtime and visual checks.
+Verify multiple respawns produce different human-like R6 appearances, verify the personal avatar is not loaded, and inspect armor alignment from front, side, and back. Check that shoulder, elbow, wrist, hip, knee, and ankle joints remain clear during movement and jumping. Verify the helmet eye slit is visible and the armor does not clip through the head or body. Test ragdoll/restore on a disposable test rig. Source-level validation cannot replace these Studio runtime and visual checks.
 
 
 ## Visual correction after Studio inspection
