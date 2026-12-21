@@ -15,6 +15,7 @@ local SupportService = require(script.Parent.Services.SupportService)
 local DynamicEventService = require(script.Parent.Services.DynamicEventService)
 local RadioService = require(script.Parent.Services.RadioService)
 local CampaignService = require(script.Parent.Services.CampaignService)
+local PerformanceService = require(script.Parent.Services.PerformanceService)
 
 RemoteService.Initialize()
 
@@ -33,6 +34,7 @@ EnvironmentService.Initialize()
 SupportService.Initialize()
 DynamicEventService.Initialize()
 RadioService.Initialize()
+PerformanceService.Initialize()
 CombatService.Initialize()
 
 Logger.Info("Server foundation, player systems, and combat systems initialized.")
