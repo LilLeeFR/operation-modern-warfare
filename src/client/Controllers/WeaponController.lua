@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local Debris = game:GetService("Debris")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local WeaponViewmodel = require(script.Parent.WeaponViewmodel)
@@ -182,11 +183,41 @@ local function createHud()
     buildGunsmith()
 end
 
+local function drawTracer(origin, direction, range)
+    local character = player.Character
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = character and {character} or {}
+    params.IgnoreWater = true
+    local result = workspace:Raycast(origin, direction.Unit * range, params)
+    local finish = result and result.Position or (origin + direction.Unit * range)
+    local distance = (finish - origin).Magnitude
+    if distance < 1 then return end
+    local tracer = Instance.new("Part")
+    tracer.Name = "OMW_LocalBulletTracer"
+    tracer.Anchored = true
+    tracer.CanCollide = false
+    tracer.CanTouch = false
+    tracer.CanQuery = false
+    tracer.CastShadow = false
+    tracer.Material = Enum.Material.Neon
+    tracer.Color = Color3.fromRGB(255, 205, 105)
+    tracer.Transparency = 0.12
+    tracer.Size = Vector3.new(0.045, 0.045, distance)
+    tracer.CFrame = CFrame.lookAt((origin + finish) * 0.5, finish)
+    tracer.Parent = workspace
+    Debris:AddItem(tracer, 0.055)
+end
+
 local function fireOnce()
     if not currentState or currentState.reloading or currentState.ammo <= 0 then return end
     local camera = workspace.CurrentCamera
     if camera then
+        local config = WeaponConfig.Weapons[currentState.weaponId]
+        currentState.ammo -= 1
+        updateHud()
         WeaponViewmodel.Kick()
+        drawTracer(camera.CFrame.Position, camera.CFrame.LookVector, config and config.Range or 700)
         request:FireServer("Fire", {origin=camera.CFrame.Position, direction=camera.CFrame.LookVector})
     end
 end
