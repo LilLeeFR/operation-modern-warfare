@@ -585,3 +585,7 @@ Implemented centralized material-specific durability and damage response in `Des
 | 70 | Destruction performance testing | Added hard budgets for blast candidates, per-blast debris, persistent debris, impact marks, active fires, and fire-spread queries. Performance monitoring now tracks destruction workload alongside server FPS and frame time. |
 
 **Stage 70 verification limitation:** the budget controls and telemetry are implemented, but no Roblox Studio MicroProfiler or full 100-combatant performance run has been performed. Do not treat configured caps as proof that the game meets its performance target.
+
+
+### Phase 7 integration follow-through
+Explosive damage to humanoids now also checks blast line of sight, preventing the separate character-damage pass from bypassing cover. The character overlap query is capped at 200 parts. Destruction service initialization is centralized in the server bootstrap and no longer repeated inside CombatService. The expanded structural validator checks these integration points.
