@@ -146,9 +146,14 @@ def main() -> None:
     remote_names = (ROOT / "src/shared/RemoteNames.lua").read_text(encoding="utf-8")
     remote_service = (ROOT / "src/server/Services/RemoteService.lua").read_text(encoding="utf-8")
     player_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
-    for required in ("AICommandRequest", "VehicleRequest",):
+    for required in ("AICommandRequest",):
         if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
             fail(f"AI command remote integration missing: {required}")
+    if "VehicleRequest" not in remote_names or "VehicleRequest" not in remote_service or "VehicleRequest" not in vehicle_service or "VehicleRequest" not in vehicle_controller:
+        fail("vehicle control remote integration is missing")
+    server_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
+    if "VehicleService.Initialize()" not in server_bootstrap:
+        fail("vehicle service is not initialized by the server bootstrap")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
     for required in ("finishDeployment", 'GetAttributeChangedSignal("InMatch")', "GENERATING BATTLEFIELD", "backButton.Visible = true"):
         if required not in main_menu:
