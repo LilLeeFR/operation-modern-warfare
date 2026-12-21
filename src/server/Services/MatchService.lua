@@ -11,6 +11,8 @@ local stateRemote
 local current
 local objectiveFolder
 
+local endMatch
+
 local POSITIONS = {
     Vector3.new(-105, 1.5, 0),
     Vector3.new(0, 1.5, 0),
@@ -343,7 +345,7 @@ local function tickBomb()
     end
 end
 
-local function endMatch(winner, reason)
+endMatch = function(winner, reason)
     if not current or not current.Active then return end
     current.Active = false
     workspace:SetAttribute("OMW_MatchActive", false)
