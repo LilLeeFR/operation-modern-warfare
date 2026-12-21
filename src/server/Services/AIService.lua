@@ -7,6 +7,7 @@ local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
 local MatchService = require(script.Parent.MatchService)
 local RadioService = require(script.Parent.RadioService)
 local VehicleService = require(script.Parent.VehicleService)
+local WeaponService = require(script.Parent.WeaponService)
 
 local AIService = {}
 local active = false
@@ -303,7 +304,7 @@ local function moveToward(agent, destination)
     agent.Humanoid:MoveTo(destination)
 end
 
-local function supportNearby(agent)
+local function supportNearby(agent, player)
     local root = agent.Model.PrimaryPart
     if not root then return false end
     if agent.Role == "Medic" then
@@ -333,6 +334,27 @@ local function supportNearby(agent)
                 VehicleService.RepairNearby(agent.Team, root.Position, 12, AIConfig.EngineerRepairAmount)
             end
             return true
+        end
+    elseif agent.Role == "Support" and player:GetAttribute("Team") == agent.Team and player.Character then
+        local playerRoot = player.Character:FindFirstChild("HumanoidRootPart")
+        if playerRoot then
+            local distance = (playerRoot.Position - root.Position).Magnitude
+            local state = WeaponService.GetState(player)
+            local weaponConfig = WeaponService.GetEffectiveStats(player)
+            if state and weaponConfig and state.reserve < weaponConfig.Reserve * AIConfig.SupportResupplyFraction
+                and os.clock() - (agent.LastResupplyAt or 0) >= AIConfig.SupportResupplyCooldown then
+                if distance > 8 then
+                    moveToward(agent, playerRoot.Position)
+                else
+                    agent.LastResupplyAt = os.clock()
+                    WeaponService.AddReserveAmmo(player, math.max(10, math.floor(weaponConfig.Reserve * 0.5)))
+                    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+                    local weaponStateRemote = remotes and remotes:FindFirstChild("WeaponState")
+                    if weaponStateRemote then weaponStateRemote:FireClient(player, "State", WeaponService.GetState(player)) end
+                    RadioService.Send(player, "SUPPORT", "Support soldier delivered ammunition.")
+                end
+                return true
+            end
         end
     end
     return false
@@ -378,7 +400,7 @@ local function think(agent, player)
         local targetRoot = target.Parent and target.Parent:FindFirstChild("HumanoidRootPart")
         distance = targetRoot and (targetRoot.Position - model.PrimaryPart.Position).Magnitude or nil
     end
-    local roleSupporting = supportNearby(agent)
+    local roleSupporting = supportNearby(agent, player)
     if roleSupporting then return end
     if agent.Command == "Hold" and agent.CommandPosition then
         if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 7 then moveToward(agent, agent.CommandPosition) end
