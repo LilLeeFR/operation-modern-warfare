@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
@@ -11,8 +12,13 @@ local crouching = false
 local menuLocked = false
 local baseHipHeight = 2
 local baseCameraOffset = Vector3.zero
+local poseJoints = {}
+local crouchBlend = 0
+local sprintBlend = 0
 
 local function applyMovement()
+    player:SetAttribute("IsSprinting", sprinting and not crouching and not menuLocked)
+    player:SetAttribute("IsCrouching", crouching and not menuLocked)
     if not currentHumanoid or currentHumanoid.Health <= 0 then
         return
     end
@@ -34,8 +40,6 @@ local function applyMovement()
         currentHumanoid.WalkSpeed = GameConfig.Character.WalkSpeed
     end
 
-    player:SetAttribute("IsSprinting", sprinting and not crouching)
-    player:SetAttribute("IsCrouching", crouching)
 end
 
 function PlayerController.SetMenuLocked(locked: boolean)
@@ -60,6 +64,12 @@ function PlayerController.SetCrouching(enabled: boolean)
 end
 
 function PlayerController.BindCharacter(character: Model)
+    table.clear(poseJoints)
+    for _, descendant in character:GetDescendants() do
+        if descendant:IsA("Motor6D") then
+            poseJoints[descendant.Name] = descendant
+        end
+    end
     currentHumanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
     if currentHumanoid then
         baseHipHeight = currentHumanoid.HipHeight
@@ -70,7 +80,32 @@ function PlayerController.BindCharacter(character: Model)
     applyMovement()
 end
 
+local function updateMovementPose(deltaTime)
+    deltaTime = math.min(deltaTime or 1 / 60, 0.05)
+    local inVehicle = player:GetAttribute("InVehicle") == true
+    local crouchTarget = crouching and not menuLocked and not inVehicle and 1 or 0
+    local sprintTarget = sprinting and not crouching and not menuLocked and not inVehicle and 1 or 0
+    crouchBlend += (crouchTarget - crouchBlend) * math.clamp(deltaTime * 10, 0, 1)
+    sprintBlend += (sprintTarget - sprintBlend) * math.clamp(deltaTime * 9, 0, 1)
+    if crouchBlend < 0.001 and sprintBlend < 0.001 then return end
+    local function pose(name, crouchX, sprintX, crouchZ)
+        local joint = poseJoints[name]
+        if not joint or not joint.Parent then return end
+        joint.Transform = joint.Transform * CFrame.Angles(math.rad(crouchX * crouchBlend + sprintX * sprintBlend), 0, math.rad(crouchZ * crouchBlend))
+    end
+    pose("Waist", 13, -5, 0)
+    pose("LeftHip", -24, 0, -3)
+    pose("RightHip", -24, 0, 3)
+    pose("LeftKnee", 48, 0, 0)
+    pose("RightKnee", 48, 0, 0)
+    pose("LeftAnkle", -22, 0, 0)
+    pose("RightAnkle", -22, 0, 0)
+    pose("LeftShoulder", -12, -7, -4)
+    pose("RightShoulder", -12, -7, 4)
+end
+
 function PlayerController.Initialize()
+    RunService:BindToRenderStep("OMW_PlayerMovementPose", Enum.RenderPriority.Last.Value, updateMovementPose)
     player.CharacterAdded:Connect(PlayerController.BindCharacter)
     if player.Character then
         task.spawn(PlayerController.BindCharacter, player.Character)
