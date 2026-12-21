@@ -245,7 +245,7 @@ The user has authorized continuous development through the full roadmap. Studio 
 | 52 | Friendly AI | Friendly NPCs spawn with team identity, regroup toward the player, and engage opposing AI/player targets. |
 | 53 | Enemy AI | Enemy NPCs spawn and engage nearby opposing soldiers and the opposing human player. |
 | 54 | Perception and detection | Configurable detection range and raycast line-of-sight checks gate attacks. |
-| 55 | Cover and navigation | PathfindingService movement and MoveTo fallback are implemented; tactical cover selection is not yet complete. |
+| 55 | Cover and navigation | PathfindingService movement, MoveTo fallback, and basic local cover-seeking positions selected by raycast obstruction checks are implemented. Navigation through destroyed geometry remains future work. |
 
 ### Phase 6 verification boundaries
 
@@ -262,4 +262,4 @@ The first AI implementation creates 49 friendly and 50 enemy NPCs, uses server-s
 | 59 | Difficulty and adaptive behavior | Easy, Normal, Hard, and Expert profiles with damage/detection scaling are selectable through the in-match soldier panel. A performance-driven adaptive loop is not yet implemented. |
 
 ### Current Phase 6 verification
-Repository integration was updated across AI service/config, remotes, player systems, client command panel, structural validator, and AI documentation. This is code-level integration only. The 99-NPC battle, squad movement, medic behavior, command UI, and performance have not been run in Roblox Studio. Stage 60 full battle testing therefore remains blocked pending Studio runtime verification.
+Repository integration was updated across AI service/config, remotes, player systems, client command panel, structural validator, and AI documentation. This is code-level integration only. Deployment diagnostics now verify the 49/50 team counts, model roots, Humanoids, and squad membership, and record AI think-cycle duration. The 99-NPC battle, squad movement, medic behavior, command UI, and performance have not been run in Roblox Studio. Stage 60 has code-level diagnostics but remains unverified until the full battle is run in Studio.
