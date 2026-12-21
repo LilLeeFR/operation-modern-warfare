@@ -168,6 +168,7 @@ local function render()
             end)
         end
         addButton("REQUEST ARTILLERY SUPPORT",function() request:FireServer("RequestArtillery") end)
+        addButton("REQUEST AIR SUPPORT",function() request:FireServer("RequestAirSupport") end)
         addLabel("RADIO CALLOUTS",22)
         for _,callout in {{"EnemySpotted","ENEMY SPOTTED"},{"NeedMedic","NEED MEDIC"},{"NeedAmmo","NEED AMMO"},{"Regroup","REGROUP"},{"Defend","DEFEND THIS POSITION"}} do
             addButton("RADIO: "..callout[2],function() request:FireServer("RadioCallout",callout[1]) end)
