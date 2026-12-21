@@ -238,6 +238,16 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     local nameplate = addNameplate(npc, definition)
     addConversation(npc, definition, nameplate)
     wander(npc, center)
+
+    humanoid.Died:Connect(function()
+        task.delay(8, function()
+            if npc.Parent then npc:Destroy() end
+            if folder.Parent then
+                spawnCivilian(folder, definition, center, index)
+                Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
+            end
+        end)
+    end)
     return npc
 end
 
