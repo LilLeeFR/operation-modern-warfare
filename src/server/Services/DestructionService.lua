@@ -8,17 +8,55 @@ local destroyedPartCount = 0
 local impactCount = 0
 local explosionCount = 0
 
-local MATERIAL_HEALTH = {
-    [Enum.Material.Glass] = 18,
-    [Enum.Material.Wood] = 55,
-    [Enum.Material.WoodPlanks] = 65,
-    [Enum.Material.Metal] = 145,
-    [Enum.Material.CorrodedMetal] = 105,
-    [Enum.Material.Concrete] = 190,
-    [Enum.Material.Brick] = 155,
-    [Enum.Material.Rock] = 220,
-    [Enum.Material.Slate] = 210,
+-- Material profiles keep durability and damage response in one server-owned table.
+-- Health values are gameplay durability points, not physical material measurements.
+local MATERIAL_PROFILES = {
+    [Enum.Material.Glass] = {Health = 18, BulletMultiplier = 1.8, ExplosionMultiplier = 1.35, Class = "Glass"},
+    [Enum.Material.Wood] = {Health = 55, BulletMultiplier = 1.15, ExplosionMultiplier = 1.2, Class = "Wood"},
+    [Enum.Material.WoodPlanks] = {Health = 65, BulletMultiplier = 1.1, ExplosionMultiplier = 1.15, Class = "Wood"},
+    [Enum.Material.Fabric] = {Health = 24, BulletMultiplier = 1.35, ExplosionMultiplier = 1.4, Class = "Soft"},
+    [Enum.Material.Plastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, Class = "Synthetic"},
+    [Enum.Material.SmoothPlastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, Class = "Synthetic"},
+    [Enum.Material.Metal] = {Health = 145, BulletMultiplier = 0.62, ExplosionMultiplier = 0.82, Class = "Metal"},
+    [Enum.Material.CorrodedMetal] = {Health = 105, BulletMultiplier = 0.78, ExplosionMultiplier = 0.95, Class = "Metal"},
+    [Enum.Material.DiamondPlate] = {Health = 175, BulletMultiplier = 0.52, ExplosionMultiplier = 0.72, Class = "Metal"},
+    [Enum.Material.Foil] = {Health = 36, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, Class = "Metal"},
+    [Enum.Material.Concrete] = {Health = 190, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, Class = "Masonry"},
+    [Enum.Material.Brick] = {Health = 155, BulletMultiplier = 0.68, ExplosionMultiplier = 0.9, Class = "Masonry"},
+    [Enum.Material.Rock] = {Health = 220, BulletMultiplier = 0.48, ExplosionMultiplier = 0.7, Class = "Stone"},
+    [Enum.Material.Slate] = {Health = 210, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, Class = "Stone"},
+    [Enum.Material.Granite] = {Health = 235, BulletMultiplier = 0.44, ExplosionMultiplier = 0.66, Class = "Stone"},
+    [Enum.Material.Marble] = {Health = 205, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, Class = "Stone"},
+    [Enum.Material.Asphalt] = {Health = 165, BulletMultiplier = 0.55, ExplosionMultiplier = 0.76, Class = "Masonry"},
+    [Enum.Material.Cobblestone] = {Health = 175, BulletMultiplier = 0.56, ExplosionMultiplier = 0.8, Class = "Masonry"},
+    [Enum.Material.Pavement] = {Health = 160, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, Class = "Masonry"},
+    [Enum.Material.Sandstone] = {Health = 125, BulletMultiplier = 0.72, ExplosionMultiplier = 0.96, Class = "Stone"},
+    [Enum.Material.Sand] = {Health = 42, BulletMultiplier = 1.2, ExplosionMultiplier = 1.25, Class = "Earth"},
+    [Enum.Material.Ground] = {Health = 58, BulletMultiplier = 1.05, ExplosionMultiplier = 1.15, Class = "Earth"},
+    [Enum.Material.Grass] = {Health = 35, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, Class = "Earth"},
+    [Enum.Material.Ice] = {Health = 72, BulletMultiplier = 0.9, ExplosionMultiplier = 1.05, Class = "Ice"},
 }
+
+local function getMaterialProfile(material)
+    return MATERIAL_PROFILES[material]
+end
+
+local function getOrInitializeHealth(part, profile)
+    local maximum = part:GetAttribute("OMW_MaxHealth")
+    if typeof(maximum) ~= "number" or maximum <= 0 then
+        maximum = profile.Health
+        part:SetAttribute("OMW_MaxHealth", maximum)
+    end
+    local health = part:GetAttribute("OMW_Health")
+    if typeof(health) ~= "number" then
+        health = maximum
+        part:SetAttribute("OMW_Health", health)
+    end
+    if part:GetAttribute("OMW_MaterialClass") ~= profile.Class then
+        part:SetAttribute("OMW_MaterialClass", profile.Class)
+    end
+    return maximum, math.clamp(health, 0, maximum)
+end
 
 local function getDestructibleRoot(part)
     if part:GetAttribute("OMW_Destructible") == true then return part end
@@ -105,15 +143,13 @@ function DestructionService.ApplyImpact(result, damage, direction)
     createImpactMark(result.Position, result.Normal, part.Material)
     if not getDestructibleRoot(part) then return false end
 
-    local maximum = part:GetAttribute("OMW_MaxHealth") or MATERIAL_HEALTH[part.Material]
-    if not maximum then return false end
-    local health = part:GetAttribute("OMW_Health")
-    if health == nil then
-        health = maximum
-        part:SetAttribute("OMW_MaxHealth", maximum)
-    end
-    health -= math.max(1, damage)
+    local profile = getMaterialProfile(part.Material)
+    if not profile then return false end
+    local maximum, health = getOrInitializeHealth(part, profile)
+    local appliedDamage = math.max(1, damage * profile.BulletMultiplier)
+    health -= appliedDamage
     part:SetAttribute("OMW_Health", math.max(0, health))
+    part:SetAttribute("OMW_LastDamage", appliedDamage)
     part:SetAttribute("OMW_Damaged", true)
     if health > 0 then return false end
 
@@ -142,12 +178,13 @@ function DestructionService.ApplyExplosion(position, radius, damage)
             damaged[part] = true
             local distance = (part.Position - position).Magnitude
             local scale = math.clamp(1 - distance / radius, 0, 1)
-            local maximum = part:GetAttribute("OMW_MaxHealth") or MATERIAL_HEALTH[part.Material]
-            if maximum then
-                local health = part:GetAttribute("OMW_Health") or maximum
-                health -= damage * scale
-                part:SetAttribute("OMW_MaxHealth", maximum)
+            local profile = getMaterialProfile(part.Material)
+            if profile then
+                local maximum, health = getOrInitializeHealth(part, profile)
+                local appliedDamage = damage * profile.ExplosionMultiplier * scale
+                health -= appliedDamage
                 part:SetAttribute("OMW_Health", math.max(0, health))
+                part:SetAttribute("OMW_LastDamage", appliedDamage)
                 part:SetAttribute("OMW_Damaged", true)
                 if health <= 0 then
                     if destroyedThisBlast < 6 then spawnDebris(part, part.Position - position, 4) end
