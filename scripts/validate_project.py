@@ -445,9 +445,9 @@ def main() -> None:
         if required not in visual_viewmodel:
             fail(f"first-person weapon presentation missing: {required}")
     input_controller = (ROOT / "src/client/Controllers/InputController.lua").read_text(encoding="utf-8")
-    for required in ("ButtonL3", "ButtonB", "ButtonR2", "ButtonL2", "ButtonX", "ACTION_AIM"):
+    for required in ("ButtonL3", "ButtonB", "ButtonR2", "ButtonL2", "ButtonX", "ACTION_AIM", "inVehicle()", "ContextActionResult.Pass"):
         if required not in input_controller:
-            fail(f"core Xbox infantry controls missing: {required}")
+            fail(f"core Xbox infantry/vehicle input routing missing: {required}")
     vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
     for required in ("VEHICLE_EXIT", "BindActionAtPriority", "ButtonB", "ButtonR1", "ButtonL1"):
         if required not in vehicle_controller:
@@ -466,9 +466,9 @@ def main() -> None:
         if required not in settings_ui:
             fail(f"settings gamepad navigation missing: {required}")
     gunsmith_ui = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
-    for required in ("OMW_GunsmithBack", "GuiService.SelectedObject", "WeaponViewmodel.Flash", "WeaponViewmodel.Reload", "SetAiming"):
+    for required in ("OMW_GunsmithBack", "GuiService.SelectedObject", "WeaponViewmodel.Flash", "WeaponViewmodel.Reload", "SetAiming", 'GetAttributeChangedSignal("InVehicle")', "OMW_GunsmithMenu"):
         if required not in gunsmith_ui:
-            fail(f"gunsmith/controller presentation missing: {required}")
+            fail(f"gunsmith/controller presentation or vehicle-safe input missing: {required}")
     for required in ("FacadeCornerTrim", "BuildingSectorSign", "RooftopHVAC", "ExteriorSecurityLight", "SandbagCover", "SupplyCrate", "RadioMast"):
         if required not in map_builder:
             fail(f"battlefield visual detail missing: {required}")
