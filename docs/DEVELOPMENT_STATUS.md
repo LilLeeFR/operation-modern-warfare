@@ -562,3 +562,15 @@ Implemented centralized material-specific durability and damage response in `Des
 | 63 | Wood and glass destruction | Glass now emits bounded short-lived wedge shards; wood emits elongated splinters. Tree trunks, coastal pier pieces, and the desert watchtower are marked destructible. Existing temporary wood ignition remains explosion-driven. |
 
 **Verification boundary:** source integration and structural assertions have been added. The validator and Roblox Studio tests still need to run. Penetration thickness is an OBB-based gameplay approximation, not full ballistic physics. Wood/glass debris appearance, collision, and performance require Studio inspection.
+
+
+## Phase 7 — Destruction (Stages 64–67)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 64 | Walls and buildings | Generated buildings track seven support pieces and a roof. Loss of enough supports triggers a controlled roof collapse, debris, and navigation revision updates. |
+| 65 | Explosions and environmental damage | Explosions use distance falloff and raycast occlusion so intervening walls can shield destructible parts. Candidate parts and per-blast debris are bounded. |
+| 66 | Persistent destruction and debris | Bullet marks persist in a capped match folder (240); debris settles, becomes non-colliding visual geometry, and persists under a capped pool (180). Destruction folders reset on service initialization. |
+| 67 | Craters and terrain damage | Removed the solid ground slab that hid generated Terrain; explosion crater carving now acts on the visible Terrain surface. |
+
+**Verification boundary:** structural checks are being expanded, but the building collapse threshold, explosion occlusion, debris appearance/caps, and crater carving have not been inspected in Roblox Studio. The roof collapse is a scripted structural rule, not a full building physics simulation.
