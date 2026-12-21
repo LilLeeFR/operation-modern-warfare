@@ -1,6 +1,6 @@
 local GameConfig = {
     ProjectName = "OPERATION: MODERN WARFARE",
-    ProjectVersion = "0.1.0-foundation",
+    ProjectVersion = "0.2.0-character-pipeline",
     MinimumPlayers = 1,
     MaximumPlayers = 1,
     MatchDurationSeconds = 60 * 60,
