@@ -64,7 +64,6 @@ local function sanitizeProfile(data)
         local saved = data.Settings
         if typeof(saved.MasterVolume) == "number" then profile.Settings.MasterVolume = math.clamp(saved.MasterVolume, 0, 1) end
         if typeof(saved.RadioVolume) == "number" then profile.Settings.RadioVolume = math.clamp(saved.RadioVolume, 0, 1) end
-        if typeof(saved.RadioVolume) == "number" then profile.Settings.RadioVolume = math.clamp(saved.RadioVolume, 0, 1) end
         if typeof(saved.MouseSensitivity) == "number" then profile.Settings.MouseSensitivity = math.clamp(saved.MouseSensitivity, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity) end
         if typeof(saved.Crosshair) == "boolean" then profile.Settings.Crosshair = saved.Crosshair end
         if typeof(saved.Subtitles) == "boolean" then profile.Settings.Subtitles = saved.Subtitles end
