@@ -31,6 +31,25 @@ function WorldQualityService.Validate()
             table.insert(issues, "furnished enterable cottage")
         end
 
+        local npcs = world:FindFirstChild("NPCs")
+        local civilianCount = 0
+        if npcs then
+            for _, npc in ipairs(npcs:GetChildren()) do
+                if npc:IsA("Model") and npc:GetAttribute("SwordmastersNPCType") == "Civilian" then
+                    local humanoid = npc:FindFirstChildOfClass("Humanoid")
+                    local root = npc:FindFirstChild("HumanoidRootPart")
+                    if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 and root and root:IsA("BasePart") then
+                        civilianCount += 1
+                    else
+                        table.insert(issues, "R6 village civilian rig")
+                    end
+                end
+            end
+        end
+        if civilianCount < 4 then
+            table.insert(issues, "four R6 village civilians")
+        end
+
         local spawn = world:FindFirstChild("SwordmastersSpawn")
         if not spawn or not spawn:IsA("SpawnLocation") then
             table.insert(issues, "valid world spawn")
