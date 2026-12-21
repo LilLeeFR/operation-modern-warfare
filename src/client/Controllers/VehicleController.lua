@@ -74,6 +74,7 @@ function Controller.Initialize()
         end
     end)
 
+    local bindFlightControls
     local function bindCharacter(character)
         if seatedConnection then seatedConnection:Disconnect() end
         local humanoid = character:WaitForChild("Humanoid", 10)
@@ -87,7 +88,7 @@ function Controller.Initialize()
     local function verticalAction(value)
         if vehicleRequest then vehicleRequest:FireServer("Vertical", value) end
     end
-    local function bindFlightControls(enabled)
+    bindFlightControls = function(enabled)
         if enabled then
             ContextActionService:BindAction(FLIGHT_UP, function(_, state)
                 if state == Enum.UserInputState.Begin then verticalAction(1)
