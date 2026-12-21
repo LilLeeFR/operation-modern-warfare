@@ -11,6 +11,7 @@ local CharacterVisualService = require(script.Parent.Services.CharacterVisualSer
 local RagdollService = require(script.Parent.Services.RagdollService)
 local CharacterQualityService = require(script.Parent.Services.CharacterQualityService)
 local SandboxService = require(script.Parent.Services.SandboxService)
+local BuildingInteractionService = require(script.Parent.Services.BuildingInteractionService)
 
 Players.CharacterAutoLoads = false
 
@@ -19,6 +20,7 @@ PlayerLifecycleService.Initialize()
 WorldFoundationService.Initialize()
 WorldGenerationService.Initialize()
 WorldQualityService.Initialize()
+BuildingInteractionService.Initialize()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
 CharacterQualityService.Initialize()
