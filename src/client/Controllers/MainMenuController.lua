@@ -435,6 +435,11 @@ end
 local function finishDeployment()
     if not deployPending then return end
     deployPending = false
+    -- The full-screen cinematic is a ViewportFrame inside this ScreenGui.
+    -- Hide/destroy it before handing the camera to the live character, or it
+    -- will continue covering the real 3D battlefield after deployment.
+    local cinematicBackdrop = gui and gui:FindFirstChild("BattlefieldCinematicBackdrop")
+    if cinematicBackdrop then cinematicBackdrop:Destroy() end
     mainPanel.Visible = false
     aboutPanel.Visible = false
     modePanel.Visible = false
