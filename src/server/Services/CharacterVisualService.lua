@@ -187,6 +187,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
     character:SetAttribute("SwordmastersVisualProfile", profileName or Config.DefaultProfile)
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
+    character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     local animator = humanoid:FindFirstChildOfClass("Animator")
     if not animator then
         animator = Instance.new("Animator")
