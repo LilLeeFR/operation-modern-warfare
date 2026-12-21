@@ -98,6 +98,34 @@ local function generateTerrain()
     end
 end
 
+local function generateWaterFeatures()
+    local terrain = Workspace.Terrain
+    local lakeSites = {
+        Vector2.new(-900, -650),
+        Vector2.new(1050, 850),
+        Vector2.new(-1250, 1150),
+    }
+
+    for _, site in ipairs(lakeSites) do
+        local cellX = math.floor((site.X + MapConfig.WorldSize.X / 2) / MapConfig.Build.TerrainChunkSize)
+        local cellZ = math.floor((site.Y + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
+        local regionName = chooseRegion(cellX, cellZ)
+        local surfaceY = terrainHeight(site.X, site.Y, regionName)
+
+        terrain:FillBall(
+            Vector3.new(site.X, surfaceY - 8, site.Y),
+            55,
+            Enum.Material.Air
+        )
+        terrain:FillBlock(
+            CFrame.new(site.X, surfaceY - 15, site.Y),
+            Vector3.new(92, 18, 92),
+            Enum.Material.Water
+        )
+    end
+    Workspace:SetAttribute("SwordmastersLakeCount", #lakeSites)
+end
+
 local function createTree(parent: Instance, x: number, surfaceY: number, z: number, random: Random)
     local tree = Instance.new("Model")
     tree.Name = "ProceduralTree"
@@ -166,7 +194,10 @@ local function generateVegetation()
             for _ = 1, treeAmount do
                 local x = centerX + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 local z = centerZ + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
-                if math.abs(x) > 150 or math.abs(z) > 150 then
+                if (math.abs(x) > 150 or math.abs(z) > 150)
+                    and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
+                    and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
+                    and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
                     createTree(environment, x, surfaceY, z, random)
                     treeCount += 1
                 end
@@ -239,6 +270,7 @@ function WorldGenerationService.Initialize()
     Workspace:SetAttribute("SwordmastersWorldGenerated", false)
     removeTemplateBaseplate()
     generateTerrain()
+    generateWaterFeatures()
     generateMainRoad()
     generateVegetation()
 
