@@ -26,3 +26,19 @@ Roblox's R15 animation system and default character animation script remain the 
 
 ## Studio QA
 Verify multiple respawns produce different human-like R15 appearances, verify the personal avatar is not loaded, and inspect armor alignment from front, side, and back. Check that shoulder, elbow, wrist, hip, knee, and ankle joints remain clear during movement and jumping. Verify the helmet eye slit is visible and the armor does not clip through the head or body. Test ragdoll/restore on a disposable test rig. Source-level validation cannot replace these Studio runtime and visual checks.
+
+
+## Imported mesh armor adapter (Batch 3 visual-quality follow-up)
+
+The character appearance pipeline now attempts to load the free Creator Store model **European Warrior (Medieval Armor)** (asset 440469579) through `AssetService:LoadAssetAsync`. This requires **Experience Settings → Security → Allow Loading Third Party Assets**.
+
+Security and compatibility behavior:
+- The imported source model is treated as untrusted geometry. The loader copies only BasePart geometry, excludes named weapon/preview objects and geometry nested in Tools, and destroys the original loaded model.
+- No Script, LocalScript, ModuleScript, Tool, or other source instance is copied into the character. The loaded model is sandboxed by Roblox as an additional safeguard.
+- Imported geometry is cached in ServerStorage, scaled against the actual character bounds, and welded to the nearest R15 body segment so it can follow limb articulation.
+- If the asset cannot load, has too little usable geometry, or cannot map across enough body segments, the existing procedural armor remains active. The server logs a warning rather than preventing the player from spawning.
+- Runtime attributes `SwordmastersMeshArmorApplied` and `SwordmastersMeshArmorPieceCount` report whether mesh geometry was successfully fitted.
+
+Important verification limits:
+- Automated repository validation can verify the integration's source structure, not the actual appearance or fit of a Creator Store model.
+- The imported asset's precise mesh layout, proportions, and visual result still require a Roblox Studio Play test. Do not treat the mesh armor as visually approved until the character has been inspected in Studio.
