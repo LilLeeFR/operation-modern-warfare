@@ -304,7 +304,7 @@ local function updateVehicle(state, deltaTime)
             obstacleParams.FilterDescendantsInstances = {model, occupant.Parent}
             local obstacle = workspace:Raycast(root.Position + Vector3.new(0, 2, 0), forward * 16, obstacleParams)
             if obstacle then steer = obstacle.Normal:Dot(root.CFrame.RightVector) >= 0 and -0.9 or 0.9; throttle = 0.28 end
-            if state.LastAIPosition and (root.Position - state.LastAIPosition).Magnitude < 0.8 then state.AIStuckTime += deltaTime else state.AIStuckTime = 0 end
+            if state.LastAIPosition and (root.Position - state.LastAIPosition).Magnitude < 0.08 then state.AIStuckTime += deltaTime else state.AIStuckTime = 0 end
             state.LastAIPosition = root.Position
             if state.AIStuckTime > 2.5 then throttle = -0.45; steer = (state.AIStuckTime % 2) > 1 and 0.8 or -0.8 end
             if state.AIStuckTime > 5 then state.AIWaypoints = nil; state.AIWaypointIndex = 1; state.AIStuckTime = 0 end
@@ -572,12 +572,29 @@ function VehicleService.SpawnTrainingVehicle(player)
             gate.CanCollide = false
             gate.Transparency = 0.55
             gate.Color = Color3.fromRGB(45, 145, 255)
+            gate.CanTouch = true
+            gate:SetAttribute("CheckpointIndex", index)
             gate.Parent = course
+            gate.Touched:Connect(function(hit)
+                local vehicleModel = hit:FindFirstAncestorOfClass("Model")
+                if not vehicleModel or vehicleModel:GetAttribute("TrainingVehicle") ~= true then return end
+                local driverSeat = vehicleModel:FindFirstChild("DriverSeat")
+                local occupant = driverSeat and driverSeat.Occupant
+                local trainingPlayer = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+                if not trainingPlayer or trainingPlayer:GetAttribute("InTraining") ~= true then return end
+                local progress = trainingPlayer:GetAttribute("VehicleTrainingCheckpoint") or 0
+                if index == progress + 1 then
+                    trainingPlayer:SetAttribute("VehicleTrainingCheckpoint", index)
+                    if index == 3 then trainingPlayer:SetAttribute("VehicleTrainingComplete", true) end
+                end
+            end)
         end
     end
     local state = createVehicle("Jeep", "Training", CFrame.new(0, 5, 920))
     if state then
         state.Model:SetAttribute("TrainingVehicle", true)
+        player:SetAttribute("VehicleTrainingCheckpoint", 0)
+        player:SetAttribute("VehicleTrainingComplete", false)
         Logger.Info("Training jeep spawned at the vehicle handling course for " .. player.Name .. ".")
         return true
     end
@@ -614,6 +631,38 @@ function VehicleService.RemoveTrainingVehicle()
     end
 end
 
+function VehicleService.ValidateFleet()
+    local expected = {Jeep = 2, Truck = 1, APC = 1, Tank = 1, Helicopter = 1}
+    local passed = true
+    local messages = {}
+    for _, team in {"Friendly", "Enemy"} do
+        local counts = {}
+        for _, state in vehicles do
+            if state.Team == team and state.Model.Parent then
+                local kind = state.Model:GetAttribute("VehicleType")
+                counts[kind] = (counts[kind] or 0) + 1
+                local seatCount = 0
+                for _, descendant in state.Model:GetDescendants() do
+                    if descendant:IsA("Seat") or descendant:IsA("VehicleSeat") then seatCount += 1 end
+                end
+                if not state.Model.PrimaryPart or seatCount ~= state.Config.Seats then
+                    passed = false
+                    table.insert(messages, team .. " " .. tostring(kind) .. " has invalid root/seat setup")
+                end
+            end
+        end
+        for kind, amount in expected do
+            if (counts[kind] or 0) ~= amount then
+                passed = false
+                table.insert(messages, team .. " " .. kind .. " count " .. tostring(counts[kind] or 0) .. "/" .. amount)
+            end
+        end
+    end
+    workspace:SetAttribute("OMW_VehicleFleetValidationPassed", passed)
+    workspace:SetAttribute("OMW_VehicleFleetValidationMessage", #messages > 0 and table.concat(messages, "; ") or "Both team fleets have expected vehicle and seat counts.")
+    return passed, messages
+end
+
 function VehicleService.SpawnForMatch()
     if not vehicleFolder then VehicleService.Initialize() end
     table.clear(vehicles)
@@ -643,7 +692,9 @@ function VehicleService.SpawnForMatch()
         end
     end
     workspace:SetAttribute("OMW_VehicleCount", spawned)
-    Logger.Info(string.format("Spawned %d battlefield vehicles.", spawned))
+    local fleetPassed, fleetMessages = VehicleService.ValidateFleet()
+    if not fleetPassed then Logger.Warn("Vehicle fleet validation failed: " .. table.concat(fleetMessages, "; ")) end
+    Logger.Info(string.format("Spawned %d battlefield vehicles. Fleet validation: %s.", spawned, tostring(fleetPassed)))
     return spawned > 0
 end
 
