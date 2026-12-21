@@ -174,7 +174,7 @@ local function render()
             addButton("RADIO: "..callout[2],function() request:FireServer("RadioCallout",callout[1]) end)
         end
         addLabel("AI DIFFICULTY",22)
-        for _,difficulty in {"Easy","Normal","Hard","Expert"} do
+        for _,difficulty in {"Easy","Normal","Hard","Expert","Adaptive"} do
             addButton("SET DIFFICULTY: "..string.upper(difficulty),function()
                 if commandRemote then commandRemote:FireServer("Difficulty:"..difficulty) end
             end)
