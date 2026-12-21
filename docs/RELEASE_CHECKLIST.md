@@ -11,8 +11,7 @@ Do not publish a public release until every applicable item below has been verif
 
 ## Match and gameplay
 - [ ] Complete a full 60-minute match and verify timer/score-limit match end and return-to-menu cleanup.
-- [ ] Test Conquest, Team Deathmatch, Domination, Headquarters, Frontline, and Hardpoint.
-- [ ] Confirm Capture the Flag and Search & Destroy remain disabled until their full mechanics are finished.
+- [ ] Test Conquest, Team Deathmatch, Capture the Flag, Domination, Search & Destroy, Headquarters, Frontline, and Hardpoint.
 - [ ] Verify country/faction selection, map selection, team selection, and loadout lock after deployment.
 - [ ] Verify 49 friendly and 50 enemy AI spawn correctly, respawn, fight, capture objectives, and remain within performance budgets.
 - [ ] Verify squad commands, medic behavior, cover seeking, difficulty profiles, and friendly-fire consequences.
