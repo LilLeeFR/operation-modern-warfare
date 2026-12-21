@@ -27,6 +27,12 @@ local function colorFor(team)
     return Color3.fromRGB(160, 165, 165)
 end
 
+local function factionColorFor(team)
+    local countryId = workspace:GetAttribute(team == "Friendly" and "OMW_FriendlyCountry" or "OMW_EnemyCountry")
+    local faction = CountryConfig.Countries[countryId]
+    return faction and faction.Color or colorFor(team)
+end
+
 local function send(kind, data)
     if stateRemote and current and current.Player.Parent == Players then
         stateRemote:FireClient(current.Player, kind, data)
@@ -228,7 +234,7 @@ local function createFlag(team, position)
     banner.Anchored = true
     banner.CanCollide = false
     banner.Material = Enum.Material.Fabric
-    banner.Color = colorFor(team)
+    banner.Color = factionColorFor(team)
     banner.Parent = model
     local prompt = Instance.new("ProximityPrompt")
     prompt.ActionText = "Take Enemy Flag"
@@ -254,7 +260,7 @@ local function createFlag(team, position)
         local carried = Instance.new("Part")
         carried.Name = "FlagCarryVisual"
         carried.Size = Vector3.new(1.8, 1.1, 0.18)
-        carried.Color = colorFor(team)
+        carried.Color = factionColorFor(team)
         carried.Material = Enum.Material.Fabric
         carried.CanCollide = false
         carried.CanTouch = false
