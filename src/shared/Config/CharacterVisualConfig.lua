@@ -47,9 +47,9 @@ local CharacterVisualConfig = {
         },
     },
     WeaponAttachments = {
-        RightHandGrip = { Part = "RightHand", Name = "SwordmastersWeaponGrip", Position = Vector3.new(0, -0.35, 0) },
-        BackCarry = { Part = "UpperTorso", Name = "SwordmastersBackWeapon", Position = Vector3.new(0, 0.1, 0.55) },
-        HipCarry = { Part = "LowerTorso", Name = "SwordmastersHipWeapon", Position = Vector3.new(0.65, -0.1, 0) },
+        RightHandGrip = { R15Part = "RightHand", R6Part = "Right Arm", Name = "SwordmastersWeaponGrip", Position = Vector3.new(0, -0.35, 0) },
+        BackCarry = { R15Part = "UpperTorso", R6Part = "Torso", Name = "SwordmastersBackWeapon", Position = Vector3.new(0, 0.1, 0.55) },
+        HipCarry = { R15Part = "LowerTorso", R6Part = "Torso", Name = "SwordmastersHipWeapon", Position = Vector3.new(0.65, -0.1, 0) },
     },
     ArmorMaterials = {
         Leather = { Material = Enum.Material.Fabric, Color = Color3.fromRGB(105, 67, 40) },
