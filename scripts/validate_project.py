@@ -407,7 +407,7 @@ def main() -> None:
     for required in ("OMW_LocalLightningFlash", "Thunderstorm", 'kind == "Clock"', "WeatherParticles"):
         if required not in environment_controller:
             fail(f"client weather presentation missing: {required}")
-    for required in ("overlap.MaxParts = 200", "rayParams", "workspace:Raycast(position"):
+    for required in ("overlap.MaxParts = 200", "rayParams", "workspace:Raycast(position +"):
         if required not in support_service:
             fail(f"artillery line-of-sight or query budget missing: {required}")
     for required in ("activeSupplyDrop", "EnvironmentService.SetWeather", "weatherIds", "% 4 + 1"):
