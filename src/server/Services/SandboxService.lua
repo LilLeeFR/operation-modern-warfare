@@ -143,6 +143,9 @@ local function attachCarryPrompt(model: Model, part: BasePart, owner: Player, di
             local weld = part:FindFirstChild("SandboxCarryWeld")
             if weld then weld:Destroy() end
             part.CFrame = CFrame.new(findDropPosition(actor, model, root, part))
+            if model:GetAttribute("ObjectKind") == "Barrel" then
+                part.CFrame *= CFrame.Angles(0, 0, math.rad(90))
+            end
             part.CanCollide = true
             part.Massless = false
             model:SetAttribute("HeldByUserId", nil)
@@ -154,6 +157,9 @@ local function attachCarryPrompt(model: Model, part: BasePart, owner: Player, di
             part.CanCollide = false
             part.Massless = true
             part.CFrame = root.CFrame * CFrame.new(0, 0, -4)
+            if model:GetAttribute("ObjectKind") == "Barrel" then
+                part.CFrame *= CFrame.Angles(0, 0, math.rad(90))
+            end
             local weld = Instance.new("WeldConstraint")
             weld.Name = "SandboxCarryWeld"
             weld.Part0 = root
