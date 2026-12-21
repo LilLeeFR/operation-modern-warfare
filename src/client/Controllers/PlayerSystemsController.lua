@@ -5,6 +5,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local RemoteNames=require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig=require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local Config=require(ReplicatedStorage.Shared.Config.PlayerSystemsConfig)
+local CursorController=require(script.Parent.CursorController)
 
 local Controller={}
 local player=Players.LocalPlayer
@@ -109,14 +110,18 @@ local function render()
     addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
 end
 
-local function toggle()
-    if panel then
-        panel.Visible=not panel.Visible
-        if panel.Visible then
-            request:FireServer("Sync")
-            render()
-        end
+local function setPanelVisible(visible)
+    if not panel then return end
+    panel.Visible=visible
+    CursorController.SetMenuOpen("Soldier",visible)
+    if visible then
+        request:FireServer("Sync")
+        render()
     end
+end
+
+local function toggle()
+    if panel then setPanelVisible(not panel.Visible) end
 end
 
 function Controller.Initialize()
@@ -155,6 +160,10 @@ function Controller.Initialize()
     end)
     request:FireServer("Sync")
     UserInputService.InputBegan:Connect(function(input,processed)
+        if input.KeyCode==Enum.KeyCode.Escape and panel.Visible then
+            setPanelVisible(false)
+            return
+        end
         if not processed and input.KeyCode==Enum.KeyCode.K then toggle() end
     end)
     ContextActionService:BindAction("OMW_PlayerSystemsMenu",function(_,state)
