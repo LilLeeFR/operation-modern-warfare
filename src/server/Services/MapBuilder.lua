@@ -121,6 +121,13 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
         local lamp = makePart(model, "ExteriorSecurityLight", Vector3.new(1.2, 0.45, 0.45),
             CFrame.new(x + lightSide * (width * 0.36), height * 0.62, z - depth / 2 - 0.6), Color3.fromRGB(190, 181, 128), Enum.Material.Neon, {CanCollide = false})
         lamp:SetAttribute("OMW_LightFixture", true)
+        local glow = Instance.new("PointLight")
+        glow.Name = "SecurityLampGlow"
+        glow.Color = Color3.fromRGB(238, 214, 154)
+        glow.Range = 13
+        glow.Brightness = 0.55
+        glow.Shadows = false
+        glow.Parent = lamp
     end
     return model
 end
