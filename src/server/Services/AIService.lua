@@ -275,6 +275,21 @@ local function createSoldier(team, index, spawnPosition)
     CollectionService:AddTag(model, "OMW_AI")
     local squadId = team .. "_Squad_" .. math.ceil(index / AIConfig.SquadSize)
     local role = ROLES[((index - 1) % #ROLES) + 1]
+    local roleColor = Color3.fromRGB(187, 194, 174)
+    if role == "Medic" then
+        addGear(model, "LeftUpperArm", "MedicPatch", Vector3.new(0.14, 0.36, 0.38), Color3.fromRGB(160, 47, 42), Vector3.new(-0.44, -0.04, -0.02))
+        addGear(model, "LeftUpperArm", "MedicCrossVertical", Vector3.new(0.06, 0.24, 0.045), roleColor, Vector3.new(-0.52, -0.04, -0.045))
+        addGear(model, "LeftUpperArm", "MedicCrossHorizontal", Vector3.new(0.06, 0.06, 0.18), roleColor, Vector3.new(-0.52, -0.04, -0.045))
+    elseif role == "Engineer" then
+        addGear(model, "LowerTorso", "EngineerToolRoll", Vector3.new(0.58, 0.28, 0.38), Color3.fromRGB(119, 91, 55), Vector3.new(-0.82, -0.26, 0.05))
+        addGear(model, "UpperTorso", "EngineerUtilityTool", Vector3.new(0.12, 0.5, 0.12), Color3.fromRGB(35, 40, 37), Vector3.new(0.83, -0.35, -0.4))
+    elseif role == "Support" then
+        addGear(model, "UpperTorso", "SupportAmmoPouch", Vector3.new(0.55, 0.52, 0.4), Color3.fromRGB(79, 85, 66), Vector3.new(0.82, -0.28, -0.48))
+        addGear(model, "UpperTorso", "RadioAntenna", Vector3.new(0.055, 1.25, 0.055), Color3.fromRGB(27, 33, 30), Vector3.new(0.66, 0.68, 0.35), Enum.PartType.Cylinder)
+    elseif role == "Recon" then
+        addGear(model, "Head", "ReconWrap", Vector3.new(1.8, 0.18, 1.8), Color3.fromRGB(75, 88, 67), Vector3.new(0, 0.4, 0), Enum.PartType.Ball)
+        addGear(model, "UpperTorso", "ReconOpticsPouch", Vector3.new(0.48, 0.42, 0.32), Color3.fromRGB(58, 68, 54), Vector3.new(0.78, 0.12, -0.45))
+    end
     local personality = PERSONALITIES[((index - 1) % #PERSONALITIES) + 1]
     model:SetAttribute("SquadId", squadId)
     model:SetAttribute("Role", role)
