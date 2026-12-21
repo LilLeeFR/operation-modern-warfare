@@ -75,6 +75,13 @@ for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService"
         errors.append(f"Server bootstrap does not initialize {name}")
 if "Players.CharacterAutoLoads = false" not in server_bootstrap or "player:LoadCharacter()" not in server_bootstrap:
     errors.append("Players must spawn only after world generation completes")
+player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
+if "Players.CharacterAutoLoads = true" in player_lifecycle:
+    errors.append("PlayerLifecycleService must not re-enable auto-spawn during world generation")
+if "SwordmastersSpawnPlatform" not in world_generation or "spawn.CFrame = CFrame.new(spawnX, spawnY + MapConfig.Build.SpawnHeight, spawnZ)" not in world_generation:
+    errors.append("World generation must place a solid spawn platform before player loading")
+if "SwordmastersSpawnPlatform" not in world_quality or "spawn.Position.Y - spawn.Size.Y / 2" not in world_quality:
+    errors.append("World quality checks must validate spawn platform clearance")
 if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server_bootstrap):
     errors.append("Military services must not be started by the SWORDMASTERS server bootstrap")
 
