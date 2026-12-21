@@ -160,7 +160,8 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     local palette = PALETTES[mapDefinition.Theme] or PALETTES.Urban
     local rng = Random.new(mapDefinition.Seed)
     local half = config.MapSize / 2
-    makePart(root, "BattlefieldGround", Vector3.new(config.MapSize, config.Build.GroundThickness, config.MapSize), CFrame.new(0, -config.Build.GroundThickness / 2, 0), palette.Ground, mapDefinition.Theme == "Desert" and Enum.Material.Sand or Enum.Material.Ground)
+    -- TerrainService.Prepare already creates the continuous ground surface. Do not cover it with a slab:
+    -- Terrain craters must remain visible and physically open during the match.
     makePart(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
     makePart(root, "CrossRoad", Vector3.new(config.Build.RoadWidth, 0.55, config.MapSize), CFrame.new(0, 0.28, 0), palette.Road, Enum.Material.Asphalt)
 
