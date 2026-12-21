@@ -25,11 +25,11 @@ local CharacterVisualConfig = {
         },
         Knight = {
             Height = 1.02, Width = 1.0, Depth = 1.0, Head = 1.0,
-            BodyColor = Color3.fromRGB(62, 72, 91),
+            BodyColor = Color3.fromRGB(43, 29, 25),
             HeadColor = Color3.fromRGB(210, 174, 132),
             LeftArmColor = Color3.fromRGB(62, 72, 91),
             RightArmColor = Color3.fromRGB(62, 72, 91),
-            LeftLegColor = Color3.fromRGB(52, 56, 65),
+            LeftLegColor = Color3.fromRGB(31, 30, 29),
             RightLegColor = Color3.fromRGB(52, 56, 65),
             Armor = "Knight",
             Helmet = true,
@@ -53,8 +53,8 @@ local CharacterVisualConfig = {
     },
     ArmorMaterials = {
         Leather = { Material = Enum.Material.Fabric, Color = Color3.fromRGB(105, 67, 40) },
-        Steel = { Material = Enum.Material.Metal, Color = Color3.fromRGB(91, 105, 123) },
-        Knight = { Material = Enum.Material.Metal, Color = Color3.fromRGB(105, 119, 137) },
+        Steel = { Material = Enum.Material.Metal, Color = Color3.fromRGB(88, 88, 84) },
+        Knight = { Material = Enum.Material.Metal, Color = Color3.fromRGB(94, 94, 89) },
         Legendary = { Material = Enum.Material.Metal, Color = Color3.fromRGB(133, 91, 43) },
     },
 }
