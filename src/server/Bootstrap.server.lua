@@ -18,10 +18,10 @@ PlayerLifecycleService.Initialize()
 WorldFoundationService.Initialize()
 WorldGenerationService.Initialize()
 WorldQualityService.Initialize()
-PlayerLifecycleService.EnableSpawning()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
 CharacterQualityService.Initialize()
+PlayerLifecycleService.EnableSpawning()
 
 
 Logger.Info("SWORDMASTERS server foundation initialized.")
