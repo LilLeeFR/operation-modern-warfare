@@ -43,3 +43,10 @@ The asset is third-party and its exact mesh hierarchy and visual fit cannot be c
 ## Mesh asset access correction
 
 A previous experimental mesh-armor loader referenced a Creator Store asset that Roblox denied this experience permission to load. That inaccessible asset is no longer part of the active character appearance pipeline. The active pipeline has been restored to the repository's fitted, welded procedural knight armor and its matching runtime character checks. This prevents the denied third-party asset from leaving the character in underclothing alone. The procedural appearance is a recovery baseline, not a claim that the reference-photo mesh quality has been achieved; a verified, accessible authored mesh asset or custom uploaded mesh is still needed for that level of sculpted detail.
+
+
+## Dark steel knight silhouette refinement
+
+The current procedural fallback has been revised to avoid the bright blue-white, inflated chest and full-length metal tube silhouette seen in the Studio screenshot. The active knight palette is neutral charcoal steel, dark brown-black gambeson and dark trousers. The chest now uses one restrained fitted cuirass face rather than two prominent rounded pectoral domes; arm and leg protection is built from separate front plates over cloth instead of full metal cylinders. Shoulder caps and knee cops are reduced. A long dark front/back tabard with gold edge strips and two leather belt pouches has been added, and the great-helm faceplate has ventilation perforations beneath the eye slit.
+
+This is a source-level improvement to the existing procedural fallback, not a custom sculpted mesh replacement. The precise appearance, movement clearance, and tabard placement must still be checked in Roblox Studio. A close match to the supplied reference image requires authored mesh assets with verified experience permissions.
