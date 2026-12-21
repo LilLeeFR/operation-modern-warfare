@@ -1,222 +1,169 @@
 --!strict
--- Loads and safely adapts the free European Warrior mesh model to the R15 rig.
--- The source model is treated as untrusted geometry: scripts and non-geometry
--- instances are never copied into a live character.
+-- Sanitized mesh-based knight armor. The Creator Store source is treated as
+-- untrusted: only visual BaseParts and approved visual descendants are copied.
 local AssetService = game:GetService("AssetService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local MeshArmorService = {}
-local ASSET_ID = 440469579
-local TEMPLATE_NAME = "SWORDMASTERS_EuropeanWarriorMeshTemplate"
+local ASSET_ID = 125699725030648
+local TEMPLATE_NAME = "SWORDMASTERS_RoyalGuardArmorTemplate"
 local template: Model? = nil
 local loadAttempted = false
 
-local EXCLUDED_NAME_FRAGMENTS = {
-    "shield", "axe", "sword", "weapon", "tool", "thumbnail", "camera",
-    "handle", "arrow", "bow", "quiver"
-}
+local EXCLUDED = {"sword", "shield", "weapon", "tool", "camera", "thumbnail", "dummy", "rig"}
+local SAFE_CHILDREN = { SurfaceAppearance = true, SpecialMesh = true, Decal = true, Texture = true }
 
-local SAFE_VISUAL_CHILD_CLASSES = { SpecialMesh = true, SurfaceAppearance = true, Decal = true, Texture = true }
-
-local BODY_PART_NAMES = {
+local BODY_PARTS = {
     "Head", "UpperTorso", "LowerTorso",
-    "LeftUpperArm", "LeftLowerArm", "LeftHand",
-    "RightUpperArm", "RightLowerArm", "RightHand",
-    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
-    "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
 }
 
-local function isExcluded(part: BasePart): boolean
-    local name = string.lower(part.Name)
-    for _, fragment in ipairs(EXCLUDED_NAME_FRAGMENTS) do
-        if string.find(name, fragment, 1, true) then
-            return true
+local function excluded(part: BasePart): boolean
+    local current: Instance? = part
+    while current do
+        local name = string.lower(current.Name)
+        for _, token in ipairs(EXCLUDED) do
+            if string.find(name, token, 1, true) then return true end
         end
-    end
-    local ancestor = part.Parent
-    while ancestor do
-        if ancestor:IsA("Tool") then
-            return true
-        end
-        local ancestorName = string.lower(ancestor.Name)
-        for _, fragment in ipairs(EXCLUDED_NAME_FRAGMENTS) do
-            if string.find(ancestorName, fragment, 1, true) then
-                return true
-            end
-        end
-        ancestor = ancestor.Parent
+        if current:IsA("Tool") then return true end
+        current = current.Parent
     end
     return false
 end
 
 local function loadTemplate(): (boolean, string?)
-    local existing = ServerStorage:FindFirstChild(TEMPLATE_NAME)
-    if existing and existing:IsA("Model") then
-        template = existing
+    local cached = ServerStorage:FindFirstChild(TEMPLATE_NAME)
+    if cached and cached:IsA("Model") then
+        template = cached
         return true, nil
     end
 
-    local ok, loadedOrError = pcall(function()
+    local ok, result = pcall(function()
         return AssetService:LoadAssetAsync(ASSET_ID)
     end)
-    if not ok or not loadedOrError or not loadedOrError:IsA("Model") then
-        return false, "AssetService could not load Creator Store asset " .. tostring(ASSET_ID) .. ": " .. tostring(loadedOrError)
+    if not ok or not result or not result:IsA("Model") then
+        return false, "Roblox could not load free armor asset " .. tostring(ASSET_ID) .. ": " .. tostring(result)
     end
 
-    local loaded = loadedOrError :: Model
-    local safeTemplate = Instance.new("Model")
-    safeTemplate.Name = TEMPLATE_NAME
+    local source = result :: Model
+    local safe = Instance.new("Model")
+    safe.Name = TEMPLATE_NAME
+    local count = 0
 
-    local copied = 0
-    for _, descendant in ipairs(loaded:GetDescendants()) do
-        if descendant:IsA("BasePart") and not isExcluded(descendant) then
-            local clone = descendant:Clone()
-            for _, nested in ipairs(clone:GetDescendants()) do
-                if not SAFE_VISUAL_CHILD_CLASSES[nested.ClassName] then
-                    nested:Destroy()
-                end
+    for _, item in ipairs(source:GetDescendants()) do
+        if item:IsA("BasePart") and not excluded(item) then
+            local copy = item:Clone()
+            for _, child in ipairs(copy:GetDescendants()) do
+                if not SAFE_CHILDREN[child.ClassName] then child:Destroy() end
             end
-            clone.Anchored = true
-            clone.CanCollide = false
-            clone.CanTouch = false
-            clone.CanQuery = false
-            clone.Massless = true
-            clone.Parent = safeTemplate
-            copied += 1
+            copy.Anchored = true
+            copy.CanCollide = false
+            copy.CanTouch = false
+            copy.CanQuery = false
+            copy.Massless = true
+            copy.Parent = safe
+            count += 1
         end
     end
-    loaded:Destroy()
+    source:Destroy()
 
-    if copied < 3 then
-        safeTemplate:Destroy()
-        return false, "The Creator Store model exposed only " .. tostring(copied) .. " usable non-weapon geometry pieces; keeping the safe procedural armor."
+    if count < 5 then
+        safe:Destroy()
+        return false, "The selected armor asset contained only " .. tostring(count) .. " usable geometry pieces."
     end
 
-    local boundsOk, bounds = pcall(function()
-        local boxCFrame, boxSize = safeTemplate:GetBoundingBox()
-        return { CFrame = boxCFrame, Size = boxSize }
-    end)
-    if not boundsOk or not bounds or bounds.Size.Y < 2 then
-        safeTemplate:Destroy()
-        return false, "The imported armor geometry has invalid dimensions; keeping the safe procedural armor."
+    local _, size = safe:GetBoundingBox()
+    if size.X < 0.1 or size.Y < 0.1 or size.Z < 0.1 then
+        safe:Destroy()
+        return false, "The selected armor model has invalid bounds."
     end
 
-    safeTemplate.Parent = ServerStorage
-    template = safeTemplate
+    safe.Parent = ServerStorage
+    template = safe
+    print("[SWORDMASTERS] Sanitized mesh knight armor loaded: " .. tostring(count) .. " pieces.")
     return true, nil
 end
 
-function MeshArmorService.Initialize()
-    if loadAttempted then
-        return template ~= nil
-    end
+function MeshArmorService.Initialize(): boolean
+    if loadAttempted then return template ~= nil end
     loadAttempted = true
     local ok, message = loadTemplate()
-    if not ok then
-        warn("[SWORDMASTERS] Mesh armor unavailable: " .. tostring(message))
-    else
-        local count = 0
-        for _, child in ipairs((template :: Model):GetChildren()) do
-            if child:IsA("BasePart") then
-                count += 1
-            end
-        end
-        print("[SWORDMASTERS] Sanitized medieval mesh armor loaded (" .. tostring(count) .. " geometry pieces).")
-    end
+    if not ok then warn("[SWORDMASTERS] Mesh armor unavailable: " .. tostring(message)) end
     return ok
 end
 
-local function nearestBodyPart(character: Model, worldPosition: Vector3): BasePart?
-    local nearest: BasePart? = nil
-    local nearestDistance = math.huge
-    for _, name in ipairs(BODY_PART_NAMES) do
-        local candidate = character:FindFirstChild(name)
-        if candidate and candidate:IsA("BasePart") then
-            local distance = (candidate.Position - worldPosition).Magnitude
-            if distance < nearestDistance then
-                nearestDistance = distance
-                nearest = candidate
-            end
+local function nearestBodyPart(character: Model, position: Vector3): BasePart?
+    local best: BasePart? = nil
+    local bestDistance = math.huge
+    for _, name in ipairs(BODY_PARTS) do
+        local part = character:FindFirstChild(name)
+        if part and part:IsA("BasePart") then
+            local distance = (part.Position - position).Magnitude
+            if distance < bestDistance then bestDistance = distance; best = part end
         end
     end
-    return nearest
+    return best
 end
 
 function MeshArmorService.Apply(character: Model): (boolean, string?)
-    if not template then
-        return false, "Mesh template is not loaded."
-    end
+    if not template then return false, "Mesh armor template did not load." end
     local humanoid = character:FindFirstChildOfClass("Humanoid")
-    local root = character:FindFirstChild("HumanoidRootPart")
-    if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or not root or not root:IsA("BasePart") then
-        return false, "A complete R15 character is required for mesh armor fitting."
+    if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+        return false, "Mesh armor requires a complete R15 character."
     end
 
-    local sourceCFrame, sourceSize = template:GetBoundingBox()
-    local targetCFrame, targetSize = character:GetBoundingBox()
-    if sourceSize.X <= 0 or sourceSize.Y <= 0 or sourceSize.Z <= 0
-        or targetSize.X <= 0 or targetSize.Y <= 0 or targetSize.Z <= 0 then
-        return false, "Source or character bounds are invalid."
+    local sourceFrame, sourceSize = template:GetBoundingBox()
+    local targetFrame, targetSize = character:GetBoundingBox()
+    if sourceSize.X <= 0 or sourceSize.Y <= 0 or sourceSize.Z <= 0 then
+        return false, "Source armor bounds are invalid."
     end
 
-    -- Fit the source model's overall silhouette to the actual Robloxian 2.0
-    -- character bounds. Individual pieces are then welded to the nearest R15
-    -- body segment so shoulders, elbows, hips, and knees still articulate.
-    local scale = Vector3.new(
-        math.clamp(targetSize.X / sourceSize.X, 0.35, 2.5),
-        math.clamp(targetSize.Y / sourceSize.Y, 0.35, 2.5),
-        math.clamp(targetSize.Z / sourceSize.Z, 0.35, 2.5)
-    )
+    -- Fit by a single uniform factor to preserve the authored mesh proportions.
+    -- The previous implementation stretched X/Y/Z independently, which distorted
+    -- every imported plate and caused the oversized, mismatched silhouette.
+    local uniformScale = math.clamp(math.min(
+        targetSize.X / sourceSize.X,
+        targetSize.Y / sourceSize.Y,
+        targetSize.Z / sourceSize.Z
+    ) * 0.94, 0.05, 3.0)
+
     local added = 0
-    local mappedBodyParts = {}
-
+    local mapped = {}
     for _, sourcePart in ipairs(template:GetChildren()) do
         if sourcePart:IsA("BasePart") then
-            local relative = sourceCFrame:ToObjectSpace(sourcePart.CFrame)
-            local scaledPosition = Vector3.new(
-                relative.Position.X * scale.X,
-                relative.Position.Y * scale.Y,
-                relative.Position.Z * scale.Z
-            )
-            local fittedCFrame = targetCFrame * CFrame.new(scaledPosition) * relative.Rotation
-            local bodyPart = nearestBodyPart(character, fittedCFrame.Position)
-            if bodyPart then
+            local relative = sourceFrame:ToObjectSpace(sourcePart.CFrame)
+            local scaledPosition = relative.Position * uniformScale
+            local fittedFrame = targetFrame * CFrame.new(scaledPosition) * relative.Rotation
+            local body = nearestBodyPart(character, fittedFrame.Position)
+            if body then
                 local piece = sourcePart:Clone()
                 piece.Name = "SWORDMASTERS_Gear_Mesh_" .. tostring(added + 1)
-                piece.Size = Vector3.new(
-                    math.max(0.04, sourcePart.Size.X * scale.X),
-                    math.max(0.04, sourcePart.Size.Y * scale.Y),
-                    math.max(0.04, sourcePart.Size.Z * scale.Z)
-                )
+                piece.Size = sourcePart.Size * uniformScale
+                piece.CFrame = fittedFrame
                 piece.Anchored = false
                 piece.CanCollide = false
                 piece.CanTouch = false
                 piece.CanQuery = false
                 piece.Massless = true
-                piece.CFrame = fittedCFrame
                 piece.Parent = character
-
                 local weld = Instance.new("WeldConstraint")
-                weld.Part0 = bodyPart
+                weld.Part0 = body
                 weld.Part1 = piece
                 weld.Parent = piece
-                mappedBodyParts[bodyPart.Name] = true
+                mapped[body.Name] = true
                 added += 1
             end
         end
     end
 
     local mappedCount = 0
-    for _ in pairs(mappedBodyParts) do
-        mappedCount += 1
-    end
-    if added < 3 or mappedCount < 2 then
+    for _ in pairs(mapped) do mappedCount += 1 end
+    if added < 5 or mappedCount < 3 then
         for _, child in ipairs(character:GetChildren()) do
-            if string.sub(child.Name, 1, 23) == "SWORDMASTERS_Gear_Mesh_" then
-                child:Destroy()
-            end
+            if string.sub(child.Name, 1, 23) == "SWORDMASTERS_Gear_Mesh_" then child:Destroy() end
         end
-        return false, "Imported geometry did not map across enough R15 body segments; keeping procedural armor."
+        return false, "Mesh armor did not map across enough body segments (" .. tostring(added) .. " pieces, " .. tostring(mappedCount) .. " segments)."
     end
 
     character:SetAttribute("SwordmastersMeshArmorApplied", true)
