@@ -26,6 +26,15 @@ function MapService.Initialize(): boolean
         return false
     end
 
+    -- Bootstrap already builds the default map. Reuse it when the selected
+    -- deployment map has not changed instead of rebuilding the whole world.
+    local existingMap = Workspace:FindFirstChild("OMW_ActiveMap")
+    if existingMap and existingMap:IsA("Folder") and existingMap:GetAttribute("MapId") == mapId
+        and existingMap:FindFirstChild("MilitaryBases") then
+        Logger.Info("Reusing generated battlefield: " .. mapId)
+        return true
+    end
+
     local ok, result = pcall(function()
         TerrainService.Prepare(MapConfig.MapSize, definition.Theme)
         return MapBuilder.Build(mapId, definition, MapConfig)
