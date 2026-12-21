@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
-local MeshArmorService = require(script.Parent.MeshArmorService)
 
 local CharacterVisualService = {}
 local appliedCharacters = setmetatable({}, { __mode = "k" })
@@ -154,7 +153,7 @@ local function weldArmorPiece(character: Model, bodyPartName: string, pieceName:
     piece.Color = color
     piece.TopSurface = Enum.SurfaceType.Smooth
     piece.BottomSurface = Enum.SurfaceType.Smooth
-    piece.Reflectance = piece.Material == Enum.Material.Metal and 0.08 or 0
+    piece.Reflectance = piece.Material == Enum.Material.Metal and 0.015 or 0
     piece.CastShadow = true
     piece.CanCollide = false
     piece.CanTouch = false
@@ -182,7 +181,7 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
 
     local steel = palette.Color
     local darkSteel = steel:Lerp(Color3.fromRGB(30, 35, 43), 0.34)
-    local brightSteel = steel:Lerp(Color3.fromRGB(245, 244, 235), 0.48)
+    local brightSteel = steel:Lerp(Color3.fromRGB(190, 198, 207), 0.22)
     local leather = Color3.fromRGB(66, 39, 25)
     local gold = armorName == "Legendary" and Color3.fromRGB(222, 170, 73) or Color3.fromRGB(151, 113, 61)
 
@@ -206,8 +205,7 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
             Vector3.new(size.X * scale.X, size.Y * scale.Y, size.Z * scale.Z),
             offset or CFrame.new(),
             steel,
-            Enum.Material.Metal,
-            Enum.PartType.Ball
+            Enum.Material.Metal
         )
     end
 
@@ -224,8 +222,7 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
             cylinderSize,
             CFrame.Angles(0, 0, math.rad(90)),
             steel,
-            Enum.Material.Metal,
-            Enum.PartType.Cylinder
+            Enum.Material.Metal
         )
     end
 
@@ -259,8 +256,7 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
             Vector3.new(size.X * sizeScale.X, size.Y * sizeScale.Y, size.Z * sizeScale.Z),
             offset,
             color,
-            material or Enum.Material.Metal,
-            Enum.PartType.Ball
+            material or Enum.Material.Metal
         )
     end
 
@@ -362,18 +358,14 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
         local lowerLeg = key == "L" and "LeftLowerLeg" or "RightLowerLeg"
         local foot = key == "L" and "LeftFoot" or "RightFoot"
 
-        fittedCylinderShell(upperArm, key .. "UpperArmArmorShell", 1.10)
-        fittedCylinderShell(lowerArm, key .. "ForearmArmorShell", 1.10)
-        fittedCylinderShell(upperLeg, key .. "ThighArmorShell", 1.08)
-        fittedCylinderShell(lowerLeg, key .. "ShinArmorShell", 1.10)
-        fittedShell(hand, key .. "GauntletShell", Vector3.new(1.16, 1.16, 1.16))
-        fittedShell(foot, key .. "SabatonShell", Vector3.new(1.12, 1.18, 1.12))
+        fittedShell(hand, key .. "GauntletShell", Vector3.new(1.08, 1.08, 1.08))
+        fittedShell(foot, key .. "SabatonShell", Vector3.new(1.06, 1.10, 1.06))
 
         local armUpperSize = bodySize(upperArm)
         if armUpperSize then
             weldArmorPiece(character, upperArm, key .. "PauldronTop",
-                Vector3.new(armUpperSize.X * 1.30, armUpperSize.Y * 0.62, armUpperSize.Z * 1.30),
-                CFrame.new(0, armUpperSize.Y * 0.36, 0), brightSteel, Enum.Material.Metal, Enum.PartType.Ball)
+                Vector3.new(armUpperSize.X * 1.12, armUpperSize.Y * 0.48, armUpperSize.Z * 1.12),
+                CFrame.new(0, armUpperSize.Y * 0.36, 0), brightSteel, Enum.Material.Metal)
             fittedPlate(upperArm, key .. "PauldronRim", Vector3.new(1.28, 0.13, 1.28),
                 CFrame.new(0, armUpperSize.Y * 0.18, 0), darkSteel)
             fittedPlate(upperArm, key .. "UpperArmStrap", Vector3.new(1.08, 0.11, 1.10),
@@ -577,10 +569,6 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
 
     addLayeredArmor(character, profile.Armor, profile.Helmet == true)
     character:SetAttribute("SwordmastersMeshArmorApplied", false)
-    local meshApplied, meshMessage = MeshArmorService.Apply(character)
-    if not meshApplied and meshMessage then
-        warn("[SWORDMASTERS] Mesh armor fitting skipped: " .. tostring(meshMessage))
-    end
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
     character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
@@ -593,7 +581,6 @@ function CharacterVisualService.EnsureWeaponAttachmentPoints(character: Model)
 end
 
 function CharacterVisualService.Initialize()
-    MeshArmorService.Initialize()
     local function bindPlayer(player: Player)
         player.CharacterAdded:Connect(function(character)
             task.spawn(function()
