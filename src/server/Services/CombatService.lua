@@ -163,8 +163,8 @@ function CombatService.Initialize()
                 and (origin-head.Position).Magnitude<=12 and WeaponService.CanFire(player,now) then
                 PlayerSystemsService.RecordShot(player,weaponState.weaponId)
                 applyShot(player,origin,direction,stats)
-                sendState(player,stateRemote)
             end
+            sendState(player,stateRemote)
         end
     end)
     Logger.Info("Weapon, player progression, and server-authoritative combat services initialized.")
