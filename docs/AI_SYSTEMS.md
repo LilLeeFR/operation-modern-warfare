@@ -17,6 +17,7 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 - Soldiers are grouped into seven-person squads and assigned a squad ID, leader flag, and role.
 - Squad members share recently detected targets for a limited time, allowing a sighting to spread beyond the first observer.
 - Friendly AI can be ordered to Follow, Hold, Defend, Attack, or Regroup through the in-match soldier panel. The server validates match/team state and command names.
+- When line of sight is blocked, soldiers sample nearby positions and path toward a position screened by a collidable obstacle, providing a basic cover-seeking behavior.
 - Medic-role AI searches for nearby injured friendly NPCs, moves toward them, and restores a configured amount of health when close enough.
 - Squad leader metadata is established for later commander-level behaviors. The current commander layer is a coordination foundation, not a full strategic command simulation.
 
