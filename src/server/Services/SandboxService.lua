@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -9,8 +10,14 @@ local SandboxService = {}
 local MAX_OBJECTS_PER_PLAYER = 20
 local MAX_OBJECTS_TOTAL = 80
 local REQUEST_INTERVAL = 0.45
+local SAVE_INTERVAL = 60
+local SAVE_RETRIES = 3
+local MAX_SAVED_COORDINATE = 2200
+local sandboxStore = DataStoreService:GetDataStore("SWORDMASTERS_SANDBOX_PROPS_V1")
 local spawnedByPlayer: {[number]: {Model}} = {}
 local lastRequestAt: {[number]: number} = {}
+local saving: {[number]: boolean} = {}
+local loading: {[number]: boolean} = {}
 
 local OBJECTS = {
     WoodenCrate = {
@@ -174,40 +181,18 @@ local function attachCarryPrompt(model: Model, part: BasePart, owner: Player, di
     end)
 end
 
-local function spawnObject(player: Player, kind: string)
-    if not GameConfig.Sandbox.AllowObjectManipulation then
-        notify(player, false, "Object spawning is disabled.", #getOwnedObjects(player))
-        return
-    end
+local function createObjectAtPosition(player: Player, kind: string, position: Vector3, silent: boolean?): boolean
     local definition = OBJECTS[kind]
-    if not definition then
-        notify(player, false, "That object is not available.", #getOwnedObjects(player))
-        return
-    end
-
-    local character = player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
-        notify(player, false, "Your character is not ready yet.", #getOwnedObjects(player))
-        return
-    end
-
+    if not definition then return false end
     local owned = getOwnedObjects(player)
     if #owned >= MAX_OBJECTS_PER_PLAYER or countAllObjects() >= MAX_OBJECTS_TOTAL then
-        notify(player, false, "The sandbox object limit has been reached.", #owned)
-        return
+        if not silent then notify(player, false, "The sandbox object limit has been reached.", #owned) end
+        return false
     end
-
-    local forward = root.CFrame.LookVector
-    local target = root.Position + forward * 12
-    local ground = findGroundPosition(target)
-    local spawnPosition = ground + Vector3.new(0, definition.Size.Y / 2 + 0.15, 0)
-
     local spawnedFolder = getSpawnedFolder()
     if not spawnedFolder then
-        notify(player, false, "The world object folder is not ready.", #owned)
-        return
+        if not silent then notify(player, false, "The world object folder is not ready.", #owned) end
+        return false
     end
 
     local model = Instance.new("Model")
@@ -226,7 +211,7 @@ local function spawnObject(player: Player, kind: string)
     part.CanTouch = false
     part.TopSurface = Enum.SurfaceType.Smooth
     part.BottomSurface = Enum.SurfaceType.Smooth
-    part.CFrame = CFrame.new(spawnPosition)
+    part.CFrame = CFrame.new(position)
     if kind == "Barrel" then
         part.CFrame *= CFrame.Angles(0, 0, math.rad(90))
     end
@@ -235,23 +220,131 @@ local function spawnObject(player: Player, kind: string)
     model.Parent = spawnedFolder
 
     local canSetOwner = part:CanSetNetworkOwnership()
-    if canSetOwner then
-        part:SetNetworkOwner(nil)
-    end
+    if canSetOwner then part:SetNetworkOwner(nil) end
     table.insert(owned, model)
     attachCarryPrompt(model, part, player, definition.DisplayName)
-    notify(player, true, definition.DisplayName .. " spawned.", #owned)
+    if not silent then notify(player, true, definition.DisplayName .. " spawned.", #owned) end
+    return true
+end
+
+local function spawnObject(player: Player, kind: string)
+    if not GameConfig.Sandbox.AllowObjectManipulation then
+        notify(player, false, "Object spawning is disabled.", #getOwnedObjects(player))
+        return
+    end
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
+        notify(player, false, "Your character is not ready yet.", #getOwnedObjects(player))
+        return
+    end
+
+    local target = root.Position + root.CFrame.LookVector * 12
+    local ground = findGroundPosition(target)
+    local spawnPosition = ground + Vector3.new(0, (OBJECTS[kind] and OBJECTS[kind].Size.Y or 4) / 2 + 0.15, 0)
+    createObjectAtPosition(player, kind, spawnPosition, false)
 end
 
 local function clearOwnedObjects(player: Player)
     local owned = getOwnedObjects(player)
     for _, model in ipairs(owned) do
-        if model and model.Parent then
-            model:Destroy()
-        end
+        if model and model.Parent then model:Destroy() end
     end
     table.clear(owned)
     notify(player, true, "Your spawned objects were cleared.", 0)
+end
+
+local function isFinite(value: any): boolean
+    return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function savePlayer(player: Player): boolean
+    local userId = player.UserId
+    while saving[userId] do task.wait(0.1) end
+    saving[userId] = true
+    releaseHeldObjects(player)
+
+    local props = {}
+    for _, model in ipairs(getOwnedObjects(player)) do
+        local part = model.PrimaryPart
+        local kind = model:GetAttribute("ObjectKind")
+        if model.Parent and part and part:IsA("BasePart") and OBJECTS[kind] then
+            local position = part.Position
+            if isFinite(position.X) and isFinite(position.Y) and isFinite(position.Z)
+                and math.abs(position.X) <= MAX_SAVED_COORDINATE
+                and math.abs(position.Z) <= MAX_SAVED_COORDINATE
+                and position.Y >= -100 and position.Y <= 700 then
+                table.insert(props, {
+                    Kind = kind,
+                    X = math.floor(position.X * 10 + 0.5) / 10,
+                    Y = math.floor(position.Y * 10 + 0.5) / 10,
+                    Z = math.floor(position.Z * 10 + 0.5) / 10,
+                })
+            end
+        end
+    end
+
+    local payload = {
+        Version = 1,
+        Props = props,
+        SavedAt = os.time(),
+    }
+    local success = false
+    local lastError = nil
+    for attempt = 1, SAVE_RETRIES do
+        local ok, result = pcall(function()
+            return sandboxStore:UpdateAsync("player_" .. tostring(userId), function()
+                return payload
+            end)
+        end)
+        if ok then
+            success = true
+            break
+        end
+        lastError = result
+        task.wait(attempt * 1.5)
+    end
+    saving[userId] = nil
+    if not success then
+        warn("[SWORDMASTERS] Sandbox prop save failed for user " .. tostring(userId) .. ": " .. tostring(lastError))
+    end
+    return success
+end
+
+local function loadPlayerObjects(player: Player)
+    local userId = player.UserId
+    if loading[userId] then return end
+    loading[userId] = true
+    local success, data = pcall(function()
+        return sandboxStore:GetAsync("player_" .. tostring(userId))
+    end)
+    if not success then
+        warn("[SWORDMASTERS] Sandbox prop load failed for user " .. tostring(userId) .. ": " .. tostring(data))
+        loading[userId] = nil
+        return
+    end
+
+    if type(data) == "table" and data.Version == 1 and type(data.Props) == "table" then
+        local restored = 0
+        for index = 1, math.min(#data.Props, MAX_OBJECTS_PER_PLAYER) do
+            if player.Parent ~= Players then break end
+            local entry = data.Props[index]
+            if type(entry) == "table" and type(entry.Kind) == "string"
+                and OBJECTS[entry.Kind] and isFinite(entry.X) and isFinite(entry.Y) and isFinite(entry.Z)
+                and math.abs(entry.X) <= MAX_SAVED_COORDINATE
+                and math.abs(entry.Z) <= MAX_SAVED_COORDINATE
+                and entry.Y >= -100 and entry.Y <= 700 then
+                if createObjectAtPosition(player, entry.Kind, Vector3.new(entry.X, entry.Y, entry.Z), true) then
+                    restored += 1
+                end
+            end
+        end
+        if restored > 0 then
+            notify(player, true, tostring(restored) .. " saved sandbox props restored.", restored)
+        end
+    end
+    loading[userId] = nil
 end
 
 function SandboxService.Initialize()
@@ -260,14 +353,10 @@ function SandboxService.Initialize()
     assert(request:IsA("RemoteEvent"), "SandboxRequest must be a RemoteEvent")
 
     request.OnServerEvent:Connect(function(player: Player, action: any, payload: any)
-        if type(action) ~= "string" or (payload ~= nil and type(payload) ~= "table") then
-            return
-        end
+        if type(action) ~= "string" or (payload ~= nil and type(payload) ~= "table") then return end
         local now = os.clock()
         local previous = lastRequestAt[player.UserId] or 0
-        if now - previous < REQUEST_INTERVAL then
-            return
-        end
+        if now - previous < REQUEST_INTERVAL then return end
         lastRequestAt[player.UserId] = now
 
         if action == "Spawn" then
@@ -292,18 +381,45 @@ function SandboxService.Initialize()
         player.CharacterRemoving:Connect(function()
             releaseHeldObjects(player)
         end)
+        task.spawn(loadPlayerObjects, player)
     end
     Players.PlayerAdded:Connect(bindPlayer)
     for _, player in ipairs(Players:GetPlayers()) do bindPlayer(player) end
 
     Players.PlayerRemoving:Connect(function(player)
         releaseHeldObjects(player)
+        savePlayer(player)
         local owned = getOwnedObjects(player)
         for _, model in ipairs(owned) do
             if model and model.Parent then model:Destroy() end
         end
         spawnedByPlayer[player.UserId] = nil
         lastRequestAt[player.UserId] = nil
+        loading[player.UserId] = nil
+    end)
+
+    task.spawn(function()
+        while true do
+            task.wait(SAVE_INTERVAL)
+            for _, player in ipairs(Players:GetPlayers()) do
+                task.spawn(savePlayer, player)
+            end
+        end
+    end)
+
+    game:BindToClose(function()
+        local activePlayers = Players:GetPlayers()
+        local finished = 0
+        for _, player in ipairs(activePlayers) do
+            task.spawn(function()
+                savePlayer(player)
+                finished += 1
+            end)
+        end
+        local deadline = os.clock() + 25
+        while finished < #activePlayers and os.clock() < deadline do
+            task.wait(0.1)
+        end
     end)
 end
 
