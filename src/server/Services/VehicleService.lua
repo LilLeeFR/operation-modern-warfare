@@ -296,14 +296,14 @@ function VehicleService.ApplyDamage(hitPart, damage, attacker)
     end
     if health <= 0 then
         model:SetAttribute("VehicleDestroyed", true)
-        local seat = model:FindFirstChild("DriverSeat")
-        if seat and seat:IsA("VehicleSeat") then
-            seat.Disabled = true
-            local occupant = seat.Occupant
-            if occupant then occupant.Sit = false end
-        end
-        local prompt = model.PrimaryPart and model.PrimaryPart:FindFirstChild("EnterVehicle")
-        if prompt then prompt.Enabled = false end
+        for _, descendant in model:GetDescendants() do
+            if descendant:IsA("Seat") or descendant:IsA("VehicleSeat") then
+                descendant.Disabled = true
+                if descendant.Occupant then descendant.Occupant.Sit = false end
+            elseif descendant:IsA("ProximityPrompt") then
+                descendant.Enabled = false
+            end
+        end end
         local root = model.PrimaryPart
         if root then
             root.AssemblyLinearVelocity = Vector3.zero
