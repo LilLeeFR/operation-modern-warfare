@@ -172,6 +172,73 @@ function VehicleService.Initialize()
     end)
 end
 
+function VehicleService.ApplyDamage(hitPart, damage, attacker)
+    if not hitPart or not hitPart:IsA("BasePart") then return false end
+    local model = hitPart:FindFirstAncestorOfClass("Model")
+    while model and model:GetAttribute("OMW_Vehicle") ~= true do
+        model = model.Parent and model.Parent:FindFirstAncestorOfClass("Model") or nil
+    end
+    if not model or model:GetAttribute("VehicleDestroyed") == true then return false end
+    local health = model:GetAttribute("VehicleHealth") or 0
+    health = math.max(0, health - math.max(1, damage))
+    model:SetAttribute("VehicleHealth", health)
+    if health <= (model:GetAttribute("VehicleMaxHealth") or 1) * 0.45 and not model:GetAttribute("OMW_VehicleSmoking") then
+        model:SetAttribute("OMW_VehicleSmoking", true)
+        local root = model.PrimaryPart
+        if root then
+            local smoke = Instance.new("Smoke")
+            smoke.Name = "VehicleDamageSmoke"
+            smoke.Opacity = 0.45
+            smoke.RiseVelocity = 7
+            smoke.Size = 9
+            smoke.Parent = root
+        end
+    end
+    if health <= 0 then
+        model:SetAttribute("VehicleDestroyed", true)
+        local seat = model:FindFirstChild("DriverSeat")
+        if seat and seat:IsA("VehicleSeat") then
+            seat.Disabled = true
+            local occupant = seat.Occupant
+            if occupant then occupant.Sit = false end
+        end
+        local prompt = model.PrimaryPart and model.PrimaryPart:FindFirstChild("EnterVehicle")
+        if prompt then prompt.Enabled = false end
+        local root = model.PrimaryPart
+        if root then
+            root.AssemblyLinearVelocity = Vector3.zero
+            root.AssemblyAngularVelocity = Vector3.zero
+            local fire = Instance.new("Fire")
+            fire.Name = "VehicleWreckFire"
+            fire.Heat = 10
+            fire.Size = 12
+            fire.Parent = root
+        end
+        Logger.Info(string.format("Vehicle %s destroyed by %s.", model.Name, attacker and attacker.Name or "environment"))
+        return true
+    end
+    return false
+end
+
+function VehicleService.ApplyExplosion(position, radius, damage, attacker)
+    local overlap = OverlapParams.new()
+    overlap.FilterType = Enum.RaycastFilterType.Exclude
+    overlap.FilterDescendantsInstances = {}
+    local seen = {}
+    for _, part in workspace:GetPartBoundsInRadius(position, radius, overlap) do
+        local model = part:FindFirstAncestorOfClass("Model")
+        while model and model:GetAttribute("OMW_Vehicle") ~= true do
+            model = model.Parent and model.Parent:FindFirstAncestorOfClass("Model") or nil
+        end
+        if model and not seen[model] then
+            seen[model] = true
+            local distance = (model:GetPivot().Position - position).Magnitude
+            local scale = math.clamp(1 - distance / radius, 0, 1)
+            VehicleService.ApplyDamage(part, damage * scale, attacker)
+        end
+    end
+end
+
 function VehicleService.SpawnForMatch()
     if not vehicleFolder then VehicleService.Initialize() end
     table.clear(vehicles)
