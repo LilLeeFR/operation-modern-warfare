@@ -146,8 +146,8 @@ if "TerrainChunkSize = 128" not in map_config:
     errors.append("World terrain must use the improved 128-stud detail grid")
 
 world_foundation = read("src/server/Services/WorldFoundationService.lua")
-if "StarterPlayer.CharacterRigType = Enum.HumanoidRigType.R15" not in world_foundation:
-    errors.append("World foundation must enforce the R15 character rig")
+if "StarterPlayer" in world_foundation or "CharacterRigType" in world_foundation:
+    errors.append("World foundation must not access the non-scriptable/removed StarterPlayer rig setting")
 if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDescendants()" not in world_foundation:
     errors.append("World foundation must remove competing template spawn locations")
 
