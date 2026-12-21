@@ -1,5 +1,11 @@
 local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
 local InputController = {}
+local player = Players.LocalPlayer
+
+local function inVehicle()
+    return player:GetAttribute("InVehicle") == true
+end
 local PlayerController = require(script.Parent.PlayerController)
 local WeaponController = require(script.Parent.WeaponController)
 
@@ -10,29 +16,37 @@ local ACTION_RELOAD = "OMW_ReloadWeapon"
 local ACTION_AIM = "OMW_AimWeapon"
 
 local function sprintAction(_, state)
+    if inVehicle() then return Enum.ContextActionResult.Pass end
     if state == Enum.UserInputState.Begin then PlayerController.SetSprinting(true)
     elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then PlayerController.SetSprinting(false) end
     return Enum.ContextActionResult.Sink
 end
 
 local function crouchAction(_, state)
+    if inVehicle() then return Enum.ContextActionResult.Pass end
     if state == Enum.UserInputState.Begin then PlayerController.SetCrouching(true)
     elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then PlayerController.SetCrouching(false) end
     return Enum.ContextActionResult.Sink
 end
 
 local function fireAction(_, state)
+    if inVehicle() then return Enum.ContextActionResult.Pass end
     if state == Enum.UserInputState.Begin then WeaponController.SetFiring(true)
     elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then WeaponController.SetFiring(false) end
     return Enum.ContextActionResult.Sink
 end
 
 local function reloadAction(_, state)
+    if inVehicle() then return Enum.ContextActionResult.Pass end
     if state == Enum.UserInputState.Begin then WeaponController.Reload() end
     return Enum.ContextActionResult.Sink
 end
 
 local function aimAction(_, state)
+    if inVehicle() then
+        WeaponController.SetAiming(false)
+        return Enum.ContextActionResult.Pass
+    end
     WeaponController.SetAiming(state == Enum.UserInputState.Begin)
     return Enum.ContextActionResult.Sink
 end
