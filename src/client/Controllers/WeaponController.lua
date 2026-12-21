@@ -49,6 +49,8 @@ local function updateHud()
     if not gui or not currentState then return end
     local panel = gui:FindFirstChild("Panel")
     if not panel then return end
+    local crosshair = gui:FindFirstChild("Crosshair")
+    if crosshair then crosshair.Visible = player:GetAttribute("ShowCrosshair") ~= false end
     panel.Weapon.Text = currentState.name .. "  |  " .. currentState.category
     panel.Ammo.Text = currentState.reloading and "RELOADING..." or string.format("%d  /  %d", currentState.ammo, currentState.reserve)
 end
