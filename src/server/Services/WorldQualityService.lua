@@ -44,8 +44,8 @@ function WorldQualityService.Validate()
                 end
             end
         end
-        if cottageCount < 1 then
-            table.insert(issues, "furnished enterable cottage")
+        if cottageCount < 4 then
+            table.insert(issues, "four furnished enterable cottages")
         end
 
         local npcs = world:FindFirstChild("NPCs")
@@ -106,7 +106,7 @@ function WorldQualityService.Validate()
     if (Workspace:GetAttribute("SwordmastersRiverSegmentCount") or 0) < 1 then
         table.insert(issues, "generated river")
     end
-    if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 1 then
+    if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 4 then
         table.insert(issues, "generated village buildings")
     end
     if (Workspace:GetAttribute("SwordmastersFortressCount") or 0) < 1 then
