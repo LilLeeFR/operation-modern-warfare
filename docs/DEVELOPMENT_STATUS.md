@@ -336,3 +336,12 @@ The helicopter and fighter-jet entries remain configuration profiles only. They 
 | 75 | Helicopters | Utility helicopters now spawn at both team bases with a server-driven lift force, forward movement, yaw steering, and Q/Z altitude controls. The helicopter includes a tail boom, fin, mast, and rotor blade geometry. |
 
 Helicopter flight and collision behavior are not yet runtime-verified. Fighter aircraft, advanced flight dynamics, weapons, and AI pilots remain outstanding.
+
+
+## Phase 8 — Vehicles and bases (Stage 77 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 77 | AI vehicle operation | One friendly and one enemy AI soldier can be assigned to a team jeep. AI drivers steer toward the opposing base and leave the vehicle when they reach the target area. This is a basic direct-drive behavior, not advanced obstacle-aware vehicle tactics. |
+
+AI vehicle operation requires Studio testing for seat occupancy, driving direction, stuck recovery, and interaction with the live battle.
