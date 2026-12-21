@@ -236,6 +236,9 @@ function AIService.StartMatch(player)
             end
             task.wait(AIConfig.ThinkInterval)
         end
+        if player.Parent ~= Players then
+            AIService.Stop()
+        end
     end)
 end
 
