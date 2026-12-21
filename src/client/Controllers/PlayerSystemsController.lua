@@ -44,6 +44,59 @@ local function addButton(text,callback)
     return b
 end
 
+local function renderHotbar()
+    if not profile then return end
+    for item,button in hotbarButtons do
+        local count=profile.Inventory[item] or 0
+        button.Text=item.."\\n"..tostring(count).." remaining"
+        button.TextColor3=count>0 and Color3.fromRGB(242,246,248) or Color3.fromRGB(135,145,150)
+        button.BackgroundColor3=count>0 and Color3.fromRGB(42,57,62) or Color3.fromRGB(25,31,35)
+    end
+end
+
+local function createHotbar()
+    hotbar=Instance.new("Frame")
+    hotbar.Name="InventoryHotbar"
+    hotbar.AnchorPoint=Vector2.new(0.5,1)
+    hotbar.Position=UDim2.new(0.5,0,1,-18)
+    hotbar.Size=UDim2.fromOffset(440,68)
+    hotbar.BackgroundColor3=Color3.fromRGB(12,18,22)
+    hotbar.BackgroundTransparency=0.12
+    hotbar.BorderSizePixel=0
+    hotbar.Parent=gui
+    local corner=Instance.new("UICorner")
+    corner.CornerRadius=UDim.new(0,8)
+    corner.Parent=hotbar
+    local layout=Instance.new("UIListLayout")
+    layout.FillDirection=Enum.FillDirection.Horizontal
+    layout.HorizontalAlignment=Enum.HorizontalAlignment.Center
+    layout.VerticalAlignment=Enum.VerticalAlignment.Center
+    layout.Padding=UDim.new(0,6)
+    layout.Parent=hotbar
+    for _,item in {"Medkit","ArmorPlate","AmmoCrate","SmokeGrenade"} do
+        local button=Instance.new("TextButton")
+        button.Name=item
+        button.Size=UDim2.fromOffset(102,54)
+        button.BackgroundColor3=Color3.fromRGB(42,57,62)
+        button.BorderSizePixel=0
+        button.Font=Enum.Font.GothamBold
+        button.Text=item.."\\n..."
+        button.TextSize=12
+        button.TextWrapped=true
+        button.TextColor3=Color3.fromRGB(242,246,248)
+        button.Parent=hotbar
+        local buttonCorner=Instance.new("UICorner")
+        buttonCorner.CornerRadius=UDim.new(0,6)
+        buttonCorner.Parent=button
+        button.Activated:Connect(function()
+            if profile and (profile.Inventory[item] or 0)>0 then
+                request:FireServer("UseItem",item)
+            end
+        end)
+        hotbarButtons[item]=button
+    end
+end
+
 local function render()
     if not profile or not panel then return end
     renderHotbar()
