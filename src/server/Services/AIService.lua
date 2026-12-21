@@ -209,6 +209,8 @@ local function createSoldier(team, index, spawnPosition)
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
     humanoid.Died:Connect(function()
+        if agent.PathConnection then agent.PathConnection:Disconnect() end
+        if agent.PathBlockedConnection then agent.PathBlockedConnection:Disconnect() end
         if idleTrack then idleTrack:Stop(0.1) end
         if walkTrack then walkTrack:Stop(0.1) end
         if runTrack then runTrack:Stop(0.1) end
@@ -303,6 +305,10 @@ local function moveToward(agent, destination)
         agent.PathConnection:Disconnect()
         agent.PathConnection = nil
     end
+    if agent.PathBlockedConnection then
+        agent.PathBlockedConnection:Disconnect()
+        agent.PathBlockedConnection = nil
+    end
     agent.PathToken = (agent.PathToken or 0) + 1
     local token = agent.PathToken
 
@@ -337,11 +343,13 @@ local function moveToward(agent, destination)
                 agent.PathIndex += 1
                 moveToCurrentWaypoint()
             end)
-            local blockedConnection
-            blockedConnection = path.Blocked:Connect(function(blockedIndex)
+            agent.PathBlockedConnection = path.Blocked:Connect(function(blockedIndex)
                 if agent.PathToken == token and agent.PathIndex and blockedIndex >= agent.PathIndex then
                     agent.LastGoal = nil
-                    if blockedConnection then blockedConnection:Disconnect() end
+                    if agent.PathBlockedConnection then
+                        agent.PathBlockedConnection:Disconnect()
+                        agent.PathBlockedConnection = nil
+                    end
                 end
             end)
             moveToCurrentWaypoint()
