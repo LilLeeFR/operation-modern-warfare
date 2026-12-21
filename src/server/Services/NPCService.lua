@@ -139,6 +139,58 @@ local function wander(npc: Model, center: Vector3)
     end)
 end
 
+local function addClothOverlay(npc: Model, bodyPartName: string, overlayName: string, size: Vector3, color: Color3, offset: CFrame?)
+    local bodyPart = npc:FindFirstChild(bodyPartName)
+    if not bodyPart or not bodyPart:IsA("BasePart") then return end
+
+    local overlay = Instance.new("Part")
+    overlay.Name = overlayName
+    overlay.Size = size
+    overlay.CFrame = bodyPart.CFrame * (offset or CFrame.new())
+    overlay.Material = Enum.Material.Fabric
+    overlay.Color = color
+    overlay.Anchored = false
+    overlay.Massless = true
+    overlay.CanCollide = false
+    overlay.CanTouch = false
+    overlay.CanQuery = false
+    overlay.CastShadow = false
+    overlay.Parent = npc
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Name = overlayName .. "Weld"
+    weld.Part0 = bodyPart
+    weld.Part1 = overlay
+    weld.Parent = overlay
+end
+
+local function applyCivilianClothes(npc: Model, definition)
+    local torso = npc:FindFirstChild("Torso")
+    local leftArm = npc:FindFirstChild("Left Arm")
+    local rightArm = npc:FindFirstChild("Right Arm")
+    local leftLeg = npc:FindFirstChild("Left Leg")
+    local rightLeg = npc:FindFirstChild("Right Leg")
+    if not torso or not torso:IsA("BasePart") then return end
+
+    addClothOverlay(npc, "Torso", "VillagerTunic",
+        Vector3.new(torso.Size.X * 1.045, torso.Size.Y * 1.045, torso.Size.Z * 1.06), definition.Cloth)
+    if leftArm and leftArm:IsA("BasePart") then
+        addClothOverlay(npc, "Left Arm", "VillagerLeftSleeve", leftArm.Size * 1.05, definition.Cloth)
+    end
+    if rightArm and rightArm:IsA("BasePart") then
+        addClothOverlay(npc, "Right Arm", "VillagerRightSleeve", rightArm.Size * 1.05, definition.Cloth)
+    end
+    if leftLeg and leftLeg:IsA("BasePart") then
+        addClothOverlay(npc, "Left Leg", "VillagerLeftTrousers", leftLeg.Size * 1.04, Color3.fromRGB(58, 55, 49))
+    end
+    if rightLeg and rightLeg:IsA("BasePart") then
+        addClothOverlay(npc, "Right Leg", "VillagerRightTrousers", rightLeg.Size * 1.04, Color3.fromRGB(58, 55, 49))
+    end
+    addClothOverlay(npc, "Torso", "VillagerApron",
+        Vector3.new(0.9, 1.25, 0.06), Color3.fromRGB(177, 157, 121),
+        CFrame.new(0, -0.12, -(torso.Size.Z * 0.5 + 0.035)))
+end
+
 local function spawnCivilian(folder: Folder, definition, center: Vector3, index: number)
     local description = createDescription(definition)
     local success, npcOrError = pcall(function()
@@ -180,6 +232,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     local spawnPosition = center + offsets[index]
     npc:PivotTo(CFrame.new(spawnPosition.X, center.Y + 3, spawnPosition.Z))
     npc.Parent = folder
+    applyCivilianClothes(npc, definition)
     root:SetNetworkOwner(nil)
 
     local nameplate = addNameplate(npc, definition)
