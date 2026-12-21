@@ -14,17 +14,25 @@ local REQUIRED_ARMOR_PARTS = {
     "SWORDMASTERS_Gear_BreastplateRidge",
     "SWORDMASTERS_Gear_Gorget",
     "SWORDMASTERS_Gear_Backplate",
-    "SWORDMASTERS_Gear_LPauldronBase",
-    "SWORDMASTERS_Gear_RPauldronBase",
-    "SWORDMASTERS_Gear_LVambrace",
-    "SWORDMASTERS_Gear_RVambrace",
+    "SWORDMASTERS_Gear_LPauldronTop",
+    "SWORDMASTERS_Gear_RPauldronTop",
+    "SWORDMASTERS_Gear_LVambraceFront",
+    "SWORDMASTERS_Gear_RVambraceFront",
     "SWORDMASTERS_Gear_LCuissFront",
     "SWORDMASTERS_Gear_RCuissFront",
-    "SWORDMASTERS_Gear_LGreave",
-    "SWORDMASTERS_Gear_RGreave",
-    "SWORDMASTERS_Gear_HelmetCrown",
+    "SWORDMASTERS_Gear_LGreaveFront",
+    "SWORDMASTERS_Gear_RGreaveFront",
+    "SWORDMASTERS_Gear_HelmetCrownShell",
     "SWORDMASTERS_Gear_HelmetVisor",
     "SWORDMASTERS_Gear_HelmetEyeSlit",
+    "SWORDMASTERS_Gear_LUpperArmArmorShell",
+    "SWORDMASTERS_Gear_RUpperArmArmorShell",
+    "SWORDMASTERS_Gear_LForearmArmorShell",
+    "SWORDMASTERS_Gear_RForearmArmorShell",
+    "SWORDMASTERS_Gear_LThighArmorShell",
+    "SWORDMASTERS_Gear_RThighArmorShell",
+    "SWORDMASTERS_Gear_LShinArmorShell",
+    "SWORDMASTERS_Gear_RShinArmorShell",
 }
 
 function CharacterQualityService.Validate(character: Model)
@@ -47,6 +55,14 @@ function CharacterQualityService.Validate(character: Model)
             table.insert(missing, armorPartName)
         elseif armorPart.CanCollide or not armorPart.Massless then
             table.insert(missing, armorPartName .. " physics flags")
+        end
+    end
+
+    local head = character:FindFirstChild("Head")
+    local helmetShell = character:FindFirstChild("SWORDMASTERS_Gear_HelmetCrownShell")
+    if head and head:IsA("BasePart") and helmetShell and helmetShell:IsA("BasePart") then
+        if helmetShell.Size.X < head.Size.X or helmetShell.Size.Y < head.Size.Y or helmetShell.Size.Z < head.Size.Z then
+            table.insert(missing, "helmet shell does not cover the generated head dimensions")
         end
     end
 
