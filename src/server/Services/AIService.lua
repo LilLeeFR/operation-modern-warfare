@@ -69,6 +69,7 @@ local function addGear(model, hostName, name, size, color, offset, shape)
     gear.CanCollide = false
     gear.CanTouch = false
     gear.CanQuery = false
+    gear.CastShadow = false
     gear.Massless = true
     gear.CFrame = host.CFrame * CFrame.new(offset)
     gear.Parent = model
