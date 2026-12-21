@@ -48,7 +48,7 @@ local function renderHotbar()
     if not profile then return end
     for item,button in hotbarButtons do
         local count=profile.Inventory[item] or 0
-        button.Text=item.."\\n"..tostring(count).." remaining"
+        button.Text=item.."\n"..tostring(count).." remaining"
         button.TextColor3=count>0 and Color3.fromRGB(242,246,248) or Color3.fromRGB(135,145,150)
         button.BackgroundColor3=count>0 and Color3.fromRGB(42,57,62) or Color3.fromRGB(25,31,35)
     end
@@ -80,7 +80,7 @@ local function createHotbar()
         button.BackgroundColor3=Color3.fromRGB(42,57,62)
         button.BorderSizePixel=0
         button.Font=Enum.Font.GothamBold
-        button.Text=item.."\\n..."
+        button.Text=item.."\n..."
         button.TextSize=12
         button.TextWrapped=true
         button.TextColor3=Color3.fromRGB(242,246,248)
