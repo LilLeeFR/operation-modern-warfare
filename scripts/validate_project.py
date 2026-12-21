@@ -249,7 +249,7 @@ for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprint
     if token not in movement_controller:
         errors.append(f"R6 movement input is missing: {token}")
 building_interactions = read("src/server/Services/BuildingInteractionService.lua")
-for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10", "OpenCloseChest", "InteractiveChestHinge"):
+for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10", "OpenCloseChest", "InteractiveChestHinge", "DoorHandleWeld"):
     if token not in building_interactions:
         errors.append(f"Interactive building doors are missing required behavior: {token}")
 for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"):
