@@ -1,9 +1,13 @@
-local Debris = game:GetService("Debris")
 local Terrain = workspace.Terrain
 
 local DestructionService = {}
 local debrisFolder
+local impactMarkFolder
+local debrisObjects = {}
+local impactMarks = {}
 local MAX_DEBRIS_PER_BLAST = 12
+local MAX_PERSISTENT_DEBRIS = 180
+local MAX_PERSISTENT_IMPACT_MARKS = 240
 local destroyedPartCount = 0
 local impactCount = 0
 local explosionCount = 0
@@ -89,8 +93,13 @@ local function createImpactMark(position, normal, material)
     mark.CanTouch = false
     mark.CanQuery = false
     mark.CFrame = CFrame.lookAt(position + normal * 0.025, position + normal) * CFrame.Angles(0, math.pi / 2, 0)
-    mark.Parent = workspace
-    Debris:AddItem(mark, 24)
+    mark.Parent = impactMarkFolder or workspace
+    table.insert(impactMarks, mark)
+    if #impactMarks > MAX_PERSISTENT_IMPACT_MARKS then
+        local oldest = table.remove(impactMarks, 1)
+        if oldest and oldest.Parent then oldest:Destroy() end
+    end
+    workspace:SetAttribute("OMW_ImpactMarkCount", #impactMarks)
 end
 
 local function getPenetrationThickness(part, direction)
@@ -154,12 +163,25 @@ local function spawnDebris(source, direction, count)
         chunk.CanTouch = false
         chunk.CanQuery = false
         chunk.Parent = debrisFolder
+        table.insert(debrisObjects, chunk)
+        if #debrisObjects > MAX_PERSISTENT_DEBRIS then
+            local oldest = table.remove(debrisObjects, 1)
+            if oldest and oldest.Parent then oldest:Destroy() end
+        end
 
         local impulse = direction.Magnitude > 0 and direction.Unit or Vector3.new(0, 1, 0)
         local speed = isGlass and math.random(12, 24) or (isWood and math.random(9, 18) or math.random(8, 19))
         chunk.AssemblyLinearVelocity = impulse * speed + Vector3.new(0, math.random(5, 14), 0)
         chunk.AssemblyAngularVelocity = Vector3.new(math.random(-8, 8), math.random(-8, 8), math.random(-8, 8))
-        Debris:AddItem(chunk, isGlass and 3 or 10)
+        task.delay(2, function()
+            if chunk.Parent then
+                chunk.AssemblyLinearVelocity = Vector3.zero
+                chunk.AssemblyAngularVelocity = Vector3.zero
+                chunk.Anchored = true
+                chunk.CanCollide = false
+            end
+        end)
+        workspace:SetAttribute("OMW_DestructionDebrisCount", #debrisObjects)
     end
 end
 
@@ -328,16 +350,27 @@ function DestructionService.Initialize()
     destroyedPartCount = 0
     impactCount = 0
     explosionCount = 0
+    table.clear(debrisObjects)
+    table.clear(impactMarks)
+    for _, folderName in {"OMW_DestructionDebris", "OMW_ImpactMarks"} do
+        local oldFolder = workspace:FindFirstChild(folderName)
+        if oldFolder then oldFolder:Destroy() end
+    end
+
+    debrisFolder = Instance.new("Folder")
+    debrisFolder.Name = "OMW_DestructionDebris"
+    debrisFolder.Parent = workspace
+    impactMarkFolder = Instance.new("Folder")
+    impactMarkFolder.Name = "OMW_ImpactMarks"
+    impactMarkFolder.Parent = workspace
+
     workspace:SetAttribute("OMW_DestroyedPartCount", 0)
     workspace:SetAttribute("OMW_DestructionImpactCount", 0)
     workspace:SetAttribute("OMW_DestructionExplosionCount", 0)
+    workspace:SetAttribute("OMW_DestructionDebrisCount", 0)
+    workspace:SetAttribute("OMW_ImpactMarkCount", 0)
+    workspace:SetAttribute("OMW_ExplosionOccludedPartCount", 0)
     workspace:SetAttribute("OMW_NavigationRevision", 0)
-    debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
-    if not debrisFolder then
-        debrisFolder = Instance.new("Folder")
-        debrisFolder.Name = "OMW_DestructionDebris"
-        debrisFolder.Parent = workspace
-    end
 end
 
 return DestructionService
