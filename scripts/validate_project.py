@@ -91,7 +91,7 @@ def main() -> None:
     if "VehicleService.SpawnForMatch()" not in player_systems:
         fail("vehicle spawning is not connected to deployment")
     vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
-    if "humanoid.Seated" not in vehicle_controller or "vehicleRequest:FireServer("Vertical"" not in vehicle_controller:
+    if "humanoid.Seated" not in vehicle_controller or 'vehicleRequest:FireServer("Vertical"' not in vehicle_controller:
         fail("vehicle HUD is not connected to the seated state")
     destruction = (ROOT / "src/server/Services/DestructionService.lua").read_text(encoding="utf-8")
     for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire", "OMW_NavigationRevision", "OMW_DestroyedPartCount"):
