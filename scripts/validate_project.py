@@ -168,7 +168,7 @@ def main() -> None:
     if "MatchState" not in remote_names or "MatchState" not in remote_service:
         fail("match state remote is missing")
     match_service = (ROOT / "src/server/Services/MatchService.lua").read_text(encoding="utf-8")
-    for required in ("StartMatch", "RecordKill", "ReturnToMenu", "Objective_", "TimeRemaining", "ScoreLimit", "MatchEnded", "Frontline", "Hardpoint"):
+    for required in ("StartMatch", "RecordKill", "ReturnToMenu", "ValidateConfiguration", "GetSnapshot", "OMW_MatchConfigValid", "Objective_", "TimeRemaining", "ScoreLimit", "MatchEnded", "Frontline", "Hardpoint"):
         if required not in match_service:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
