@@ -148,8 +148,8 @@ function Controller.Initialize()
     mainPanel = panel("MainMenu", UDim2.fromScale(1, 1))
     mainPanel.BackgroundColor3 = Color3.fromRGB(7, 13, 18)
     label(mainPanel, "OPERATION: MODERN WARFARE", UDim2.new(0.08, 0, 0.22, 0), UDim2.new(0.84, 0, 0, 68))
-    button(mainPanel, "PLAY", UDim2.new(0.5, -155, 0.52, 0), UDim2.fromOffset(310, 58), showModes)
-    button(mainPanel, "LOADOUT", UDim2.new(0.5, -155, 0.52, 72), UDim2.fromOffset(310, 58), function()
+    button(mainPanel, "PLAY", UDim2.new(0.1, 0, 0.52, 0), UDim2.new(0.8, 0, 0, 58), showModes)
+    button(mainPanel, "LOADOUT", UDim2.new(0.1, 0, 0.52, 72), UDim2.new(0.8, 0, 0, 58), function()
         mainPanel.Visible = false
         backButton.Visible = true
         CursorController.SetMenuOpen("MainMenu", true)
@@ -157,7 +157,11 @@ function Controller.Initialize()
         PlayerSystemsController.OpenMenu()
     end)
 
-    modePanel = panel("ModeSelection", UDim2.fromOffset(570, 430))
+    modePanel = panel("ModeSelection", UDim2.fromScale(0.86, 0.82))
+    local modeConstraint = Instance.new("UISizeConstraint")
+    modeConstraint.MinSize = Vector2.new(300, 300)
+    modeConstraint.MaxSize = Vector2.new(570, 430)
+    modeConstraint.Parent = modePanel
     label(modePanel, "CHOOSE GAME MODE", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
     local modeList = Instance.new("ScrollingFrame")
     modeList.Name = "ModeList"
@@ -193,7 +197,11 @@ function Controller.Initialize()
     modeList.CanvasSize = UDim2.fromOffset(0, modeGrid.AbsoluteContentSize.Y + 8)
     modePanel.Visible = false
 
-    mapPanel = panel("MapSelection", UDim2.fromOffset(570, 430))
+    mapPanel = panel("MapSelection", UDim2.fromScale(0.86, 0.82))
+    local mapConstraint = Instance.new("UISizeConstraint")
+    mapConstraint.MinSize = Vector2.new(300, 300)
+    mapConstraint.MaxSize = Vector2.new(570, 430)
+    mapConstraint.Parent = mapPanel
     label(mapPanel, "CHOOSE YOUR MAP", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
     local mapList = Instance.new("ScrollingFrame")
     mapList.Name = "MapList"
@@ -225,7 +233,11 @@ function Controller.Initialize()
         mapButton.TextSize = 16
     end
 
-    countryPanel = panel("CountrySelection", UDim2.fromOffset(570, 430))
+    countryPanel = panel("CountrySelection", UDim2.fromScale(0.86, 0.82))
+    local countryConstraint = Instance.new("UISizeConstraint")
+    countryConstraint.MinSize = Vector2.new(300, 300)
+    countryConstraint.MaxSize = Vector2.new(570, 430)
+    countryConstraint.Parent = countryPanel
     label(countryPanel, "CHOOSE YOUR FACTION", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
     local countryList = Instance.new("ScrollingFrame")
     countryList.Name = "CountryList"
@@ -262,7 +274,11 @@ function Controller.Initialize()
     countryList.CanvasSize = UDim2.fromOffset(0, countryGrid.AbsoluteContentSize.Y + 8)
     countryPanel.Visible = false
 
-    teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 340))
+    teamPanel = panel("TeamSelection", UDim2.fromScale(0.82, 0.72))
+    local teamConstraint = Instance.new("UISizeConstraint")
+    teamConstraint.MinSize = Vector2.new(300, 260)
+    teamConstraint.MaxSize = Vector2.new(480, 340)
+    teamConstraint.Parent = teamPanel
     label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 48))
     factionLabel = label(teamPanel, "FACTION: " .. CountryConfig.Countries[selectedCountry].DisplayName, UDim2.fromOffset(22, 62), UDim2.new(1, -44, 0, 26))
     factionLabel.TextSize = 14
