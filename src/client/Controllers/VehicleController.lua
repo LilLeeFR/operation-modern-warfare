@@ -131,7 +131,7 @@ function Controller.Initialize()
             status.Text = string.format("HELICOPTER  |  %d STUDS/S  |  HULL %d%%\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT  •  SEATS %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
         elseif name == "Tank" then
             status.Text = string.format("MAIN BATTLE TANK  |  %d STUDS/S  |  HULL %d%%\nWASD DRIVE  •  AIM TURRET WITH CAMERA  •  E EXIT  •  CREW %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
-            if os.clock() - lastTurretUpdate >= 0.12 and vehicleRequest then
+            if seat and seat.Name == "DriverSeat" and os.clock() - lastTurretUpdate >= 0.12 and vehicleRequest then
                 local camera = workspace.CurrentCamera
                 if camera then
                     vehicleRequest:FireServer("TurretAim", camera.CFrame.Position + camera.CFrame.LookVector * 600)
