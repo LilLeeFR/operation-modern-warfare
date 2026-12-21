@@ -129,7 +129,7 @@ for token in ("AssetService", "LoadAssetAsync(ASSET_ID)", "440469579", "ServerSt
         errors.append(f"Sanitized Creator Store mesh armor integration is missing: {token}")
 if "descendant:Clone()" not in mesh_armor or "loaded:Destroy()" not in mesh_armor:
     errors.append("Mesh armor loader must copy only approved geometry and discard the untrusted source model")
-if "child:IsA(\"BasePart\")" not in mesh_armor or "ancestor:IsA(\"Tool\")" not in mesh_armor:
+if "descendant:IsA(\"BasePart\")" not in mesh_armor or "ancestor:IsA(\"Tool\")" not in mesh_armor:
     errors.append("Mesh armor loader must exclude tools and copy geometry only")
 if 'DefaultProfile = "Knight"' not in visual_config:
     errors.append("The default player visual profile must use visible knight armor")
