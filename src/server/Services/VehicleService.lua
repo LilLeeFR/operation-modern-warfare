@@ -383,6 +383,22 @@ function VehicleService.RepairNearby(team, position, radius, amount)
     return repaired
 end
 
+function VehicleService.ExitAIDrivers(team)
+    local exited = 0
+    for _, state in vehicles do
+        if (not team or state.Team == team) and state.AIDriver then
+            local occupant = state.Seat.Occupant
+            if occupant and occupant.Parent and occupant.Parent:GetAttribute("IsAI") == true then
+                occupant.Sit = false
+                state.AIDriver = false
+                state.AITarget = nil
+                exited += 1
+            end
+        end
+    end
+    return exited
+end
+
 function VehicleService.AssignAIDrivers()
     local npcFolder = workspace:FindFirstChild("OMW_AI")
     local map = workspace:FindFirstChild("OMW_ActiveMap")
