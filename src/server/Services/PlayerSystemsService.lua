@@ -428,8 +428,10 @@ local function handleAction(player,action,payload)
             local character = player.Character or player.CharacterAdded:Wait()
             local root = character:WaitForChild("HumanoidRootPart", 10)
             if root then
-                local coordinate = teamName == "Friendly" and -220 or 220
-                character:PivotTo(CFrame.new(coordinate, 6, coordinate))
+                local spawnPosition = teamName == "Friendly"
+                    and Vector3.new(-210, 5, -182)
+                    or Vector3.new(210, 5, 238)
+                character:PivotTo(CFrame.lookAt(spawnPosition, spawnPosition + Vector3.new(0, 0, 1)))
             end
         end)
         Logger.Info(player.Name.." deployed to "..mapId.." as "..teamName.." / "..CountryConfig.Countries[countryId].FactionName.." in "..GameModeConfig.Modes[modeId].DisplayName.."; loadout changes are now locked.")
