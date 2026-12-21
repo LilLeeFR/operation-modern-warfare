@@ -5,6 +5,7 @@ local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local PlayerController = require(script.Parent.PlayerController)
 local CursorController = require(script.Parent.CursorController)
 local WeaponController = require(script.Parent.WeaponController)
@@ -28,6 +29,8 @@ local deployPending = false
 local deployAttempt = 0
 local teamStatus
 local factionLabel
+local campaignLabel
+local stateRemote
 
 local function button(parent, text, position, size, callback, color)
     local item = Instance.new("TextButton")
@@ -271,6 +274,15 @@ function Controller.Initialize()
     teamPanel.Visible = false
     backButton.Visible = false
     gui.Parent = player:WaitForChild("PlayerGui")
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    stateRemote = remotes:WaitForChild(RemoteNames.PlayerSystemsState)
+    stateRemote.OnClientEvent:Connect(function(kind, data)
+        if kind == "Campaign" and typeof(data) == "table" and campaignLabel then
+            campaignLabel.Text = string.format("CAMPAIGN OPERATION %d  •  WINS %d  •  COUNTRIES %d",
+                data.NextOperation or 1, data.Wins or 0, #(data.ConqueredCountries or {}))
+        end
+    end)
+    request:FireServer("CampaignSync")
     player:GetAttributeChangedSignal("InMatch"):Connect(function()
         if player:GetAttribute("InMatch") == true then
             finishDeployment()
