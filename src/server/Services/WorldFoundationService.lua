@@ -1,6 +1,5 @@
 local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
-local StarterPlayer = game:GetService("StarterPlayer")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local EnvironmentConfig = require(ReplicatedStorage.Shared.Config.EnvironmentConfig)
@@ -50,8 +49,6 @@ local function removeCompetingSpawnLocations(primarySpawn: SpawnLocation)
 end
 
 function WorldFoundationService.Initialize()
-    StarterPlayer.CharacterRigType = Enum.HumanoidRigType.R15
-
     local world = ensureFolder(Workspace, "SWORDMASTERS_World")
     ensureFolder(world, "Environment")
     ensureFolder(world, "Buildings")
