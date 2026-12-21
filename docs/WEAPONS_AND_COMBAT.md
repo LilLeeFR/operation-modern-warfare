@@ -30,3 +30,9 @@ Run `python scripts/validate_project.py` from the repository root. The structura
 The server-side `DestructionService` tracks health for marked parts using material-specific defaults. Generated building wall segments and interior dividers are marked destructible. Bullet impacts create temporary surface marks; a bounded ray trace can continue through a destructible part only when the impact destroys it. Glass and wood use lower health thresholds and produce debris on destruction. Explosive impacts damage nearby marked geometry, can ignite nearby wood briefly, and carve a small Roblox Terrain crater. Debris and impact marks are cleaned up automatically. Generated map ground is currently a Part, not Terrain, so crater carving does not deform that ground slab.
 
 Destruction is authoritative on the server. This implementation is an initial destruction layer: it does not yet fracture a building into structural chunks, persist damage across server restarts, or guarantee that a building remains physically stable after multiple supports are removed. Studio runtime and performance testing remain necessary.
+
+
+## Recent playtest reliability changes
+- Local bullet tracers now provide visible shot feedback, and the ammo HUD decrements immediately while waiting for the server-authoritative state response.
+- CombatService now sends the authoritative weapon state after every syntactically valid Fire request, including rejected shots, so the client can reconcile its displayed ammo.
+- These changes still require Studio confirmation for single-shot and automatic weapons, hit registration, reloads, and all supported input devices.
