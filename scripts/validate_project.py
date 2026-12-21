@@ -341,6 +341,8 @@ def main() -> None:
         fail("vehicle HUD/tank turret controller integration is missing")
     if "validContext" not in vehicle_service or "targetDirection:Cross(forward).Y" not in vehicle_service:
         fail("vehicle control context validation or AI steering direction correction is missing")
+    if vehicle_service.count("if healthRatio <= 0.2 then throttle *= 0.35 end") != 1:
+        fail("severe vehicle damage throttle penalty must be applied exactly once")
     if "definition.MaxSpeed end\n    local forward" not in vehicle_service:
         fail("vehicle reverse-speed conditional is not properly closed before movement update")
     vehicle_docs = (ROOT / "docs/VEHICLES.md").read_text(encoding="utf-8")
