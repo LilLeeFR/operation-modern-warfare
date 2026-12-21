@@ -23,6 +23,8 @@ local subtitlesButton
 local settings = table.clone(SettingsConfig.Defaults)
 local masterSoundGroup
 local radioSoundGroup
+local panelScale
+local viewportConnection
 
 local function initializeMasterSoundGroup()
     masterSoundGroup = SoundService:FindFirstChild("OMW_MasterVolume")
@@ -132,6 +134,23 @@ function Controller.Initialize()
     panel.BorderSizePixel = 0
     panel.Visible = false
     panel.Parent = gui
+    panelScale = Instance.new("UIScale")
+    panelScale.Name = "ResponsiveScale"
+    panelScale.Parent = panel
+    local function bindViewport()
+        if viewportConnection then viewportConnection:Disconnect() viewportConnection = nil end
+        local camera = workspace.CurrentCamera
+        if not camera then return end
+        local function updateScale()
+            local viewport = camera.ViewportSize
+            local scale = math.min((viewport.X * 0.9) / 430, (viewport.Y * 0.85) / 390)
+            panelScale.Scale = math.clamp(scale, 0.55, 1)
+        end
+        updateScale()
+        viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+    end
+    bindViewport()
+    workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
     Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
     local title = Instance.new("TextLabel")
     title.BackgroundTransparency = 1
