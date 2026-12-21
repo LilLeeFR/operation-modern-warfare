@@ -1,5 +1,6 @@
 local CountryConfig = {
     DefaultCountry = "UnitedStates",
+    CampaignOrder = {"UnitedStates", "UnitedKingdom", "Canada", "Germany", "France", "Russia", "China", "Japan", "Australia", "Turkey", "India", "Brazil"},
     Countries = {
         UnitedStates = {DisplayName = "United States", FactionName = "US Armed Forces", Callsign = "USA", Uniform = "Olive", Color = Color3.fromRGB(55, 105, 160)},
         UnitedKingdom = {DisplayName = "United Kingdom", FactionName = "British Armed Forces", Callsign = "UK", Uniform = "Olive", Color = Color3.fromRGB(70, 83, 125)},
