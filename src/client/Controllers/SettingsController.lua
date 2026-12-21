@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local TweenService = game:GetService("TweenService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.SettingsConfig)
@@ -83,7 +85,24 @@ local function makeButton(text, position, size, callback)
     button.TextSize = 14
     button.Font = Enum.Font.GothamBold
     button.Parent = panel
+    button.AutoButtonColor = false
+    button.Selectable = true
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(123, 151, 130)
+    stroke.Transparency = 0.62
+    stroke.Thickness = 1
+    stroke.Parent = button
+    local function highlight(enabled)
+        TweenService:Create(button, TweenInfo.new(0.12), {
+            BackgroundColor3 = enabled and Color3.fromRGB(59, 83, 69) or Color3.fromRGB(35, 48, 58),
+        }):Play()
+        TweenService:Create(stroke, TweenInfo.new(0.12), {Transparency = enabled and 0.12 or 0.62}):Play()
+    end
+    button.MouseEnter:Connect(function() highlight(true) end)
+    button.MouseLeave:Connect(function() highlight(false) end)
+    button.SelectionGained:Connect(function() highlight(true) end)
+    button.SelectionLost:Connect(function() highlight(false) end)
     button.Activated:Connect(callback)
     return button
 end
@@ -123,7 +142,13 @@ function Controller.Initialize()
     openButton.TextSize = 13
     openButton.Font = Enum.Font.GothamBold
     openButton.Parent = gui
+    openButton.Selectable = true
+    openButton.AutoButtonColor = false
     Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 6)
+    local openStroke = Instance.new("UIStroke")
+    openStroke.Color = Color3.fromRGB(126, 151, 132)
+    openStroke.Transparency = 0.35
+    openStroke.Parent = openButton
 
     panel = Instance.new("Frame")
     panel.Name = "SettingsPanel"
@@ -235,6 +260,13 @@ function Controller.Initialize()
             setOpen(not panel.Visible)
         end
     end)
+    ContextActionService:BindActionAtPriority("OMW_SettingsToggle", function(_, state)
+        if state == Enum.UserInputState.Begin then
+            if panel.Visible then setOpen(false) else setOpen(true) end
+            return Enum.ContextActionResult.Sink
+        end
+        return Enum.ContextActionResult.Pass
+    end, false, 3200, Enum.KeyCode.ButtonStart)
     gui.Parent = player:WaitForChild("PlayerGui")
     apply()
 end
