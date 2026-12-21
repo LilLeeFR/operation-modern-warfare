@@ -38,3 +38,7 @@ Team Deathmatch kill points are recorded for confirmed opposing-team kills from 
 
 ## Runtime verification
 These modes have not yet been tested in Roblox Studio. Verify capture balance with 99 NPCs, objective movement, score limits, match timer, respawn handling, match-end cleanup, and menu return before release.
+
+
+## Configuration diagnostics
+At server startup, MatchService validates every enabled mode's duration, score limit, and objective count. It publishes `OMW_MatchConfigValid` and `OMW_EnabledModeCount`. `MatchService.GetSnapshot()` exposes a read-only diagnostic table of the active match's mode, active state, timer, team scores, and objective count for server-side QA.
