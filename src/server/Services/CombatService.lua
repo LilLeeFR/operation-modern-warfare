@@ -119,8 +119,12 @@ function CombatService.Initialize()
             if WeaponService.SetAttachment(player, payload) then sendState(player, stateRemote) end
         elseif action == "Fire" and typeof(payload) == "table" then
             local origin, direction = payload.origin, payload.direction
+            local character = player.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            local head = character and character:FindFirstChild("Head")
             local stats = WeaponService.GetEffectiveStats(player)
-            if stats and validVector(origin) and validVector(direction) and WeaponService.CanFire(player, now) then
+            if humanoid and humanoid.Health > 0 and head and validVector(origin) and validVector(direction)
+                and (origin - head.Position).Magnitude <= 12 and WeaponService.CanFire(player, now) then
                 applyShot(player, origin, direction, stats)
                 sendState(player, stateRemote)
             end
