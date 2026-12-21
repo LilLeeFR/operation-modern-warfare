@@ -308,7 +308,7 @@ function VehicleService.ApplyDamage(hitPart, damage, attacker)
             elseif descendant:IsA("ProximityPrompt") then
                 descendant.Enabled = false
             end
-        end end
+        end
         local root = model.PrimaryPart
         if root then
             root.AssemblyLinearVelocity = Vector3.zero
