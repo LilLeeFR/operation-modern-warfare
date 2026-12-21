@@ -523,7 +523,7 @@ function AIService.IssueCommand(player, command)
     local valid = {Follow = true, Hold = true, Defend = true, Attack = true, Regroup = true, Move = true, Support = true, Protect = true, EnterVehicle = true, ExitVehicle = true}
     if not valid[command] then return false end
     if command == "EnterVehicle" then
-        VehicleService.AssignAIDrivers()
+        VehicleService.AssignAIDrivers(player:GetAttribute("Team"))
         return true
     elseif command == "ExitVehicle" then
         VehicleService.ExitAIDrivers(player:GetAttribute("Team"))
