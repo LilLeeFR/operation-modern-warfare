@@ -353,7 +353,7 @@ endMatch = function(winner, reason)
     local player = current.Player
     player:SetAttribute("MatchEnded", true)
     player:SetAttribute("MatchWinner", winner)
-    local campaignProgress = CampaignService.RecordResult(player, winner)
+    task.spawn(CampaignService.RecordResult, player, winner)
     player:SetAttribute("InMatch", false)
     send("Ended", {
         Winner = winner,
@@ -361,7 +361,6 @@ endMatch = function(winner, reason)
         FriendlyScore = current.Scores.Friendly,
         EnemyScore = current.Scores.Enemy,
         ModeName = GameModeConfig.Modes[current.ModeId].DisplayName,
-        CampaignProgress = campaignProgress,
     })
     Logger.Info(string.format("Match ended: %s won (%s).", winner, reason))
 end
