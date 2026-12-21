@@ -22,19 +22,19 @@ local REGION_MATERIALS = {
 }
 
 local function chooseRegion(cellX: number, cellZ: number): string
-    local random = Random.new(MapConfig.Seed + cellX * 73856093 + cellZ * 19349663)
-    local totalWeight = 0
-    for _, name in ipairs(REGION_ORDER) do
-        totalWeight += MapConfig.Regions[name].Weight
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local worldX = -MapConfig.WorldSize.X / 2 + (cellX + 0.5) * chunkSize
+    local worldZ = -MapConfig.WorldSize.Y / 2 + (cellZ + 0.5) * chunkSize
+    local regionalNoise = math.noise(worldX / 1050, worldZ / 1050, MapConfig.Seed + 31) * 2
+
+    if regionalNoise < -0.8 then
+        return "RuinedFrontier"
+    elseif regionalNoise < -0.38 then
+        return "HighlandMarches"
+    elseif regionalNoise < 0.08 then
+        return "AncientForest"
     end
-    local choice = random:NextNumber(0, totalWeight)
-    for _, name in ipairs(REGION_ORDER) do
-        choice -= MapConfig.Regions[name].Weight
-        if choice <= 0 then
-            return name
-        end
-    end
-    return REGION_ORDER[1]
+    return "VillageHeartland"
 end
 
 local function terrainHeight(worldX: number, worldZ: number, regionName: string): number
@@ -121,7 +121,7 @@ local function generateWaterFeatures()
         )
         terrain:FillBlock(
             CFrame.new(site.X, surfaceY - 34, site.Y),
-            Vector3.new(72, 56, 72),
+            Vector3.new(108, 56, 108),
             Enum.Material.Water
         )
     end
@@ -222,6 +222,11 @@ local function generateRuinedFortress()
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
     local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
     fortressCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace.Terrain:FillBlock(
+        CFrame.new(selectedX, surfaceY - 5, selectedZ),
+        Vector3.new(190, 10, 190),
+        Enum.Material.Ground
+    )
     local fortress = Instance.new("Model")
     fortress.Name = "RuinedStoneFortress"
     fortress.Parent = buildings
@@ -302,6 +307,11 @@ local function generateVillage()
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
     local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
     villageCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace.Terrain:FillBlock(
+        CFrame.new(selectedX, surfaceY - 4, selectedZ),
+        Vector3.new(220, 8, 220),
+        Enum.Material.Grass
+    )
 
     local village = Instance.new("Model")
     village.Name = "HeartlandVillage"
@@ -501,6 +511,29 @@ function WorldGenerationService.Initialize()
         local spawnX = startX + cellX * chunkSize + chunkSize / 2
         local spawnZ = startZ + cellZ * chunkSize + chunkSize / 2
         local spawnY = terrainHeight(spawnX, spawnZ, chooseRegion(cellX, cellZ))
+        local environment = world:FindFirstChild("Environment")
+        if environment then
+            local oldPad = environment:FindFirstChild("SwordmastersSpawnPlatform")
+            if oldPad then
+                oldPad:Destroy()
+            end
+            local platform = Instance.new("Part")
+            platform.Name = "SwordmastersSpawnPlatform"
+            platform.Size = Vector3.new(64, 2, 64)
+            platform.CFrame = CFrame.new(spawnX, spawnY + 1, spawnZ)
+            platform.Material = Enum.Material.Cobblestone
+            platform.Color = Color3.fromRGB(105, 101, 91)
+            platform.Anchored = true
+            platform.CanCollide = true
+            platform.CanTouch = true
+            platform.Parent = environment
+        end
+        spawn.Size = Vector3.new(12, 1, 12)
+        spawn.Anchored = true
+        spawn.CanCollide = true
+        spawn.Neutral = true
+        spawn.Duration = 0
+        spawn.Enabled = true
         spawn.CFrame = CFrame.new(spawnX, spawnY + MapConfig.Build.SpawnHeight, spawnZ)
     end
 
