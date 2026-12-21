@@ -8,6 +8,9 @@ local impactMarks = {}
 local MAX_DEBRIS_PER_BLAST = 12
 local MAX_PERSISTENT_DEBRIS = 180
 local MAX_PERSISTENT_IMPACT_MARKS = 240
+local MAX_ACTIVE_FIRES = 12
+local MAX_FIRE_SPREAD_PARTS = 8
+local activeFireCount = 0
 local destroyedPartCount = 0
 local impactCount = 0
 local explosionCount = 0
@@ -227,17 +230,87 @@ local function updateStructureAfterPartDestroyed(structure, destroyedRole, direc
 end
 
 local function ignite(part)
-    if part:GetAttribute("OMW_OnFire") or (part.Material ~= Enum.Material.Wood and part.Material ~= Enum.Material.WoodPlanks) then return end
+    if not part.Parent or part:GetAttribute("OMW_OnFire")
+        or (part.Material ~= Enum.Material.Wood and part.Material ~= Enum.Material.WoodPlanks)
+        or getDestructibleRoot(part) == nil or activeFireCount >= MAX_ACTIVE_FIRES then
+        return false
+    end
+
+    local profile = getMaterialProfile(part.Material)
+    if not profile then return false end
+    activeFireCount += 1
     part:SetAttribute("OMW_OnFire", true)
+    workspace:SetAttribute("OMW_DestructionActiveFires", activeFireCount)
+
     local fire = Instance.new("Fire")
     fire.Name = "OMW_EnvironmentalFire"
-    fire.Heat = 7
+    fire.Heat = 9
     fire.Size = math.clamp(math.max(part.Size.X, part.Size.Y, part.Size.Z) * 0.35, 3, 12)
     fire.Parent = part
-    task.delay(8, function()
+    local smoke = Instance.new("Smoke")
+    smoke.Name = "OMW_EnvironmentalSmoke"
+    smoke.Color = Color3.fromRGB(92, 88, 80)
+    smoke.Opacity = 0.32
+    smoke.RiseVelocity = 7
+    smoke.Size = math.clamp(math.max(part.Size.X, part.Size.Y, part.Size.Z) * 0.45, 4, 14)
+    smoke.Parent = part
+
+    task.spawn(function()
+        local elapsed = 0
+        while elapsed < 10 and part.Parent do
+            task.wait(1)
+            elapsed += 1
+            if not part.Parent then break end
+
+            local maximum, health = getOrInitializeHealth(part, profile)
+            local fireDamage = 8
+            health -= fireDamage
+            part:SetAttribute("OMW_Health", math.max(0, health))
+            part:SetAttribute("OMW_LastDamage", fireDamage)
+            part:SetAttribute("OMW_Damaged", true)
+
+            if health <= 0 then
+                local structure = findStructure(part)
+                local structuralRole = part:GetAttribute("OMW_StructuralRole")
+                spawnDebris(part, Vector3.new(0, 1, 0), 5)
+                part:Destroy()
+                destroyedPartCount += 1
+                workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
+                workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
+                updateStructureAfterPartDestroyed(structure, structuralRole, Vector3.new(0, 1, 0))
+                break
+            end
+
+            if elapsed % 2 == 0 and activeFireCount < MAX_ACTIVE_FIRES then
+                local overlap = OverlapParams.new()
+                overlap.FilterType = Enum.RaycastFilterType.Exclude
+                overlap.MaxParts = MAX_FIRE_SPREAD_PARTS
+                overlap.FilterDescendantsInstances = {part}
+                local nearby = workspace:GetPartBoundsInRadius(part.Position, 7, overlap)
+                local spreadCount = 0
+                for _, candidate in nearby do
+                    if candidate:IsA("BasePart")
+                        and (candidate.Material == Enum.Material.Wood or candidate.Material == Enum.Material.WoodPlanks)
+                        and candidate:GetAttribute("OMW_Destructible") == true
+                        and not candidate:GetAttribute("OMW_OnFire") then
+                        local offset = candidate.Position - part.Position
+                        local visible = not workspace:Raycast(part.Position, offset, RaycastParams.new())
+                        if visible then
+                            if ignite(candidate) then spreadCount += 1 end
+                            if spreadCount >= 2 or activeFireCount >= MAX_ACTIVE_FIRES then break end
+                        end
+                    end
+                end
+            end
+        end
+
         if fire.Parent then fire:Destroy() end
+        if smoke.Parent then smoke:Destroy() end
         if part.Parent then part:SetAttribute("OMW_OnFire", nil) end
+        activeFireCount = math.max(0, activeFireCount - 1)
+        workspace:SetAttribute("OMW_DestructionActiveFires", activeFireCount)
     end)
+    return true
 end
 
 function DestructionService.ApplyImpact(result, damage, direction, penetrationEnergy)
@@ -352,6 +425,7 @@ function DestructionService.Initialize()
     explosionCount = 0
     table.clear(debrisObjects)
     table.clear(impactMarks)
+    activeFireCount = 0
     for _, folderName in {"OMW_DestructionDebris", "OMW_ImpactMarks"} do
         local oldFolder = workspace:FindFirstChild(folderName)
         if oldFolder then oldFolder:Destroy() end
@@ -370,6 +444,7 @@ function DestructionService.Initialize()
     workspace:SetAttribute("OMW_DestructionDebrisCount", 0)
     workspace:SetAttribute("OMW_ImpactMarkCount", 0)
     workspace:SetAttribute("OMW_ExplosionOccludedPartCount", 0)
+    workspace:SetAttribute("OMW_DestructionActiveFires", 0)
     workspace:SetAttribute("OMW_NavigationRevision", 0)
 end
 
