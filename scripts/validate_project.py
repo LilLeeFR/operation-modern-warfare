@@ -210,6 +210,13 @@ def main() -> None:
             fail(f"settings UI missing integration: {required}")
     if "SettingsConfig" not in player_systems or "UpdateSettings" not in player_systems or "Settings=table.clone(p.Settings)" not in player_systems:
         fail("settings are not saved in the player profile")
+    input_controller = (ROOT / "src/client/Controllers/InputController.lua").read_text(encoding="utf-8")
+    for required in ("SetPosition", "ACTION_SPRINT", "ACTION_CROUCH", "ButtonL3", "ButtonB"):
+        if required not in input_controller:
+            fail(f"touch/controller input support missing: {required}")
+    vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
+    if "OMW_HelicopterUp" not in vehicle_controller or "OMW_HelicopterDown" not in vehicle_controller or "ButtonR1" not in vehicle_controller:
+        fail("touch/controller helicopter flight inputs are missing")
     if "SettingsController.Initialize()" not in (ROOT / "src/client/Bootstrap.client.lua").read_text(encoding="utf-8"):
         fail("settings controller is not initialized")
     environment_service = (ROOT / "src/server/Services/EnvironmentService.lua").read_text(encoding="utf-8")
