@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 
 local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
+local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 local MatchService = require(script.Parent.MatchService)
 local RadioService = require(script.Parent.RadioService)
 local VehicleService = require(script.Parent.VehicleService)
@@ -157,6 +158,14 @@ local function createSoldier(team, index, spawnPosition)
     end
     model:SetAttribute("Team", team)
     model:SetAttribute("IsAI", true)
+    local countryId = workspace:GetAttribute(team == "Friendly" and "OMW_FriendlyCountry" or "OMW_EnemyCountry")
+    local faction = CountryConfig.Countries[countryId]
+    model:SetAttribute("FactionCountry", countryId or "")
+    model:SetAttribute("FactionName", faction and faction.FactionName or (team .. " Forces"))
+    local patchHost = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
+    if patchHost then
+        addGear(model, patchHost.Name, "NationalInsignia", Vector3.new(0.42, 0.34, 0.12), faction and faction.Color or TEAM_COLORS[team], Vector3.new(-0.78, 0.18, -0.54))
+    end
     humanoid.MaxHealth = AIConfig.Health
     humanoid.Health = AIConfig.Health
     humanoid.WalkSpeed = AIConfig.WalkSpeed
