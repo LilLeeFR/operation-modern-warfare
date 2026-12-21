@@ -434,15 +434,20 @@ local function tickMatch()
                 updateZoneVisual(zone)
             end
         end
+        local frontlineCapture = nil
+        local dominationOwned = {Friendly = 0, Enemy = 0}
         for index, zone in current.Objectives do
             updateObjective(zone)
-            local scoresThisZone = mode == "Conquest" or mode == "Domination"
-                or ((mode == "Headquarters" or mode == "Hardpoint" or mode == "Frontline") and zone.Active)
-            if scoresThisZone and zone.Owner ~= "Neutral" then
+            if mode == "Conquest" and zone.Owner ~= "Neutral" then
                 current.Scores[zone.Owner] += 1
-            end
-            if mode == "Frontline" and zone.Active and zone.Owner == current.PlayerTeam then
-                current.ActiveObjectiveIndex = math.min(#current.Objectives, current.ActiveObjectiveIndex + 1)
+            elseif mode == "Domination" then
+                if zone.Owner == "Friendly" or zone.Owner == "Enemy" then
+                    dominationOwned[zone.Owner] += 1
+                end
+            elseif (mode == "Headquarters" or mode == "Hardpoint") and zone.Active and zone.Owner ~= "Neutral" then
+                current.Scores[zone.Owner] += 1
+            elseif mode == "Frontline" and zone.Active and zone.Owner ~= "Neutral" then
+                frontlineCapture = {Index = index, Owner = zone.Owner}
             end
             if mode == "Headquarters" and zone.Active and zone.Owner ~= "Neutral" and os.clock() - current.LastRotation >= 45 then
                 current.ActiveObjectiveIndex = current.ActiveObjectiveIndex % #current.Objectives + 1
@@ -451,6 +456,31 @@ local function tickMatch()
                     nextZone.Active = nextIndex == current.ActiveObjectiveIndex
                     updateZoneVisual(nextZone)
                 end
+            end
+        end
+        if mode == "Domination" then
+            local majority = math.floor(#current.Objectives / 2) + 1
+            if dominationOwned.Friendly >= majority then current.Scores.Friendly += 1 end
+            if dominationOwned.Enemy >= majority then current.Scores.Enemy += 1 end
+        elseif mode == "Frontline" and frontlineCapture then
+            local index = frontlineCapture.Index
+            if frontlineCapture.Owner == current.PlayerTeam and index < #current.Objectives then
+                current.ActiveObjectiveIndex = index + 1
+            elseif frontlineCapture.Owner ~= current.PlayerTeam and index > 1 then
+                current.ActiveObjectiveIndex = index - 1
+            else
+                current.Scores[frontlineCapture.Owner] += 1
+                current.ActiveObjectiveIndex = math.ceil(#current.Objectives / 2)
+                for _, zone in current.Objectives do
+                    zone.Owner = "Neutral"
+                    zone.Progress = 0
+                    zone.Advanced = nil
+                    updateZoneVisual(zone)
+                end
+            end
+            for nextIndex, nextZone in current.Objectives do
+                nextZone.Active = nextIndex == current.ActiveObjectiveIndex
+                updateZoneVisual(nextZone)
             end
         end
     end
