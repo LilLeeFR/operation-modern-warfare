@@ -667,6 +667,11 @@ function VehicleService.ValidateFleet()
             end
         end
     end
+    local padFallbacks = workspace:GetAttribute("OMW_VehicleSpawnPadFallbacks") or 0
+    if padFallbacks > 0 then
+        passed = false
+        table.insert(messages, tostring(padFallbacks) .. " vehicle spawn pads were missing; apron fallback was used")
+    end
     workspace:SetAttribute("OMW_VehicleFleetValidationPassed", passed)
     workspace:SetAttribute("OMW_VehicleFleetValidationMessage", #messages > 0 and table.concat(messages, "; ") or "Both team fleets have expected vehicle and seat counts.")
     return passed, messages
