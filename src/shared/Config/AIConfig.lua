@@ -2,6 +2,7 @@ local AIConfig = {
     Enabled = true,
     FriendlyCount = 49,
     EnemyCount = 50,
+    MaxReinforcements = 12,
     SquadSize = 7,
     ThinkInterval = 0.8,
     DetectionRange = 190,
