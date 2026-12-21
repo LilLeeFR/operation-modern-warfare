@@ -44,6 +44,9 @@ function WorldQualityService.Validate()
     if (Workspace:GetAttribute("SwordmastersLakeCount") or 0) < 1 then
         table.insert(issues, "generated lakes")
     end
+    if (Workspace:GetAttribute("SwordmastersRiverSegmentCount") or 0) < 1 then
+        table.insert(issues, "generated river")
+    end
     if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 1 then
         table.insert(issues, "generated village buildings")
     end
