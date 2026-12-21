@@ -168,6 +168,10 @@ local function render()
             end)
         end
         addButton("REQUEST ARTILLERY SUPPORT",function() request:FireServer("RequestArtillery") end)
+        addLabel("RADIO CALLOUTS",22)
+        for _,callout in {{"EnemySpotted","ENEMY SPOTTED"},{"NeedMedic","NEED MEDIC"},{"NeedAmmo","NEED AMMO"},{"Regroup","REGROUP"},{"Defend","DEFEND THIS POSITION"}} do
+            addButton("RADIO: "..callout[2],function() request:FireServer("RadioCallout",callout[1]) end)
+        end
         addLabel("AI DIFFICULTY",22)
         for _,difficulty in {"Easy","Normal","Hard","Expert"} do
             addButton("SET DIFFICULTY: "..string.upper(difficulty),function()
