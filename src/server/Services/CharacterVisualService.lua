@@ -19,6 +19,27 @@ local function setBodyColors(character: Model, profile)
     colors.RightLegColor3 = profile.RightLegColor
 end
 
+local function ensureBodyColors(character: Model)
+    local colors = character:FindFirstChildOfClass("BodyColors")
+    if not colors then
+        colors = Instance.new("BodyColors")
+        colors.Name = "Body Colors"
+        local head = character:FindFirstChild("Head")
+        local torso = character:FindFirstChild("UpperTorso")
+        local leftArm = character:FindFirstChild("LeftUpperArm")
+        local rightArm = character:FindFirstChild("RightUpperArm")
+        local leftLeg = character:FindFirstChild("LeftUpperLeg")
+        local rightLeg = character:FindFirstChild("RightUpperLeg")
+        if head and head:IsA("BasePart") then colors.HeadColor3 = head.Color end
+        if torso and torso:IsA("BasePart") then colors.TorsoColor3 = torso.Color end
+        if leftArm and leftArm:IsA("BasePart") then colors.LeftArmColor3 = leftArm.Color end
+        if rightArm and rightArm:IsA("BasePart") then colors.RightArmColor3 = rightArm.Color end
+        if leftLeg and leftLeg:IsA("BasePart") then colors.LeftLegColor3 = leftLeg.Color end
+        if rightLeg and rightLeg:IsA("BasePart") then colors.RightLegColor3 = rightLeg.Color end
+        colors.Parent = character
+    end
+end
+
 local function setScale(humanoid: Humanoid, name: string, value: number)
     local scale = humanoid:FindFirstChild(name)
     if scale and scale:IsA("NumberValue") then
@@ -500,6 +521,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     setScale(humanoid, "BodyDepthScale", profile.Depth)
     setScale(humanoid, "HeadScale", profile.Head)
     task.wait()
+    ensureBodyColors(character)
     ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
     local animator = humanoid:FindFirstChildOfClass("Animator")
