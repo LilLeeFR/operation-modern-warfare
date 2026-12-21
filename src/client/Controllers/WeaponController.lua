@@ -213,6 +213,10 @@ function WeaponController.OpenMenu()
     if menu then setMenuVisible(true) end
 end
 
+function WeaponController.CloseMenu()
+    if menu then setMenuVisible(false) end
+end
+
 function WeaponController.Initialize()
     if initialized then return end
     initialized = true
