@@ -9,6 +9,8 @@ local currentHumanoid: Humanoid? = nil
 local sprinting = false
 local crouching = false
 local menuLocked = false
+local baseHipHeight = 2
+local baseCameraOffset = Vector3.zero
 
 local function applyMovement()
     if not currentHumanoid or currentHumanoid.Health <= 0 then
@@ -21,7 +23,9 @@ local function applyMovement()
         return
     end
 
-    currentHumanoid.JumpPower = GameConfig.Character.JumpPower
+    currentHumanoid.HipHeight = math.max(0.5, baseHipHeight - (crouching and 0.65 or 0))
+    currentHumanoid.CameraOffset = baseCameraOffset + Vector3.new(0, crouching and -0.5 or 0, 0)
+    currentHumanoid.JumpPower = crouching and 0 or GameConfig.Character.JumpPower
     if crouching then
         currentHumanoid.WalkSpeed = GameConfig.Character.CrouchSpeed
     elseif sprinting then
@@ -57,6 +61,10 @@ end
 
 function PlayerController.BindCharacter(character: Model)
     currentHumanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+    if currentHumanoid then
+        baseHipHeight = currentHumanoid.HipHeight
+        baseCameraOffset = currentHumanoid.CameraOffset
+    end
     sprinting = false
     crouching = false
     applyMovement()
