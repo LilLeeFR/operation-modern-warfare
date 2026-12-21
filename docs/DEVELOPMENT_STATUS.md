@@ -538,3 +538,10 @@ The command and radio paths are integrated in source but have not been verified 
 AI soldiers now receive one of six personality profiles: Aggressive, Defensive, Cautious, Supportive, ObjectiveFocused, or Recon. Profiles vary detection distance, engagement range/cadence, cover preference, and low-health retreat thresholds. Aggressive soldiers may attempt a lateral approach when line of sight is blocked; cautious/defensive profiles favor cover and earlier fallback. These profiles do not grant accuracy bonuses.
 
 Adaptive difficulty now samples player health and team score differential, computes a bounded performance-pressure value, and smoothly adjusts AI damage/detection rather than switching abruptly between two fixed states. The adjustment is capped to conservative ranges and does not alter hit accuracy. Code integration is present; personality balance and adaptive fairness require Roblox Studio playtesting and have not been verified in a live 50-versus-50 match.
+
+
+## Phase 6 — 50-versus-50 AI verification preparation (Stage 60)
+
+Expanded the deployment diagnostics to verify the configured 49 friendly and 50 enemy NPCs (99 AI plus the human player), total NPC count, live model roots/Humanoids, role and personality assignments, squad membership/team consistency, and exactly one leader per squad. The service publishes pass/fail and count attributes and prints a structured Output summary.
+
+**Stage 60 is not fully complete:** these checks are implemented but have not been executed in Roblox Studio, and they do not prove sustained 50-versus-50 combat performance. The full live-battle test must verify 100 total combatants, AI navigation/combat/respawns, squad behavior, and server/client performance under load. No Studio runtime result is claimed.
