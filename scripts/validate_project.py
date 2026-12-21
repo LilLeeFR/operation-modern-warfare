@@ -80,13 +80,16 @@ def main() -> None:
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
     destruction = (ROOT / "src/server/Services/DestructionService.lua").read_text(encoding="utf-8")
-    for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire"):
+    for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire", "OMW_NavigationRevision", "OMW_DestroyedPartCount"):
         if required not in destruction:
             fail(f"destruction system missing integration: {required}")
     map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
     for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
         if required not in map_builder:
             fail(f"map destructible wall marking missing: {required}")
+    ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
+    if "OMW_NavigationRevision" not in ai_service:
+        fail("AI navigation does not respond to destruction revisions")
     weapon_controller = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
     for required in ("WeaponViewmodel.SetWeapon", "request:FireServer(\"Sync\")", "Gunsmith"):
         if required not in weapon_controller:
