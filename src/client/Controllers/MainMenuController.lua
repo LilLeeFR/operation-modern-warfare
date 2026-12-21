@@ -119,11 +119,22 @@ local function label(parent, text, position, size)
     return item
 end
 
+local function selectGuiObject(target)
+    task.defer(function()
+        local playerGui = player:FindFirstChildOfClass("PlayerGui")
+        if not target or not target:IsA("GuiObject") or not playerGui then return end
+        if not target:IsDescendantOf(playerGui) or not target.Visible or not target.Selectable then return end
+        GuiService.SelectedObject = target
+    end)
+end
+
 local function focusFirstButton(container)
     task.defer(function()
-        if not container or not container.Visible then return end
+        local playerGui = player:FindFirstChildOfClass("PlayerGui")
+        if not container or not playerGui or not container:IsDescendantOf(playerGui) or not container.Visible then return end
         for _, descendant in container:GetDescendants() do
-            if descendant:IsA("GuiButton") and descendant.Visible and descendant.Selectable then
+            if descendant:IsA("GuiButton") and descendant.Visible and descendant.Selectable
+                and descendant:IsDescendantOf(playerGui) then
                 GuiService.SelectedObject = descendant
                 return
             end
@@ -301,6 +312,7 @@ local function createLoadingScreen(parent)
     status.Parent = overlay
 
     local barBack = Instance.new("Frame")
+    barBack.ClipsDescendants = true
     barBack.Position = UDim2.new(0.2, 0, 0.73, 0)
     barBack.Size = UDim2.new(0.6, 0, 0, 7)
     barBack.BackgroundColor3 = Color3.fromRGB(42, 53, 48)
@@ -308,11 +320,25 @@ local function createLoadingScreen(parent)
     barBack.ZIndex = 32
     barBack.Parent = overlay
     local barFill = Instance.new("Frame")
-    barFill.Size = UDim2.new(0, 0, 1, 0)
-    barFill.BackgroundColor3 = Color3.fromRGB(130, 173, 132)
+    barFill.Size = UDim2.fromScale(1, 1)
+    barFill.BackgroundColor3 = Color3.fromRGB(75, 101, 78)
+    barFill.BackgroundTransparency = 0.42
     barFill.BorderSizePixel = 0
     barFill.ZIndex = 33
     barFill.Parent = barBack
+
+    local barSweep = Instance.new("Frame")
+    barSweep.Name = "LoadingSweep"
+    barSweep.Size = UDim2.new(0.18, 0, 1, 0)
+    barSweep.Position = UDim2.new(-0.2, 0, 0, 0)
+    barSweep.BackgroundColor3 = Color3.fromRGB(173, 220, 164)
+    barSweep.BorderSizePixel = 0
+    barSweep.ZIndex = 34
+    barSweep.Parent = barBack
+    local sweepTween = TweenService:Create(barSweep,
+        TweenInfo.new(1.05, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false),
+        {Position = UDim2.new(1, 0, 0, 0)})
+    sweepTween:Play()
 
     local skip = Instance.new("TextButton")
     skip.Name = "SkipLoading"
@@ -339,6 +365,7 @@ local function createLoadingScreen(parent)
     local function close()
         if finished then return end
         finished = true
+        sweepTween:Cancel()
         TweenService:Create(overlay, TweenInfo.new(0.35), {BackgroundTransparency = 1}):Play()
         for _, item in overlay:GetDescendants() do
             if item:IsA("TextLabel") or item:IsA("TextButton") then
@@ -352,7 +379,7 @@ local function createLoadingScreen(parent)
         end)
     end
     skip.Activated:Connect(close)
-    GuiService.SelectedObject = skip
+    selectGuiObject(skip)
     task.spawn(function()
         local stages = {
             {"LOADING DEPLOYMENT INTERFACE...", 0.24},
@@ -363,8 +390,6 @@ local function createLoadingScreen(parent)
         for _, stage in stages do
             if finished then return end
             status.Text = stage[1]
-            TweenService:Create(barFill, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-                {Size = UDim2.new(stage[2], 0, 1, 0)}):Play()
             task.wait(0.38)
         end
         task.wait(0.18)
@@ -382,7 +407,7 @@ local function showMain()
     backButton.Visible = false
     CursorController.SetMenuOpen("MainMenu", true)
     PlayerController.SetMenuLocked(true)
-    if playMenuButton then GuiService.SelectedObject = playMenuButton end
+    if playMenuButton then selectGuiObject(playMenuButton) end
     focusFirstButton(mainPanel)
 end
 
@@ -500,7 +525,7 @@ function Controller.Initialize()
         mainPanel.Visible = false
         aboutPanel.Visible = true
         backButton.Visible = true
-        GuiService.SelectedObject = backButton
+        selectGuiObject(backButton)
         CursorController.SetMenuOpen("MainMenu", true)
         PlayerController.SetMenuLocked(true)
     end).AnchorPoint = Vector2.new(0.5, 0)
