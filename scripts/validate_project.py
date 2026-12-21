@@ -80,7 +80,7 @@ if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
 if "local bodyType = 1" not in player_lifecycle or "description.ProportionScale = 1" not in player_lifecycle:
     errors.append("Random human characters must use consistent human-like R15 body proportions")
-if "description.HeadScale = 0.96" not in player_lifecycle:
+if "description.HeadScale = 1.0" not in player_lifecycle:
     errors.append("Random human characters must use a proportionate head size for helmet fitting")
 if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
     errors.append("Random human characters must respawn through the custom appearance pipeline")
@@ -123,6 +123,10 @@ if "local function fittedShell" not in character_visual or "local function fitte
     errors.append("Armor geometry must derive its size from the actual R15 body-part dimensions")
 if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
     errors.append("Helmet shell must be head-sized and included in character quality checks")
+if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "Underlayer_GambesonTorso" not in character_visual:
+    errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
+if "SWORDMASTERS_Gear_Underlayer_GambesonTorso" not in quality_service or "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot" not in quality_service:
+    errors.append("Character QA must validate the medieval underclothing coverage")
 if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
     errors.append("Changing visual profiles must remove old welded armor pieces before rebuilding them")
 for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "SabatonShell", "HelmetVisor", "HelmetEyeSlit"):
@@ -146,7 +150,7 @@ if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bo
     errors.append("Character visual handlers must be connected before randomized spawning is enabled")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
-if "HelmetVisor" not in quality_service or "HelmetCrown" not in quality_service:
+if "HelmetVisor" not in quality_service or "HelmetCrownShell" not in quality_service:
     errors.append("Character QA must validate the detailed helmet geometry")
 if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
     errors.append("Character visual profile switching/idempotency safeguards are missing")
