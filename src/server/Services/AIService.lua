@@ -116,39 +116,24 @@ end
 
 local function findTarget(agent)
     local best, bestDistance
-    if agent.Team == "Enemy" then
-        for _, player in Players:GetPlayers() do
-            if player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == "Friendly" then
-                local character = player.Character
-                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-                local root = character and character:FindFirstChild("HumanoidRootPart")
-                if humanoid and humanoid.Health > 0 and root then
-                    local distance = (root.Position - agent.Model.PrimaryPart.Position).Magnitude
-                    if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
-                        best, bestDistance = humanoid, distance
-                    end
-                end
+    local origin = agent.Model.PrimaryPart.Position
+    for _, other in agents do
+        if other.Team ~= agent.Team and other.Humanoid.Health > 0 and other.Model.Parent and other.Model.PrimaryPart then
+            local distance = (other.Model.PrimaryPart.Position - origin).Magnitude
+            if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+                best, bestDistance = other.Humanoid, distance
             end
         end
-    else
-        for _, other in agents do
-            if other.Team == "Enemy" and other.Humanoid.Health > 0 and other.Model.Parent then
-                local distance = (other.Model.PrimaryPart.Position - agent.Model.PrimaryPart.Position).Magnitude
+    end
+    for _, player in Players:GetPlayers() do
+        if player:GetAttribute("InMatch") == true and player:GetAttribute("Team") ~= agent.Team then
+            local character = player.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            if humanoid and humanoid.Health > 0 and root then
+                local distance = (root.Position - origin).Magnitude
                 if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
-                    best, bestDistance = other.Humanoid, distance
-                end
-            end
-        end
-        for _, player in Players:GetPlayers() do
-            if player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == "Enemy" then
-                local character = player.Character
-                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-                local root = character and character:FindFirstChild("HumanoidRootPart")
-                if humanoid and humanoid.Health > 0 and root then
-                    local distance = (root.Position - agent.Model.PrimaryPart.Position).Magnitude
-                    if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
-                        best, bestDistance = humanoid, distance
-                    end
+                    best, bestDistance = humanoid, distance
                 end
             end
         end
