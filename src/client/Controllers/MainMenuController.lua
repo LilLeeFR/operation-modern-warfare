@@ -449,12 +449,6 @@ end
 function Controller.Initialize()
     if initialized then return end
     initialized = true
-    local selectionImage = Instance.new("Frame")
-    selectionImage.Name = "OMW_InvisibleSelectionImage"
-    selectionImage.Size = UDim2.fromOffset(0, 0)
-    selectionImage.BackgroundTransparency = 1
-    selectionImage.BorderSizePixel = 0
-    game:GetService("GuiService").SelectionImageObject = selectionImage
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     request = remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
 
