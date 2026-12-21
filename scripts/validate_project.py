@@ -202,13 +202,13 @@ def main() -> None:
     if "DynamicEventService.StartMatch(player)" not in player_systems or "DynamicEventService.StopMatch(player)" not in player_systems or "DynamicEventService.Initialize()" not in bootstrap:
         fail("dynamic events are not integrated with match lifecycle")
     support_service = (ROOT / "src/server/Services/SupportService.lua").read_text(encoding="utf-8")
-    for required in ("RequestArtillery", "STRIKE_COUNT", "DestructionService.ApplyExplosion", "VehicleService.ApplyExplosion", "INCOMING ARTILLERY", "COOLDOWN"):
+    for required in ("RequestArtillery", "RequestAirSupport", "createSupportJet", "OMW_AirSupportJet", "STRIKE_COUNT", "DestructionService.ApplyExplosion", "VehicleService.ApplyExplosion", "INCOMING ARTILLERY", "COOLDOWN"):
         if required not in support_service:
             fail(f"artillery support missing integration: {required}")
-    if "SupportService.RequestArtillery(player)" not in player_systems or "SupportService.Initialize()" not in bootstrap:
+    if "SupportService.RequestArtillery(player)" not in player_systems or "SupportService.RequestAirSupport(player)" not in player_systems or "SupportService.Initialize()" not in bootstrap:
         fail("artillery support is not integrated")
     player_systems_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
-    if "REQUEST ARTILLERY SUPPORT" not in player_systems_controller or "Notification" not in player_systems_controller:
+    if "REQUEST ARTILLERY SUPPORT" not in player_systems_controller or "REQUEST AIR SUPPORT" not in player_systems_controller or "Notification" not in player_systems_controller:
         fail("artillery request UI or notification is missing")
     performance_service = (ROOT / "src/server/Services/PerformanceService.lua").read_text(encoding="utf-8")
     for required in ("OMW_ServerFPS", "OMW_ServerFrameTimeMs", "OMW_ActiveAICount", "OMW_ActiveVehicleCount", "OMW_DestructionDebrisCount"):
