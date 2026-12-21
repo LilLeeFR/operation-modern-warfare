@@ -129,7 +129,7 @@ if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in
     errors.append("Character visuals must build welded, articulated armor geometry")
 if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function fittedCurvedPlate" not in character_visual or "local function bodySize" not in character_visual:
     errors.append("Armor geometry must derive its size from the actual Robloxian 2.0 R15 body-part dimensions")
-for detail in ("LeftPectoralDome", "RightPectoralDome", "SternumRidge", "LeftCuirassSideDome", "RightCuirassSideDome", "ElbowCop"):
+for detail in ("SternumRidge", "ElbowCop", "TabardFront", "TabardBack", "GoldEdge"):
     if detail not in character_visual:
         errors.append(f"Curved knight armor detail is missing: {detail}")
 if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
@@ -146,7 +146,7 @@ if "SWORDMASTERS_Gear_Underlayer_GambesonTorso" not in quality_service or "SWORD
     errors.append("Character QA must validate the medieval underclothing coverage")
 if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
     errors.append("Changing visual profiles must remove old welded armor pieces before rebuilding them")
-for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "SabatonShell", "HelmetVisor", "HelmetEyeSlit"):
+for armor_piece in ("Breastplate", "Gorget", "Backplate", "PauldronTop", "Vambrace", "CuissFront", "KneeCop", "Greave", "HelmetVisor", "HelmetEyeSlit", "TabardFront", "LeatherPouch"):
     if armor_piece not in character_visual:
         errors.append(f"Detailed armor component is missing: {armor_piece}")
 for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
