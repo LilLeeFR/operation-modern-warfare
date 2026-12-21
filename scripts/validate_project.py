@@ -78,10 +78,18 @@ if "Players.CharacterAutoLoads = false" not in server_bootstrap:
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
-if "local bodyType = 1" not in player_lifecycle or "description.ProportionScale = 1" not in player_lifecycle:
-    errors.append("Random human characters must use consistent human-like R15 body proportions")
+if 'GetService("AssetService")' not in player_lifecycle or "ROBLOXIAN_2_BUNDLE_ID = 311" not in player_lifecycle:
+    errors.append("Player characters must load the actual Robloxian 2.0 bundle, not a proportion approximation")
+if "GetBundleDetailsAsync(ROBLOXIAN_2_BUNDLE_ID)" not in player_lifecycle or "GetHumanoidDescriptionFromOutfitIdAsync(outfitId)" not in player_lifecycle:
+    errors.append("Robloxian 2.0 body-part meshes must be retrieved from the official bundle outfit")
+if "getRobloxian2DescriptionTemplate():Clone()" not in player_lifecycle:
+    errors.append("Each randomized spawn must clone the real Robloxian 2.0 body description")
+if "description.BodyTypeScale = 0" not in player_lifecycle or "description.ProportionScale = 0" not in player_lifecycle:
+    errors.append("Robloxian 2.0 body proportions must not be replaced with Rthro scaling")
 if "description.HeadScale = 1.0" not in player_lifecycle:
     errors.append("Random human characters must use a proportionate head size for helmet fitting")
+if "Instance.new(\"HumanoidDescription\")" in player_lifecycle:
+    errors.append("Player character generation must not silently fall back to a generic default R15 body")
 if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
     errors.append("Random human characters must respawn through the custom appearance pipeline")
 if "spawningEnabled" not in player_lifecycle or "PlayerLifecycleService.EnableSpawning()" not in server_bootstrap:
