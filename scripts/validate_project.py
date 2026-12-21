@@ -465,9 +465,17 @@ def main() -> None:
     for required in ("CategoryTabs", '"PROFILE"', '"LOADOUT"', '"INVENTORY"', '"SQUAD"', '"TRAINING"', "ButtonR3", "DPadUp", "ResponsiveScale"):
         if required not in soldier_ui:
             fail(f"organized soldier menu/controller integration missing: {required}")
-    for required in ("GuiService.SelectedObject", "OMW_MenuBack", "UIStroke", "TweenService"):
+    for required in ("selectGuiObject", "focusFirstButton", "OMW_MenuBack", "UIStroke", "TweenService"):
         if required not in main_menu:
             fail(f"main menu presentation/gamepad navigation missing: {required}")
+    if "GuiService.SelectedObject =" in main_menu:
+        fail("main menu must not force a visible GUI selection outline")
+    if "SelectionImageObject" in main_menu:
+        fail("main menu must not assign the unsupported GuiService selection image property")
+    if "WorldBoundary" not in map_builder or "DistantMountainRidge" not in map_builder:
+        fail("battlefield mountain perimeter and invisible collision boundary are missing")
+    if 'existingMap:GetAttribute("WorldBoundaryVersion") == 1' not in map_service:
+        fail("map service must rebuild outdated maps to apply the world boundary")
     if main_menu.count('button(mainPanel, "') != 3:
         fail("redesigned main menu must preserve exactly PLAY, LOADOUT, and ABOUT")
     settings_ui = (ROOT / "src/client/Controllers/SettingsController.lua").read_text(encoding="utf-8")
