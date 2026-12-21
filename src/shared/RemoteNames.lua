@@ -9,4 +9,5 @@ return table.freeze({
     AICommandRequest = "AICommandRequest",
     VehicleRequest = "VehicleRequest",
     MatchState = "MatchState",
+    EnvironmentState = "EnvironmentState",
 })
