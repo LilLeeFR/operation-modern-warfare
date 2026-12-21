@@ -477,3 +477,12 @@ Roblox Studio device-emulation and physical Xbox/mobile testing remain required.
 | 99 | Graphics and performance optimization | Added server diagnostics for FPS/frame time, active AI, vehicles and debris, warning thresholds, and a client FPS display. Existing AI thinking is staggered, destruction debris is capped/cleaned, and weather/vehicle systems use bounded update loops. Final visual polish and device profiling remain incomplete. |
 
 Performance counters are diagnostics, not proof of stable frame rates. Profile the complete 99-NPC battle and all effects in Roblox Studio on target hardware.
+
+
+## Phase 10 — Release preparation (Stage 100 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 100 | Final QA, GitHub sync, and release preparation | Updated project version metadata, README, current system documentation, and a detailed Roblox Studio release checklist. The source repository is synchronized on main. Public release is intentionally blocked until Studio runtime, persistence, performance, device, asset-license, and complete gameplay tests pass. |
+
+**Roadmap implementation is at release-preparation stage, not release-ready.** Capture the Flag and Search & Destroy remain disabled; several visual/audio assets and advanced AI/vehicle behaviors remain incomplete. The game has not been published.
