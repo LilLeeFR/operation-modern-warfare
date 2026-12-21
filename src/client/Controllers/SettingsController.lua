@@ -112,9 +112,11 @@ local function setOpen(open)
     panel.Visible = open
     if open then
         task.defer(function()
-            if not panel or not panel.Visible then return end
+            local playerGui = player:FindFirstChildOfClass("PlayerGui")
+            if not panel or not panel.Visible or not playerGui or not panel:IsDescendantOf(playerGui) then return end
             for _, descendant in panel:GetDescendants() do
-                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible
+                    and descendant:IsDescendantOf(playerGui) then
                     GuiService.SelectedObject = descendant
                     break
                 end
