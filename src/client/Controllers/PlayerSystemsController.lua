@@ -404,10 +404,10 @@ function Controller.Initialize()
     end,true,Enum.KeyCode.ButtonR3)
     ContextActionService:SetTitle("OMW_PlayerSystemsMenu","SOLDIER")
     local consumableKeys={
-        {Name="Medkit",Key=Enum.KeyCode.ButtonDPadUp},
-        {Name="ArmorPlate",Key=Enum.KeyCode.ButtonDPadRight},
-        {Name="AmmoCrate",Key=Enum.KeyCode.ButtonDPadDown},
-        {Name="SmokeGrenade",Key=Enum.KeyCode.ButtonDPadLeft},
+        {Name="Medkit",Key=Enum.KeyCode.DPadUp},
+        {Name="ArmorPlate",Key=Enum.KeyCode.DPadRight},
+        {Name="AmmoCrate",Key=Enum.KeyCode.DPadDown},
+        {Name="SmokeGrenade",Key=Enum.KeyCode.DPadLeft},
     }
     for _,entry in consumableKeys do
         local actionName="OMW_Use_"..entry.Name
