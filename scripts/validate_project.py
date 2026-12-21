@@ -223,7 +223,7 @@ if "spawnCenter).Magnitude > 58" not in world_generation or "math.abs(z - roadCe
     errors.append("Vegetation must not obstruct the player spawn or main road")
 if "SwordmastersSpawnPlatform" not in world_quality or "spawn.Position.Y - spawn.Size.Y / 2" not in world_quality:
     errors.append("World quality checks must validate spawn platform clearance")
-for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateRiver", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "SwordmastersRiverSegmentCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateRiver", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "SwordmastersRiverSegmentCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "SwordmastersVillageCenter", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
 
@@ -251,11 +251,11 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
-for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter"):
+for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter", "VillagerTunic", "VillagerLeftSleeve", "VillagerRightSleeve", "VillagerLeftTrousers", "VillagerRightTrousers", "VillagerApron"):
     if token not in npc_service:
         errors.append(f"Peaceful R6 civilian service is missing required behavior: {token}")
 
