@@ -43,8 +43,9 @@ local function sanitizeProfile(data)
     end
     if Config.Classes[data.Class] then profile.Class = data.Class end
     if typeof(data.Equipment) == "table" then
-        for slot, item in data.Equipment do
-            if profile.Equipment[slot] and typeof(item) == "string" then profile.Equipment[slot] = item end
+        local allowed={Helmet={CombatHelmet=true,LightHelmet=true},Vest={StandardVest=true,HeavyVest=true,ReconVest=true},Backpack={FieldPack=true,AssaultPack=true,MedicalPack=true}}
+        for slot,item in data.Equipment do
+            if allowed[slot] and allowed[slot][item] then profile.Equipment[slot]=item end
         end
     end
     if typeof(data.Uniform) == "string" and (data.Uniform == "Olive" or data.Uniform == "Desert" or data.Uniform == "Urban") then profile.Uniform = data.Uniform end
@@ -80,7 +81,8 @@ local function sanitizeProfile(data)
                         if allowed[slotName] and allowed[slotName][item] then equipment[slotName]=item end
                     end
                 end
-                profile.Loadouts[index]={WeaponId=slot.WeaponId,Class=slot.Class,Uniform=slot.Uniform,Attachments=attachments,Equipment=equipment}
+                local uniform=(slot.Uniform=="Olive" or slot.Uniform=="Desert" or slot.Uniform=="Urban") and slot.Uniform or profile.Uniform
+                profile.Loadouts[index]={WeaponId=slot.WeaponId,Class=slot.Class,Uniform=uniform,Attachments=attachments,Equipment=equipment}
             end
         end
     end
@@ -337,7 +339,12 @@ local function handleAction(player,action,payload)
     if action=="Sync" then
         sync(player)
     elseif action=="SelectClass" and typeof(payload)=="string" and Config.Classes[payload] then
-        p.Class=payload applyCharacterProfile(player) sync(player)
+        p.Class=payload
+        local currentWeapon=WeaponService.GetState(player)
+        if currentWeapon and not allowedWeapon(p,currentWeapon.weaponId) then WeaponService.Equip(player,"M4A1") end
+        applyCharacterProfile(player)
+        if weaponStateRemote then weaponStateRemote:FireClient(player,"State",WeaponService.GetState(player)) end
+        sync(player)
     elseif action=="SelectUniform" and typeof(payload)=="string" and (payload=="Olive" or payload=="Desert" or payload=="Urban") then
         p.Uniform=payload applyCharacterProfile(player) sync(player)
     elseif action=="Equip" and typeof(payload)=="table" and typeof(payload.Slot)=="string" and typeof(payload.Item)=="string" then
@@ -348,7 +355,10 @@ local function handleAction(player,action,payload)
     elseif action=="SaveLoadout" and typeof(payload)=="number" and payload==payload and payload>=1 and payload<=Config.MaxLoadoutSlots then
         saveLoadout(player,math.floor(payload))
     elseif action=="LoadLoadout" and typeof(payload)=="number" and payload==payload and payload>=1 and payload<=Config.MaxLoadoutSlots then
-        if loadLoadout(player,math.floor(payload)) then sync(player) end
+        if loadLoadout(player,math.floor(payload)) then
+            if weaponStateRemote then weaponStateRemote:FireClient(player,"State",WeaponService.GetState(player)) end
+            sync(player)
+        end
     elseif action=="UseItem" and typeof(payload)=="string" then
         local count=p.Inventory[payload]
         local character=player.Character
