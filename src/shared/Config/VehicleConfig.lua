@@ -3,6 +3,8 @@ local VehicleConfig = {
         {Type = "Jeep", Offset = Vector3.new(-38, 3, 0)},
         {Type = "Jeep", Offset = Vector3.new(0, 3, 0)},
         {Type = "Truck", Offset = Vector3.new(40, 3, 0)},
+        {Type = "APC", Offset = Vector3.new(-40, 3, 36)},
+        {Type = "Tank", Offset = Vector3.new(40, 3, 36)},
     },
     Types = {
         Jeep = {
