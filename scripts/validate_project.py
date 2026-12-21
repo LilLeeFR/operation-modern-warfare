@@ -41,6 +41,7 @@ required = [
     "src/server/Services/PlayerLifecycleService.lua",
     "src/server/Services/WorldFoundationService.lua",
     "src/server/Services/WorldGenerationService.lua",
+    "src/server/Services/WorldQualityService.lua",
     "src/server/Services/CharacterVisualService.lua",
     "src/server/Services/RagdollService.lua",
     "src/server/Services/CharacterQualityService.lua",
@@ -69,7 +70,7 @@ if 'Platform = "PC"' not in game_config:
     errors.append("GameConfig must identify PC controls")
 
 server_bootstrap = read("src/server/Bootstrap.server.lua")
-for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "CharacterVisualService", "RagdollService"):
+for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "WorldQualityService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
 if "Players.CharacterAutoLoads = false" not in server_bootstrap or "player:LoadCharacter()" not in server_bootstrap:
@@ -133,8 +134,13 @@ if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in vis
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
+world_quality = read("src/server/Services/WorldQualityService.lua")
+for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerated", "SwordmastersWorldQuality", "SwordmastersFortressCount", "SwordmastersVillageBuildingCount"):
+    if token not in world_quality:
+        errors.append(f"World quality assurance is missing required behavior: {token}")
+
 world_generation = read("src/server/Services/WorldGenerationService.lua")
-for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "generateVillage", "SwordmastersLakeCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateVillage", "generateRuinedFortress", "SwordmastersFortressCount", "RuinedStoneFortress", "SwordmastersLakeCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
 
