@@ -34,6 +34,8 @@ if project_path.is_file():
             errors.append("Rojo source mappings do not match src/shared, src/server, and src/client")
     except (ValueError, KeyError, TypeError) as exc:
         errors.append(f"Invalid Rojo project configuration: {exc}")
+        if tree["StarterPlayer"].get("$properties", {}).get("CharacterRigType") != "R6":
+            errors.append("StarterPlayer.CharacterRigType must be R6")
 
 required = [
     "src/server/Bootstrap.server.lua",
@@ -78,18 +80,12 @@ if "Players.CharacterAutoLoads = false" not in server_bootstrap:
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
-if 'GetService("AssetService")' not in player_lifecycle or "ROBLOXIAN_2_BUNDLE_ID = 311" not in player_lifecycle:
-    errors.append("Player characters must load the actual Robloxian 2.0 bundle, not a proportion approximation")
-if "GetBundleDetailsAsync(ROBLOXIAN_2_BUNDLE_ID)" not in player_lifecycle or "GetHumanoidDescriptionFromOutfitIdAsync(outfitId)" not in player_lifecycle:
-    errors.append("Robloxian 2.0 body-part meshes must be retrieved from the official bundle outfit")
-if "getRobloxian2DescriptionTemplate():Clone()" not in player_lifecycle:
-    errors.append("Each randomized spawn must clone the real Robloxian 2.0 body description")
-if "description.BodyTypeScale = 0" not in player_lifecycle or "description.ProportionScale = 0" not in player_lifecycle:
-    errors.append("Robloxian 2.0 body proportions must not be replaced with Rthro scaling")
-if "description.HeadScale = 1.0" not in player_lifecycle:
-    errors.append("Random human characters must use a proportionate head size for helmet fitting")
-if "Instance.new(\"HumanoidDescription\")" in player_lifecycle:
-    errors.append("Player character generation must not silently fall back to a generic default R15 body")
+if 'local description = Instance.new("HumanoidDescription")' not in player_lifecycle:
+    errors.append("Player characters must use a fresh HumanoidDescription for randomized R6 appearances")
+if "description.HeadColor = skin" not in player_lifecycle or "description.TorsoColor = cloth" not in player_lifecycle:
+    errors.append("Randomized R6 skin and medieval clothing colors are missing")
+if "ROBLOXIAN_2_BUNDLE_ID" in player_lifecycle or 'GetService("AssetService")' in player_lifecycle:
+    errors.append("The R6 player pipeline must not depend on an R15 Robloxian 2.0 bundle")
 if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
     errors.append("Random human characters must respawn through the custom appearance pipeline")
 if "spawningEnabled" not in player_lifecycle or "PlayerLifecycleService.EnableSpawning()" not in server_bootstrap:
@@ -123,8 +119,8 @@ quality_service = read("src/server/Services/CharacterQualityService.lua")
 if 'DefaultProfile = "Knight"' not in visual_config:
     errors.append("The default player visual profile must use visible knight armor")
 ragdoll_service = read("src/server/Services/RagdollService.lua")
-if "Enum.HumanoidRigType.R15" not in character_visual:
-    errors.append("Character visual service must validate R15 rigs")
+if "Enum.HumanoidRigType.R6" not in character_visual or "addLayeredArmorR6" not in character_visual:
+    errors.append("Character visual service must build armor for the configured R6 rig")
 if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in character_visual:
     errors.append("Character visuals must build welded, articulated armor geometry")
 if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function fittedCurvedPlate" not in character_visual or "local function bodySize" not in character_visual:
@@ -161,6 +157,16 @@ if "Enum.Material.Leather" in visual_config:
     errors.append("Character visual config uses an unsupported Leather material enum")
 if "SwordmastersWeaponGrip" not in character_visual and "WeaponAttachments" not in visual_config:
     errors.append("Character weapon attachment points are not configured")
+if "Enum.HumanoidRigType.R6" not in quality_service or "REQUIRED_R6_PARTS" not in quality_service:
+    errors.append("Character quality assurance must validate the native R6 body layout")
+if "R6Part" not in visual_config or '"Right Arm"' not in visual_config or '"Torso"' not in visual_config:
+    errors.append("Weapon grip, back-carry, and hip-carry attachments must include R6 part mappings")
+mesh_armor = read("src/server/Services/MeshArmorService.lua")
+if "Enum.HumanoidRigType.R6" not in mesh_armor or '"Right Arm"' not in mesh_armor:
+    errors.append("Optional imported mesh armor fitting must support R6 body parts")
+appearance_service = read("src/server/Services/CharacterAppearanceService.lua")
+if 'Expected a complete R15 character' in appearance_service:
+    errors.append("Character appearance service must not reject R6 characters")
 if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
 if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.EnableSpawning()")):
