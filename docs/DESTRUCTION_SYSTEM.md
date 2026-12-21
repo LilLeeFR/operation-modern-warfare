@@ -53,3 +53,5 @@ Every destroyed structural part and roof-collapse event increments `OMW_Navigati
 
 ## Stage 70 — Destruction performance controls
 Destruction workloads are bounded: up to 200 candidate parts per explosion query, 12 debris pieces per blast, 180 persistent debris pieces, 240 persistent impact marks, 12 active fires, and 8 candidates per fire-spread query. Debris becomes anchored/non-colliding after settling. Server performance diagnostics sample debris, impact marks, active fires, blast candidate count, server FPS, and frame time and emit warnings when budgets are approached. These are guardrails and telemetry, not measured proof of stable performance under a full match.
+
+Explosion damage to humanoids also checks blast line of sight before applying damage, so intervening map geometry can protect soldiers. The combat overlap query is capped at 200 parts. Destruction initialization is performed once by the server bootstrap rather than being repeated by the combat service.
