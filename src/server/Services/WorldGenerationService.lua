@@ -188,6 +188,86 @@ local function createCottage(parent: Instance, x: number, groundY: number, z: nu
     return cottage
 end
 
+local function generateRuinedFortress()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then
+        return
+    end
+
+    local size = MapConfig.WorldSize
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local selectedX, selectedZ
+    local bestDistance = math.huge
+    for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
+        for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
+            local regionName = chooseRegion(cellX, cellZ)
+            if regionName == "RuinedFrontier" or regionName == "HighlandMarches" then
+                local centerX = -size.X / 2 + cellX * chunkSize + chunkSize / 2
+                local centerZ = -size.Y / 2 + cellZ * chunkSize + chunkSize / 2
+                local distance = Vector2.new(centerX, centerZ).Magnitude
+                if distance > 1050 and distance < bestDistance then
+                    selectedX, selectedZ = centerX, centerZ
+                    bestDistance = distance
+                end
+            end
+        end
+    end
+    if not selectedX or not selectedZ then
+        selectedX, selectedZ = -1280, 1280
+    end
+
+    local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
+    local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
+    local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    local fortress = Instance.new("Model")
+    fortress.Name = "RuinedStoneFortress"
+    fortress.Parent = buildings
+    fortress:SetAttribute("LandmarkType", "Fortress")
+    fortress:SetAttribute("Region", "RuinedFrontier")
+
+    local stone = Color3.fromRGB(91, 91, 88)
+    local darkStone = Color3.fromRGB(62, 64, 63)
+    addBuildingPart(fortress, "Courtyard", Vector3.new(92, 1, 92), CFrame.new(selectedX, surfaceY + 0.5, selectedZ), Enum.Material.Cobblestone, darkStone)
+
+    for _, offset in ipairs({
+        Vector2.new(-38, -38), Vector2.new(38, -38),
+        Vector2.new(-38, 38), Vector2.new(38, 38),
+    }) do
+        local tower = Instance.new("Part")
+        tower.Name = "FortressTower"
+        tower.Shape = Enum.PartType.Cylinder
+        tower.Size = Vector3.new(25, 13, 13)
+        tower.CFrame = CFrame.new(selectedX + offset.X, surfaceY + 12.5, selectedZ + offset.Y) * CFrame.Angles(0, 0, math.rad(90))
+        tower.Material = Enum.Material.Cobblestone
+        tower.Color = stone
+        tower.Anchored = true
+        tower.Parent = fortress
+
+        addBuildingPart(
+            fortress,
+            "TowerCrown",
+            Vector3.new(14, 2, 14),
+            CFrame.new(selectedX + offset.X, surfaceY + 26, selectedZ + offset.Y),
+            Enum.Material.Slate,
+            darkStone
+        )
+    end
+
+    addBuildingPart(fortress, "NorthCurtainWall", Vector3.new(76, 18, 6), CFrame.new(selectedX, surfaceY + 10, selectedZ + 38), Enum.Material.Cobblestone, stone)
+    addBuildingPart(fortress, "WestCurtainWall", Vector3.new(6, 18, 76), CFrame.new(selectedX - 38, surfaceY + 10, selectedZ), Enum.Material.Cobblestone, stone)
+    addBuildingPart(fortress, "EastCurtainWall", Vector3.new(6, 18, 76), CFrame.new(selectedX + 38, surfaceY + 10, selectedZ), Enum.Material.Cobblestone, stone)
+    addBuildingPart(fortress, "SouthGateLeft", Vector3.new(30, 18, 6), CFrame.new(selectedX - 23, surfaceY + 10, selectedZ - 38), Enum.Material.Cobblestone, stone)
+    addBuildingPart(fortress, "SouthGateRight", Vector3.new(30, 18, 6), CFrame.new(selectedX + 23, surfaceY + 10, selectedZ - 38), Enum.Material.Cobblestone, stone)
+    addBuildingPart(fortress, "GateLintel", Vector3.new(18, 5, 7), CFrame.new(selectedX, surfaceY + 19.5, selectedZ - 38), Enum.Material.Slate, darkStone)
+
+    addBuildingPart(fortress, "KeepFoundation", Vector3.new(30, 3, 30), CFrame.new(selectedX, surfaceY + 1.5, selectedZ + 8), Enum.Material.Cobblestone, darkStone)
+    addBuildingPart(fortress, "KeepMainHall", Vector3.new(26, 22, 26), CFrame.new(selectedX, surfaceY + 14, selectedZ + 8), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepRoof", Vector3.new(32, 3, 32), CFrame.new(selectedX, surfaceY + 26.5, selectedZ + 8), Enum.Material.Slate, darkStone)
+
+    Workspace:SetAttribute("SwordmastersFortressCount", 1)
+end
+
 local function generateVillage()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local buildings = world and world:FindFirstChild("Buildings")
@@ -403,6 +483,7 @@ function WorldGenerationService.Initialize()
     generateWaterFeatures()
     generateMainRoad()
     generateVillage()
+    generateRuinedFortress()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
