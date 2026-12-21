@@ -497,3 +497,7 @@ AI soldier R15 rigs now include a visible procedural service rifle with receiver
 
 ## AI role behavior update
 Medic AI heals nearby injured friendly soldiers; Engineer AI seeks and repairs damaged friendly vehicles; Recon AI receives an extended detection radius; Support AI receives a modest damage multiplier. Full commander strategy, AI vehicle repair animations, resupply, and more advanced role tactics remain incomplete.
+
+
+## Deployment menu reliability update
+The deployment UI's mode, map, and country selectors now use scrollable lists so all available options remain reachable on shorter displays. Selection panels use viewport-relative sizing with maximum dimensions for desktop layouts. Duplicate module loading was removed from the menu controller. The server now disables automatic character loading immediately during bootstrap, before map generation or service initialization, so a player cannot appear in the battlefield before completing deployment. These changes are code-level only and still require Roblox Studio checks at desktop and mobile viewport sizes.
