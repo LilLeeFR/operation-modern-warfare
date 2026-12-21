@@ -10,6 +10,7 @@ local CharacterVisualConfig = {
             LeftLegColor = Color3.fromRGB(75, 69, 60),
             RightLegColor = Color3.fromRGB(75, 69, 60),
             Armor = "Leather",
+            Helmet = false,
         },
         Guard = {
             Height = 1.0, Width = 1.04, Depth = 1.02, Head = 1.0,
@@ -20,6 +21,7 @@ local CharacterVisualConfig = {
             LeftLegColor = Color3.fromRGB(55, 59, 66),
             RightLegColor = Color3.fromRGB(55, 59, 66),
             Armor = "Steel",
+            Helmet = true,
         },
         Knight = {
             Height = 1.03, Width = 1.08, Depth = 1.05, Head = 1.0,
@@ -30,6 +32,7 @@ local CharacterVisualConfig = {
             LeftLegColor = Color3.fromRGB(52, 56, 65),
             RightLegColor = Color3.fromRGB(52, 56, 65),
             Armor = "Knight",
+            Helmet = true,
         },
         Legendary = {
             Height = 1.06, Width = 1.1, Depth = 1.08, Head = 1.02,
@@ -40,6 +43,7 @@ local CharacterVisualConfig = {
             LeftLegColor = Color3.fromRGB(42, 43, 51),
             RightLegColor = Color3.fromRGB(42, 43, 51),
             Armor = "Legendary",
+            Helmet = true,
         },
     },
     WeaponAttachments = {
