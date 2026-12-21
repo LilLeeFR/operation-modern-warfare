@@ -417,7 +417,7 @@ Day/night lighting, weather visibility, particle performance, and weather transi
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 93 | Artillery and air support | Added a server-validated artillery support request with cooldown, target warning markers, three delayed impacts, area damage, vehicle damage, destructible-environment damage, and client notifications. Air support aircraft remain future work. |
+| 93 | Artillery and air support | Added server-validated artillery and air-support requests with separate cooldowns. Artillery uses three delayed impacts; air support uses a procedural jet flyover with three strike payloads. Both apply area, vehicle, and destructible-environment damage and notify the player. |
 
 Artillery targeting, damage balance, effects, and performance require Roblox Studio runtime testing.
 
