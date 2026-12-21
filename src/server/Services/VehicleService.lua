@@ -344,6 +344,45 @@ function VehicleService.ApplyExplosion(position, radius, damage, attacker)
     end
 end
 
+function VehicleService.FindDamagedVehicle(team, position, radius)
+    local bestPosition, bestDistance
+    for _, state in vehicles do
+        if state.Team == team and state.Model.Parent and state.Model:GetAttribute("VehicleDestroyed") ~= true then
+            local health = state.Model:GetAttribute("VehicleHealth") or 0
+            local maximum = state.Model:GetAttribute("VehicleMaxHealth") or 0
+            if health < maximum and state.Root then
+                local distance = (state.Root.Position - position).Magnitude
+                if distance <= radius and (not bestDistance or distance < bestDistance) then
+                    bestPosition, bestDistance = state.Root.Position, distance
+                end
+            end
+        end
+    end
+    return bestPosition, bestDistance
+end
+
+function VehicleService.RepairNearby(team, position, radius, amount)
+    local repaired = false
+    for _, state in vehicles do
+        if state.Team == team and state.Model.Parent and state.Model:GetAttribute("VehicleDestroyed") ~= true and state.Root then
+            local distance = (state.Root.Position - position).Magnitude
+            local health = state.Model:GetAttribute("VehicleHealth") or 0
+            local maximum = state.Model:GetAttribute("VehicleMaxHealth") or 0
+            if distance <= radius and health < maximum then
+                local nextHealth = math.min(maximum, health + math.max(1, amount))
+                state.Model:SetAttribute("VehicleHealth", nextHealth)
+                if nextHealth > maximum * 0.45 then
+                    state.Model:SetAttribute("OMW_VehicleSmoking", false)
+                    local smoke = state.Root:FindFirstChild("VehicleDamageSmoke")
+                    if smoke then smoke:Destroy() end
+                end
+                repaired = true
+            end
+        end
+    end
+    return repaired
+end
+
 function VehicleService.AssignAIDrivers()
     local npcFolder = workspace:FindFirstChild("OMW_AI")
     local map = workspace:FindFirstChild("OMW_ActiveMap")
