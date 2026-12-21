@@ -30,8 +30,8 @@ Do not call the project finished or fetch-ready until every applicable source an
 ## Still-required game systems
 - [ ] Complete enterable interiors, furniture interactions, and containers.
 - [ ] Implement and test peaceful civilian/NPC simulation and population limits.
-- [ ] Implement and test magic and safe physical object manipulation.
-- [ ] Implement and test structural destruction and debris limits.
+- [ ] Expand and test non-combat sandbox interactions, storage behavior, and additional object manipulation tools.
+- [ ] Add and test further safe environmental and building interactions.
 - [ ] Implement and test player/world persistence and shared-world lifecycle.
 - [ ] Complete remaining non-combat sandbox systems from the owner's 100-stage prompt.
 
