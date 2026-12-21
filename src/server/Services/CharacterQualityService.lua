@@ -12,7 +12,8 @@ local REQUIRED_R15_PARTS = {
 local REQUIRED_ARMOR_PARTS = {
     "SWORDMASTERS_Gear_Breastplate",
     "SWORDMASTERS_Gear_BreastplateRidge",
-    "SWORDMASTERS_Gear_Gorget",
+    "SWORDMASTERS_Gear_GorgetFront",
+    "SWORDMASTERS_Gear_GorgetBack",
     "SWORDMASTERS_Gear_Backplate",
     "SWORDMASTERS_Gear_LPauldronTop",
     "SWORDMASTERS_Gear_RPauldronTop",
