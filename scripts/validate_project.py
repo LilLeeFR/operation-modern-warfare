@@ -138,8 +138,8 @@ def main() -> None:
     for required in ("PlayerSystemsRequest", "SaveLoadout", "SelectClass", "UseItem", "Training"):
         if required not in player_controller:
             fail(f"player systems UI missing integration: {required}")
-    player_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
-    if player_bootstrap.index("PlayerSystemsService.Initialize()") > player_bootstrap.index("CombatService.Initialize()"):
+    bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
+    if bootstrap.index("PlayerSystemsService.Initialize()") > bootstrap.index("CombatService.Initialize()"):
         fail("player systems must initialize before combat")
     player_service = (ROOT / "src/server/Services/PlayerService.lua").read_text(encoding="utf-8")
     if "PlayerSystemsService.ApplyCharacter(player)" not in player_service:
@@ -185,7 +185,7 @@ def main() -> None:
     for required in ("GetDataStore", "GetAsync", "UpdateAsync", "RecordResult", "ConqueredCountries", "CompletedOperations", "CampaignPoints"):
         if required not in campaign_service:
             fail(f"campaign persistence missing integration: {required}")
-    if "CampaignService.RecordResult(player, winner)" not in match_service or "CampaignService.Initialize()" not in player_bootstrap or "CampaignService.SendProgress(player)" not in player_systems:
+    if "CampaignService.RecordResult(player, winner)" not in match_service or "CampaignService.Initialize()" not in bootstrap or "CampaignService.SendProgress(player)" not in player_systems:
         fail("campaign service is not connected to match and menu flow")
     if "EnemyCountry" not in player_systems or "CampaignOrder" not in (ROOT / "src/shared/Config/CountryConfig.lua").read_text(encoding="utf-8"):
         fail("campaign country progression is missing")
@@ -193,19 +193,19 @@ def main() -> None:
     for required in ("SendPlayerCallout", "PLAYER_CALLOUTS", "MatchState", "InMatch"):
         if required not in radio_service:
             fail(f"radio system missing integration: {required}")
-    if "RadioService.SendPlayerCallout(player, payload)" not in player_systems or 'RadioService.Send(player, "SQUAD"' not in ai_service or "RadioService.Initialize()" not in player_bootstrap:
+    if "RadioService.SendPlayerCallout(player, payload)" not in player_systems or 'RadioService.Send(player, "SQUAD"' not in ai_service or "RadioService.Initialize()" not in bootstrap:
         fail("radio callouts are not integrated")
     dynamic_events = (ROOT / "src/server/Services/DynamicEventService.lua").read_text(encoding="utf-8")
     for required in ("StartMatch", "StopMatch", "spawnSupplyDrop", "SpawnReinforcements", "AdvanceObjective", "SUPPLY DROP INBOUND"):
         if required not in dynamic_events:
             fail(f"dynamic event system missing integration: {required}")
-    if "DynamicEventService.StartMatch(player)" not in player_systems or "DynamicEventService.StopMatch(player)" not in player_systems or "DynamicEventService.Initialize()" not in player_bootstrap:
+    if "DynamicEventService.StartMatch(player)" not in player_systems or "DynamicEventService.StopMatch(player)" not in player_systems or "DynamicEventService.Initialize()" not in bootstrap:
         fail("dynamic events are not integrated with match lifecycle")
     support_service = (ROOT / "src/server/Services/SupportService.lua").read_text(encoding="utf-8")
     for required in ("RequestArtillery", "STRIKE_COUNT", "DestructionService.ApplyExplosion", "VehicleService.ApplyExplosion", "INCOMING ARTILLERY", "COOLDOWN"):
         if required not in support_service:
             fail(f"artillery support missing integration: {required}")
-    if "SupportService.RequestArtillery(player)" not in player_systems or "SupportService.Initialize()" not in player_bootstrap:
+    if "SupportService.RequestArtillery(player)" not in player_systems or "SupportService.Initialize()" not in bootstrap:
         fail("artillery support is not integrated")
     player_systems_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
     if "REQUEST ARTILLERY SUPPORT" not in player_systems_controller or "Notification" not in player_systems_controller:
@@ -214,7 +214,7 @@ def main() -> None:
     for required in ("OMW_ServerFPS", "OMW_ServerFrameTimeMs", "OMW_ActiveAICount", "OMW_ActiveVehicleCount", "OMW_DestructionDebrisCount"):
         if required not in performance_service:
             fail(f"performance diagnostics missing: {required}")
-    if "PerformanceService.Initialize()" not in player_bootstrap:
+    if "PerformanceService.Initialize()" not in bootstrap:
         fail("performance service is not initialized")
     performance_controller = (ROOT / "src/client/Controllers/PerformanceController.lua").read_text(encoding="utf-8")
     if "OMW_ClientFPS" not in performance_controller or "RenderStepped" not in performance_controller:
@@ -243,7 +243,7 @@ def main() -> None:
     environment_controller = (ROOT / "src/client/Controllers/EnvironmentController.lua").read_text(encoding="utf-8")
     if "WeatherParticles" not in environment_controller or "EnvironmentState" not in environment_controller:
         fail("environment client effects are missing")
-    if "EnvironmentService.Initialize()" not in player_bootstrap:
+    if "EnvironmentService.Initialize()" not in bootstrap:
         fail("environment service is not initialized")
     death_controller = (ROOT / "src/client/Controllers/DeathController.lua").read_text(encoding="utf-8")
     for required in ("DeathVignette", "BlurEffect", "CameraType.Scriptable", "RESPAWNING IN"):
@@ -252,7 +252,7 @@ def main() -> None:
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
     if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller or '"Radio"' not in match_controller:
         fail("match HUD or result flow is missing")
-    if "MatchService.Initialize()" not in player_bootstrap:
+    if "MatchService.Initialize()" not in bootstrap:
         fail("match service is not initialized")
     if "MatchController.Initialize()" not in (ROOT / "src/client/Bootstrap.client.lua").read_text(encoding="utf-8"):
         fail("match controller is not initialized by the client bootstrap")
