@@ -107,7 +107,7 @@ local function createTree(parent: Instance, x: number, surfaceY: number, z: numb
     local trunk = Instance.new("Part")
     trunk.Name = "Trunk"
     trunk.Shape = Enum.PartType.Cylinder
-    trunk.Size = Vector3.new(2.4, height, 2.4)
+    trunk.Size = Vector3.new(height, 2.4, 2.4)
     trunk.CFrame = CFrame.new(x, surfaceY + height / 2, z) * CFrame.Angles(0, 0, math.rad(90))
     trunk.Material = Enum.Material.Wood
     trunk.Color = Color3.fromRGB(91, 65, 43)
