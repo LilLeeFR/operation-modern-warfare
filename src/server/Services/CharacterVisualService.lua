@@ -163,7 +163,7 @@ local function addLayeredArmor(character: Model, armorName: string)
         weldArmorPiece(character, "LowerTorso", "FauldFront" .. i, Vector3.new(1.42 - (i - 1) * 0.10, 0.20, 0.15), CFrame.new(0, y + 0.50, -0.39), steel)
         weldArmorPiece(character, "LowerTorso", "FauldBack" .. i, Vector3.new(1.36 - (i - 1) * 0.10, 0.18, 0.13), CFrame.new(0, y + 0.50, 0.34), darkSteel)
     end
-    weldArmorPiece(character, "LowerTorso", "WaistBelt", Vector3.new(1.46, 0.16, 0.56), CFrame.new(0, -0.42, 0), leather, Enum.Material.Leather)
+    weldArmorPiece(character, "LowerTorso", "WaistBelt", Vector3.new(1.46, 0.16, 0.56), CFrame.new(0, -0.42, 0), leather, Enum.Material.Fabric)
     weldArmorPiece(character, "LowerTorso", "BeltBuckle", Vector3.new(0.22, 0.22, 0.08), CFrame.new(0, -0.42, -0.30), gold)
 
     -- Layered pauldrons, upper-arm rerebraces, forearm vambraces and gauntlets.
@@ -176,7 +176,7 @@ local function addLayeredArmor(character: Model, armorName: string)
         weldArmorPiece(character, side.key == "L" and "LeftLowerArm" or "RightLowerArm", side.key .. "VambraceRidge", Vector3.new(0.10, 0.62, 0.055), CFrame.new(0, 0, -0.31), brightSteel)
         weldArmorPiece(character, side.key == "L" and "LeftHand" or "RightHand", side.key .. "Gauntlet", Vector3.new(0.42, 0.22, 0.42), CFrame.new(0, 0.02, -0.04), darkSteel)
         weldArmorPiece(character, side.key == "L" and "LeftHand" or "RightHand", side.key .. "HandPlate", Vector3.new(0.32, 0.08, 0.34), CFrame.new(0, 0.13, -0.10), brightSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "UpperArmStrap", Vector3.new(0.43, 0.10, 0.46), CFrame.new(0, -0.20, 0), leather, Enum.Material.Leather)
+        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "UpperArmStrap", Vector3.new(0.43, 0.10, 0.46), CFrame.new(0, -0.20, 0), leather, Enum.Material.Fabric)
         weldArmorPiece(character, side.key == "L" and "LeftLowerArm" or "RightLowerArm", side.key .. "WristRim", Vector3.new(0.50, 0.12, 0.56), CFrame.new(0, -0.31, 0), gold)
     end
 
@@ -191,7 +191,7 @@ local function addLayeredArmor(character: Model, armorName: string)
         weldArmorPiece(character, lower, side.key .. "GreaveRidge", Vector3.new(0.08, 0.70, 0.05), CFrame.new(0, 0, -0.36), brightSteel)
         weldArmorPiece(character, lower, side.key .. "KneeCop", Vector3.new(0.58, 0.28, 0.20), CFrame.new(0, 0.36, -0.28), brightSteel)
         weldArmorPiece(character, foot, side.key .. "Sabatons", Vector3.new(0.48, 0.18, 0.72), CFrame.new(0, 0.03, -0.10), darkSteel)
-        weldArmorPiece(character, lower, side.key .. "GreaveStrap", Vector3.new(0.60, 0.10, 0.48), CFrame.new(0, -0.22, 0), leather, Enum.Material.Leather)
+        weldArmorPiece(character, lower, side.key .. "GreaveStrap", Vector3.new(0.60, 0.10, 0.48), CFrame.new(0, -0.22, 0), leather, Enum.Material.Fabric)
     end
 
     -- Helmet shell, brow, face visor, eye slit, cheek guards and rear neck lames.
