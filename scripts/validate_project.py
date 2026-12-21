@@ -261,7 +261,7 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "SwordmastersClockTime", "SwordmastersDaylight"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
