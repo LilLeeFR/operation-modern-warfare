@@ -15,6 +15,14 @@ The default Knight profile builds an original plate design around the six classi
 
 Every armor and clothing shell is massless, non-collidable, non-touchable, non-queryable, and welded to its corresponding R6 body part. R6 arm and leg plates are grouped along each single limb part because the classic rig has no separate forearm, hand, thigh, shin, or foot segments. Character QA checks the torso tunic, sleeves, trousers, gloves, boots, and armor components. This avoids armor pieces interfering with character movement or physics. The geometry is procedurally assembled from smooth Roblox Parts with body-relative rounded shells and layered trim; it is an original SWORDMASTERS design, not a ripped Creator Store or Dark Souls asset, and it is not a custom sculpted mesh or PBR-textured asset pack. Runtime checks now compare the helmet shell against the generated Head dimensions and validate representative limb coverage. Exact visual fit, clipping, silhouette, and movement clearance still require Roblox Studio inspection and adjustment.
 
+## NPC rig compatibility boundary
+
+The current SWORDMASTERS server bootstrap does not yet start a medieval NPC factory. The legacy military AI module in this repository is not part of the SWORDMASTERS bootstrap and is not the NPC system described by the master specification. When the medieval NPC stages are implemented, their character factory must explicitly create R6 humanoid models, use the same R6 armor/appearance conventions where appropriate, and pass the R6 character quality checks. No NPC runtime conversion is claimed at this stage.
+
+## Imported armor asset boundary
+
+The developer-supplied FBX is not automatically a Roblox asset. It must be imported and published through Roblox Studio before a Roblox asset identifier exists. The current mesh adapter has R6 body-part mapping, but it still points to its prior third-party source and is not initialized by the SWORDMASTERS bootstrap. It must not be described as using the supplied FBX until the imported asset identifier is configured and its permissions, geometry, and fit are checked in Studio.
+
 ## Visual profiles
 CharacterVisualConfig retains Wanderer, Guard, Knight, and Legendary armor palettes and body-shape profiles. The player default remains Knight armor. Randomized skin colors from the HumanoidDescription are preserved instead of being overwritten by a fixed character skin color. Weapon grip, back-carry, and hip-carry attachment points remain available.
 
