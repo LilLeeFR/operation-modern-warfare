@@ -55,8 +55,6 @@ local function addButton(text,callback)
     stroke.Transparency=0.7
     stroke.Thickness=1
     stroke.Parent=b
-    b.SelectionGained:Connect(function() stroke.Transparency=0.15 end)
-    b.SelectionLost:Connect(function() stroke.Transparency=0.7 end)
     return b
 end
 
