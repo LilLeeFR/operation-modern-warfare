@@ -38,10 +38,15 @@ function WorldQualityService.Validate()
                 if npc:IsA("Model") and npc:GetAttribute("SwordmastersNPCType") == "Civilian" then
                     local humanoid = npc:FindFirstChildOfClass("Humanoid")
                     local root = npc:FindFirstChild("HumanoidRootPart")
-                    if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 and root and root:IsA("BasePart") then
+                    local prompt = root and root:FindFirstChild("TalkToVillager")
+                    local tunic = npc:FindFirstChild("VillagerTunic")
+                    if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6
+                        and root and root:IsA("BasePart")
+                        and prompt and prompt:IsA("ProximityPrompt")
+                        and tunic and tunic:IsA("BasePart") then
                         civilianCount += 1
                     else
-                        table.insert(issues, "R6 village civilian rig")
+                        table.insert(issues, "R6 village civilian rig, clothing, and conversation prompt")
                     end
                 end
             end
