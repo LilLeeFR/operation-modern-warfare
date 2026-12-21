@@ -260,6 +260,49 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     local palette = PALETTES[mapDefinition.Theme] or PALETTES.Urban
     local rng = Random.new(mapDefinition.Seed)
     local half = config.MapSize / 2
+
+    -- A tall invisible collision perimeter keeps players and vehicles inside the
+    -- battlefield. The mountain ridge sits just beyond it as a natural-looking
+    -- horizon so the playable map never opens into the empty void.
+    local boundary = Instance.new("Folder")
+    boundary.Name = "WorldBoundary"
+    boundary.Parent = root
+    local wallHeight = 260
+    local wallCenterY = 112
+    local wallThickness = 8
+    local wallOffset = half + 4
+    local wallLength = config.MapSize + 40
+    for _, side in ipairs({
+        {Name = "North", Size = Vector3.new(wallLength, wallHeight, wallThickness), Position = Vector3.new(0, wallCenterY, -wallOffset)},
+        {Name = "South", Size = Vector3.new(wallLength, wallHeight, wallThickness), Position = Vector3.new(0, wallCenterY, wallOffset)},
+        {Name = "East", Size = Vector3.new(wallThickness, wallHeight, wallLength), Position = Vector3.new(wallOffset, wallCenterY, 0)},
+        {Name = "West", Size = Vector3.new(wallThickness, wallHeight, wallLength), Position = Vector3.new(-wallOffset, wallCenterY, 0)},
+    }) do
+        makePart(boundary, "Invisible_" .. side.Name .. "_CollisionWall", side.Size,
+            CFrame.new(side.Position), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic,
+            {CanCollide = true, CanQuery = false, Transparency = 1, CastShadow = false})
+    end
+
+    local mountainRidge = Instance.new("Folder")
+    mountainRidge.Name = "DistantMountainRidge"
+    mountainRidge.Parent = root
+    local rockColor = mapDefinition.Theme == "Desert" and Color3.fromRGB(111, 91, 69)
+        or (mapDefinition.Theme == "Mountain" and Color3.fromRGB(100, 109, 115) or Color3.fromRGB(67, 79, 70))
+    local ridgeRadius = half + 102
+    for index = 1, 18 do
+        local angle = (index - 1) * (math.pi * 2 / 18)
+        local x = math.cos(angle) * ridgeRadius
+        local z = math.sin(angle) * ridgeRadius
+        local height = rng:NextInteger(105, 165)
+        local width = rng:NextInteger(105, 155)
+        local peak = makePart(mountainRidge, "MountainPeak_" .. index,
+            Vector3.new(width, height, rng:NextInteger(100, 145)),
+            CFrame.new(x, height * 0.38 - 8, z) * CFrame.Angles(0, -angle, math.rad(rng:NextNumber(-5, 5))),
+            rockColor:Lerp(Color3.fromRGB(35, 42, 40), rng:NextNumber(0, 0.22)),
+            Enum.Material.Rock, {CanCollide = false, CanQuery = false, CastShadow = true, Shape = Enum.PartType.Ball})
+        peak:SetAttribute("OMW_BackdropOnly", true)
+    end
+
     -- TerrainService.Prepare already creates the continuous ground surface. Do not cover it with a slab:
     -- Terrain craters must remain visible and physically open during the match.
     makePart(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
