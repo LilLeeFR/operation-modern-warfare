@@ -100,13 +100,34 @@ local function buildBase(parent, palette, teamName, origin, color)
     base:SetAttribute("OMW_Base", true)
     base.Parent = parent
     local x, z = origin.X, origin.Z
-    makePart(base, "BaseApron", Vector3.new(116, 1, 92), CFrame.new(x, 0.55, z), palette.Road, Enum.Material.Asphalt)
+    local apron = makePart(base, "BaseApron", Vector3.new(116, 1, 92), CFrame.new(x, 0.55, z), palette.Road, Enum.Material.Asphalt)
+    apron:SetAttribute("OMW_VehicleSpawnSurface", true)
+    local spawnPads = Instance.new("Folder")
+    spawnPads.Name = "VehicleSpawnPads"
+    spawnPads.Parent = base
+    local vehicleSpawns = {
+        {Type = "Jeep", Offset = Vector3.new(-38, 3, 0)},
+        {Type = "Jeep", Offset = Vector3.new(0, 3, 0)},
+        {Type = "Truck", Offset = Vector3.new(40, 3, 0)},
+        {Type = "APC", Offset = Vector3.new(-40, 3, 36)},
+        {Type = "Tank", Offset = Vector3.new(40, 3, 36)},
+        {Type = "Helicopter", Offset = Vector3.new(0, 8, 30)},
+    }
+    local typeCounts = {}
+    for _, spawn in vehicleSpawns do
+        typeCounts[spawn.Type] = (typeCounts[spawn.Type] or 0) + 1
+        local pad = makePart(spawnPads, "VehicleSpawn_" .. spawn.Type .. "_" .. typeCounts[spawn.Type], Vector3.new(14, 0.2, 18), apron.CFrame * CFrame.new(spawn.Offset), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, {CanCollide = false, CanQuery = false, Transparency = 1, CastShadow = false})
+        pad:SetAttribute("VehicleType", spawn.Type)
+        pad:SetAttribute("SpawnTeam", teamName)
+    end
     local hq = Instance.new("Model")
     hq.Name = "CommandBuilding"
     hq.Parent = base
     building(hq, palette, x - 28, z - 15, 42, 34, 22, 1, Random.new(7))
-    makePart(base, "Hangar", Vector3.new(48, 20, 34), CFrame.new(x + 30, 11, z - 15), palette.Wall, Enum.Material.Metal)
-    makePart(base, "GarageDoor", Vector3.new(30, 14, 1), CFrame.new(x + 30, 8, z - 32.6), color, Enum.Material.Metal)
+    local hangar = makePart(base, "Hangar", Vector3.new(48, 20, 34), CFrame.new(x + 30, 11, z - 15), palette.Wall, Enum.Material.Metal)
+    hangar:SetAttribute("OMW_VehicleFacility", "AirService")
+    local garageDoor = makePart(base, "GarageDoor", Vector3.new(30, 14, 1), CFrame.new(x + 30, 8, z - 32.6), color, Enum.Material.Metal)
+    garageDoor:SetAttribute("OMW_VehicleFacility", "GroundVehicleMaintenance")
     local pad = makePart(base, "Helipad", Vector3.new(48, 0.6, 48), CFrame.new(x, 1.35, z + 28), Color3.fromRGB(54, 60, 59), Enum.Material.Asphalt)
     pad:SetAttribute("OMW_Helipad", true)
     makePart(base, "TeamFlag", Vector3.new(1, 22, 1), CFrame.new(x - 48, 11, z + 24), color, Enum.Material.Metal)
