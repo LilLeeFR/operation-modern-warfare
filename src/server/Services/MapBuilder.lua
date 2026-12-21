@@ -189,7 +189,7 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     local spawns = Instance.new("Folder")
     spawns.Name = "SpawnLocations"
     spawns.Parent = root
-    for index, position in ipairs({Vector3.new(-220, 0.5, -220), Vector3.new(220, 0.5, 220), Vector3.new(-220, 0.5, 220), Vector3.new(220, 0.5, -220)}) do
+    for index, position in ipairs({Vector3.new(-210, 2, -182), Vector3.new(210, 2, 238)}) do
         local spawn = Instance.new("SpawnLocation")
         spawn.Name = "BattleSpawn_" .. index
         spawn.Size = Vector3.new(12, 1, 12)
