@@ -24,6 +24,12 @@ function WorldQualityService.Validate()
                             table.insert(issues, "cottage " .. requiredPart)
                         end
                     end
+                    local door = building:FindFirstChild("Door", true)
+                    local doorPrompt = door and door:FindFirstChild("OpenCloseDoor")
+                    local doorHinge = door and door:FindFirstChild("InteractiveDoorHinge")
+                    if not doorPrompt or not doorPrompt:IsA("ProximityPrompt") or not doorHinge or not doorHinge:IsA("HingeConstraint") then
+                        table.insert(issues, "interactive hinged cottage door")
+                    end
                     local chestBase = building:FindFirstChild("StorageChestBase", true)
                     local chestLid = building:FindFirstChild("StorageChestLid", true)
                     local chestPrompt = chestBase and chestBase:FindFirstChild("OpenCloseChest")
