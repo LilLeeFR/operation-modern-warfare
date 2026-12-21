@@ -136,7 +136,7 @@ if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quali
     errors.append("Helmet shell must be head-sized and included in character quality checks")
 if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
     errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
-if "piece.Reflectance = material == Enum.Material.Metal and 0.10 or 0" not in character_visual:
+if "piece.Reflectance = piece.Material == Enum.Material.Metal and 0.08 or 0" not in character_visual or "piece.CastShadow = true" not in character_visual:
     errors.append("Metal armor must use a consistent polished, smooth finish")
 if "local cloth = Color3.fromRGB(54, 38, 31)" not in character_visual or "part.Color = cloth" not in character_visual or "part.Color = trousers" not in character_visual:
     errors.append("Covered body segments must use dark cloth colors so skin cannot show through armor seams")
@@ -173,6 +173,9 @@ if "selectedProfileName" not in character_visual or "appliedCharacters[character
     errors.append("Character visual profile switching/idempotency safeguards are missing")
 if "SWORDMASTERS_Gear_" not in character_visual or "REQUIRED_ARMOR_PARTS" not in quality_service:
     errors.append("Layered armor must use a consistent gear namespace and runtime quality checks")
+for token in ("armorPart.CanTouch", "armorPart.CanQuery", "armorPart.Anchored", "FindFirstChildOfClass(\"WeldConstraint\")", "child.CanCollide", "child.CanTouch", "child.CanQuery", "child.Anchored"):
+    if token not in quality_service:
+        errors.append(f"Character QA must validate armor safety and weld integrity: {token}")
 if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in visual_config:
     errors.append("Character visuals use an unsupported Leather material enum")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
