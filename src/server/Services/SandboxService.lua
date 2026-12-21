@@ -86,7 +86,9 @@ local function findGroundPosition(origin: Vector3, player: Player): Vector3
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     local excluded = {}
-    if player.Character then table.insert(excluded, player.Character) end
+    for _, otherPlayer in ipairs(Players:GetPlayers()) do
+        if otherPlayer.Character then table.insert(excluded, otherPlayer.Character) end
+    end
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     if world then
         local spawned = world:FindFirstChild("SpawnedObjects")
@@ -104,7 +106,11 @@ local function findDropPosition(player: Player, model: Model, root: BasePart, pa
     local target = root.Position + root.CFrame.LookVector * 6
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = {character, model}
+    local excluded = {model}
+    for _, otherPlayer in ipairs(Players:GetPlayers()) do
+        if otherPlayer.Character then table.insert(excluded, otherPlayer.Character) end
+    end
+    params.FilterDescendantsInstances = excluded
     local result = Workspace:Raycast(target + Vector3.new(0, 12, 0), Vector3.new(0, -70, 0), params)
     if result then
         return result.Position + Vector3.new(0, part.Size.Y / 2 + 0.12, 0)
@@ -193,7 +199,10 @@ end
 
 local function createObjectAtPosition(player: Player, kind: string, position: Vector3, silent: boolean?): boolean
     local definition = OBJECTS[kind]
-    if not definition then return false end
+    if not definition then
+        if not silent then notify(player, false, "That object is not available.", #getOwnedObjects(player)) end
+        return false
+    end
     local owned = getOwnedObjects(player)
     if #owned >= MAX_OBJECTS_PER_PLAYER or countAllObjects() >= MAX_OBJECTS_TOTAL then
         if not silent then notify(player, false, "The sandbox object limit has been reached.", #owned) end
