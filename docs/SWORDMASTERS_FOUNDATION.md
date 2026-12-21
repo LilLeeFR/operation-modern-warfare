@@ -36,3 +36,10 @@ Sprint is implemented in this foundation. Menu, crouch, combat, magic, and objec
 ## Verification limits
 
 Source and project configuration are committed through GitHub. Roblox Studio Play/Start Server tests, Luau runtime checks, multiplayer tests, and performance profiling still require the user's local Studio session.
+
+
+## World generation foundation — Batch 3
+
+The initial world generator uses the seeded MapConfig to build a 4,096-by-4,096-stud terrain field in 256-stud cells. It clears the template terrain, removes the default Baseplate part, generates deterministic height variation with Roblox terrain noise, applies broad regional surface-material differences, and moves the spawn point onto the generated terrain. Generation yields periodically between rows to avoid doing the entire build in one uninterrupted loop.
+
+This is the terrain foundation only. Forest dressing, rivers and lakes, roads, villages, castles, ruins, caves, and landmark placement are separate world-building stages and are not claimed complete yet. The generated terrain must be inspected in Roblox Studio for seams, slopes, spawn safety, and performance.
