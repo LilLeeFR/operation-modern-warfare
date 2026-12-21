@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
+local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
 local PlayerController = require(script.Parent.PlayerController)
 local CursorController = require(script.Parent.CursorController)
 local WeaponController = require(script.Parent.WeaponController)
@@ -14,10 +16,14 @@ local initialized = false
 local request
 local gui
 local mainPanel
+local modePanel
 local mapPanel
+local countryPanel
 local teamPanel
 local backButton
 local selectedMap = MapConfig.DefaultMap
+local selectedMode = GameModeConfig.DefaultMode
+local selectedCountry = CountryConfig.DefaultCountry
 local deployPending = false
 local deployAttempt = 0
 local teamStatus
@@ -68,16 +74,29 @@ end
 
 local function showMain()
     mainPanel.Visible = true
+    modePanel.Visible = false
     mapPanel.Visible = false
+    countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = false
     CursorController.SetMenuOpen("MainMenu", true)
     PlayerController.SetMenuLocked(true)
 end
 
+local function showModes()
+    mainPanel.Visible = false
+    modePanel.Visible = true
+    mapPanel.Visible = false
+    countryPanel.Visible = false
+    teamPanel.Visible = false
+    backButton.Visible = true
+end
+
 local function showMaps()
     mainPanel.Visible = false
+    modePanel.Visible = false
     mapPanel.Visible = true
+    countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = true
 end
@@ -86,7 +105,9 @@ local function finishDeployment()
     if not deployPending then return end
     deployPending = false
     mainPanel.Visible = false
+    modePanel.Visible = false
     mapPanel.Visible = false
+    countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = false
     CursorController.SetMenuOpen("MainMenu", false)
@@ -100,7 +121,7 @@ local function deploy(team)
     deployAttempt += 1
     local thisAttempt = deployAttempt
     teamStatus.Text = "GENERATING BATTLEFIELD... PLEASE WAIT"
-    request:FireServer("StartMatch", {MapId = selectedMap, Team = team})
+    request:FireServer("StartMatch", {MapId = selectedMap, Team = team, Mode = selectedMode, Country = selectedCountry})
     task.delay(15, function()
         if deployPending and deployAttempt == thisAttempt and player:GetAttribute("InMatch") ~= true then
             deployPending = false
@@ -124,7 +145,7 @@ function Controller.Initialize()
     mainPanel = panel("MainMenu", UDim2.fromScale(1, 1))
     mainPanel.BackgroundColor3 = Color3.fromRGB(7, 13, 18)
     label(mainPanel, "OPERATION: MODERN WARFARE", UDim2.new(0.08, 0, 0.22, 0), UDim2.new(0.84, 0, 0, 68))
-    button(mainPanel, "PLAY", UDim2.new(0.5, -155, 0.52, 0), UDim2.fromOffset(310, 58), showMaps)
+    button(mainPanel, "PLAY", UDim2.new(0.5, -155, 0.52, 0), UDim2.fromOffset(310, 58), showModes)
     button(mainPanel, "LOADOUT", UDim2.new(0.5, -155, 0.52, 72), UDim2.fromOffset(310, 58), function()
         mainPanel.Visible = false
         backButton.Visible = true
@@ -132,6 +153,30 @@ function Controller.Initialize()
         WeaponController.OpenMenu()
         PlayerSystemsController.OpenMenu()
     end)
+
+    modePanel = panel("ModeSelection", UDim2.fromOffset(570, 430))
+    label(modePanel, "CHOOSE GAME MODE", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
+    local modeList = Instance.new("Frame")
+    modeList.BackgroundTransparency = 1
+    modeList.Position = UDim2.fromOffset(22, 74)
+    modeList.Size = UDim2.new(1, -44, 1, -96)
+    modeList.Parent = modePanel
+    local modeGrid = Instance.new("UIGridLayout")
+    modeGrid.CellSize = UDim2.new(0.5, -8, 0, 88)
+    modeGrid.CellPadding = UDim2.fromOffset(12, 12)
+    modeGrid.Parent = modeList
+    local modeIds = {}
+    for id in GameModeConfig.Modes do table.insert(modeIds, id) end
+    table.sort(modeIds)
+    for _, id in modeIds do
+        local definition = GameModeConfig.Modes[id]
+        local modeButton = button(modeList, definition.DisplayName .. "\\n" .. definition.Description, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+            selectedMode = id
+            showMaps()
+        end)
+        modeButton.TextSize = 14
+    end
+    modePanel.Visible = false
 
     mapPanel = panel("MapSelection", UDim2.fromOffset(570, 430))
     label(mapPanel, "CHOOSE YOUR MAP", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
@@ -152,28 +197,62 @@ function Controller.Initialize()
         local mapButton = button(mapList, definition.DisplayName .. "\n" .. string.upper(definition.Theme), UDim2.new(), UDim2.new(1, 0, 1, 0), function()
             selectedMap = id
             mapPanel.Visible = false
-            teamPanel.Visible = true
+            countryPanel.Visible = true
         end)
         mapButton.TextSize = 16
     end
 
+    countryPanel = panel("CountrySelection", UDim2.fromOffset(570, 430))
+    label(countryPanel, "CHOOSE YOUR FACTION", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
+    local countryList = Instance.new("Frame")
+    countryList.BackgroundTransparency = 1
+    countryList.Position = UDim2.fromOffset(22, 74)
+    countryList.Size = UDim2.new(1, -44, 1, -96)
+    countryList.Parent = countryPanel
+    local countryGrid = Instance.new("UIGridLayout")
+    countryGrid.CellSize = UDim2.new(0.333, -8, 0, 72)
+    countryGrid.CellPadding = UDim2.fromOffset(10, 10)
+    countryGrid.Parent = countryList
+    local countryIds = {}
+    for id in CountryConfig.Countries do table.insert(countryIds, id) end
+    table.sort(countryIds)
+    for _, id in countryIds do
+        local definition = CountryConfig.Countries[id]
+        local countryButton = button(countryList, definition.DisplayName .. "\\n" .. definition.Callsign, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+            selectedCountry = id
+            countryPanel.Visible = false
+            teamPanel.Visible = true
+        end)
+        countryButton.TextSize = 14
+        countryButton.BackgroundColor3 = definition.Color
+    end
+    countryPanel.Visible = false
+
     teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 340))
-    label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 20), UDim2.new(1, -44, 0, 48))
-    teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 66), UDim2.new(1, -44, 0, 30))
+    label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 48))
+    local factionLabel = label(teamPanel, "FACTION: " .. CountryConfig.Countries[selectedCountry].DisplayName, UDim2.fromOffset(22, 62), UDim2.new(1, -44, 0, 26))
+    factionLabel.TextSize = 14
+    teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 90), UDim2.new(1, -44, 0, 30))
     teamStatus.TextSize = 13
     teamStatus.Font = Enum.Font.GothamMedium
-    button(teamPanel, "FRIENDLY FORCES", UDim2.fromOffset(35, 100), UDim2.new(1, -70, 0, 62), function()
+    button(teamPanel, "FRIENDLY FORCES", UDim2.fromOffset(35, 132), UDim2.new(1, -70, 0, 62), function()
         deploy("Friendly")
     end, Color3.fromRGB(35, 91, 143))
-    button(teamPanel, "ENEMY FORCES", UDim2.fromOffset(35, 178), UDim2.new(1, -70, 0, 62), function()
+    button(teamPanel, "ENEMY FORCES", UDim2.fromOffset(35, 210), UDim2.new(1, -70, 0, 62), function()
         deploy("Enemy")
     end, Color3.fromRGB(145, 55, 48))
 
     backButton = button(gui, "BACK", UDim2.fromOffset(22, 22), UDim2.fromOffset(150, 44), function()
         if teamPanel.Visible then
             teamPanel.Visible = false
+            countryPanel.Visible = true
+        elseif countryPanel.Visible then
+            countryPanel.Visible = false
             mapPanel.Visible = true
         elseif mapPanel.Visible then
+            mapPanel.Visible = false
+            modePanel.Visible = true
+        elseif modePanel.Visible then
             showMain()
         else
             WeaponController.CloseMenu()
@@ -181,7 +260,9 @@ function Controller.Initialize()
             showMain()
         end
     end)
+    modePanel.Visible = false
     mapPanel.Visible = false
+    countryPanel.Visible = false
     teamPanel.Visible = false
     backButton.Visible = false
     gui.Parent = player:WaitForChild("PlayerGui")
