@@ -26,16 +26,17 @@ The server enforces the four-human-player cap before player lifecycle loading. A
 ## Current controls
 
 - WASD: movement (Roblox default controls)
-- Mouse: camera (Roblox default controls)
+- Mouse: first-person camera; Ctrl toggles manual cursor unlock
 - Left Shift: sprint
-- M: reserved for the sandbox menu in a later phase
-- C: reserved for crouch in a later phase
+- C: crouch
+- M: open/close sandbox build menu
+- E: open/close cottage doors and chest lids, talk to villagers, and pick up/put down owned props
 
-Sprint is implemented in this foundation. Menu, crouch, combat, magic, and object manipulation are not yet implemented.
+The R6 player pipeline, sprint/crouch movement, cursor/menu handling, sandbox menu, owner-only prop placement and carrying, hinged doors/chest lids, peaceful NPC conversations, and per-player prop persistence are implemented in source.
 
 ## Verification limits
 
-Source and project configuration are committed through GitHub. Roblox Studio Play/Start Server tests, Luau runtime checks, multiplayer tests, and performance profiling still require the user's local Studio session.
+Source and project configuration are committed through GitHub. GitHub Actions validates project structure and required source wiring, but it does not compile or execute Luau. Roblox Studio Play/Start Server tests, DataStore tests, visual/physics checks, multiplayer tests, and performance profiling still require a local Studio session.
 
 
 ## World generation foundation — Batch 3
