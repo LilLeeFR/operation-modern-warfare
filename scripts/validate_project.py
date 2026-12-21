@@ -80,9 +80,14 @@ def main() -> None:
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
     country_config = (ROOT / "src/shared/Config/CountryConfig.lua").read_text(encoding="utf-8")
-    for country in ("UnitedStates", "UnitedKingdom", "Canada", "Germany", "France", "Russia", "China", "Japan", "Australia", "Turkey", "India", "Brazil"):
+    for country in ("UnitedStates", "UnitedKingdom", "Canada", "Mexico", "Brazil", "Argentina", "France", "Germany", "Italy", "Russia", "Turkey", "Egypt", "SaudiArabia", "Nigeria", "SouthAfrica", "India", "China", "Japan", "Indonesia", "Australia"):
         if country not in country_config:
             fail(f"country faction missing: {country}")
+    if country_config.count(" = {DisplayName = ") != 20 or "CampaignOrder = {" not in country_config:
+        fail("country selector must contain exactly twenty campaign factions")
+    map_config = (ROOT / "src/shared/Config/MapConfig.lua").read_text(encoding="utf-8")
+    if map_config.count("Description = ") < 6:
+        fail("deployment maps need tactical descriptions")
     mode_config = (ROOT / "src/shared/Config/GameModeConfig.lua").read_text(encoding="utf-8")
     for mode in ("Conquest", "TeamDeathmatch", "CaptureTheFlag", "Domination", "SearchAndDestroy", "Headquarters", "Frontline", "Hardpoint"):
         if mode not in mode_config:
@@ -229,6 +234,20 @@ def main() -> None:
         fail("CTF and Search & Destroy mechanics are not enabled")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    for required in ("getObjectivePositions", "allZonesActive", "dominationOwned", "frontlineCapture", "ownFlagIsHome", "FriendlyFactionName", "Position = zone.Position", "HoldDuration = 5"):
+        if required not in match_service:
+            fail(f"Phase 9 match objective integration missing: {required}")
+    for required in ("respawnTokens", "task.delay(5", "player:LoadCharacter()", "applyBaseFactionVisual"):
+        if required not in player_systems:
+            fail(f"server respawn or national base integration missing: {required}")
+    if "NationalInsignia" not in ai_service or "FactionCountry" not in ai_service:
+        fail("AI soldiers are not assigned selected national faction identity")
+    for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap"):
+        if required not in main_menu:
+            fail(f"map ballot/deployment summary UI missing: {required}")
+    for required in ("TacticalMap", "mapPoint", "renderTacticalMap", "ButtonSelect", "FriendlyFactionName"):
+        if required not in match_controller:
+            fail(f"tactical map or faction-aware HUD integration missing: {required}")
     campaign_service = (ROOT / "src/server/Services/CampaignService.lua").read_text(encoding="utf-8")
     for required in ("GetDataStore", "GetAsync", "UpdateAsync", "RecordResult", "ConqueredCountries", "CompletedOperations", "CampaignPoints"):
         if required not in campaign_service:
