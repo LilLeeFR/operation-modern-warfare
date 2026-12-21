@@ -320,7 +320,7 @@ def main() -> None:
     if not (ROOT / "docs/VEHICLES.md").is_file():
         fail("vehicle system documentation is missing")
     vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
-    for required in ("ValidateFleet", "OMW_VehicleFleetValidationPassed", "VehicleDamageMultiplier", "MainRotorMotor", "TankTurretMotor", "TurretAim", "PathfindingService", "AIStuckTime", "VehicleTrainingCheckpoint", "OccupiedSeats"):
+    for required in ("ValidateFleet", "OMW_VehicleFleetValidationPassed", "OMW_VehicleSpawnPadFallbacks", "VehicleDamageMultiplier", "MainRotorMotor", "TankTurretMotor", "TurretAim", "PathfindingService", "AIStuckTime", "VehicleTrainingCheckpoint", "OccupiedSeats"):
         if required not in vehicle_service:
             fail(f"Phase 8 vehicle service missing integration: {required}")
     if "VehicleService.ValidateFleet()" not in vehicle_service or "VehicleService.ValidateFleet()" not in vehicle_service[vehicle_service.find("function VehicleService.SpawnForMatch()"):]:
