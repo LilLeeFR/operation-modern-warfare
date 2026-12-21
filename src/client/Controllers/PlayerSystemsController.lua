@@ -158,6 +158,15 @@ local function render()
         tab.Activated:Connect(function()
             selectedTab=tabName
             render()
+            task.defer(function()
+                if not panel.Visible then return end
+                for _,descendant in panel:GetDescendants() do
+                    if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                        GuiService.SelectedObject=descendant
+                        return
+                    end
+                end
+            end)
         end)
     end
     addLabel("KILLS CONFIRMED  "..tostring(profile.Kills).."     DEATHS  "..tostring(profile.Deaths).."     SHOTS  "..tostring(profile.ShotsFired),22)
