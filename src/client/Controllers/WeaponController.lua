@@ -226,6 +226,10 @@ function WeaponController.Initialize()
     request = remotes:WaitForChild(RemoteNames.WeaponRequest)
     stateRemote = remotes:WaitForChild(RemoteNames.WeaponState)
     createHud()
+    player:GetAttributeChangedSignal("ShowCrosshair"):Connect(function()
+        local crosshair = gui and gui:FindFirstChild("Crosshair")
+        if crosshair then crosshair.Visible = player:GetAttribute("ShowCrosshair") ~= false end
+    end)
     stateRemote.OnClientEvent:Connect(function(kind, state)
         if kind == "State" and typeof(state) == "table" then
             currentState = state
