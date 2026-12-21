@@ -21,7 +21,7 @@ REQUIRED_FILES = [
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua", "src/client/Controllers/DeathController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -173,6 +173,10 @@ def main() -> None:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    death_controller = (ROOT / "src/client/Controllers/DeathController.lua").read_text(encoding="utf-8")
+    for required in ("DeathVignette", "BlurEffect", "CameraType.Scriptable", "RESPAWNING IN"):
+        if required not in death_controller:
+            fail(f"death presentation missing integration: {required}")
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
     if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller:
         fail("match HUD or result flow is missing")
