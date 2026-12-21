@@ -158,6 +158,20 @@ local function addLayeredArmor(character: Model, armorName: string)
     weldArmorPiece(character, "UpperTorso", "BreastplateRidge", Vector3.new(0.12, 1.30, 0.055), CFrame.new(0, 0.02, -0.605), brightSteel)
     weldArmorPiece(character, "UpperTorso", "Gorget", Vector3.new(0.88, 0.24, 0.72), CFrame.new(0, 0.64, 0), brightSteel)
     weldArmorPiece(character, "UpperTorso", "Backplate", Vector3.new(1.48, 1.42, 0.16), CFrame.new(0, 0.02, 0.43), darkSteel)
+    weldArmorPiece(character, "UpperTorso", "BreastplateLeftTrim", Vector3.new(0.07, 1.30, 0.09), CFrame.new(-0.73, 0.02, -0.60), brightSteel)
+    weldArmorPiece(character, "UpperTorso", "BreastplateRightTrim", Vector3.new(0.07, 1.30, 0.09), CFrame.new(0.73, 0.02, -0.60), brightSteel)
+    for row = 1, 3 do
+        for column = 1, 4 do
+            local x = -0.48 + (column - 1) * 0.32
+            local y = 0.43 - (row - 1) * 0.38
+            weldArmorPiece(character, "UpperTorso", "BreastplateRivet_" .. row .. "_" .. column, Vector3.new(0.055, 0.055, 0.035), CFrame.new(x, y, -0.615), gold, Enum.Material.Metal, Enum.PartType.Ball)
+        end
+    end
+    -- Fine mail links at the exposed neck and elbow gaps.
+    for i = 1, 5 do
+        local x = -0.30 + (i - 1) * 0.15
+        weldArmorPiece(character, "UpperTorso", "NeckMail_" .. i, Vector3.new(0.10, 0.10, 0.10), CFrame.new(x, 0.72, -0.36), darkSteel, Enum.Material.Metal, Enum.PartType.Ball)
+    end
     for i = 1, 3 do
         local y = -0.56 - (i - 1) * 0.20
         weldArmorPiece(character, "LowerTorso", "FauldFront" .. i, Vector3.new(1.42 - (i - 1) * 0.10, 0.20, 0.15), CFrame.new(0, y + 0.50, -0.39), steel)
