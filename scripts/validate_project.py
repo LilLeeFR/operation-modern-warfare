@@ -21,7 +21,7 @@ REQUIRED_FILES = [
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -135,6 +135,10 @@ def main() -> None:
     for required in ("AICommandRequest",):
         if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
             fail(f"AI command remote integration missing: {required}")
+    main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
+    for required in ("finishDeployment", "GetAttributeChangedSignal("InMatch")", "GENERATING BATTLEFIELD", "backButton.Visible = true"):
+        if required not in main_menu:
+            fail(f"deployment menu is missing integration: {required}")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
