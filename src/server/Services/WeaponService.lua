@@ -21,6 +21,22 @@ function WeaponService.InitializePlayer(player)
     return WeaponService.GetState(player)
 end
 
+function WeaponService.ResetForRespawn(player)
+    local state = states[player]
+    if not state then
+        return WeaponService.InitializePlayer(player)
+    end
+    local config = definition(state.weaponId)
+    if not config then
+        return WeaponService.InitializePlayer(player)
+    end
+    state.ammo = config.Magazine
+    state.reserve = config.Reserve
+    state.lastShot = 0
+    state.reloading = false
+    return WeaponService.GetState(player)
+end
+
 function WeaponService.RemovePlayer(player)
     states[player]=nil
 end
