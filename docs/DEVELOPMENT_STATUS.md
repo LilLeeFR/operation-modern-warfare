@@ -501,3 +501,16 @@ Medic AI heals nearby injured friendly soldiers; Engineer AI seeks and repairs d
 
 ## Deployment menu reliability update
 The deployment UI's mode, map, and country selectors now use scrollable lists so all available options remain reachable on shorter displays. Selection panels use viewport-relative sizing with maximum dimensions for desktop layouts. Duplicate module loading was removed from the menu controller. The server now disables automatic character loading immediately during bootstrap, before map generation or service initialization, so a player cannot appear in the battlefield before completing deployment. These changes are code-level only and still require Roblox Studio checks at desktop and mobile viewport sizes.
+
+
+## Final-phase reliability fixes (Stages 91–100 follow-through)
+
+Recent playtest feedback identified several concrete blockers. The following source fixes are now on `main`:
+
+- Removed the unsupported `Lighting.Technology` write from `EnvironmentService`; Roblox scripts cannot change that Studio-controlled property. Existing clock, lighting, Atmosphere, and Clouds configuration remains in place.
+- Routed master-volume control through a dedicated `SoundGroup` in `SettingsController`, rather than attempting to write a nonexistent `SoundService.Volume` property. Existing and subsequently-created Sound instances are assigned to the group.
+- Added a short-lived local neon tracer for each client shot and immediate ammo HUD decrement. The server still owns ammo and damage; the client receives the authoritative weapon state after each fire request to reconcile accepted or rejected shots.
+- Moved friendly and enemy deployment positions onto their base helipads, away from the command-building footprints. The generated SpawnLocations use those same safe positions.
+- Extended `scripts/validate_project.py` with structural checks for these regressions.
+
+These are code-level corrections, not a claim of successful Roblox Studio runtime verification. The next Studio playtest must confirm visible tracers, decrementing ammunition, safe deployment, correct weather/lighting, and the absence of the previous Output errors. Stage 100 remains open until the integrated match and release checklist are verified in Studio.
