@@ -117,6 +117,7 @@ function CombatService.Initialize()
         if action=="Sync" then
             sendState(player,stateRemote)
         elseif action=="Equip" and typeof(payload)=="string" then
+            if player:GetAttribute("InMatch") == true then return end
             if PlayerSystemsService.CanEquipWeapon(player,payload) and WeaponService.Equip(player,payload) then
                 sendState(player,stateRemote)
             end
@@ -129,6 +130,7 @@ function CombatService.Initialize()
                 end)
             end
         elseif action=="Attach" and typeof(payload)=="string" then
+            if player:GetAttribute("InMatch") == true then return end
             if WeaponService.SetAttachment(player,payload) then sendState(player,stateRemote) end
         elseif action=="Fire" and typeof(payload)=="table" then
             local origin,direction=payload.origin,payload.direction
