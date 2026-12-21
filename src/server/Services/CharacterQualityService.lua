@@ -9,6 +9,24 @@ local REQUIRED_R15_PARTS = {
     "RightUpperLeg", "RightLowerLeg", "RightFoot",
 }
 
+local REQUIRED_ARMOR_PARTS = {
+    "SWORDMASTERS_Gear_Breastplate",
+    "SWORDMASTERS_Gear_BreastplateRidge",
+    "SWORDMASTERS_Gear_Gorget",
+    "SWORDMASTERS_Gear_Backplate",
+    "SWORDMASTERS_Gear_LPauldronBase",
+    "SWORDMASTERS_Gear_RPauldronBase",
+    "SWORDMASTERS_Gear_LVambrace",
+    "SWORDMASTERS_Gear_RVambrace",
+    "SWORDMASTERS_Gear_LCuissFront",
+    "SWORDMASTERS_Gear_RCuissFront",
+    "SWORDMASTERS_Gear_LGreave",
+    "SWORDMASTERS_Gear_RGreave",
+    "SWORDMASTERS_Gear_HelmetCrown",
+    "SWORDMASTERS_Gear_HelmetVisor",
+    "SWORDMASTERS_Gear_HelmetEyeSlit",
+}
+
 function CharacterQualityService.Validate(character: Model)
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     local missing = {}
@@ -21,6 +39,14 @@ function CharacterQualityService.Validate(character: Model)
     for _, partName in ipairs(REQUIRED_R15_PARTS) do
         if not character:FindFirstChild(partName) then
             table.insert(missing, partName)
+        end
+    end
+    for _, armorPartName in ipairs(REQUIRED_ARMOR_PARTS) do
+        local armorPart = character:FindFirstChild(armorPartName)
+        if not armorPart or not armorPart:IsA("BasePart") then
+            table.insert(missing, armorPartName)
+        elseif armorPart.CanCollide or not armorPart.Massless then
+            table.insert(missing, armorPartName .. " physics flags")
         end
     end
 
@@ -42,25 +68,6 @@ function CharacterQualityService.Validate(character: Model)
     end
     if lowerTorso and not lowerTorso:FindFirstChild("SwordmastersHipWeapon") then
         table.insert(missing, "hip weapon attachment")
-    end
-    local armorProfile = character:GetAttribute("SwordmastersArmorProfile")
-    if type(armorProfile) ~= "string" or not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. "_Chest") then
-        table.insert(missing, "chest armor accessory")
-    end
-    if character:GetAttribute("SwordmastersHelmetEnabled") == true
-        and (type(armorProfile) ~= "string" or not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. "_Helmet")) then
-        table.insert(missing, "helmet accessory")
-    end
-
-    if type(armorProfile) == "string" then
-        for _, accessorySuffix in ipairs({
-            "_WaistBelt", "_LeftBracer", "_RightBracer",
-            "_LeftPauldron", "_RightPauldron",
-        }) do
-            if not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. accessorySuffix) then
-                table.insert(missing, accessorySuffix .. " armor accessory")
-            end
-        end
     end
 
     if #missing > 0 then
