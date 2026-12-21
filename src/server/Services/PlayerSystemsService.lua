@@ -495,6 +495,7 @@ local function handleAction(player,action,payload)
     elseif action=="ReturnToMenu" and player:GetAttribute("MatchEnded") == true then
         AIService.Stop()
         VehicleService.ClearMatchVehicles()
+        MatchService.ReturnToMenu()
         player:SetAttribute("InMatch", false)
         player:SetAttribute("MatchEnded", false)
         player:SetAttribute("Team", nil)
