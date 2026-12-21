@@ -2,12 +2,12 @@ local MapBuilder = {}
 local ROOT_NAME = "OMW_ActiveMap"
 
 local PALETTES = {
-    Urban = {Ground = Color3.fromRGB(91, 96, 91), Road = Color3.fromRGB(42, 45, 47), Wall = Color3.fromRGB(126, 127, 119), Roof = Color3.fromRGB(62, 66, 68), Accent = Color3.fromRGB(164, 145, 112)},
-    Desert = {Ground = Color3.fromRGB(190, 151, 91), Road = Color3.fromRGB(120, 94, 62), Wall = Color3.fromRGB(194, 169, 126), Roof = Color3.fromRGB(111, 91, 68), Accent = Color3.fromRGB(91, 105, 75)},
-    Forest = {Ground = Color3.fromRGB(67, 91, 62), Road = Color3.fromRGB(75, 78, 65), Wall = Color3.fromRGB(105, 111, 92), Roof = Color3.fromRGB(55, 65, 54), Accent = Color3.fromRGB(78, 104, 67)},
-    Mountain = {Ground = Color3.fromRGB(119, 126, 128), Road = Color3.fromRGB(72, 77, 81), Wall = Color3.fromRGB(139, 143, 143), Roof = Color3.fromRGB(70, 77, 82), Accent = Color3.fromRGB(208, 216, 220)},
-    Coastal = {Ground = Color3.fromRGB(194, 181, 145), Road = Color3.fromRGB(83, 85, 82), Wall = Color3.fromRGB(205, 196, 173), Roof = Color3.fromRGB(68, 81, 87), Accent = Color3.fromRGB(55, 111, 139)},
-    Industrial = {Ground = Color3.fromRGB(83, 87, 85), Road = Color3.fromRGB(42, 46, 47), Wall = Color3.fromRGB(102, 109, 110), Roof = Color3.fromRGB(55, 60, 62), Accent = Color3.fromRGB(181, 129, 64)},
+    Urban = {Ground = Color3.fromRGB(91, 96, 91), Road = Color3.fromRGB(42, 45, 47), Wall = Color3.fromRGB(126, 127, 119), Roof = Color3.fromRGB(62, 66, 68), Accent = Color3.fromRGB(164, 145, 112), WallMaterial = Enum.Material.Brick, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Metal},
+    Desert = {Ground = Color3.fromRGB(190, 151, 91), Road = Color3.fromRGB(120, 94, 62), Wall = Color3.fromRGB(194, 169, 126), Roof = Color3.fromRGB(111, 91, 68), Accent = Color3.fromRGB(91, 105, 75), WallMaterial = Enum.Material.Concrete, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Slate},
+    Forest = {Ground = Color3.fromRGB(67, 91, 62), Road = Color3.fromRGB(75, 78, 65), Wall = Color3.fromRGB(105, 111, 92), Roof = Color3.fromRGB(55, 65, 54), Accent = Color3.fromRGB(78, 104, 67), WallMaterial = Enum.Material.WoodPlanks, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Wood},
+    Mountain = {Ground = Color3.fromRGB(119, 126, 128), Road = Color3.fromRGB(72, 77, 81), Wall = Color3.fromRGB(139, 143, 143), Roof = Color3.fromRGB(70, 77, 82), Accent = Color3.fromRGB(208, 216, 220), WallMaterial = Enum.Material.Slate, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Metal},
+    Coastal = {Ground = Color3.fromRGB(194, 181, 145), Road = Color3.fromRGB(83, 85, 82), Wall = Color3.fromRGB(205, 196, 173), Roof = Color3.fromRGB(68, 81, 87), Accent = Color3.fromRGB(55, 111, 139), WallMaterial = Enum.Material.Brick, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Metal},
+    Industrial = {Ground = Color3.fromRGB(83, 87, 85), Road = Color3.fromRGB(42, 46, 47), Wall = Color3.fromRGB(102, 109, 110), Roof = Color3.fromRGB(55, 60, 62), Accent = Color3.fromRGB(181, 129, 64), WallMaterial = Enum.Material.Metal, RoofMaterial = Enum.Material.Metal, DetailMaterial = Enum.Material.Metal},
 }
 
 local function makePart(parent, name, size, cf, color, material, options)
@@ -36,34 +36,37 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     model.Parent = parent
     local y = height / 2
     local wall = palette.Wall
+    local wallMaterial = palette.WallMaterial or Enum.Material.Concrete
+    local roofMaterial = palette.RoofMaterial or Enum.Material.Metal
+    local detailMaterial = palette.DetailMaterial or Enum.Material.Metal
     local thickness = 2
     local doorWidth, doorHeight = 7, 10
 
     makePart(model, "InteriorFloor", Vector3.new(width, 1, depth), CFrame.new(x, 0.5, z), palette.Roof, Enum.Material.Concrete)
-    local northWall = makePart(model, "NorthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z - depth / 2), wall, Enum.Material.Concrete)
+    local northWall = makePart(model, "NorthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z - depth / 2), wall, wallMaterial)
     northWall:SetAttribute("OMW_Destructible", true)
     northWall:SetAttribute("OMW_StructuralRole", "Support")
-    local southWall = makePart(model, "SouthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z + depth / 2), wall, Enum.Material.Concrete)
+    local southWall = makePart(model, "SouthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z + depth / 2), wall, wallMaterial)
     southWall:SetAttribute("OMW_Destructible", true)
     southWall:SetAttribute("OMW_StructuralRole", "Support")
-    local westWall = makePart(model, "WestWall", Vector3.new(thickness, height, depth), CFrame.new(x - width / 2, y, z), wall, Enum.Material.Concrete)
+    local westWall = makePart(model, "WestWall", Vector3.new(thickness, height, depth), CFrame.new(x - width / 2, y, z), wall, wallMaterial)
     westWall:SetAttribute("OMW_Destructible", true)
     westWall:SetAttribute("OMW_StructuralRole", "Support")
-    local eastWall = makePart(model, "EastWall", Vector3.new(thickness, height, depth), CFrame.new(x + width / 2, y, z), wall, Enum.Material.Concrete)
+    local eastWall = makePart(model, "EastWall", Vector3.new(thickness, height, depth), CFrame.new(x + width / 2, y, z), wall, wallMaterial)
     eastWall:SetAttribute("OMW_Destructible", true)
     eastWall:SetAttribute("OMW_StructuralRole", "Support")
 
     local sideWidth = (width - doorWidth) / 2
-    local leftPier = makePart(model, "FrontLeftPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x - (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
+    local leftPier = makePart(model, "FrontLeftPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x - (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, wallMaterial)
     leftPier:SetAttribute("OMW_Destructible", true)
     leftPier:SetAttribute("OMW_StructuralRole", "Support")
-    local rightPier = makePart(model, "FrontRightPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x + (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
+    local rightPier = makePart(model, "FrontRightPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x + (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, wallMaterial)
     rightPier:SetAttribute("OMW_Destructible", true)
     rightPier:SetAttribute("OMW_StructuralRole", "Support")
-    local doorHeader = makePart(model, "DoorHeader", Vector3.new(doorWidth, height - doorHeight, thickness), CFrame.new(x, doorHeight + (height - doorHeight) / 2, z - depth / 2), wall, Enum.Material.Concrete)
+    local doorHeader = makePart(model, "DoorHeader", Vector3.new(doorWidth, height - doorHeight, thickness), CFrame.new(x, doorHeight + (height - doorHeight) / 2, z - depth / 2), wall, wallMaterial)
     doorHeader:SetAttribute("OMW_Destructible", true)
     doorHeader:SetAttribute("OMW_StructuralRole", "Support")
-    local roof = makePart(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, height + 1, z), palette.Roof, Enum.Material.Metal)
+    local roof = makePart(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, height + 1, z), palette.Roof, roofMaterial)
     roof:SetAttribute("OMW_StructuralRole", "Roof")
 
     local floorCount = math.max(1, math.floor(height / 16))
@@ -92,6 +95,15 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
         CFrame.new(x, height - 0.2, z - depth / 2 - 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     makePart(model, "RearRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
         CFrame.new(x, height - 0.2, z + depth / 2 + 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
+    makePart(model, "FrontFacadeBand", Vector3.new(width + 0.8, 0.7, 0.55),
+        CFrame.new(x, height * 0.72, z - depth / 2 - 1.05), trimColor, detailMaterial, {CanCollide = false, CanQuery = false})
+    makePart(model, "FoundationSkirt", Vector3.new(width + 1.2, 1.1, depth + 1.2),
+        CFrame.new(x, 0.55, z), trimColor, Enum.Material.Slate, {CanCollide = false, CanQuery = false})
+    for side = -1, 1, 2 do
+        makePart(model, "FacadeSupport", Vector3.new(1.25, height - 1, 0.7),
+            CFrame.new(x + side * (width * 0.38), height / 2, z - depth / 2 - 1.08),
+            trimColor, detailMaterial, {CanCollide = false, CanQuery = false})
+    end
     local sign = makePart(model, "BuildingSectorSign", Vector3.new(10, 2.8, 0.35),
         CFrame.new(x, height - 3.2, z - depth / 2 - 1.05), trimColor, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     local signGui = Instance.new("SurfaceGui")
@@ -252,6 +264,18 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     -- Terrain craters must remain visible and physically open during the match.
     makePart(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
     makePart(root, "CrossRoad", Vector3.new(config.Build.RoadWidth, 0.55, config.MapSize), CFrame.new(0, 0.28, 0), palette.Road, Enum.Material.Asphalt)
+
+    local roadMarkings = Instance.new("Folder")
+    roadMarkings.Name = "RoadMarkings"
+    roadMarkings.Parent = root
+    for dash = -6, 6 do
+        makePart(roadMarkings, "MainRoadCenterDash", Vector3.new(9, 0.08, 0.42),
+            CFrame.new(dash * 19, 0.56, 0), Color3.fromRGB(214, 190, 126), Enum.Material.SmoothPlastic,
+            {CanCollide = false, CanQuery = false, CastShadow = false})
+        makePart(roadMarkings, "CrossRoadCenterDash", Vector3.new(0.42, 0.08, 9),
+            CFrame.new(0, 0.57, dash * 19), Color3.fromRGB(214, 190, 126), Enum.Material.SmoothPlastic,
+            {CanCollide = false, CanQuery = false, CastShadow = false})
+    end
 
     local buildings = Instance.new("Folder")
     buildings.Name = "Buildings"
