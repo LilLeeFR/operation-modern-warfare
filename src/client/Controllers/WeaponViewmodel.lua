@@ -17,6 +17,8 @@ local lastCameraCFrame
 local reloadStartedAt = 0
 local reloadDuration = 1.65
 local bobClock = 0
+local aiming = false
+local aimAlpha = 0
 local player = Players.LocalPlayer
 
 local function addPart(name, size, offset, color, material, shape)
@@ -107,7 +109,7 @@ local function render(deltaTime)
     local character = player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
     local moving = humanoid and humanoid.MoveDirection.Magnitude > 0.08
-    local sprinting = player:GetAttribute("IsSprinting") == true
+    local sprinting = player:GetAttribute("IsSprinting") == true and not aiming
     local crouching = player:GetAttribute("IsCrouching") == true
     local mouseDelta = UserInputService:GetMouseDelta()
     local targetSway = Vector2.new(-mouseDelta.X, -mouseDelta.Y) * 0.00115
@@ -116,8 +118,12 @@ local function render(deltaTime)
     if moving then bobClock += deltaTime * (sprinting and 13 or 8) else bobClock += deltaTime * 2 end
     local bobX = moving and math.sin(bobClock) * (sprinting and 0.035 or 0.018) or 0
     local bobY = moving and math.abs(math.cos(bobClock)) * (sprinting and 0.045 or 0.024) or 0
+    aimAlpha += ((aiming and 1 or 0) - aimAlpha) * math.clamp(deltaTime * 11, 0, 1)
     local sprintDrop = sprinting and 0.2 or 0
     local crouchRaise = crouching and 0.035 or 0
+    local aimSwayScale = 1 - aimAlpha * 0.78
+    local targetFov = aiming and 58 or (sprinting and 78 or 70)
+    camera.FieldOfView += (targetFov - camera.FieldOfView) * math.clamp(deltaTime * 8, 0, 1)
     local reloadAmount = 0
     local reloadElapsed = os.clock() - reloadStartedAt
     if reloadStartedAt > 0 and reloadElapsed < reloadDuration then
@@ -125,8 +131,11 @@ local function render(deltaTime)
     elseif reloadStartedAt > 0 then
         reloadStartedAt = 0
     end
-    local base = CFrame.new(0.68 + bobX + sway.X * 0.55, -0.67 + recoil * 0.12 + bobY + crouchRaise - sprintDrop - reloadAmount * 0.12, -1.25 + recoil * 0.16 + reloadAmount * 0.1)
-        * CFrame.Angles(math.rad(-2 - recoil * 5 + (sprinting and 12 or 0) + reloadAmount * 12 + sway.Y * 18), math.rad(2 + sway.X * 24), math.rad(1 - sway.X * 22 + (sprinting and -7 or 0)))
+    local baseX = 0.68 + (0.1 - 0.68) * aimAlpha
+    local baseY = -0.67 + ( -0.61 + 0.67) * aimAlpha
+    local baseZ = -1.25 + (-1.08 + 1.25) * aimAlpha
+    local base = CFrame.new(baseX + bobX + sway.X * 0.55 * aimSwayScale, baseY + recoil * 0.12 + bobY * (1 - aimAlpha) + crouchRaise - sprintDrop - reloadAmount * 0.12, baseZ + recoil * 0.16 + reloadAmount * 0.1)
+        * CFrame.Angles(math.rad(-2 - recoil * 5 + (sprinting and 12 or 0) + reloadAmount * 12 + sway.Y * 18 * aimSwayScale), math.rad(2 + sway.X * 24 * aimSwayScale), math.rad(1 - sway.X * 22 * aimSwayScale + (sprinting and -7 or 0)))
     for _, entry in parts do
         local offset = entry.offset
         if entry.instance.Name == "Magazine" and reloadStartedAt > 0 then
@@ -161,6 +170,10 @@ function WeaponViewmodel.Reload()
     reloadStartedAt = os.clock()
 end
 
+function WeaponViewmodel.SetAiming(enabled)
+    aiming = enabled == true
+end
+
 function WeaponViewmodel.Destroy()
     if renderBound then
         RunService:UnbindFromRenderStep("OMW_WeaponViewmodel")
@@ -169,6 +182,8 @@ function WeaponViewmodel.Destroy()
     if model then model:Destroy(); model = nil end
     currentId = nil
     currentAttachmentKey = nil
+    aiming = false
+    aimAlpha = 0
     table.clear(parts)
 end
 
