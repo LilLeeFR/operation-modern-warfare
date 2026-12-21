@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponService = require(script.Parent.WeaponService)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
@@ -8,48 +7,64 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local CombatService = {}
 local lastRequest = {}
 
-local function sendState(player, remotes)
-    remotes.WeaponState:FireClient(player, "State", WeaponService.GetState(player))
+local function sendState(player, stateRemote)
+    stateRemote:FireClient(player, "State", WeaponService.GetState(player))
 end
 
 local function validVector(value)
-    return typeof(value) == "Vector3" and value.X == value.X and value.Y == value.Y and value.Z == value.Z
+    return typeof(value) == "Vector3"
+        and value.X == value.X and value.Y == value.Y and value.Z == value.Z
+        and math.abs(value.X) < 100000 and math.abs(value.Y) < 100000 and math.abs(value.Z) < 100000
 end
 
 local function applyShot(player, origin, direction, stats)
     local character = player.Character
     local head = character and character:FindFirstChild("Head")
-    if not head or not validVector(origin) or not validVector(direction) or direction.Magnitude < 0.8 or direction.Magnitude > 1.2 then return end
-    if (origin - head.Position).Magnitude > 12 then return end
+    if not head or not validVector(origin) or not validVector(direction) then return end
+    if direction.Magnitude < 0.8 or direction.Magnitude > 1.2 or (origin - head.Position).Magnitude > 12 then return end
+
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     params.FilterDescendantsInstances = {character}
     params.IgnoreWater = true
-    local shotDirection = direction.Unit * stats.Range
-    local result = workspace:Raycast(origin, shotDirection, params)
-    if not result then return end
-    local hit = result.Instance
-    local model = hit:FindFirstAncestorOfClass("Model")
-    local humanoid = model and model:FindFirstChildOfClass("Humanoid")
-    if humanoid and humanoid.Health > 0 and model ~= character then
-        local damage = stats.Damage
-        if hit.Name == "Head" then damage *= stats.HeadshotMultiplier end
-        humanoid:TakeDamage(damage)
-    end
-    if stats.ExplosiveRadius > 0 then
-        local explosion = Instance.new("Explosion")
-        explosion.Position = result.Position
-        explosion.BlastRadius = stats.ExplosiveRadius
-        explosion.BlastPressure = 0
-        explosion.DestroyJointRadiusPercent = 0
-        explosion.Parent = workspace
-        explosion.Hit:Connect(function(part, distance)
-            local target = part:FindFirstAncestorOfClass("Model")
-            local targetHumanoid = target and target:FindFirstChildOfClass("Humanoid")
-            if targetHumanoid and target ~= character and distance <= stats.ExplosiveRadius then
-                targetHumanoid:TakeDamage(stats.Damage * (1 - distance / stats.ExplosiveRadius))
+
+    local pelletCount = math.clamp(stats.Pellets or 1, 1, 12)
+    local hitHumanoids = {}
+    local impactPosition
+    for _ = 1, pelletCount do
+        local yaw = math.rad((math.random() - 0.5) * stats.Spread)
+        local pitch = math.rad((math.random() - 0.5) * stats.Spread)
+        local shotDirection = (CFrame.lookAt(Vector3.zero, direction.Unit) * CFrame.Angles(pitch, yaw, 0)).LookVector
+        local result = workspace:Raycast(origin, shotDirection * stats.Range, params)
+        if result then
+            impactPosition = impactPosition or result.Position
+            local model = result.Instance:FindFirstAncestorOfClass("Model")
+            local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+            if humanoid and humanoid.Health > 0 and model ~= character and not hitHumanoids[humanoid] then
+                hitHumanoids[humanoid] = true
+                local damage = stats.Damage
+                if result.Instance.Name == "Head" then damage *= stats.HeadshotMultiplier end
+                humanoid:TakeDamage(damage)
             end
-        end)
+        end
+    end
+
+    if stats.ExplosiveRadius > 0 and impactPosition then
+        local overlap = OverlapParams.new()
+        overlap.FilterType = Enum.RaycastFilterType.Exclude
+        overlap.FilterDescendantsInstances = {character}
+        local hitParts = workspace:GetPartBoundsInRadius(impactPosition, stats.ExplosiveRadius, overlap)
+        local damaged = {}
+        for _, part in hitParts do
+            local model = part:FindFirstAncestorOfClass("Model")
+            local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+            if humanoid and humanoid.Health > 0 and model ~= character and not damaged[humanoid] then
+                damaged[humanoid] = true
+                local distance = (model:GetPivot().Position - impactPosition).Magnitude
+                local scale = math.clamp(1 - distance / stats.ExplosiveRadius, 0, 1)
+                humanoid:TakeDamage(stats.Damage * scale)
+            end
+        end
     end
 end
 
@@ -57,10 +72,10 @@ function CombatService.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     local request = remotes:WaitForChild(RemoteNames.WeaponRequest)
     local stateRemote = remotes:WaitForChild(RemoteNames.WeaponState)
-    local remoteSet = {WeaponState=stateRemote}
+
     Players.PlayerAdded:Connect(function(player)
         WeaponService.InitializePlayer(player)
-        sendState(player, remoteSet)
+        sendState(player, stateRemote)
     end)
     Players.PlayerRemoving:Connect(function(player)
         WeaponService.RemovePlayer(player)
@@ -68,29 +83,37 @@ function CombatService.Initialize()
     end)
     for _, player in Players:GetPlayers() do
         WeaponService.InitializePlayer(player)
-        sendState(player, remoteSet)
+        sendState(player, stateRemote)
     end
+
     request.OnServerEvent:Connect(function(player, action, payload)
         if typeof(action) ~= "string" then return end
         local now = os.clock()
         if now - (lastRequest[player] or 0) < 0.015 then return end
         lastRequest[player] = now
+
         if action == "Equip" and typeof(payload) == "string" then
-            if WeaponService.Equip(player, payload) then sendState(player, remoteSet) end
+            if WeaponService.Equip(player, payload) then sendState(player, stateRemote) end
         elseif action == "Reload" then
-            if WeaponService.BeginReload(player) then sendState(player, remoteSet) end
+            local started, duration = WeaponService.BeginReload(player)
+            if started then
+                sendState(player, stateRemote)
+                task.delay(duration, function()
+                    if player.Parent == Players then sendState(player, stateRemote) end
+                end)
+            end
         elseif action == "Attach" and typeof(payload) == "string" then
-            if WeaponService.SetAttachment(player, payload) then sendState(player, remoteSet) end
+            if WeaponService.SetAttachment(player, payload) then sendState(player, stateRemote) end
         elseif action == "Fire" and typeof(payload) == "table" then
             local origin, direction = payload.origin, payload.direction
             local stats = WeaponService.GetEffectiveStats(player)
             if stats and validVector(origin) and validVector(direction) and WeaponService.CanFire(player, now) then
                 applyShot(player, origin, direction, stats)
-                sendState(player, remoteSet)
+                sendState(player, stateRemote)
             end
         end
     end)
-    Logger.Info("Weapon and combat services initialized.")
+    Logger.Info("Weapon and server-authoritative combat services initialized.")
 end
 
 return CombatService
