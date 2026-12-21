@@ -31,3 +31,10 @@ Verify multiple respawns produce different human-like R15 appearances, verify th
 ## Visual correction after Studio inspection
 
 The first imported Creator Store armor attempt produced a visibly oversized, mismatched white silhouette on the Robloxian 2.0 body. It is now disabled in the active character pipeline. The active design uses only body-relative SWORDMASTERS armor pieces, a darker gunmetal palette, reduced reflectance, flatter fitted plates, and smaller shoulder caps. The unused adapter source remains in the repository for reference but is not loaded or applied. Studio inspection is still required to confirm the revised silhouette and adjust any remaining offsets.
+
+
+## Reference-inspired mesh armor rebuild
+
+The active Knight appearance now uses a sanitized, free Creator Store mesh armor model (asset ID 125699725030648) instead of the previous procedural metal block/sphere plate assembly. The mesh loader copies only BasePart geometry and approved visual descendants, strips scripts and unrelated instances, caches the safe template in ServerStorage, and fits the pieces to the R15 body with a single uniform scale to preserve authored proportions. Each fitted piece is welded to the nearest R15 body segment and is non-collidable, non-touchable, non-queryable, and massless. The player remains covered by dark gambeson, trousers, gloves, and boots beneath the mesh armor.
+
+The asset is third-party and its exact mesh hierarchy and visual fit cannot be confirmed by source validation alone. If Roblox blocks the asset, if the asset's model bounds include unrelated geometry, or if its authored proportions do not match Robloxian 2.0, the runtime warning and character QA flag will identify the failure; the final front/side/back silhouette and movement clearance still require a Studio Play test. The mesh adapter deliberately avoids independent X/Y/Z stretching because that distorted the previous imported armor.
