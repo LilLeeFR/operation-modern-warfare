@@ -113,10 +113,8 @@ local function buildBase(parent, palette, teamName, origin, color)
         {Type = "Tank", Offset = Vector3.new(40, 3, 36)},
         {Type = "Helicopter", Offset = Vector3.new(0, 8, 30)},
     }
-    local typeCounts = {}
-    for _, spawn in vehicleSpawns do
-        typeCounts[spawn.Type] = (typeCounts[spawn.Type] or 0) + 1
-        local pad = makePart(spawnPads, "VehicleSpawn_" .. spawn.Type .. "_" .. typeCounts[spawn.Type], Vector3.new(14, 0.2, 18), apron.CFrame * CFrame.new(spawn.Offset), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, {CanCollide = false, CanQuery = false, Transparency = 1, CastShadow = false})
+    for index, spawn in vehicleSpawns do
+        local pad = makePart(spawnPads, "VehicleSpawn_" .. spawn.Type .. "_" .. index, Vector3.new(14, 0.2, 18), apron.CFrame * CFrame.new(spawn.Offset), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, {CanCollide = false, CanQuery = false, Transparency = 1, CastShadow = false})
         pad:SetAttribute("VehicleType", spawn.Type)
         pad:SetAttribute("SpawnTeam", teamName)
     end
