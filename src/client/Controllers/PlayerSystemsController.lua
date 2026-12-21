@@ -1,6 +1,7 @@
 local Players=game:GetService("Players")
 local UserInputService=game:GetService("UserInputService")
 local ContextActionService=game:GetService("ContextActionService")
+local GuiService=game:GetService("GuiService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local RemoteNames=require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig=require(ReplicatedStorage.Shared.Config.WeaponConfig)
@@ -64,7 +65,8 @@ local function renderHotbar()
     for item,button in hotbarButtons do
         local count=profile.Inventory[item] or 0
         local slot=({Medkit=1,ArmorPlate=2,AmmoCrate=3,SmokeGrenade=4})[item]
-        button.Text=tostring(slot).."  |  "..item.."\n"..tostring(count).." remaining"
+        local gamepadHint=({"↑","→","↓","←"})[slot]
+        button.Text=tostring(slot).." / "..gamepadHint.."  |  "..item.."\n"..tostring(count).." remaining"
         button.TextColor3=count>0 and Color3.fromRGB(242,246,248) or Color3.fromRGB(135,145,150)
         button.BackgroundColor3=count>0 and Color3.fromRGB(42,57,62) or Color3.fromRGB(25,31,35)
     end
@@ -266,6 +268,15 @@ setPanelVisible = function(visible)
     if visible then
         request:FireServer("Sync")
         render()
+        task.defer(function()
+            if not panel.Visible then return end
+            for _,descendant in panel:GetDescendants() do
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                    GuiService.SelectedObject=descendant
+                    break
+                end
+            end
+        end)
     end
 end
 
@@ -381,8 +392,26 @@ function Controller.Initialize()
     ContextActionService:BindAction("OMW_PlayerSystemsMenu",function(_,state)
         if state==Enum.UserInputState.Begin then toggle() end
         return Enum.ContextActionResult.Sink
-    end,true,Enum.KeyCode.ButtonSelect)
+    end,true,Enum.KeyCode.ButtonR3)
     ContextActionService:SetTitle("OMW_PlayerSystemsMenu","SOLDIER")
+    local consumableKeys={
+        {Name="Medkit",Key=Enum.KeyCode.ButtonDPadUp},
+        {Name="ArmorPlate",Key=Enum.KeyCode.ButtonDPadRight},
+        {Name="AmmoCrate",Key=Enum.KeyCode.ButtonDPadDown},
+        {Name="SmokeGrenade",Key=Enum.KeyCode.ButtonDPadLeft},
+    }
+    for _,entry in consumableKeys do
+        local actionName="OMW_Use_"..entry.Name
+        ContextActionService:BindAction(actionName,function(_,state)
+            if state~=Enum.UserInputState.Begin then return Enum.ContextActionResult.Pass end
+            if panel.Visible then return Enum.ContextActionResult.Pass end
+            if player:GetAttribute("InMatch")==true and profile and (profile.Inventory[entry.Name] or 0)>0 then
+                request:FireServer("UseItem",entry.Name)
+                return Enum.ContextActionResult.Sink
+            end
+            return Enum.ContextActionResult.Pass
+        end,false,entry.Key)
+    end
     ContextActionService:BindActionAtPriority("OMW_SoldierMenuBack",function(_,state)
         if state==Enum.UserInputState.Begin and panel.Visible then
             setPanelVisible(false)
