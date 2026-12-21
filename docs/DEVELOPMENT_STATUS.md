@@ -420,3 +420,6 @@ Day/night lighting, weather visibility, particle performance, and weather transi
 | 93 | Artillery and air support | Added a server-validated artillery support request with cooldown, target warning markers, three delayed impacts, area damage, vehicle damage, destructible-environment damage, and client notifications. Air support aircraft remain future work. |
 
 Artillery targeting, damage balance, effects, and performance require Roblox Studio runtime testing.
+
+
+Match combat characters now receive a replicated team attribute during character setup so artillery and other area effects can distinguish friendly and opposing casualties without incorrectly awarding a kill for self/friendly-fire deaths.
