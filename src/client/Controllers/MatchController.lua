@@ -23,7 +23,7 @@ end
 local function render(payload)
     local objectiveText = ""
     for _, objective in payload.Objectives or {} do
-        objectiveText ..= objective.Id .. ":" .. string.upper(objective.Owner) .. "   "
+        objectiveText ..= objective.Id .. ":" .. string.upper(objective.Owner) .. " " .. tostring(objective.Progress) .. "%   "
     end
     hudText.Text = string.format("%s  |  %s\nBLUE %d  -  %d RED\n%s",
         string.upper(payload.ModeName or payload.Mode or "MATCH"),
