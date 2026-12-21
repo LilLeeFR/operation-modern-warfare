@@ -10,18 +10,18 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
     "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
-    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua", "src/shared/Config/VehicleConfig.lua", "src/shared/Config/CountryConfig.lua", "src/shared/Config/GameModeConfig.lua",
+    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua", "src/shared/Config/VehicleConfig.lua", "src/shared/Config/CountryConfig.lua", "src/shared/Config/GameModeConfig.lua", "src/shared/Config/EnvironmentConfig.lua",
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua", "src/client/Controllers/DeathController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua", "src/client/Controllers/DeathController.lua", "src/client/Controllers/EnvironmentController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -173,6 +173,15 @@ def main() -> None:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    environment_service = (ROOT / "src/server/Services/EnvironmentService.lua").read_text(encoding="utf-8")
+    for required in ("DayLengthSeconds", "SetWeather", "SetClockTime", "Lighting.ClockTime", "Atmosphere", "Clouds", "EnvironmentState"):
+        if required not in environment_service:
+            fail(f"environment service missing integration: {required}")
+    environment_controller = (ROOT / "src/client/Controllers/EnvironmentController.lua").read_text(encoding="utf-8")
+    if "WeatherParticles" not in environment_controller or "EnvironmentState" not in environment_controller:
+        fail("environment client effects are missing")
+    if "EnvironmentService.Initialize()" not in player_bootstrap:
+        fail("environment service is not initialized")
     death_controller = (ROOT / "src/client/Controllers/DeathController.lua").read_text(encoding="utf-8")
     for required in ("DeathVignette", "BlurEffect", "CameraType.Scriptable", "RESPAWNING IN"):
         if required not in death_controller:
