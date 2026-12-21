@@ -5,7 +5,7 @@ A single-player Roblox military FPS built in Luau for Roblox Studio and synchron
 ## Current development status
 
 The project now contains integrated systems for:
-- Battlefield map generation, team deployment, country/faction selection, and six enabled match modes.
+- Battlefield map generation, team deployment, country/faction selection, and eight enabled match modes.
 - Server-authoritative weapons, ammunition, combat damage, progression, loadouts, and player settings.
 - 49 friendly and 50 enemy AI soldiers, squad roles/commands, basic cover seeking, medic behavior, and AI jeep drivers.
 - Jeeps, trucks, APCs, tanks, utility helicopters, passenger seats, vehicle damage, and a vehicle training course.
@@ -13,7 +13,7 @@ The project now contains integrated systems for:
 - Dynamic day/night, weather, artillery support, supply drops, reinforcement waves, frontline shifts, and tactical radio callouts.
 - Persistent player profiles and campaign progression, plus server/client performance diagnostics.
 
-**This is still a development build, not a released or fully verified game.** Capture the Flag and Search & Destroy are visibly marked Coming Soon and rejected by the server until their distinct mechanics are implemented. Character/weapon/vehicle visuals still need authored high-quality meshes, textures, animations, effects, and licensed/original audio. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
+**This is still a development build, not a released or fully verified game.** All eight match modes have initial mechanics, but the complete game still needs Studio runtime testing and additional high-quality authored assets. Character/weapon/vehicle visuals still need authored high-quality meshes, textures, animations, effects, and licensed/original audio. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
 
 See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) for the 100-stage status, [docs/MATCH_MODES.md](docs/MATCH_MODES.md) for mode rules, and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for release gates.
 
