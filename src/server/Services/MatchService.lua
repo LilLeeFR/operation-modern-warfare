@@ -267,6 +267,7 @@ local function plantBomb()
     current.BombTimer = 60
     current.BombSite.Prompt.ActionText = "Defuse Bomb"
     current.BombSite.Prompt.ObjectText = "Armed Device"
+    current.BombSite.Prompt.Enabled = current.PlayerTeam == current.DefenderTeam
     current.BombSite.Part.Color = Color3.fromRGB(220, 55, 45)
     send("Update", buildPayload())
 end
@@ -285,8 +286,9 @@ local function finishBombRound(winnerTeam)
     current.BombPlanted = false
     current.BombTimer = 0
     current.RoundTime = 90
-    current.BombSite.Prompt.ActionText = "Plant Bomb"
+    current.BombSite.Prompt.ActionText = current.PlayerTeam == current.AttackerTeam and "Plant Bomb" or "Defend Site"
     current.BombSite.Prompt.ObjectText = "Bomb Site"
+    current.BombSite.Prompt.Enabled = current.PlayerTeam == current.AttackerTeam
     current.BombSite.Part.Color = Color3.fromRGB(60, 65, 70)
     current.BombSite.Part.Position = current.BasePositions[current.DefenderTeam] + Vector3.new(0, 1, 0)
     send("Update", buildPayload())
@@ -305,6 +307,7 @@ local function createBombSite()
     local prompt = Instance.new("ProximityPrompt")
     prompt.ActionText = "Plant Bomb"
     prompt.ObjectText = "Bomb Site"
+    prompt.Enabled = current.PlayerTeam == current.AttackerTeam
     prompt.KeyboardKeyCode = Enum.KeyCode.E
     prompt.HoldDuration = 2
     prompt.MaxActivationDistance = 12
@@ -371,6 +374,7 @@ local function checkScoreLimit()
 end
 
 local function tickMatch()
+    if not current or not current.Active then return end
     local mode = current.ModeId
     if mode == "CaptureTheFlag" then
         tickFlags()
@@ -411,6 +415,7 @@ local function tickMatch()
             end
         end
     end
+    if not current or not current.Active then return end
     current.TimeRemaining -= 1
     if checkScoreLimit() then return end
     if current.TimeRemaining <= 0 then
