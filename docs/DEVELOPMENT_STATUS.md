@@ -336,90 +336,30 @@ The server remains authoritative for deployment validation, objective capture, s
 
 The tactical map displays bases, objectives, and the player's location. It does not display enemy positions because a reliable player-facing enemy detection feed is not yet integrated. The AI and objective balance, all map spawn placements, national insignia appearance, mode-specific scoring, CTF flag return, S&D timing, Frontline direction, map UI scale, respawn timing, and match cleanup still require Roblox Studio runtime verification. The five-second server respawn currently applies to active matches; training uses its separate training lifecycle.
 
-## Phase 10 — Environment (Stages 91–92 implementation update)
+## Phase 10 — Final systems and release (Stages 91–100 implementation update)
 
-| Stage | Scope | Current status |
+| Stage | Scope | Current implementation status |
 |---:|---|---|
-| 91 | Day/night cycle | Server-controlled 30-minute day/night cycle adjusts ClockTime, brightness, ambient light, and global shadows. |
-| 92 | Dynamic weather | Clear, rain, fog, and sandstorm profiles update Atmosphere and Terrain Clouds. Rain/sandstorm particle effects and a weather HUD are client-side. Weather changes on a timed interval and is replicated to players. |
+| 91 | Day/night cycle | Server-controlled 30-minute day/night cycle synchronizes clock state to clients and grades daylight, twilight, and night with ambient lighting and color correction. |
+| 92 | Weather and environment | Five profiles: Clear, Rain, Fog, Sandstorm, and Thunderstorm. Server Atmosphere/Clouds profiles replicate to clients; local rain/sandstorm particles, storm rain, lightning flashes, and a clock/weather HUD are implemented. |
+| 93 | Artillery and air support | Server-validated artillery and air-support requests use separate cooldowns. Artillery uses three delayed impacts; a procedural jet flyover delivers three strike payloads. Character blast damage now uses line-of-sight checks and a 200-part query cap; destructible environment and vehicles receive blast damage. |
+| 94 | Dynamic events and frontlines | Four rotating event types: supply drops, opposing-team reinforcement waves, objective/frontline shifts, and weather fronts. Only one supply crate can remain active; AI reinforcement limits and match-stop tokens remain in force. |
+| 95 | Audio and communications | Tactical radio callouts, AI contact reports, timed subtitles, and an independently adjustable radio SoundGroup bus are integrated. The repository contains no verified original/licensed radio voice, weapon, or vehicle audio assets, so no fabricated or unlicensed sound IDs were added. |
+| 96 | Campaign progression | Persistent campaign tracks operations, wins/losses, points, and up to all 20 valid conquered countries. Campaign saves retry three times and are skipped when the source profile failed to load, protecting existing progress. |
+| 97 | Saving and settings | Player profiles use schema version 2, recursive snapshots, three save attempts with backoff, and the existing failed-load save guard. Master/radio volume, sensitivity, crosshair, and subtitles are sanitized and persisted. |
+| 98 | Controller and device compatibility | Existing keyboard/mouse, Xbox Gamepad, and touch input remain connected. Settings panel now scales to viewport dimensions; touch/gamepad vehicle controls and the radio volume control remain available. Physical-device verification is still required. |
+| 99 | Graphics and performance optimization | Server telemetry now reports active AI, vehicles, total combatants, frame time, server FPS, destruction budgets, and Healthy/Watch/Critical tiers. Client HUD shows client and server FPS. This is monitoring, not proof of target performance. |
+| 100 | Final QA, GitHub sync, and release preparation | Advanced project metadata to 0.6.0-alpha, synchronized bootstrap metadata, expanded automated Phase 10 structural checks, and updated the release checklist. Repository remains on main. Publishing is blocked pending Roblox Studio runtime QA, asset licensing, and target-device profiling. |
 
-Day/night lighting, weather visibility, particle performance, and weather transitions require Roblox Studio testing on target devices.
+### Phase 10 verification boundaries
 
+The final ten stages have source implementation updates and static structural validation. GitHub Actions cannot validate Roblox physics, Luau runtime behavior, DataStore availability, audio playback, UI usability, map balance, or actual frame rates. The 30-minute day/night cycle, five weather profiles, artillery occlusion, four dynamic events, all 20-country campaign progression, profile/campaign retries, radio volume routing, and responsive settings UI must still be tested in Roblox Studio.
 
-## Phase 10 — Support systems (Stage 93 implementation update)
+The radio system currently provides text callouts/subtitles and a volume-routing bus for sounds explicitly tagged with the `OMW_AudioBus = "Radio"` attribute. Actual radio voice, weapon, vehicle, and ambience playback is not complete because the repository does not contain verified original/licensed audio assets. Do not add guessed asset IDs.
 
-| Stage | Scope | Current status |
-|---:|---|---|
-| 93 | Artillery and air support | Added server-validated artillery and air-support requests with separate cooldowns. Artillery uses three delayed impacts; air support uses a procedural jet flyover with three strike payloads. Both apply area, vehicle, and destructible-environment damage and notify the player. |
+The performance HUD and server telemetry expose bottlenecks but do not automatically guarantee a stable 100-combatant experience. Use Studio MicroProfiler and test the full 99-NPC battle with vehicles, destruction, weather, and support effects active.
 
-Artillery targeting, damage balance, effects, and performance require Roblox Studio runtime testing.
-
-
-Match combat characters now receive a replicated team attribute during character setup so artillery and other area effects can distinguish friendly and opposing casualties without incorrectly awarding a kill for self/friendly-fire deaths.
-
-
-## Phase 10 — Dynamic events (Stage 94 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 94 | Dynamic events and frontlines | Added timed supply drops that restore health and ammunition, opposing-team reinforcement waves with a per-team cap, and objective/frontline shifts. Events stop when the match ends or the player returns to the menu. |
-
-Dynamic event timing, supply-drop placement, reinforcement balance, and objective changes require Roblox Studio runtime testing.
-
-
-## Phase 10 — Audio and communications (Stage 95 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 95 | Audio and communications | Added server-validated tactical radio callouts for enemy spotted, medic/ammo requests, regroup and defend, plus friendly AI contact reports. A timed radio HUD presents messages. Licensed/original weapon, vehicle, ambience, and radio voice audio assets are still required; no unlicensed audio has been added. |
-
-Radio message delivery and UI require Studio verification. Audio asset integration remains incomplete pending licensed/original assets.
-
-
-## Phase 10 — Campaign progression (Stage 96 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 96 | Campaign system | Added a persistent DataStore campaign profile tracking operations completed, wins/losses, campaign points, conquered countries, and latest country/mode/result. Winning an operation records the opposing country as conquered; the main menu displays operation/win/country progress. |
-
-Campaign persistence requires Studio API Services access and must be runtime-tested for save/load, retries, and server shutdown behavior.
-
-
-## Phase 10 — Saving and settings (Stage 97 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 97 | Saving and settings | Added persistent player settings for master volume, mouse sensitivity, crosshair visibility, and radio subtitles. Settings are sanitized, saved in the player profile DataStore, and applied by a client settings panel. Campaign progression uses its own persistent DataStore. |
-
-Settings persistence and input/audio behavior require Studio verification across keyboard, mouse, and controller devices.
-
-
-## Phase 10 — Device compatibility (Stage 98 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 98 | Controller and device compatibility | Added on-screen touch buttons for sprint/crouch/fire/reload, Xbox sprint/crouch/fire/reload bindings, helicopter ascend/descend touch/gamepad bindings, and persistent sensitivity/volume/crosshair/subtitle settings. |
-
-Roblox Studio device-emulation and physical Xbox/mobile testing remain required. Vehicle driving and camera behavior may still need per-device tuning.
-
-
-## Phase 10 — Final performance and graphics (Stage 99 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 99 | Graphics and performance optimization | Added server diagnostics for FPS/frame time, active AI, vehicles and debris, warning thresholds, and a client FPS display. Existing AI thinking is staggered, destruction debris is capped/cleaned, and weather/vehicle systems use bounded update loops. Final visual polish and device profiling remain incomplete. |
-
-Performance counters are diagnostics, not proof of stable frame rates. Profile the complete 99-NPC battle and all effects in Roblox Studio on target hardware.
-
-
-## Phase 10 — Release preparation (Stage 100 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 100 | Final QA, GitHub sync, and release preparation | Updated project version metadata, README, current system documentation, and a detailed Roblox Studio release checklist. The source repository is synchronized on main. Public release is intentionally blocked until Studio runtime, persistence, performance, device, asset-license, and complete gameplay tests pass. |
-
-**Roadmap implementation is at release-preparation stage, not release-ready.** All eight match modes are enabled, but several visual/audio assets and advanced AI/vehicle behaviors remain incomplete. Full Studio testing and publishing have not been completed.
-
+**Release status: NOT READY TO PUBLISH.** No assistant-performed Roblox Studio runtime test, physical Xbox/mobile test, 60-minute match, DataStore persistence test, MicroProfiler run, or public publishing has occurred. Complete every unchecked item in `docs/RELEASE_CHECKLIST.md` before publishing.
 
 ## Character visual quality update
 AI soldier generation now attempts proportioned R15 humanoid rigs, with welded combat helmets, plate carriers, backpacks, shoulder armor, team patches, and default R15 idle/walk/run animation tracks. A blockout fallback remains for rig-generation failures. This is a visual/animation foundation; bespoke uniforms, faces, weapons-in-hands, authored animations, and final asset polish remain outstanding.
