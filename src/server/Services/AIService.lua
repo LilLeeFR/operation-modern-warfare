@@ -497,6 +497,8 @@ function AIService.StartMatch(player)
     local playerTeam = player:GetAttribute("Team")
     local friendlyCount = AIConfig.FriendlyCount
     workspace:SetAttribute("OMW_AIDifficulty", "Normal")
+    workspace:SetAttribute("OMW_AIDamageScale", 1)
+    workspace:SetAttribute("OMW_AIDetectionScale", 1)
     local enemyCount = AIConfig.EnemyCount
     for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
     for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
