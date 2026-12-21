@@ -64,4 +64,4 @@ This validates project JSON, mapped source paths, required foundation files, and
 
 ## Roadmap
 
-The authoritative roadmap contains exactly 100 stages in ten batches. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md). Work stops after each ten-stage batch pending the user's `continue` instruction.
+The authoritative roadmap contains exactly 100 stages in ten batches. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md). Development proceeds continuously through the remaining roadmap phases; the user can request changes or pause at any time.
