@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PathfindingService = game:GetService("PathfindingService")
 
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
@@ -51,6 +52,12 @@ local function createVehicle(typeId, team, spawnCFrame)
     model:SetAttribute("VehicleHealth", definition.Health)
     model:SetAttribute("VehicleMaxHealth", definition.Health)
     model:SetAttribute("VehicleDestroyed", false)
+    model:SetAttribute("VehicleOperational", true)
+    model:SetAttribute("VehicleClass", definition.Kind)
+    model:SetAttribute("VehicleSeatCapacity", definition.Seats)
+    model:SetAttribute("OccupiedSeats", 0)
+    model:SetAttribute("VehicleSpeed", 0)
+    model:SetAttribute("VehicleSpawnTeam", team)
 
     local root = Instance.new("Part")
     root.Name = "VehicleRoot"
@@ -70,9 +77,20 @@ local function createVehicle(typeId, team, spawnCFrame)
     addPart(model, root, "Cabin", Vector3.new(definition.BodySize.X * 0.78, definition.BodySize.Y * 0.8, definition.BodySize.Z * 0.4), Vector3.new(0, 1.18, definition.BodySize.Z * 0.12), Color3.fromRGB(44, 54, 56), Enum.Material.Metal)
     local windshield = addPart(model, root, "Windshield", Vector3.new(definition.BodySize.X * 0.72, definition.BodySize.Y * 0.38, 0.18), Vector3.new(0, 1.42, -definition.BodySize.Z * 0.08), Color3.fromRGB(80, 117, 132), Enum.Material.Glass)
     windshield.Transparency = 0.28
+    local turretMotor
+    local rotorMotor
     if typeId == "Tank" then
-        addPart(model, root, "TankTurret", Vector3.new(7, 3, 8), Vector3.new(0, 2.9, 0.5), Color3.fromRGB(59, 70, 52), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, 0, math.pi / 2))
-        addPart(model, root, "MainCannon", Vector3.new(1.2, 1.2, 9), Vector3.new(0, 3.2, -7.5), Color3.fromRGB(48, 55, 45), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0))
+        local turret = addPart(model, root, "TankTurret", Vector3.new(7, 3, 8), Vector3.new(0, 2.9, 0.5), Color3.fromRGB(59, 70, 52), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, 0, math.pi / 2))
+        for _, joint in root:GetChildren() do
+            if joint:IsA("WeldConstraint") and joint.Part1 == turret then joint:Destroy() end
+        end
+        turretMotor = Instance.new("Motor6D")
+        turretMotor.Name = "TankTurretMotor"
+        turretMotor.Part0 = root
+        turretMotor.Part1 = turret
+        turretMotor.C0 = CFrame.new(0, 2.9, 0.5) * CFrame.Angles(0, 0, math.pi / 2)
+        turretMotor.Parent = root
+        addPart(model, turret, "MainCannon", Vector3.new(1.2, 1.2, 9), Vector3.new(0, 0, -7.5), Color3.fromRGB(48, 55, 45), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0))
     elseif typeId == "APC" then
         addPart(model, root, "ArmoredRoof", Vector3.new(definition.BodySize.X * 0.9, 1.1, definition.BodySize.Z * 0.7), Vector3.new(0, 2.1, 0.6), Color3.fromRGB(57, 68, 55), Enum.Material.Metal)
         addPart(model, root, "RearRamp", Vector3.new(definition.BodySize.X * 0.72, 2.7, 0.3), Vector3.new(0, 0.1, definition.BodySize.Z * 0.48), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
@@ -84,8 +102,18 @@ local function createVehicle(typeId, team, spawnCFrame)
         addPart(model, root, "TailBoom", Vector3.new(1.1, 1.1, 13), Vector3.new(0, 0.5, definition.BodySize.Z * 0.68), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "TailFin", Vector3.new(0.45, 4, 2), Vector3.new(0, 2, definition.BodySize.Z * 1.18), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "RotorMast", Vector3.new(0.8, 2.2, 0.8), Vector3.new(0, 3.1, 0), Color3.fromRGB(45, 50, 48), Enum.Material.Metal)
-        addPart(model, root, "MainRotorBladeA", Vector3.new(1.2, 0.2, 25), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
-        addPart(model, root, "MainRotorBladeB", Vector3.new(25, 0.2, 1.2), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
+        local rotorHub = addPart(model, root, "MainRotorHub", Vector3.new(1.4, 0.6, 1.4), Vector3.new(0, 4.2, 0), Color3.fromRGB(35, 40, 38), Enum.Material.Metal, Enum.PartType.Cylinder)
+        addPart(model, rotorHub, "MainRotorBladeA", Vector3.new(1.2, 0.2, 25), Vector3.zero, Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
+        addPart(model, rotorHub, "MainRotorBladeB", Vector3.new(25, 0.2, 1.2), Vector3.zero, Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
+        for _, joint in root:GetChildren() do
+            if joint:IsA("WeldConstraint") and joint.Part1 == rotorHub then joint:Destroy() end
+        end
+        rotorMotor = Instance.new("Motor6D")
+        rotorMotor.Name = "MainRotorMotor"
+        rotorMotor.Part0 = root
+        rotorMotor.Part1 = rotorHub
+        rotorMotor.C0 = CFrame.new(0, 4.2, 0)
+        rotorMotor.Parent = root
     elseif typeId == "Jeep" then
         for _, side in {-1, 1} do
             addPart(model, root, "RollBar", Vector3.new(0.35, 2.5, 0.35), Vector3.new(side * definition.BodySize.X * 0.4, 2, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
@@ -116,6 +144,7 @@ local function createVehicle(typeId, team, spawnCFrame)
             seat.Torque = 0
             seat.TurnSpeed = 0
         end
+        seat:SetAttribute("SeatRole", name == "DriverSeat" and "Driver" or "Passenger")
         seat.Parent = model
         addWeld(root, seat)
         local prompt = Instance.new("ProximityPrompt")
@@ -139,6 +168,11 @@ local function createVehicle(typeId, team, spawnCFrame)
             end
         end)
         seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+            local occupied = 0
+            for _, candidateSeat in model:GetDescendants() do
+                if (candidateSeat:IsA("Seat") or candidateSeat:IsA("VehicleSeat")) and candidateSeat.Occupant then occupied += 1 end
+            end
+            model:SetAttribute("OccupiedSeats", occupied)
             local occupant = seat.Occupant
             local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
             if driver then
@@ -168,6 +202,7 @@ local function createVehicle(typeId, team, spawnCFrame)
     end
 
     local seat = createSeat("DriverSeat", "VehicleSeat", Vector3.new(0, 1.25, definition.BodySize.Z * 0.08), "Drive")
+    local passengerSeats = {}
     local passengerOffsets = {
         Vector3.new(-2, 1.25, 2.8), Vector3.new(2, 1.25, 2.8),
         Vector3.new(-2, 1.25, definition.BodySize.Z * 0.34), Vector3.new(2, 1.25, definition.BodySize.Z * 0.34),
@@ -176,10 +211,10 @@ local function createVehicle(typeId, team, spawnCFrame)
     }
     for seatIndex = 2, definition.Seats do
         local offset = passengerOffsets[seatIndex - 1]
-        if offset then createSeat("PassengerSeat_" .. seatIndex, "Seat", offset, "Ride") end
+        if offset then table.insert(passengerSeats, createSeat("PassengerSeat_" .. seatIndex, "Seat", offset, "Ride")) end
     end
 
-    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, VerticalInput = 0}
+    local state = {Model = model, Root = root, Seat = seat, PassengerSeats = passengerSeats, Config = definition, Team = team, VerticalInput = 0, TurretMotor = turretMotor, TurretYaw = 0, RotorMotor = rotorMotor, RotorAngle = 0, LastSpeed = 0, AIWaypointIndex = 1, AIStuckTime = 0}
     table.insert(vehicles, state)
     model.Parent = vehicleFolder
     if definition.Kind == "Air" then
@@ -205,6 +240,10 @@ local function updateVehicle(state, deltaTime)
     if state.Lift and state.Lift.Parent then
         state.Lift.Force = Vector3.new(0, root.AssemblyMass * workspace.Gravity, 0)
     end
+    if state.RotorMotor and state.RotorMotor.Parent then
+        state.RotorAngle = (state.RotorAngle + deltaTime * (definition.RotorRPM or 0) * math.pi * 2) % (math.pi * 2)
+        state.RotorMotor.C0 = CFrame.new(0, 4.2, 0) * CFrame.Angles(0, state.RotorAngle, 0)
+    end
     local occupant = seat.Occupant
     if not occupant or occupant.Health <= 0 then
         local velocity = root.AssemblyLinearVelocity
@@ -215,6 +254,10 @@ local function updateVehicle(state, deltaTime)
     end
     local throttle = seat.ThrottleFloat
     local steer = seat.SteerFloat
+    local health = model:GetAttribute("VehicleHealth") or definition.Health
+    local healthRatio = health / math.max(1, definition.Health)
+    if healthRatio <= 0.2 then throttle *= 0.35 end
+    if definition.Kind ~= "Air" and throttle < 0 then throttle *= (definition.ReverseSpeed or definition.MaxSpeed * 0.35) / definition.MaxSpeed
     local forward = root.CFrame.LookVector
     if state.AIDriver and occupant.Parent and occupant.Parent:GetAttribute("IsAI") == true then
         local target = state.AITarget
@@ -225,14 +268,36 @@ local function updateVehicle(state, deltaTime)
                 occupant.Sit = false
                 return
             end
-            local targetDirection = offset.Unit
+            if state.AIWaypoints and state.AIWaypoints[state.AIWaypointIndex] then
+                local waypoint = state.AIWaypoints[state.AIWaypointIndex]
+                if (Vector3.new(waypoint.Position.X, 0, waypoint.Position.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude < 18 then
+                    state.AIWaypointIndex += 1
+                    waypoint = state.AIWaypoints[state.AIWaypointIndex]
+                end
+                if waypoint then offset = Vector3.new(waypoint.Position.X - root.Position.X, 0, waypoint.Position.Z - root.Position.Z) end
+            end
+            local targetDirection = offset.Magnitude > 0.1 and offset.Unit or forward
             local turnError = forward:Cross(targetDirection).Y
             steer = math.clamp(turnError * 2.4, -1, 1)
             throttle = math.abs(turnError) > 0.75 and 0.35 or 0.85
+            local obstacleParams = RaycastParams.new()
+            obstacleParams.FilterType = Enum.RaycastFilterType.Exclude
+            obstacleParams.FilterDescendantsInstances = {model, occupant.Parent}
+            local obstacle = workspace:Raycast(root.Position + Vector3.new(0, 2, 0), forward * 16, obstacleParams)
+            if obstacle then steer = obstacle.Normal:Dot(root.CFrame.RightVector) >= 0 and -0.9 or 0.9; throttle = 0.28 end
+            if state.LastAIPosition and (root.Position - state.LastAIPosition).Magnitude < 0.8 then state.AIStuckTime += deltaTime else state.AIStuckTime = 0 end
+            state.LastAIPosition = root.Position
+            if state.AIStuckTime > 2.5 then throttle = -0.45; steer = (state.AIStuckTime % 2) > 1 and 0.8 or -0.8 end
+            if state.AIStuckTime > 5 then state.AIWaypoints = nil; state.AIWaypointIndex = 1; state.AIStuckTime = 0 end
         end
     end
     local velocity = root.AssemblyLinearVelocity
     local alpha = math.clamp(definition.Acceleration * deltaTime, 0, 1)
+    if math.abs(throttle) < 0.05 then
+        local horizontalVelocity = Vector3.new(velocity.X, 0, velocity.Z)
+        local braking = math.max(0, 1 - (definition.BrakeDeceleration or 45) * deltaTime / math.max(1, horizontalVelocity.Magnitude))
+        velocity = Vector3.new(horizontalVelocity.X * braking, velocity.Y, horizontalVelocity.Z * braking)
+    end
     local desired = Vector3.new(forward.X, 0, forward.Z) * throttle * definition.MaxSpeed
     local horizontal = Vector3.new(velocity.X, 0, velocity.Z):Lerp(desired, alpha)
     if definition.Kind == "Air" then
@@ -243,6 +308,8 @@ local function updateVehicle(state, deltaTime)
     end
     local speedFactor = math.clamp(horizontal.Magnitude / math.max(1, definition.MaxSpeed), 0.15, 1)
     root.AssemblyAngularVelocity = Vector3.new(0, -steer * definition.TurnRate * speedFactor, 0)
+    model:SetAttribute("VehicleSpeed", math.floor(root.AssemblyLinearVelocity.Magnitude * 10 + 0.5) / 10)
+    model:SetAttribute("VehicleOperational", healthRatio > 0.2)
 end
 
 function VehicleService.Initialize()
@@ -256,12 +323,18 @@ function VehicleService.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     local vehicleRequest = remotes:WaitForChild(RemoteNames.VehicleRequest)
     vehicleRequest.OnServerEvent:Connect(function(player, action, value)
-        if action ~= "Vertical" or typeof(value) ~= "number" then return end
-        local vertical = math.clamp(value, -1, 1)
+        if action ~= "Vertical" and action ~= "TurretAim" then return end
         for _, state in vehicles do
             local occupant = state.Seat.Occupant
-            if state.Config.Kind == "Air" and occupant and Players:GetPlayerFromCharacter(occupant.Parent) == player then
-                state.VerticalInput = vertical
+            if not occupant or Players:GetPlayerFromCharacter(occupant.Parent) ~= player then continue end
+            if action == "Vertical" and state.Config.Kind == "Air" and typeof(value) == "number" then
+                state.VerticalInput = math.clamp(value, -1, 1)
+                return
+            elseif action == "TurretAim" and state.TurretMotor and typeof(value) == "Vector3" then
+                if (value - state.Root.Position).Magnitude < 2 then return end
+                local localDirection = state.Root.CFrame:VectorToObjectSpace((value - state.Root.Position).Unit)
+                state.TurretYaw = math.atan2(-localDirection.X, -localDirection.Z)
+                state.TurretMotor.C0 = CFrame.new(0, 2.9, 0.5) * CFrame.Angles(0, 0, math.pi / 2) * CFrame.Angles(0, state.TurretYaw, 0)
                 return
             end
         end
@@ -285,7 +358,8 @@ function VehicleService.ApplyDamage(hitPart, damage, attacker)
     end
     if not model or model:GetAttribute("VehicleDestroyed") == true then return false end
     local health = model:GetAttribute("VehicleHealth") or 0
-    health = math.max(0, health - math.max(1, damage))
+    local multiplier = hitPart:GetAttribute("VehicleDamageMultiplier") or 1
+    health = math.max(0, health - math.max(1, damage) * multiplier)
     model:SetAttribute("VehicleHealth", health)
     if health <= (model:GetAttribute("VehicleMaxHealth") or 1) * 0.45 and not model:GetAttribute("OMW_VehicleSmoking") then
         model:SetAttribute("OMW_VehicleSmoking", true)
@@ -301,6 +375,7 @@ function VehicleService.ApplyDamage(hitPart, damage, attacker)
     end
     if health <= 0 then
         model:SetAttribute("VehicleDestroyed", true)
+        model:SetAttribute("VehicleOperational", false)
         for _, descendant in model:GetDescendants() do
             if descendant:IsA("Seat") or descendant:IsA("VehicleSeat") then
                 descendant.Disabled = true
@@ -329,6 +404,7 @@ function VehicleService.ApplyExplosion(position, radius, damage, attacker)
     local overlap = OverlapParams.new()
     overlap.FilterType = Enum.RaycastFilterType.Exclude
     overlap.FilterDescendantsInstances = {}
+    overlap.MaxParts = 200
     local seen = {}
     for _, part in workspace:GetPartBoundsInRadius(position, radius, overlap) do
         local model = part:FindFirstAncestorOfClass("Model")
@@ -338,7 +414,7 @@ function VehicleService.ApplyExplosion(position, radius, damage, attacker)
         if model and not seen[model] then
             seen[model] = true
             local distance = (model:GetPivot().Position - position).Magnitude
-            local scale = math.clamp(1 - distance / radius, 0, 1)
+            local scale = math.clamp(1 - distance / math.max(1, radius), 0, 1)
             VehicleService.ApplyDamage(part, damage * scale, attacker)
         end
     end
@@ -430,6 +506,11 @@ function VehicleService.AssignAIDrivers(requestedTeam)
         if state and soldier and targetApron then
             state.AIDriver = true
             state.AITarget = targetApron.Position
+            state.AIWaypointIndex = 1
+            state.AIWaypoints = nil
+            local path = PathfindingService:CreatePath({AgentRadius = 5, AgentHeight = 7, AgentCanJump = false, WaypointSpacing = 24})
+            local ok = pcall(function() path:ComputeAsync(state.Root.Position, targetApron.Position) end)
+            if ok and path.Status == Enum.PathStatus.Success then state.AIWaypoints = path:GetWaypoints() end
             state.Seat:Sit(soldier)
             assigned += 1
         end
