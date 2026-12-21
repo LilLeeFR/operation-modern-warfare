@@ -136,6 +136,12 @@ if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quali
     errors.append("Helmet shell must be head-sized and included in character quality checks")
 if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
     errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
+if "piece.Reflectance = material == Enum.Material.Metal and 0.10 or 0" not in character_visual:
+    errors.append("Metal armor must use a consistent polished, smooth finish")
+if "local cloth = Color3.fromRGB(54, 38, 31)" not in character_visual or "part.Color = cloth" not in character_visual or "part.Color = trousers" not in character_visual:
+    errors.append("Covered body segments must use dark cloth colors so skin cannot show through armor seams")
+if "1.09, cloth" not in character_visual or "1.09, trousers" not in character_visual:
+    errors.append("Underlayers must overlap body segments enough to reduce visible gaps at joints")
 if "SWORDMASTERS_Gear_Underlayer_GambesonTorso" not in quality_service or "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot" not in quality_service:
     errors.append("Character QA must validate the medieval underclothing coverage")
 if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
