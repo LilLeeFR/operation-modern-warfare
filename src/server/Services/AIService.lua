@@ -16,6 +16,7 @@ local npcFolder
 local agents = {}
 local squads = {}
 local random = Random.new()
+local lastCommanderUpdate = 0
 
 local TEAM_COLORS = {
     Friendly = Color3.fromRGB(55, 145, 235),
