@@ -786,11 +786,23 @@ local function think(agent, player)
                 params.FilterDescendantsInstances = {model}
                 local hit = workspace:Raycast(origin, destination - origin, params)
                 local hasLineOfSight = hit ~= nil and hit.Instance:IsDescendantOf(targetModel)
-                model:PivotTo(CFrame.lookAt(model:GetPivot().Position, Vector3.new(targetRoot.Position.X, model:GetPivot().Position.Y, targetRoot.Position.Z)))
+                local currentPivot = model:GetPivot()
+                local desiredFacing = CFrame.lookAt(currentPivot.Position, Vector3.new(targetRoot.Position.X, currentPivot.Position.Y, targetRoot.Position.Z))
+                model:PivotTo(currentPivot:Lerp(desiredFacing, 0.42))
                 local now = os.clock()
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 local attackInterval = AIConfig.AttackInterval * (personality.AttackIntervalMultiplier or 1)
                 if agent.SetWeaponReady then agent.SetWeaponReady(hasLineOfSight) end
+                if hasLineOfSight and now - (agent.LastManeuverAt or 0) >= random:NextNumber(2.8, 4.8) then
+                    agent.LastManeuverAt = now
+                    local toTarget = (targetRoot.Position - model.PrimaryPart.Position).Unit
+                    local lateral = Vector3.new(-toTarget.Z, 0, toTarget.X)
+                    local maneuverChance = personality.Name == "Aggressive" and 0.48 or (personality.CoverPreference or 0.6) * 0.22
+                    if random:NextNumber() < maneuverChance then
+                        local directionSign = random:NextNumber() < 0.5 and -1 or 1
+                        moveToward(agent, model.PrimaryPart.Position + lateral * directionSign * random:NextNumber(5, 9))
+                    end
+                end
                 if hasLineOfSight and now - agent.LastAttack >= attackInterval then
                     agent.LastAttack = now
                     spawnAIFireEffects(agent, targetRoot.Position)
