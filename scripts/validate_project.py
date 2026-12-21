@@ -116,6 +116,14 @@ def main() -> None:
     for required in ("MATERIAL_PROFILES", "BulletMultiplier", "ExplosionMultiplier", "OMW_MaterialClass", "getOrInitializeHealth", "Enum.Material.Glass", "Enum.Material.Wood", "Enum.Material.Concrete", "Enum.Material.Metal", "Enum.Material.Rock"):
         if required not in destruction:
             fail(f"material damage profile missing: {required}")
+    for required in ("PenetrationResistance", "getPenetrationThickness", "function DestructionService.ApplyImpact(result, damage, direction, penetrationEnergy)", "BulletImpact", "Enum.PartType.Cylinder"):
+        if required not in destruction:
+            fail(f"material penetration or surface impact system missing: {required}")
+    for weapon_id in ("M4A1", "AK12", "SCARH", "MP5", "Vector", "M870", "M249", "M240B", "M24", "MK14", "M9", "M1911"):
+        if not any(line.strip().startswith(f"{weapon_id} = ") and "Penetration=" in line for line in weapon_config.splitlines()):
+            fail(f"weapon penetration value missing: {weapon_id}")
+    if "stats.Penetration" not in combat or "penetrationEnergy" not in combat or "energySpent" not in combat:
+        fail("server combat raycasts are not integrated with material penetration")
     map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
     for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
         if required not in map_builder:
