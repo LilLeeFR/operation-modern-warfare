@@ -175,7 +175,7 @@ local function createVehicle(typeId, team, spawnCFrame)
         if offset then createSeat("PassengerSeat_" .. seatIndex, "Seat", offset, "Ride") end
     end
 
-    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, LastOccupant = nil, VerticalInput = 0}
+    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, VerticalInput = 0}
     table.insert(vehicles, state)
     model.Parent = vehicleFolder
     if definition.Kind == "Air" then
@@ -192,20 +192,6 @@ local function createVehicle(typeId, team, spawnCFrame)
         state.Lift = lift
     end
     pcall(function() root:SetNetworkOwner(nil) end)
-
-    seat:GetPropertyChangedSignal("Occupant"):Connect(function()
-        local occupant = seat.Occupant
-        local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
-        if state.LastOccupant and state.LastOccupant.Parent then
-            state.LastOccupant:SetAttribute("InVehicle", false)
-            state.LastOccupant:SetAttribute("VehicleId", nil)
-        end
-        state.LastOccupant = driver
-        if driver then
-            driver:SetAttribute("InVehicle", true)
-            driver:SetAttribute("VehicleId", model:GetAttribute("VehicleId"))
-        end
-    end)
     return state
 end
 
