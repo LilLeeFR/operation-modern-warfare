@@ -72,3 +72,8 @@ This branch is not the finished 100-stage game. More detailed interactive interi
 ## Player-owned sandbox prop persistence
 
 The sandbox service stores each player's approved spawned-prop kinds and server-observed positions in a versioned DataStore key. It restores at most 20 validated props per player, rejects unknown kinds and out-of-bounds/non-finite coordinates, autosaves every 60 seconds, retries save operations, saves on player exit, and attempts a final save during server shutdown. This is per-player prop persistence, not a shared persistent world snapshot. Studio testing requires **Enable Studio Access to API Services** and a published test experience; DataStore availability and failure/rejoin behavior have not been runtime-tested here.
+
+
+## Large-world streaming configuration
+
+The Rojo project config enables `Workspace.StreamingEnabled` and sets a 64-stud minimum streaming radius with a 512-stud target radius. This delegates client-side world-region streaming to Roblox instead of requiring every generated terrain region and environmental prop to remain resident at full detail for every player. The 4,096-by-4,096-stud generated world remains the intended map size; streaming does not shrink or replace it. Streaming behavior, NPC replication at region boundaries, and terrain/structure visibility transitions must be checked in Roblox Studio with multiple clients before release.
