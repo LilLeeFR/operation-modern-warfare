@@ -6,6 +6,7 @@ local function prepareAnimator(character: Model)
     if not humanoid or not humanoid:IsA("Humanoid") then
         return
     end
+    character:SetAttribute("SwordmastersRigType", humanoid.RigType.Name)
     local animator = humanoid:FindFirstChildOfClass("Animator")
     if not animator then
         animator = Instance.new("Animator")
