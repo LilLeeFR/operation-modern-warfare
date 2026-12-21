@@ -34,6 +34,15 @@ local function configureCharacter(player: Player, character: Model)
     RagdollService.Bind(character)
 
     PlayerSystemsService.ApplyCharacter(player)
+    humanoid.Died:Connect(function()
+        if player:GetAttribute("InMatch") == true then
+            task.delay(5, function()
+                if player.Parent == Players and player:GetAttribute("InMatch") == true then
+                    player:LoadCharacter()
+                end
+            end)
+        end
+    end)
 
     local valid, issues = CharacterQualityService.Validate(character)
     if not valid then
