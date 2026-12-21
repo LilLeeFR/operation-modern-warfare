@@ -26,7 +26,7 @@ local function makePart(model, name, size, color, offset, root)
     part.CanTouch = false
     part.CanQuery = true
     part.Massless = root ~= true
-    part.CFrame = CFrame.new(offset)
+    part.CFrame = model.HumanoidRootPart.CFrame * CFrame.new(offset)
     part.Parent = model
     if not root then
         local weld = Instance.new("WeldConstraint")
@@ -224,15 +224,16 @@ function AIService.StartMatch(player)
     table.clear(agents)
 
     local playerTeam = player:GetAttribute("Team")
-    local friendlyCount = playerTeam == "Friendly" and AIConfig.FriendlyCount - 1 or AIConfig.FriendlyCount
-    local enemyCount = playerTeam == "Enemy" and AIConfig.EnemyCount - 1 or AIConfig.EnemyCount
+    local friendlyCount = AIConfig.FriendlyCount
+    local enemyCount = AIConfig.EnemyCount
     for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
     for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
 
     task.spawn(function()
         while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
             for _, agent in agents do
-                task.spawn(think, agent, player)
+                think(agent, player)
+                task.wait(0.025)
             end
             task.wait(AIConfig.ThinkInterval)
         end
