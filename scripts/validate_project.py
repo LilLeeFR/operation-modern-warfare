@@ -125,7 +125,7 @@ if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quali
     errors.append("Helmet shell must be head-sized and included in character quality checks")
 if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
     errors.append("Changing visual profiles must remove old welded armor pieces before rebuilding them")
-for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "Sabatons", "HelmetVisor", "HelmetEyeSlit"):
+for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "SabatonShell", "HelmetVisor", "HelmetEyeSlit"):
     if armor_piece not in character_visual:
         errors.append(f"Detailed armor component is missing: {armor_piece}")
 for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
