@@ -385,3 +385,12 @@ Match timer expiry and score limits now end the active match, set a winner/draw 
 The server match service tracks capture progress and zone ownership, awards Conquest/Domination/Headquarters/Frontline/Hardpoint objective points, and awards Team Deathmatch kill points. Match timers and score limits trigger a result state. The client shows live scores, timer, objective ownership/progress, and the result panel. Return-to-menu clears the active match AI, vehicles, and objective markers.
 
 Capture the Flag and Search & Destroy remain visibly marked "Coming Soon" and are rejected by the server until their separate flag/bomb mechanics are complete.
+
+
+## Phase 9 — Death and respawn (Stage 88 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 88 | Death camera and respawn | Added a scripted death camera, red vignette, local blur, five-second countdown, and camera restoration on character respawn. The server respawns players after five seconds while they are in a match or training. |
+
+Death/respawn presentation and timing still require Roblox Studio runtime testing, including deaths during match-end transitions and training.
