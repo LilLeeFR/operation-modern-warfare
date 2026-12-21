@@ -567,7 +567,8 @@ function MatchService.StartMatch(player, modeId, teamName)
     local objectivePositions = getObjectivePositions(current.BasePositions, objectiveCount)
     for index = 1, objectiveCount do
         local position = objectivePositions[index] or POSITIONS[index] or POSITIONS[1]
-        local zone = createObjective(string.char(64 + index), position, index == 1)
+        local allZonesActive = modeId == "Conquest" or modeId == "Domination"
+        local zone = createObjective(string.char(64 + index), position, allZonesActive or index == 1)
         table.insert(current.Objectives, zone)
     end
     workspace:SetAttribute("OMW_MatchActive", true)
