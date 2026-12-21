@@ -271,7 +271,7 @@ for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChes
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
-for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter", "VillagerTunic", "VillagerLeftSleeve", "VillagerRightSleeve", "VillagerLeftTrousers", "VillagerRightTrousers", "VillagerApron", "humanoid.Died", "task.delay(8"):
+for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter", "VillagerTunic", "VillagerLeftSleeve", "VillagerRightSleeve", "VillagerLeftTrousers", "VillagerRightTrousers", "VillagerApron", "humanoid.Died", "task.delay(8", "SwordmastersNPCBehavior", "Skittish", "fleeingFrom"):
     if token not in npc_service:
         errors.append(f"Peaceful R6 civilian service is missing required behavior: {token}")
 
