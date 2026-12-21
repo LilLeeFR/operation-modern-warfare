@@ -61,6 +61,16 @@ def main() -> None:
     bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
     if "MapService.Initialize()" not in bootstrap:
         fail("server bootstrap does not initialize map generation")
+    map_config = (ROOT / "src/shared/Config/MapConfig.lua").read_text(encoding="utf-8")
+    for map_id in ("UrbanFront", "RedDunes", "PineRidge", "Frostline", "Breakwater", "Ironworks"):
+        if map_id not in map_config:
+            fail(f"configured battlefield is missing: {map_id}")
+    map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
+    for theme in ("Urban", "Desert", "Forest", "Mountain", "Coastal", "Industrial"):
+        if theme not in map_builder:
+            fail(f"map builder is missing theme support: {theme}")
+    if "OMW_ActiveMap" not in map_builder or "MilitaryBases" not in map_builder:
+        fail("map builder is missing its active-map or base hierarchy")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
