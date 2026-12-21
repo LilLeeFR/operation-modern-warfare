@@ -198,6 +198,7 @@ local function attachCarryPrompt(model: Model, part: BasePart, owner: Player, di
 end
 
 local function createObjectAtPosition(player: Player, kind: string, position: Vector3, silent: boolean?): boolean
+    if not GameConfig.Sandbox.AllowObjectManipulation then return false end
     local definition = OBJECTS[kind]
     if not definition then
         if not silent then notify(player, false, "That object is not available.", #getOwnedObjects(player)) end
