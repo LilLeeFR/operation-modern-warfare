@@ -10,6 +10,7 @@ local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
 local MatchService = require(script.Parent.MatchService)
+local SupportService = require(script.Parent.SupportService)
 local AIService = require(script.Parent.AIService)
 local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -492,6 +493,10 @@ local function handleAction(player,action,payload)
                 end
             end)
         end
+    elseif action=="RequestArtillery" then
+        local ok, message = SupportService.RequestArtillery(player)
+        if stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
+        if not ok then Logger.Warn(player.Name .. " artillery request denied: " .. tostring(message)) end
     elseif action=="ReturnToMenu" and player:GetAttribute("MatchEnded") == true then
         AIService.Stop()
         VehicleService.ClearMatchVehicles()
