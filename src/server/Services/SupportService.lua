@@ -15,6 +15,7 @@ local AIR_COOLDOWN = 300
 local STRIKE_COUNT = 3
 local STRIKE_RADIUS = 26
 local STRIKE_DAMAGE = 125
+local random = Random.new()
 
 local function getTargetPosition(player)
     local character = player.Character
@@ -62,6 +63,10 @@ local function detonate(position, attacker)
 
     task.wait(2.5)
     if not marker.Parent then return end
+    if attacker.Parent ~= Players or attacker:GetAttribute("InMatch") ~= true then
+        marker:Destroy()
+        return
+    end
     marker:Destroy()
     local explosion = Instance.new("Explosion")
     explosion.Position = position
@@ -94,31 +99,10 @@ local function detonate(position, attacker)
     end
 end
 
-function SupportService.RequestArtillery(player)
-    if player:GetAttribute("InMatch") ~= true then return false, "You must be deployed to request support." end
-    local now = os.clock()
-    local readyAt = cooldowns[player] or 0
-    if now < readyAt then
-        return false, string.format("Artillery ready in %d seconds.", math.ceil(readyAt - now))
-    end
-    local target = getTargetPosition(player)
-    if not target then return false, "Unable to determine artillery target." end
-    cooldowns[player] = now + COOLDOWN
-    task.spawn(function()
-        for strike = 1, STRIKE_COUNT do
-            if player.Parent ~= Players or player:GetAttribute("InMatch") ~= true then return end
-            detonate(target + Vector3.new(math.random(-12, 12), 0, math.random(-12, 12)), player)
-            if strike < STRIKE_COUNT then task.wait(0.8) end
-        end
-    end)
-    Logger.Info(player.Name .. " requested an artillery strike.")
-    return true, "Artillery inbound."
-end
-
-local function createSupportJet(startPosition, endPosition)
+local function createSupportJet(startPosition, endPosition, targetPosition, attacker)
     local model = Instance.new("Model")
     model.Name = "OMW_AirSupportJet"
-    local function part(name, size, offset, color)
+    local function addPart(name, size, offset, color)
         local item = Instance.new("Part")
         item.Name = name
         item.Size = size
@@ -132,30 +116,53 @@ local function createSupportJet(startPosition, endPosition)
         item.Parent = model
         return item
     end
-    local body = part("Fuselage", Vector3.new(3.2, 2.2, 15), Vector3.zero, Color3.fromRGB(75, 84, 92))
-    part("LeftWing", Vector3.new(15, 0.45, 4.5), Vector3.new(-7, 0, 0), Color3.fromRGB(58, 68, 77))
-    part("RightWing", Vector3.new(15, 0.45, 4.5), Vector3.new(7, 0, 0), Color3.fromRGB(58, 68, 77))
-    part("Tail", Vector3.new(7, 0.4, 3), Vector3.new(0, 0.7, 5.8), Color3.fromRGB(58, 68, 77))
-    part("Fin", Vector3.new(0.5, 3, 4), Vector3.new(0, 2.2, 5.3), Color3.fromRGB(58, 68, 77))
+    local body = addPart("Fuselage", Vector3.new(3.2, 2.2, 15), Vector3.zero, Color3.fromRGB(75, 84, 92))
+    addPart("LeftWing", Vector3.new(15, 0.45, 4.5), Vector3.new(-7, 0, 0), Color3.fromRGB(58, 68, 77))
+    addPart("RightWing", Vector3.new(15, 0.45, 4.5), Vector3.new(7, 0, 0), Color3.fromRGB(58, 68, 77))
+    addPart("Tail", Vector3.new(7, 0.4, 3), Vector3.new(0, 0.7, 5.8), Color3.fromRGB(58, 68, 77))
+    addPart("Fin", Vector3.new(0.5, 3, 4), Vector3.new(0, 2.2, 5.3), Color3.fromRGB(58, 68, 77))
     model.PrimaryPart = body
     model.Parent = workspace
     local direction = (endPosition - startPosition).Unit
-    local distance = (endPosition - startPosition).Magnitude
     task.spawn(function()
         for step = 1, 55 do
-            if not model.Parent then return end
-            local alpha = step / 55
-            local position = startPosition:Lerp(endPosition, alpha)
+            if not model.Parent or attacker.Parent ~= Players or attacker:GetAttribute("InMatch") ~= true then
+                model:Destroy()
+                return
+            end
+            local position = startPosition:Lerp(endPosition, step / 55)
             model:PivotTo(CFrame.lookAt(position, position + direction))
             if step == 18 or step == 28 or step == 38 then
                 local offset = Vector3.new(random:NextNumber(-18, 18), 0, random:NextNumber(-18, 18))
-                task.spawn(detonate, Vector3.new(position.X, 0, position.Z) + offset, currentAttacker)
+                task.spawn(detonate, targetPosition + offset, attacker)
             end
             task.wait(0.09)
         end
         model:Destroy()
     end)
-    Debris:AddItem(model, 10)
+    Debris:AddItem(model, 8)
+end
+
+function SupportService.RequestArtillery(player)
+    if player:GetAttribute("InMatch") ~= true then return false, "You must be deployed to request support." end
+    local now = os.clock()
+    local readyAt = cooldowns[player] or 0
+    if now < readyAt then
+        return false, string.format("Artillery ready in %d seconds.", math.ceil(readyAt - now))
+    end
+    local target = getTargetPosition(player)
+    if not target then return false, "Unable to determine artillery target." end
+    cooldowns[player] = now + COOLDOWN
+    task.spawn(function()
+        for strike = 1, STRIKE_COUNT do
+            if player.Parent ~= Players or player:GetAttribute("InMatch") ~= true then return end
+            local offset = Vector3.new(random:NextNumber(-12, 12), 0, random:NextNumber(-12, 12))
+            detonate(target + offset, player)
+            if strike < STRIKE_COUNT then task.wait(0.8) end
+        end
+    end)
+    Logger.Info(player.Name .. " requested an artillery strike.")
+    return true, "Artillery inbound."
 end
 
 function SupportService.RequestAirSupport(player)
@@ -165,20 +172,14 @@ function SupportService.RequestAirSupport(player)
     if now < readyAt then
         return false, string.format("Air support ready in %d seconds.", math.ceil(readyAt - now))
     end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     local target = getTargetPosition(player)
-    if not target then return false, "Unable to determine air support target." end
-    local direction = player.Character.HumanoidRootPart.CFrame.LookVector
+    if not root or not target then return false, "Unable to determine air support target." end
+    local direction = root.CFrame.LookVector
     local startPosition = target - direction * 330 + Vector3.new(0, 180, 0)
     local endPosition = target + direction * 330 + Vector3.new(0, 180, 0)
     airCooldowns[player] = now + AIR_COOLDOWN
-    local currentAttacker = player
-    notify = nil
-    task.spawn(function()
-        for strike = 1, 3 do
-            if player.Parent ~= Players or player:GetAttribute("InMatch") ~= true then return end
-            detonate(target + Vector3.new(random:NextNumber(-20, 20), 0, random:NextNumber(-20, 20)), player)
-        end
-    end)
+    createSupportJet(startPosition, endPosition, target, player)
     Logger.Info(player.Name .. " requested an air support flyover.")
     return true, "Air support flyover inbound."
 end
