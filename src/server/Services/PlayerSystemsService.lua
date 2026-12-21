@@ -442,6 +442,14 @@ function PlayerSystemsService.Initialize()
         if player.Character then task.spawn(bindCharacter,player,player.Character) end
     end
     ensureTrainingFacility()
+    task.spawn(function()
+        while true do
+            task.wait(120)
+            for _,player in Players:GetPlayers() do
+                task.spawn(save,player)
+            end
+        end
+    end)
     game:BindToClose(function()
         for _,player in Players:GetPlayers() do save(player) end
     end)
