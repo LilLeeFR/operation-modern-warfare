@@ -37,7 +37,7 @@ Passenger seats expose team-validated entry prompts and update occupied-seat cou
 
 ## Bases and training
 
-Each base has a named set of invisible vehicle spawn pads, a vehicle apron, a hangar marked for air service, and a garage door marked for ground-vehicle maintenance. The vehicle training course includes slalom markers and three ordered checkpoints. Driving the training jeep through all checkpoints records completion on the player.
+Each base has a named set of invisible vehicle spawn pads, a vehicle apron, a hangar marked for air service, and a garage door marked for ground-vehicle maintenance. The vehicle training course includes slalom markers and three ordered checkpoints. Driving the training jeep through all checkpoints advances the player's `VehicleTrainingCheckpoint` attribute from 0 through 3 and sets `VehicleTrainingComplete` after the final gate.
 
 ## Known limitations
 
