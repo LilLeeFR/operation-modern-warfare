@@ -471,8 +471,8 @@ function PlayerSystemsService.Initialize()
     aiCommandRemote=remotes:WaitForChild(RemoteNames.AICommandRequest)
     aiCommandRemote.OnServerEvent:Connect(function(player, command)
         if typeof(command) == "string" then
-            if string.sub(command, 1, 10) == "Difficulty:" then
-                AIService.SetDifficulty(player, string.sub(command, 11))
+            if string.sub(command, 1, 11) == "Difficulty:" then
+                AIService.SetDifficulty(player, string.sub(command, 12))
             else
                 AIService.IssueCommand(player, command)
             end
