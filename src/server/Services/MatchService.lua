@@ -213,15 +213,39 @@ local function tickMatch()
     send("Update", buildPayload())
 end
 
+function MatchService.ValidateConfiguration()
+    local valid = true
+    local enabledCount = 0
+    for modeId, definition in GameModeConfig.Modes do
+        if definition.Enabled == true then
+            enabledCount += 1
+            if typeof(definition.Duration) ~= "number" or definition.Duration <= 0
+                or typeof(definition.ScoreLimit) ~= "number" or definition.ScoreLimit <= 0 then
+                Logger.Warn("Invalid duration or score limit in game mode " .. modeId)
+                valid = false
+            end
+            if definition.ObjectiveCount and (definition.ObjectiveCount < 1 or definition.ObjectiveCount > #POSITIONS) then
+                Logger.Warn("Invalid objective count in game mode " .. modeId)
+                valid = false
+            end
+        end
+    end
+    if enabledCount == 0 then valid = false end
+    workspace:SetAttribute("OMW_MatchConfigValid", valid)
+    workspace:SetAttribute("OMW_EnabledModeCount", enabledCount)
+    return valid
+end
+
 function MatchService.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     stateRemote = remotes:WaitForChild(RemoteNames.MatchState)
     workspace:SetAttribute("OMW_MatchActive", false)
+    MatchService.ValidateConfiguration()
 end
 
 function MatchService.StartMatch(player, modeId, teamName)
     local definition = GameModeConfig.Modes[modeId]
-    if not definition or definition.Enabled ~= true then return false end
+    if not definition or definition.Enabled ~= true or workspace:GetAttribute("OMW_MatchConfigValid") ~= true then return false end
     if objectiveFolder then objectiveFolder:Destroy() end
     objectiveFolder = Instance.new("Folder")
     objectiveFolder.Name = "OMW_MatchObjectives"
@@ -273,6 +297,18 @@ function MatchService.ReturnToMenu()
     workspace:SetAttribute("OMW_MatchActive", false)
     workspace:SetAttribute("OMW_MatchMode", nil)
     workspace:SetAttribute("OMW_ObjectivePosition", nil)
+end
+
+function MatchService.GetSnapshot()
+    if not current then return nil end
+    return {
+        Mode = current.ModeId,
+        Active = current.Active,
+        TimeRemaining = current.TimeRemaining,
+        FriendlyScore = current.Scores.Friendly,
+        EnemyScore = current.Scores.Enemy,
+        ObjectiveCount = #current.Objectives,
+    }
 end
 
 function MatchService.RecordKill(team)
