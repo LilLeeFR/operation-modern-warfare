@@ -42,3 +42,7 @@ These modes have not yet been tested in Roblox Studio. Verify capture balance wi
 
 ## Configuration diagnostics
 At server startup, MatchService validates every enabled mode's duration, score limit, and objective count. It publishes `OMW_MatchConfigValid` and `OMW_EnabledModeCount`. `MatchService.GetSnapshot()` exposes a read-only diagnostic table of the active match's mode, active state, timer, team scores, and objective count for server-side QA.
+
+
+## Dynamic battlefield events
+Every few minutes during an active match, the server cycles through a supply drop, an opposing-team reinforcement wave, and a frontline/objective shift. Supply drops restore player health and fully resupply the currently equipped weapon. Reinforcement waves are capped by the AI configuration. Events are cancelled when the match ends or the player returns to the menu.
