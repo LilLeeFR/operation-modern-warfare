@@ -183,9 +183,16 @@ local function think(agent, player)
             if distance > AIConfig.AttackRange then
                 moveToward(agent, targetRoot.Position)
             else
+                local origin = model.PrimaryPart.Position + Vector3.new(0, 1.4, 0)
+                local destination = targetRoot.Position + Vector3.new(0, 1, 0)
+                local params = RaycastParams.new()
+                params.FilterType = Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances = {model}
+                local hit = workspace:Raycast(origin, destination - origin, params)
+                local hasLineOfSight = hit ~= nil and hit.Instance:IsDescendantOf(targetModel)
                 model:PivotTo(CFrame.lookAt(model:GetPivot().Position, Vector3.new(targetRoot.Position.X, model:GetPivot().Position.Y, targetRoot.Position.Z)))
                 local now = os.clock()
-                if now - agent.LastAttack >= AIConfig.AttackInterval then
+                if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
                     target:TakeDamage(AIConfig.AttackDamage)
                 end
