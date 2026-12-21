@@ -250,3 +250,16 @@ The user has authorized continuous development through the full roadmap. Studio 
 ### Phase 6 verification boundaries
 
 The first AI implementation creates 49 friendly and 50 enemy NPCs, uses server-side health/damage, staggers AI thinking, and replaces defeated NPCs after a delay. Structural validation checks the AI module and match integration. Roblox Studio runtime, NPC rig behavior, pathfinding quality, combat balance, and performance with 99 NPCs have not yet been independently verified. Squad leaders, medic/engineer roles, squad commands, tactical communications, adaptive difficulty, and full 50-versus-50 testing remain in progress.
+
+
+## Phase 6 — AI (Stages 56–59 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 56 | Squad coordination | Seven-person squad grouping, squad IDs, leader metadata, and temporary shared target information added. Dead agents are removed from their squad membership. |
+| 57 | Commanders | Squad-leader identity and squad-level target sharing provide a coordination foundation; strategic commander decisions and objective tasking remain incomplete. |
+| 58 | Squad commands and tactical communication | Server-validated Follow, Hold, Defend, Attack, and Regroup commands are exposed in the in-match soldier panel. Commands apply to the player's selected team. |
+| 59 | Difficulty and adaptive behavior | Easy, Normal, Hard, and Expert profiles with damage/detection scaling are selectable through the in-match soldier panel. A performance-driven adaptive loop is not yet implemented. |
+
+### Current Phase 6 verification
+Repository integration was updated across AI service/config, remotes, player systems, client command panel, structural validator, and AI documentation. This is code-level integration only. The 99-NPC battle, squad movement, medic behavior, command UI, and performance have not been run in Roblox Studio. Stage 60 full battle testing therefore remains blocked pending Studio runtime verification.
