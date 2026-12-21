@@ -35,14 +35,6 @@ local function createRandomHumanDescription(): HumanoidDescription
     description.Shirt = 0
     description.Pants = 0
     description.GraphicTShirt = 0
-    description.HatAccessory = ""
-    description.HairAccessory = ""
-    description.FaceAccessory = ""
-    description.NeckAccessory = ""
-    description.ShouldersAccessory = ""
-    description.FrontAccessory = ""
-    description.BackAccessory = ""
-    description.WaistAccessory = ""
     return description
 end
 
