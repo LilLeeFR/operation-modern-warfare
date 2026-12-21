@@ -514,3 +514,6 @@ Recent playtest feedback identified several concrete blockers. The following sou
 - Extended `scripts/validate_project.py` with structural checks for these regressions.
 
 These are code-level corrections, not a claim of successful Roblox Studio runtime verification. The next Studio playtest must confirm visible tracers, decrementing ammunition, safe deployment, correct weather/lighting, and the absence of the previous Output errors. Stage 100 remains open until the integrated match and release checklist are verified in Studio.
+
+## AI combat presentation follow-through
+Friendly and enemy NPCs now emit short-lived replicated shot tracers and muzzle flashes when they fire at a target with line of sight. Effects are created only on actual AI attack ticks and are cleaned up automatically by Debris. This improves battlefield readability without changing server-authoritative damage. Full-battle effect visibility and performance still require Roblox Studio verification.
