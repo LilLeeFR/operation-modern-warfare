@@ -7,6 +7,7 @@ local camera
 local model
 local parts = {}
 local currentId
+local currentAttachmentKey
 local renderBound = false
 local recoil = 0
 
@@ -92,7 +93,11 @@ function WeaponViewmodel.SetWeapon(weaponId, attachments)
     if not WeaponConfig.Weapons[weaponId] then return end
     camera = workspace.CurrentCamera
     if not camera then return end
-    build(weaponId, attachments or {})
+    attachments = attachments or {}
+    local attachmentKey = tostring(attachments.Optic) .. "|" .. tostring(attachments.Muzzle) .. "|" .. tostring(attachments.Underbarrel) .. "|" .. tostring(attachments.Magazine)
+    if currentId == weaponId and currentAttachmentKey == attachmentKey and model then return end
+    build(weaponId, attachments)
+    currentAttachmentKey = attachmentKey
     if not renderBound then
         renderBound = true
         RunService:BindToRenderStep("OMW_WeaponViewmodel", Enum.RenderPriority.Camera.Value + 1, render)
@@ -109,6 +114,8 @@ function WeaponViewmodel.Destroy()
         renderBound = false
     end
     if model then model:Destroy(); model = nil end
+    currentId = nil
+    currentAttachmentKey = nil
     table.clear(parts)
 end
 
