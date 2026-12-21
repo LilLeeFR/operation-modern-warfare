@@ -15,6 +15,7 @@ local renderConnection
 local vehicleRequest
 local FLIGHT_UP = "OMW_HelicopterUp"
 local FLIGHT_DOWN = "OMW_HelicopterDown"
+local lastTurretUpdate = 0
 
 local function setVisible(visible)
     if status then status.Visible = visible end
@@ -122,10 +123,23 @@ function Controller.Initialize()
         local root = vehicle and vehicle.PrimaryPart
         local speed = root and root.AssemblyLinearVelocity.Magnitude or 0
         local name = vehicle and vehicle:GetAttribute("VehicleType") or "VEHICLE"
+        local health = vehicle and vehicle:GetAttribute("VehicleHealth") or 0
+        local maxHealth = vehicle and vehicle:GetAttribute("VehicleMaxHealth") or 1
+        local occupied = vehicle and vehicle:GetAttribute("OccupiedSeats") or 0
+        local capacity = vehicle and vehicle:GetAttribute("VehicleSeatCapacity") or 1
         if name == "Helicopter" then
-            status.Text = string.format("HELICOPTER  |  %d STUDS/S\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT", math.floor(speed + 0.5))
+            status.Text = string.format("HELICOPTER  |  %d STUDS/S  |  HULL %d%%\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT  •  SEATS %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
+        elseif name == "Tank" then
+            status.Text = string.format("MAIN BATTLE TANK  |  %d STUDS/S  |  HULL %d%%\nWASD DRIVE  •  AIM TURRET WITH CAMERA  •  E EXIT  •  CREW %d/%d", math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
+            if os.clock() - lastTurretUpdate >= 0.12 and vehicleRequest then
+                local camera = workspace.CurrentCamera
+                if camera then
+                    vehicleRequest:FireServer("TurretAim", camera.CFrame.Position + camera.CFrame.LookVector * 600)
+                    lastTurretUpdate = os.clock()
+                end
+            end
         else
-            status.Text = string.format("%s  |  %d STUDS/S\nWASD DRIVE  •  SPACE EXIT", string.upper(tostring(name)), math.floor(speed + 0.5))
+            status.Text = string.format("%s  |  %d STUDS/S  |  HULL %d%%\nWASD DRIVE  •  E EXIT  •  SEATS %d/%d", string.upper(tostring(name)), math.floor(speed + 0.5), math.floor(health / math.max(1, maxHealth) * 100), occupied, capacity)
         end
     end)
 end
