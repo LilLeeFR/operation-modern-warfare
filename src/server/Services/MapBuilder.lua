@@ -255,6 +255,7 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     root.Name = ROOT_NAME
     root:SetAttribute("MapId", mapId)
     root:SetAttribute("MapTheme", mapDefinition.Theme)
+    root:SetAttribute("WorldBoundaryVersion", 1)
     root.Parent = workspace
 
     local palette = PALETTES[mapDefinition.Theme] or PALETTES.Urban
