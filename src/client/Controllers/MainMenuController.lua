@@ -171,11 +171,14 @@ function Controller.Initialize()
     table.sort(modeIds)
     for _, id in modeIds do
         local definition = GameModeConfig.Modes[id]
-        local modeButton = button(modeList, definition.DisplayName .. "\n" .. definition.Description, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+        local modeButton = button(modeList, definition.DisplayName .. "\n" .. definition.Description .. (definition.Enabled and "" or "\nCOMING SOON"), UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+            if not definition.Enabled then return end
             selectedMode = id
             showMaps()
         end)
         modeButton.TextSize = 14
+        modeButton.BackgroundColor3 = definition.Enabled and Color3.fromRGB(38, 58, 68) or Color3.fromRGB(45, 48, 51)
+        modeButton.AutoButtonColor = definition.Enabled
     end
     modePanel.Visible = false
 
@@ -273,6 +276,11 @@ function Controller.Initialize()
             finishDeployment()
         end
     end)
+    showMain()
+end
+
+function Controller.ShowMenu()
+    if not initialized then return end
     showMain()
 end
 
