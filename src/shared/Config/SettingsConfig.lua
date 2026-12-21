@@ -1,6 +1,7 @@
 return table.freeze({
     Defaults = {
         MasterVolume = 0.8,
+        RadioVolume = 0.85,
         MouseSensitivity = 1,
         Crosshair = true,
         Subtitles = true,
