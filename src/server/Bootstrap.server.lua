@@ -10,6 +10,7 @@ local WorldQualityService = require(script.Parent.Services.WorldQualityService)
 local CharacterVisualService = require(script.Parent.Services.CharacterVisualService)
 local RagdollService = require(script.Parent.Services.RagdollService)
 local CharacterQualityService = require(script.Parent.Services.CharacterQualityService)
+local SandboxService = require(script.Parent.Services.SandboxService)
 
 Players.CharacterAutoLoads = false
 
@@ -21,6 +22,7 @@ WorldQualityService.Initialize()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
 CharacterQualityService.Initialize()
+SandboxService.Initialize()
 PlayerLifecycleService.EnableSpawning()
 
 
