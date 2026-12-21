@@ -5,6 +5,7 @@ local WeaponService = require(script.Parent.WeaponService)
 local PlayerSystemsService = require(script.Parent.PlayerSystemsService)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local DestructionService = require(script.Parent.DestructionService)
+local VehicleService = require(script.Parent.VehicleService)
 
 local CombatService = {}
 local lastRequest = {}
@@ -66,6 +67,8 @@ local function applyShot(player,origin,direction,stats)
                 hitDamage[humanoid]=(hitDamage[humanoid] or 0)+damage
                 break
             end
+            if VehicleService.ApplyDamage(result.Instance, stats.Damage * classMultiplier, player) then break end
+            if result.Instance:FindFirstAncestorOfClass("Model") and result.Instance:FindFirstAncestorOfClass("Model"):GetAttribute("OMW_Vehicle") == true then break end
             local destroyed = DestructionService.ApplyImpact(result, stats.Damage * classMultiplier, shotDirection)
             if not destroyed then break end
             local traveled = (result.Position - rayOrigin).Magnitude
@@ -85,6 +88,7 @@ local function applyShot(player,origin,direction,stats)
         visual.DestroyJointRadiusPercent=0
         visual.Parent=workspace
         DestructionService.ApplyExplosion(impactPosition, stats.ExplosiveRadius, stats.Damage * classMultiplier)
+        VehicleService.ApplyExplosion(impactPosition, stats.ExplosiveRadius, stats.Damage * classMultiplier, player)
         local overlap=OverlapParams.new()
         overlap.FilterType=Enum.RaycastFilterType.Exclude
         overlap.FilterDescendantsInstances={character}
