@@ -32,7 +32,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Implement and test peaceful civilian/NPC simulation and population limits.
 - [ ] Expand and test non-combat sandbox interactions, storage behavior, and additional object manipulation tools.
 - [ ] Add and test further safe environmental and building interactions.
-- [ ] Implement and test player/world persistence and shared-world lifecycle.
+- [ ] Verify per-player sandbox prop persistence in Studio and implement shared-world state persistence/lifecycle.
 - [ ] Complete remaining non-combat sandbox systems from the owner's 100-stage prompt.
 
 ## Release decision
