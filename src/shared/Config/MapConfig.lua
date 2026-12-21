@@ -32,7 +32,7 @@ local MapConfig = {
         VillageSpacing = 700,
         MaxActiveNPCsPerPlayer = 24,
         MaxActiveDebris = 180,
-        SpawnHeight = 8,
+        SpawnHeight = 1.5,
     },
 }
 
