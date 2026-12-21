@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+local CampaignService = require(script.Parent.CampaignService)
 
 local MatchService = {}
 local stateRemote
@@ -142,6 +143,8 @@ local function endMatch(winner, reason)
     workspace:SetAttribute("OMW_MatchWinner", winner)
     local player = current.Player
     player:SetAttribute("MatchEnded", true)
+    player:SetAttribute("MatchWinner", winner)
+    local campaignProgress = CampaignService.RecordResult(player, winner)
     player:SetAttribute("InMatch", false)
     send("Ended", {
         Winner = winner,
@@ -149,6 +152,7 @@ local function endMatch(winner, reason)
         FriendlyScore = current.Scores.Friendly,
         EnemyScore = current.Scores.Enemy,
         ModeName = GameModeConfig.Modes[current.ModeId].DisplayName,
+        CampaignProgress = campaignProgress,
     })
     Logger.Info(string.format("Match ended: %s won (%s).", winner, reason))
 end
