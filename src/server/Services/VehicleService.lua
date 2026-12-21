@@ -688,6 +688,7 @@ function VehicleService.SpawnForMatch()
         return false
     end
     local spawned = 0
+    local spawnPadFallbacks = 0
     for _, team in {"Friendly", "Enemy"} do
         local base = bases:FindFirstChild(team .. "MilitaryBase")
         local apron = base and base:FindFirstChild("BaseApron")
@@ -695,12 +696,14 @@ function VehicleService.SpawnForMatch()
         if apron then
             for index, entry in VehicleConfig.SpawnPerTeam do
                 local pad = pads and pads:FindFirstChild("VehicleSpawn_" .. entry.Type .. "_" .. index)
+                if not pad then spawnPadFallbacks += 1 end
                 local spawnCFrame = pad and pad.CFrame or (apron.CFrame * CFrame.new(entry.Offset))
                 if createVehicle(entry.Type, team, spawnCFrame) then spawned += 1 end
             end
         end
     end
     workspace:SetAttribute("OMW_VehicleCount", spawned)
+    workspace:SetAttribute("OMW_VehicleSpawnPadFallbacks", spawnPadFallbacks)
     local fleetPassed, fleetMessages = VehicleService.ValidateFleet()
     if not fleetPassed then Logger.Warn("Vehicle fleet validation failed: " .. table.concat(fleetMessages, "; ")) end
     Logger.Info(string.format("Spawned %d battlefield vehicles. Fleet validation: %s.", spawned, tostring(fleetPassed)))
