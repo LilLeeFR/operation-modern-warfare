@@ -91,9 +91,9 @@ function Controller.Initialize()
         local speed = root and root.AssemblyLinearVelocity.Magnitude or 0
         local name = vehicle and vehicle:GetAttribute("VehicleType") or "VEHICLE"
         if name == "Helicopter" then
-            status.Text = string.format("HELICOPTER  |  %d STUDS/S\\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT", math.floor(speed + 0.5))
+            status.Text = string.format("HELICOPTER  |  %d STUDS/S\nWASD FLY  •  Q UP  •  Z DOWN  •  E EXIT", math.floor(speed + 0.5))
         else
-            status.Text = string.format("%s  |  %d STUDS/S\\nWASD DRIVE  •  SPACE EXIT", string.upper(tostring(name)), math.floor(speed + 0.5))
+            status.Text = string.format("%s  |  %d STUDS/S\nWASD DRIVE  •  SPACE EXIT", string.upper(tostring(name)), math.floor(speed + 0.5))
         end
     end)
 end
