@@ -294,3 +294,16 @@ Stage 70 remains runtime-unverified. Studio testing is required to measure frame
 
 ## Deployment menu follow-up
 The main menu now keeps the player in the menu until the server confirms `InMatch = true`. PLAY opens map selection, map selection opens team selection, and BACK is visible during map/team selection. The client shows a deployment-in-progress message and returns an error message if the server does not confirm deployment within 15 seconds. The server's `CharacterAutoLoads = false` setup continues to prevent a character from spawning before a valid deployment request.
+
+
+## Phase 8 — Vehicles and bases (Stages 71–72 initial implementation)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 71 | Vehicle architecture | Shared vehicle definitions, server vehicle creation/ownership, seat entry prompts, server-side driving loop, match deployment spawning, and a seated-driver HUD added. |
+| 72 | Jeeps and trucks | Tactical jeeps and military transport trucks spawn at both team bases. Their VehicleSeats provide throttle/steering input and the server applies acceleration, steering, and speed limits. |
+| 73 | Tanks | Vehicle configuration profile exists; tracked tank construction, turret, weapon and driving behavior are not yet implemented. |
+| 74 | Armored personnel carriers | APC configuration profile exists; APC model, passenger capacity and transport behavior are not yet implemented. |
+| 75 | Helicopters | Helicopter configuration profile exists; flight controls, rotor physics and air movement are not yet implemented. |
+
+Vehicle code is repository-integrated but has not been run in Roblox Studio. Seat entry, collision stability, server physics, steering, and performance require runtime verification. Vehicle damage, AI driving, passenger transport, and base facility polish remain outstanding.
