@@ -339,6 +339,10 @@ def main() -> None:
         fail("vehicle training checkpoint completion is not wired")
     if "TurretAim" not in vehicle_controller or "OccupiedSeats" not in vehicle_controller or "VehicleHealth" not in vehicle_controller:
         fail("vehicle HUD/tank turret controller integration is missing")
+    if "validContext" not in vehicle_service or "targetDirection:Cross(forward).Y" not in vehicle_service:
+        fail("vehicle control context validation or AI steering direction correction is missing")
+    if "definition.MaxSpeed end\\n    local forward" not in vehicle_service:
+        fail("vehicle reverse-speed conditional is not properly closed before movement update")
     vehicle_docs = (ROOT / "docs/VEHICLES.md").read_text(encoding="utf-8")
     for required in ("VehicleSpawnPads", "Tank turret rotation", "VehicleTrainingCheckpoint", "Verification status"):
         if required not in vehicle_docs:
