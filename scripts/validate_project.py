@@ -10,6 +10,7 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua",
     "src/shared/Config/CharacterConfig.lua",
+    "src/shared/Config/MapConfig.lua",
     "src/shared/RemoteNames.lua",
     "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua",
@@ -18,6 +19,9 @@ REQUIRED_FILES = [
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua",
     "src/server/Services/CharacterQualityService.lua",
+    "src/server/Services/MapService.lua",
+    "src/server/Services/MapBuilder.lua",
+    "src/server/Services/TerrainService.lua",
     "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua",
     "src/client/Controllers/PlayerController.lua",
@@ -54,9 +58,13 @@ def main() -> None:
         assert tree["StarterPlayer"]["StarterPlayerScripts"]["Client"]["$path"] == "src/client"
     except (KeyError, AssertionError):
         fail("Rojo service mappings do not match expected source folders")
+    bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
+    if "MapService.Initialize()" not in bootstrap:
+        fail("server bootstrap does not initialize map generation")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
+    print("PASS: server bootstrap is wired to initialize battlefield map generation.")
     print("NOTE: This is structural validation only; run Rojo and Roblox Studio tests separately.")
 
 if __name__ == "__main__":
