@@ -35,9 +35,9 @@ local function configureCharacter(player: Player, character: Model)
 
     PlayerSystemsService.ApplyCharacter(player)
     humanoid.Died:Connect(function()
-        if player:GetAttribute("InMatch") == true then
+        if player:GetAttribute("InMatch") == true or player:GetAttribute("InTraining") == true then
             task.delay(5, function()
-                if player.Parent == Players and player:GetAttribute("InMatch") == true then
+                if player.Parent == Players and (player:GetAttribute("InMatch") == true or player:GetAttribute("InTraining") == true) then
                     player:LoadCharacter()
                 end
             end)
