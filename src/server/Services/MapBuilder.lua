@@ -10,38 +10,57 @@ local PALETTES = {
     Industrial = {Ground = Color3.fromRGB(83, 87, 85), Road = Color3.fromRGB(42, 46, 47), Wall = Color3.fromRGB(102, 109, 110), Roof = Color3.fromRGB(55, 60, 62), Accent = Color3.fromRGB(181, 129, 64)},
 }
 
-local function part(parent, name, size, cf, color, material, anchored)
+local function makePart(parent, name, size, cf, color, material, options)
+    options = options or {}
     local p = Instance.new("Part")
-    p.Name = name
-    p.Size = size
-    p.CFrame = cf
-    p.Color = color
-    p.Material = material or Enum.Material.Concrete
-    p.Anchored = anchored ~= false
-    p.TopSurface = Enum.SurfaceType.Smooth
-    p.BottomSurface = Enum.SurfaceType.Smooth
+    p.Name, p.Size, p.CFrame = name, size, cf
+    p.Color, p.Material = color, material or Enum.Material.Concrete
+    p.Anchored = true
+    p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+    p.CanCollide = options.CanCollide ~= false
+    p.CanQuery = options.CanQuery ~= false
+    p.Transparency = options.Transparency or 0
+    p.CastShadow = options.CastShadow ~= false
+    if options.Shape then p.Shape = options.Shape end
     p.Parent = parent
     return p
 end
 
-local function building(parent, palette, rng, x, z, width, depth, height, index)
+local function building(parent, palette, x, z, width, depth, height, index, rng)
     local model = Instance.new("Model")
     model.Name = string.format("Building_%02d", index)
-    model.Parent = parent
-    part(model, "Structure", Vector3.new(width, height, depth), CFrame.new(x, height / 2 + 6, z), palette.Wall, Enum.Material.Concrete)
-    part(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, height + 7, z), palette.Roof, Enum.Material.Metal)
-    local floors = math.max(1, math.floor(height / 12))
-    for floor = 1, floors do
-        local y = 7 + floor * (height / (floors + 1))
-        for side = -1, 1, 2 do
-            local window = part(model, "WindowPanel", Vector3.new(5, 4, 0.35), CFrame.new(x + side * width * 0.28, y, z - depth / 2 - 0.2), Color3.fromRGB(74, 105, 119), Enum.Material.Glass)
-            window.Transparency = 0.28
-            window.CanCollide = false
-        end
-    end
-    part(model, "Doorway", Vector3.new(5, 9, 0.5), CFrame.new(x, 10.5, z - depth / 2 - 0.3), Color3.fromRGB(45, 48, 45), Enum.Material.Metal)
     model:SetAttribute("OMW_Destructible", true)
     model:SetAttribute("OMW_InteriorReady", true)
+    model.Parent = parent
+    local y = 6 + height / 2
+    local wall = palette.Wall
+    local thickness = 2
+    local doorWidth, doorHeight = 7, 10
+
+    makePart(model, "InteriorFloor", Vector3.new(width, 1, depth), CFrame.new(x, 6.5, z), palette.Roof, Enum.Material.Concrete)
+    makePart(model, "NorthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z - depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "SouthWall", Vector3.new(width, height, thickness), CFrame.new(x, y, z + depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "WestWall", Vector3.new(thickness, height, depth), CFrame.new(x - width / 2, y, z), wall, Enum.Material.Concrete)
+    makePart(model, "EastWall", Vector3.new(thickness, height, depth), CFrame.new(x + width / 2, y, z), wall, Enum.Material.Concrete)
+
+    local sideWidth = (width - doorWidth) / 2
+    makePart(model, "FrontLeftPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x - (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "FrontRightPier", Vector3.new(sideWidth, height, thickness), CFrame.new(x + (doorWidth + sideWidth) / 2, y, z - depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "DoorHeader", Vector3.new(doorWidth, height - doorHeight, thickness), CFrame.new(x, 6 + doorHeight + (height - doorHeight) / 2, z - depth / 2), wall, Enum.Material.Concrete)
+    makePart(model, "Roof", Vector3.new(width + 2, 2, depth + 2), CFrame.new(x, 7 + height, z), palette.Roof, Enum.Material.Metal)
+
+    local floorCount = math.max(1, math.floor(height / 16))
+    for floor = 1, floorCount do
+        local wy = 7 + floor * (height / (floorCount + 1))
+        for side = -1, 1, 2 do
+            local window = makePart(model, "WindowGlass", Vector3.new(5, 4, 0.35), CFrame.new(x + side * width * 0.28, wy, z - depth / 2 - 0.2), Color3.fromRGB(74, 105, 119), Enum.Material.Glass, {CanCollide = false, Transparency = 0.32})
+            window:SetAttribute("OMW_Destructible", true)
+        end
+    end
+    makePart(model, "InteriorDivider", Vector3.new(1.5, 10, depth * 0.48), CFrame.new(x - width * 0.12, 12, z), palette.Roof, Enum.Material.Concrete)
+    local door = makePart(model, "Door", Vector3.new(doorWidth - 0.5, doorHeight, 0.8), CFrame.new(x, 11, z - depth / 2 - 0.5), Color3.fromRGB(53, 57, 55), Enum.Material.Metal)
+    door:SetAttribute("OMW_Destructible", true)
+    door:SetAttribute("OMW_Door", true)
     return model
 end
 
@@ -49,9 +68,60 @@ local function tree(parent, palette, x, z, scale)
     local model = Instance.new("Model")
     model.Name = "PineTree"
     model.Parent = parent
-    part(model, "Trunk", Vector3.new(3 * scale, 13 * scale, 3 * scale), CFrame.new(x, 12 * scale, z), Color3.fromRGB(83, 62, 43), Enum.Material.Wood)
-    local crown = part(model, "Canopy", Vector3.new(13 * scale, 20 * scale, 13 * scale), CFrame.new(x, 25 * scale, z), palette.Accent, Enum.Material.Grass)
-    crown.Shape = Enum.PartType.Ball
+    makePart(model, "Trunk", Vector3.new(2.6 * scale, 13 * scale, 2.6 * scale), CFrame.new(x, 6.5 * scale, z), Color3.fromRGB(83, 62, 43), Enum.Material.Wood)
+    for tier = 1, 3 do
+        local crown = makePart(model, "Canopy", Vector3.new((14 - tier * 2) * scale, 9 * scale, (14 - tier * 2) * scale), CFrame.new(x, (12 + tier * 5) * scale, z), palette.Accent, Enum.Material.Grass, {CanCollide = false})
+        crown.Shape = Enum.PartType.Ball
+    end
+end
+
+local function buildBase(parent, palette, teamName, origin, color)
+    local base = Instance.new("Model")
+    base.Name = teamName .. "MilitaryBase"
+    base:SetAttribute("OMW_Base", true)
+    base.Parent = parent
+    local x, z = origin.X, origin.Z
+    makePart(base, "BaseApron", Vector3.new(116, 1, 92), CFrame.new(x, 0.55, z), palette.Road, Enum.Material.Asphalt)
+    local hq = Instance.new("Model")
+    hq.Name = "CommandBuilding"
+    hq.Parent = base
+    building(hq, palette, x - 28, z - 15, 42, 34, 22, 1, Random.new(7))
+    makePart(base, "Hangar", Vector3.new(48, 20, 34), CFrame.new(x + 30, 11, z - 15), palette.Wall, Enum.Material.Metal)
+    makePart(base, "GarageDoor", Vector3.new(30, 14, 1), CFrame.new(x + 30, 8, z - 32.6), color, Enum.Material.Metal)
+    local pad = makePart(base, "Helipad", Vector3.new(48, 0.6, 48), CFrame.new(x, 1.35, z + 28), Color3.fromRGB(54, 60, 59), Enum.Material.Asphalt)
+    pad:SetAttribute("OMW_Helipad", true)
+    makePart(base, "TeamFlag", Vector3.new(1, 22, 1), CFrame.new(x - 48, 11, z + 24), color, Enum.Material.Metal)
+    local flag = makePart(base, "Flag", Vector3.new(12, 7, 0.4), CFrame.new(x - 42, 18, z + 24), color, Enum.Material.Fabric, {CanCollide = false})
+    flag:SetAttribute("Team", teamName)
+    return base
+end
+
+local function addThemedLandmarks(parent, theme, palette, rng)
+    if theme == "Industrial" then
+        for i = 1, 5 do
+            local tank = makePart(parent, "StorageTank", Vector3.new(24, 34, 24), CFrame.new(-205 + i * 22, 23, 205), palette.Roof, Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
+            tank:SetAttribute("OMW_Destructible", true)
+        end
+        makePart(parent, "PipeRun", Vector3.new(190, 3, 3), CFrame.new(120, 22, 170), palette.Accent, Enum.Material.Metal)
+        makePart(parent, "FactoryStack", Vector3.new(15, 48, 15), CFrame.new(180, 24, 180), palette.Roof, Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
+    elseif theme == "Coastal" then
+        makePart(parent, "Ocean", Vector3.new(512, 2, 112), CFrame.new(0, -1, 252), Color3.fromRGB(35, 100, 137), Enum.Material.Water, {CanCollide = false})
+        makePart(parent, "Pier", Vector3.new(28, 2, 112), CFrame.new(90, 1, 200), Color3.fromRGB(112, 88, 61), Enum.Material.WoodPlanks)
+        for i = 1, 6 do makePart(parent, "PierSupport", Vector3.new(3, 14, 3), CFrame.new(78 + (i % 2) * 24, -5, 160 + i * 14), Color3.fromRGB(80, 66, 49), Enum.Material.Wood) end
+    elseif theme == "Desert" then
+        for i = 1, 7 do
+            local dune = makePart(parent, "SandDune", Vector3.new(58, 12 + (i % 3) * 4, 48), CFrame.new(rng:NextNumber(-220, 220), 5, rng:NextNumber(-220, 220)), palette.Accent, Enum.Material.Sand, {Shape = Enum.PartType.Ball, CanCollide = false})
+        end
+        makePart(parent, "Watchtower", Vector3.new(8, 30, 8), CFrame.new(-185, 15, 180), palette.Roof, Enum.Material.Wood)
+    elseif theme == "Mountain" then
+        makePart(parent, "MountainOutpost", Vector3.new(42, 12, 32), CFrame.new(180, 6, -185), palette.Wall, Enum.Material.Slate)
+        makePart(parent, "RockCover", Vector3.new(28, 14, 24), CFrame.new(-180, 7, 185), palette.Accent, Enum.Material.Rock, {Shape = Enum.PartType.Ball})
+    elseif theme == "Forest" then
+        for i = 1, 4 do
+            local bunker = makePart(parent, "FieldBunker", Vector3.new(22, 9, 16), CFrame.new(-175 + i * 88, 4.5, 175), palette.Wall, Enum.Material.WoodPlanks)
+            bunker:SetAttribute("OMW_Destructible", true)
+        end
+    end
 end
 
 function MapBuilder.Build(mapId, mapDefinition, config)
@@ -66,28 +136,27 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     local palette = PALETTES[mapDefinition.Theme] or PALETTES.Urban
     local rng = Random.new(mapDefinition.Seed)
     local half = config.MapSize / 2
-    part(root, "BattlefieldGround", Vector3.new(config.MapSize, config.Build.GroundThickness, config.MapSize), CFrame.new(0, -config.Build.GroundThickness / 2, 0), palette.Ground, mapDefinition.Theme == "Desert" and Enum.Material.Sand or Enum.Material.Ground)
-    part(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
-    part(root, "CrossRoad", Vector3.new(config.Build.RoadWidth, 0.55, config.MapSize), CFrame.new(0, 0.28, 0), palette.Road, Enum.Material.Asphalt)
+    makePart(root, "BattlefieldGround", Vector3.new(config.MapSize, config.Build.GroundThickness, config.MapSize), CFrame.new(0, -config.Build.GroundThickness / 2, 0), palette.Ground, mapDefinition.Theme == "Desert" and Enum.Material.Sand or Enum.Material.Ground)
+    makePart(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
+    makePart(root, "CrossRoad", Vector3.new(config.Build.RoadWidth, 0.55, config.MapSize), CFrame.new(0, 0.28, 0), palette.Road, Enum.Material.Asphalt)
 
-    local buildingCount = 0
-    for _, x in {-176, -112, 112, 176} do
-        for _, z in {-176, -112, 112, 176} do
-            buildingCount += 1
-            local height = rng:NextInteger(config.Build.BuildingMinHeight, config.Build.BuildingMaxHeight)
-            building(root, palette, rng, x, z, rng:NextInteger(34, 48), rng:NextInteger(34, 48), height, buildingCount)
-        end
+    local buildings = Instance.new("Folder")
+    buildings.Name = "Buildings"
+    buildings.Parent = root
+    local positions = {{-176,-176},{-112,-176},{112,-176},{176,-176},{-176,-112},{-112,-112},{112,-112},{176,-112},{-176,112},{-112,112},{112,112},{176,112},{-176,176},{-112,176},{112,176},{176,176}}
+    for index, position in ipairs(positions) do
+        local height = rng:NextInteger(config.Build.BuildingMinHeight, config.Build.BuildingMaxHeight)
+        building(buildings, palette, position[1], position[2], rng:NextInteger(34, 48), rng:NextInteger(34, 48), height, index, rng)
     end
 
-    local coverFolder = Instance.new("Folder")
-    coverFolder.Name = "CoverAndProps"
-    coverFolder.Parent = root
+    local props = Instance.new("Folder")
+    props.Name = "CoverAndProps"
+    props.Parent = root
     for index = 1, config.Build.PropCount do
-        local x = rng:NextNumber(-half + 28, half - 28)
-        local z = rng:NextNumber(-half + 28, half - 28)
+        local x, z = rng:NextNumber(-half + 28, half - 28), rng:NextNumber(-half + 28, half - 28)
         if math.abs(x) > 38 and math.abs(z) > 38 then
             local size = rng:NextInteger(5, 12)
-            local prop = part(coverFolder, "ConcreteCover", Vector3.new(size, size * 0.8, size * 1.8), CFrame.new(x, size * 0.4, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), palette.Wall, Enum.Material.Concrete)
+            local prop = makePart(props, "ConcreteCover", Vector3.new(size, size * 0.8, size * 1.8), CFrame.new(x, size * 0.4, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), palette.Wall, Enum.Material.Concrete)
             prop:SetAttribute("OMW_Destructible", true)
         end
     end
@@ -97,41 +166,34 @@ function MapBuilder.Build(mapId, mapDefinition, config)
         trees.Name = "TreeLine"
         trees.Parent = root
         for index = 1, config.Build.TreeCount do
-            local x = rng:NextNumber(-half + 18, half - 18)
-            local z = rng:NextNumber(-half + 18, half - 18)
+            local x, z = rng:NextNumber(-half + 18, half - 18), rng:NextNumber(-half + 18, half - 18)
             if math.abs(x) > 42 or math.abs(z) > 42 then tree(trees, palette, x, z, rng:NextNumber(0.8, 1.35)) end
         end
     end
 
-    if mapDefinition.Theme == "Coastal" then
-        part(root, "Ocean", Vector3.new(config.MapSize, 2, 100), CFrame.new(0, -1, half + 48), Color3.fromRGB(35, 100, 137), Enum.Material.Water)
-    elseif mapDefinition.Theme == "Desert" then
-        for index = 1, 8 do
-            local dune = part(root, "SandDune", Vector3.new(rng:NextInteger(45, 90), rng:NextInteger(8, 18), 55), CFrame.new(rng:NextNumber(-half + 35, half - 35), 4, rng:NextNumber(-half + 35, half - 35)), palette.Accent, Enum.Material.Sand)
-            dune.Shape = Enum.PartType.Ball
-        end
-    elseif mapDefinition.Theme == "Industrial" then
-        for index = 1, 5 do
-            local tank = part(root, "StorageTank", Vector3.new(24, 34, 24), CFrame.new(-205 + index * 22, 23, 205), palette.Roof, Enum.Material.Metal)
-            tank.Shape = Enum.PartType.Cylinder
-        end
-    end
+    addThemedLandmarks(root, mapDefinition.Theme, palette, rng)
+    local bases = Instance.new("Folder")
+    bases.Name = "MilitaryBases"
+    bases.Parent = root
+    buildBase(bases, palette, "Friendly", Vector3.new(-210, 0, -210), Color3.fromRGB(45, 145, 255))
+    buildBase(bases, palette, "Enemy", Vector3.new(210, 0, 210), Color3.fromRGB(190, 65, 55))
 
-    local spawnFolder = Instance.new("Folder")
-    spawnFolder.Name = "SpawnLocations"
-    spawnFolder.Parent = root
-    for index, position in {{-210, 2, -210}, {210, 2, 210}, {-210, 2, 210}, {210, 2, -210}} do
+    local spawns = Instance.new("Folder")
+    spawns.Name = "SpawnLocations"
+    spawns.Parent = root
+    for index, position in ipairs({Vector3.new(-220, 2, -220), Vector3.new(220, 2, 220), Vector3.new(-220, 2, 220), Vector3.new(220, 2, -220)}) do
         local spawn = Instance.new("SpawnLocation")
         spawn.Name = "BattleSpawn_" .. index
         spawn.Size = Vector3.new(12, 1, 12)
-        spawn.Position = Vector3.new(position[1], position[2], position[3])
+        spawn.Position = position
         spawn.Anchored = true
         spawn.Neutral = true
         spawn.Transparency = 0.35
         spawn.Color = index % 2 == 0 and Color3.fromRGB(45, 145, 255) or Color3.fromRGB(190, 65, 55)
-        spawn.Parent = spawnFolder
+        spawn.Parent = spawns
     end
 
+    root:SetAttribute("GeneratedPartBudget", #root:GetDescendants())
     return root
 end
 
