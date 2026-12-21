@@ -11,30 +11,30 @@ local explosionCount = 0
 -- Material profiles keep durability and damage response in one server-owned table.
 -- Health values are gameplay durability points, not physical material measurements.
 local MATERIAL_PROFILES = {
-    [Enum.Material.Glass] = {Health = 18, BulletMultiplier = 1.8, ExplosionMultiplier = 1.35, Class = "Glass"},
-    [Enum.Material.Wood] = {Health = 55, BulletMultiplier = 1.15, ExplosionMultiplier = 1.2, Class = "Wood"},
-    [Enum.Material.WoodPlanks] = {Health = 65, BulletMultiplier = 1.1, ExplosionMultiplier = 1.15, Class = "Wood"},
-    [Enum.Material.Fabric] = {Health = 24, BulletMultiplier = 1.35, ExplosionMultiplier = 1.4, Class = "Soft"},
-    [Enum.Material.Plastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, Class = "Synthetic"},
-    [Enum.Material.SmoothPlastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, Class = "Synthetic"},
-    [Enum.Material.Metal] = {Health = 145, BulletMultiplier = 0.62, ExplosionMultiplier = 0.82, Class = "Metal"},
-    [Enum.Material.CorrodedMetal] = {Health = 105, BulletMultiplier = 0.78, ExplosionMultiplier = 0.95, Class = "Metal"},
-    [Enum.Material.DiamondPlate] = {Health = 175, BulletMultiplier = 0.52, ExplosionMultiplier = 0.72, Class = "Metal"},
-    [Enum.Material.Foil] = {Health = 36, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, Class = "Metal"},
-    [Enum.Material.Concrete] = {Health = 190, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, Class = "Masonry"},
-    [Enum.Material.Brick] = {Health = 155, BulletMultiplier = 0.68, ExplosionMultiplier = 0.9, Class = "Masonry"},
-    [Enum.Material.Rock] = {Health = 220, BulletMultiplier = 0.48, ExplosionMultiplier = 0.7, Class = "Stone"},
-    [Enum.Material.Slate] = {Health = 210, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, Class = "Stone"},
-    [Enum.Material.Granite] = {Health = 235, BulletMultiplier = 0.44, ExplosionMultiplier = 0.66, Class = "Stone"},
-    [Enum.Material.Marble] = {Health = 205, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, Class = "Stone"},
-    [Enum.Material.Asphalt] = {Health = 165, BulletMultiplier = 0.55, ExplosionMultiplier = 0.76, Class = "Masonry"},
-    [Enum.Material.Cobblestone] = {Health = 175, BulletMultiplier = 0.56, ExplosionMultiplier = 0.8, Class = "Masonry"},
-    [Enum.Material.Pavement] = {Health = 160, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, Class = "Masonry"},
-    [Enum.Material.Sandstone] = {Health = 125, BulletMultiplier = 0.72, ExplosionMultiplier = 0.96, Class = "Stone"},
-    [Enum.Material.Sand] = {Health = 42, BulletMultiplier = 1.2, ExplosionMultiplier = 1.25, Class = "Earth"},
-    [Enum.Material.Ground] = {Health = 58, BulletMultiplier = 1.05, ExplosionMultiplier = 1.15, Class = "Earth"},
-    [Enum.Material.Grass] = {Health = 35, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, Class = "Earth"},
-    [Enum.Material.Ice] = {Health = 72, BulletMultiplier = 0.9, ExplosionMultiplier = 1.05, Class = "Ice"},
+    [Enum.Material.Glass] = {Health = 18, BulletMultiplier = 1.8, ExplosionMultiplier = 1.35, PenetrationResistance = 1.2, Class = "Glass"},
+    [Enum.Material.Wood] = {Health = 55, BulletMultiplier = 1.15, ExplosionMultiplier = 1.2, PenetrationResistance = 3.5, Class = "Wood"},
+    [Enum.Material.WoodPlanks] = {Health = 65, BulletMultiplier = 1.1, ExplosionMultiplier = 1.15, PenetrationResistance = 3.2, Class = "Wood"},
+    [Enum.Material.Fabric] = {Health = 24, BulletMultiplier = 1.35, ExplosionMultiplier = 1.4, PenetrationResistance = 0.45, Class = "Soft"},
+    [Enum.Material.Plastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, PenetrationResistance = 2.2, Class = "Synthetic"},
+    [Enum.Material.SmoothPlastic] = {Health = 48, BulletMultiplier = 1.1, ExplosionMultiplier = 1.1, PenetrationResistance = 2.2, Class = "Synthetic"},
+    [Enum.Material.Metal] = {Health = 145, BulletMultiplier = 0.62, ExplosionMultiplier = 0.82, PenetrationResistance = 14, Class = "Metal"},
+    [Enum.Material.CorrodedMetal] = {Health = 105, BulletMultiplier = 0.78, ExplosionMultiplier = 0.95, PenetrationResistance = 10, Class = "Metal"},
+    [Enum.Material.DiamondPlate] = {Health = 175, BulletMultiplier = 0.52, ExplosionMultiplier = 0.72, PenetrationResistance = 18, Class = "Metal"},
+    [Enum.Material.Foil] = {Health = 36, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, PenetrationResistance = 1.5, Class = "Metal"},
+    [Enum.Material.Concrete] = {Health = 190, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, PenetrationResistance = 19, Class = "Masonry"},
+    [Enum.Material.Brick] = {Health = 155, BulletMultiplier = 0.68, ExplosionMultiplier = 0.9, PenetrationResistance = 16, Class = "Masonry"},
+    [Enum.Material.Rock] = {Health = 220, BulletMultiplier = 0.48, ExplosionMultiplier = 0.7, PenetrationResistance = 24, Class = "Stone"},
+    [Enum.Material.Slate] = {Health = 210, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, PenetrationResistance = 22, Class = "Stone"},
+    [Enum.Material.Granite] = {Health = 235, BulletMultiplier = 0.44, ExplosionMultiplier = 0.66, PenetrationResistance = 26, Class = "Stone"},
+    [Enum.Material.Marble] = {Health = 205, BulletMultiplier = 0.5, ExplosionMultiplier = 0.72, PenetrationResistance = 22, Class = "Stone"},
+    [Enum.Material.Asphalt] = {Health = 165, BulletMultiplier = 0.55, ExplosionMultiplier = 0.76, PenetrationResistance = 17, Class = "Masonry"},
+    [Enum.Material.Cobblestone] = {Health = 175, BulletMultiplier = 0.56, ExplosionMultiplier = 0.8, PenetrationResistance = 17, Class = "Masonry"},
+    [Enum.Material.Pavement] = {Health = 160, BulletMultiplier = 0.58, ExplosionMultiplier = 0.78, PenetrationResistance = 19, Class = "Masonry"},
+    [Enum.Material.Sandstone] = {Health = 125, BulletMultiplier = 0.72, ExplosionMultiplier = 0.96, PenetrationResistance = 12, Class = "Stone"},
+    [Enum.Material.Sand] = {Health = 42, BulletMultiplier = 1.2, ExplosionMultiplier = 1.25, PenetrationResistance = 2.8, Class = "Earth"},
+    [Enum.Material.Ground] = {Health = 58, BulletMultiplier = 1.05, ExplosionMultiplier = 1.15, PenetrationResistance = 4, Class = "Earth"},
+    [Enum.Material.Grass] = {Health = 35, BulletMultiplier = 1.25, ExplosionMultiplier = 1.3, PenetrationResistance = 2, Class = "Earth"},
+    [Enum.Material.Ice] = {Health = 72, BulletMultiplier = 0.9, ExplosionMultiplier = 1.05, PenetrationResistance = 5, Class = "Ice"},
 }
 
 local function getMaterialProfile(material)
@@ -71,17 +71,35 @@ end
 local function createImpactMark(position, normal, material)
     local mark = Instance.new("Part")
     mark.Name = "BulletImpact"
-    mark.Shape = Enum.PartType.Ball
-    mark.Size = Vector3.new(0.13, 0.13, 0.13)
+    mark.Shape = Enum.PartType.Cylinder
+    mark.Size = Vector3.new(0.035, 0.15, 0.15)
     mark.Material = Enum.Material.SmoothPlastic
-    mark.Color = material == Enum.Material.Metal and Color3.fromRGB(25, 25, 25) or Color3.fromRGB(35, 32, 29)
+    if material == Enum.Material.Metal or material == Enum.Material.DiamondPlate then
+        mark.Color = Color3.fromRGB(24, 24, 24)
+    elseif material == Enum.Material.Glass then
+        mark.Color = Color3.fromRGB(190, 218, 225)
+        mark.Transparency = 0.2
+    elseif material == Enum.Material.Wood or material == Enum.Material.WoodPlanks then
+        mark.Color = Color3.fromRGB(65, 43, 27)
+    else
+        mark.Color = Color3.fromRGB(45, 43, 39)
+    end
     mark.Anchored = true
     mark.CanCollide = false
     mark.CanTouch = false
     mark.CanQuery = false
-    mark.CFrame = CFrame.new(position + normal * 0.035)
+    mark.CFrame = CFrame.lookAt(position + normal * 0.025, position + normal) * CFrame.Angles(0, math.pi / 2, 0)
     mark.Parent = workspace
     Debris:AddItem(mark, 24)
+end
+
+local function getPenetrationThickness(part, direction)
+    local localDirection = part.CFrame:VectorToObjectSpace(direction.Unit)
+    local half = part.Size * 0.5
+    local projectedHalfDepth = math.abs(localDirection.X) * half.X
+        + math.abs(localDirection.Y) * half.Y
+        + math.abs(localDirection.Z) * half.Z
+    return math.max(0.1, projectedHalfDepth * 2)
 end
 
 local function spawnDebris(source, direction, count)
@@ -135,31 +153,45 @@ local function ignite(part)
     end)
 end
 
-function DestructionService.ApplyImpact(result, damage, direction)
+function DestructionService.ApplyImpact(result, damage, direction, penetrationEnergy)
     local part = result and result.Instance
     if not part or not part:IsA("BasePart") then return false end
     impactCount += 1
     workspace:SetAttribute("OMW_DestructionImpactCount", impactCount)
     createImpactMark(result.Position, result.Normal, part.Material)
-    if not getDestructibleRoot(part) then return false end
-
     local profile = getMaterialProfile(part.Material)
-    if not profile then return false end
-    local maximum, health = getOrInitializeHealth(part, profile)
-    local appliedDamage = math.max(1, damage * profile.BulletMultiplier)
-    health -= appliedDamage
-    part:SetAttribute("OMW_Health", math.max(0, health))
-    part:SetAttribute("OMW_LastDamage", appliedDamage)
-    part:SetAttribute("OMW_Damaged", true)
-    if health > 0 then return false end
+    if not profile then return false, 0, 0 end
 
-    local wasGlass = part.Material == Enum.Material.Glass
-    spawnDebris(part, direction, wasGlass and 3 or 5)
-    part:Destroy()
-    destroyedPartCount += 1
-    workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
-    workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
-    return true
+    local thickness = getPenetrationThickness(part, direction)
+    local resistance = profile.PenetrationResistance or math.huge
+    local penetrationCost = resistance * thickness
+    local isDestructible = getDestructibleRoot(part) ~= nil
+    local health = nil
+    if isDestructible then
+        local maximum
+        maximum, health = getOrInitializeHealth(part, profile)
+        local appliedDamage = math.max(1, damage * profile.BulletMultiplier)
+        health -= appliedDamage
+        part:SetAttribute("OMW_Health", math.max(0, health))
+        part:SetAttribute("OMW_LastDamage", appliedDamage)
+        part:SetAttribute("OMW_Damaged", true)
+    end
+
+    if isDestructible and health <= 0 then
+        local wasGlass = part.Material == Enum.Material.Glass
+        spawnDebris(part, direction, wasGlass and 3 or 5)
+        part:Destroy()
+        destroyedPartCount += 1
+        workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
+        workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
+        return true, 0, thickness
+    end
+
+    local energy = typeof(penetrationEnergy) == "number" and math.max(0, penetrationEnergy) or 0
+    if energy >= penetrationCost then
+        return true, penetrationCost, thickness
+    end
+    return false, 0, thickness
 end
 
 function DestructionService.ApplyExplosion(position, radius, damage)
