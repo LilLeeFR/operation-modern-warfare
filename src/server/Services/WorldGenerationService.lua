@@ -118,8 +118,8 @@ local function generateWaterFeatures()
             Enum.Material.Air
         )
         terrain:FillBlock(
-            CFrame.new(site.X, surfaceY - 15, site.Y),
-            Vector3.new(92, 18, 92),
+            CFrame.new(site.X, surfaceY - 34, site.Y),
+            Vector3.new(72, 56, 72),
             Enum.Material.Water
         )
     end
