@@ -31,3 +31,7 @@ Tank turrets and cannon are visual only; there is no tank weapon system yet. APC
 
 ## Verification
 The vehicle code has not yet been run in Roblox Studio. Verify vehicle entry/exit, seat occupancy, steering, acceleration, helicopter lift and altitude, passenger capacity, collision behavior, damage, AI drivers, and performance in Studio before treating vehicles as runtime-verified.
+
+
+## Vehicle training
+The pre-match soldier training panel includes a vehicle handling course. It creates a dedicated training jeep, eight slalom markers and three checkpoint gates. Returning from training removes the training jeep and restores the saved player position. Training vehicles are only enterable while the player has the server-side `InTraining` state.
