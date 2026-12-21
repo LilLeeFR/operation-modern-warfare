@@ -76,7 +76,8 @@ local function tree(parent, palette, x, z, scale)
     local model = Instance.new("Model")
     model.Name = "PineTree"
     model.Parent = parent
-    makePart(model, "Trunk", Vector3.new(2.6 * scale, 13 * scale, 2.6 * scale), CFrame.new(x, 6.5 * scale, z), Color3.fromRGB(83, 62, 43), Enum.Material.Wood)
+    local trunk = makePart(model, "Trunk", Vector3.new(2.6 * scale, 13 * scale, 2.6 * scale), CFrame.new(x, 6.5 * scale, z), Color3.fromRGB(83, 62, 43), Enum.Material.Wood)
+    trunk:SetAttribute("OMW_Destructible", true)
     for tier = 1, 3 do
         local crown = makePart(model, "Canopy", Vector3.new((14 - tier * 2) * scale, 9 * scale, (14 - tier * 2) * scale), CFrame.new(x, (12 + tier * 5) * scale, z), palette.Accent, Enum.Material.Grass, {CanCollide = false})
         crown.Shape = Enum.PartType.Ball
@@ -114,13 +115,18 @@ local function addThemedLandmarks(parent, theme, palette, rng)
         makePart(parent, "FactoryStack", Vector3.new(15, 48, 15), CFrame.new(180, 24, 180), palette.Roof, Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
     elseif theme == "Coastal" then
         makePart(parent, "Ocean", Vector3.new(512, 2, 112), CFrame.new(0, -1, 252), Color3.fromRGB(35, 100, 137), Enum.Material.Water, {CanCollide = false})
-        makePart(parent, "Pier", Vector3.new(28, 2, 112), CFrame.new(90, 1, 200), Color3.fromRGB(112, 88, 61), Enum.Material.WoodPlanks)
-        for i = 1, 6 do makePart(parent, "PierSupport", Vector3.new(3, 14, 3), CFrame.new(78 + (i % 2) * 24, -5, 160 + i * 14), Color3.fromRGB(80, 66, 49), Enum.Material.Wood) end
+        local pier = makePart(parent, "Pier", Vector3.new(28, 2, 112), CFrame.new(90, 1, 200), Color3.fromRGB(112, 88, 61), Enum.Material.WoodPlanks)
+        pier:SetAttribute("OMW_Destructible", true)
+        for i = 1, 6 do
+            local support = makePart(parent, "PierSupport", Vector3.new(3, 14, 3), CFrame.new(78 + (i % 2) * 24, -5, 160 + i * 14), Color3.fromRGB(80, 66, 49), Enum.Material.Wood)
+            support:SetAttribute("OMW_Destructible", true)
+        end
     elseif theme == "Desert" then
         for i = 1, 7 do
             local dune = makePart(parent, "SandDune", Vector3.new(58, 12 + (i % 3) * 4, 48), CFrame.new(rng:NextNumber(-220, 220), 5, rng:NextNumber(-220, 220)), palette.Accent, Enum.Material.Sand, {Shape = Enum.PartType.Ball, CanCollide = false})
         end
-        makePart(parent, "Watchtower", Vector3.new(8, 30, 8), CFrame.new(-185, 15, 180), palette.Roof, Enum.Material.Wood)
+        local watchtower = makePart(parent, "Watchtower", Vector3.new(8, 30, 8), CFrame.new(-185, 15, 180), palette.Roof, Enum.Material.Wood)
+        watchtower:SetAttribute("OMW_Destructible", true)
     elseif theme == "Mountain" then
         makePart(parent, "MountainOutpost", Vector3.new(42, 12, 32), CFrame.new(180, 6, -185), palette.Wall, Enum.Material.Slate)
         makePart(parent, "RockCover", Vector3.new(28, 14, 24), CFrame.new(-180, 7, 185), palette.Accent, Enum.Material.Rock, {Shape = Enum.PartType.Ball})
