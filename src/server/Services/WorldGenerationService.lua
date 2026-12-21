@@ -392,6 +392,7 @@ local function generateVillage()
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
     local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
     villageCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace:SetAttribute("SwordmastersVillageCenter", villageCenter)
     Workspace.Terrain:FillBlock(
         CFrame.new(selectedX, surfaceY - 4, selectedZ),
         Vector3.new(220, 8, 220),
