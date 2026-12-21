@@ -25,9 +25,11 @@ local function setMenuVisible(visible)
     menu.Visible = visible
     if visible then
         task.defer(function()
-            if not menu or not menu.Visible then return end
+            local playerGui = player:FindFirstChildOfClass("PlayerGui")
+            if not menu or not menu.Visible or not playerGui or not menu:IsDescendantOf(playerGui) then return end
             for _, descendant in menu:GetDescendants() do
-                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible
+                    and descendant:IsDescendantOf(playerGui) then
                     GuiService.SelectedObject = descendant
                     break
                 end
