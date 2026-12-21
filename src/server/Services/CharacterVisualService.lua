@@ -139,85 +139,187 @@ local function weldArmorPiece(character: Model, bodyPartName: string, pieceName:
     return piece
 end
 
-local function addLayeredArmor(character: Model, armorName: string)
+local function addLayeredArmor(character: Model, armorName: string, helmetEnabled: boolean)
     local palette = Config.ArmorMaterials[armorName]
     if not palette then
         return
     end
+
     local steel = palette.Color
-    local darkSteel = steel:Lerp(Color3.fromRGB(35, 40, 48), 0.38)
-    local brightSteel = steel:Lerp(Color3.fromRGB(245, 245, 238), 0.42)
-    local leather = Color3.fromRGB(74, 43, 27)
-    local gold = armorName == "Legendary" and Color3.fromRGB(224, 170,  70) or Color3.fromRGB(164, 126, 68)
-    if armorName == "Legendary" then
-        gold = Color3.fromRGB(224, 170,  70)
+    local darkSteel = steel:Lerp(Color3.fromRGB(30, 35, 43), 0.34)
+    local brightSteel = steel:Lerp(Color3.fromRGB(245, 244, 235), 0.48)
+    local leather = Color3.fromRGB(66, 39, 25)
+    local gold = armorName == "Legendary" and Color3.fromRGB(222, 170, 73) or Color3.fromRGB(151, 113, 61)
+
+    local function bodySize(partName: string): Vector3?
+        local part = character:FindFirstChild(partName)
+        if part and part:IsA("BasePart") then
+            return part.Size
+        end
+        return nil
     end
 
-    -- Breastplate, raised central ridge, collar and overlapping faulds.
-    weldArmorPiece(character, "UpperTorso", "Breastplate", Vector3.new(1.55, 1.48, 0.20), CFrame.new(0, 0.02, -0.49), steel)
-    weldArmorPiece(character, "UpperTorso", "BreastplateRidge", Vector3.new(0.12, 1.30, 0.055), CFrame.new(0, 0.02, -0.605), brightSteel)
-    weldArmorPiece(character, "UpperTorso", "Gorget", Vector3.new(0.88, 0.24, 0.72), CFrame.new(0, 0.64, 0), brightSteel)
-    weldArmorPiece(character, "UpperTorso", "Backplate", Vector3.new(1.48, 1.42, 0.16), CFrame.new(0, 0.02, 0.43), darkSteel)
-    weldArmorPiece(character, "UpperTorso", "BreastplateLeftTrim", Vector3.new(0.07, 1.30, 0.09), CFrame.new(-0.73, 0.02, -0.60), brightSteel)
-    weldArmorPiece(character, "UpperTorso", "BreastplateRightTrim", Vector3.new(0.07, 1.30, 0.09), CFrame.new(0.73, 0.02, -0.60), brightSteel)
-    for row = 1, 3 do
-        for column = 1, 4 do
-            local x = -0.48 + (column - 1) * 0.32
-            local y = 0.43 - (row - 1) * 0.38
-            weldArmorPiece(character, "UpperTorso", "BreastplateRivet_" .. row .. "_" .. column, Vector3.new(0.055, 0.055, 0.035), CFrame.new(x, y, -0.615), gold, Enum.Material.Metal, Enum.PartType.Ball)
+    local function fittedShell(partName: string, pieceName: string, scale: Vector3, offset: CFrame?)
+        local size = bodySize(partName)
+        if not size then
+            return nil
+        end
+        return weldArmorPiece(
+            character,
+            partName,
+            pieceName,
+            Vector3.new(size.X * scale.X, size.Y * scale.Y, size.Z * scale.Z),
+            offset or CFrame.new(),
+            steel,
+            Enum.Material.Metal,
+            Enum.PartType.Ball
+        )
+    end
+
+    local function fittedPlate(partName: string, pieceName: string, sizeScale: Vector3, offset: CFrame, color: Color3, material: Enum.Material?)
+        local size = bodySize(partName)
+        if not size then
+            return nil
+        end
+        return weldArmorPiece(
+            character,
+            partName,
+            pieceName,
+            Vector3.new(size.X * sizeScale.X, size.Y * sizeScale.Y, math.max(0.07, size.Z * sizeScale.Z)),
+            offset,
+            color,
+            material or Enum.Material.Metal
+        )
+    end
+
+    -- Torso cuirass: front, back, wrapped side lames, raised edges and rivets.
+    local upper = bodySize("UpperTorso")
+    if upper then
+        local frontZ = -(upper.Z * 0.5 + 0.075)
+        local backZ = upper.Z * 0.5 + 0.075
+        fittedPlate("UpperTorso", "Breastplate", Vector3.new(1.08, 0.94, 0.18), CFrame.new(0, 0, frontZ), steel)
+        fittedPlate("UpperTorso", "BreastplateUpperContour", Vector3.new(0.84, 0.24, 0.22), CFrame.new(0, upper.Y * 0.31, frontZ - 0.025), brightSteel)
+        fittedPlate("UpperTorso", "BreastplateLowerContour", Vector3.new(0.94, 0.16, 0.22), CFrame.new(0, -upper.Y * 0.34, frontZ - 0.025), darkSteel)
+        fittedPlate("UpperTorso", "BreastplateRidge", Vector3.new(0.075, 0.78, 0.25), CFrame.new(0, 0, frontZ - 0.045), brightSteel)
+        fittedPlate("UpperTorso", "BreastplateLeftTrim", Vector3.new(0.055, 0.82, 0.25), CFrame.new(-upper.X * 0.47, 0, frontZ - 0.04), brightSteel)
+        fittedPlate("UpperTorso", "BreastplateRightTrim", Vector3.new(0.055, 0.82, 0.25), CFrame.new(upper.X * 0.47, 0, frontZ - 0.04), brightSteel)
+        fittedPlate("UpperTorso", "Backplate", Vector3.new(1.06, 0.94, 0.18), CFrame.new(0, 0, backZ), darkSteel)
+        fittedPlate("UpperTorso", "GorgetFront", Vector3.new(0.72, 0.20, 0.30), CFrame.new(0, upper.Y * 0.43, frontZ - 0.02), brightSteel)
+        fittedPlate("UpperTorso", "GorgetBack", Vector3.new(0.72, 0.18, 0.28), CFrame.new(0, upper.Y * 0.43, backZ - 0.02), steel)
+        for _, side in ipairs({{key = "L", sign = -1}, {key = "R", sign = 1}}) do
+            fittedPlate("UpperTorso", side.key .. "CuirassSide", Vector3.new(0.16, 0.84, 0.92), CFrame.new(side.sign * (upper.X * 0.51), 0, 0), darkSteel)
+        end
+        for row = 1, 3 do
+            for column = 1, 4 do
+                local x = -upper.X * 0.31 + (column - 1) * upper.X * 0.205
+                local y = upper.Y * 0.27 - (row - 1) * upper.Y * 0.25
+                weldArmorPiece(character, "UpperTorso", "BreastplateRivet_" .. row .. "_" .. column,
+                    Vector3.new(0.052, 0.052, 0.035), CFrame.new(x, y, frontZ - 0.09), gold, Enum.Material.Metal, Enum.PartType.Ball)
+            end
         end
     end
-    -- Fine mail links at the exposed neck and elbow gaps.
-    for i = 1, 5 do
-        local x = -0.30 + (i - 1) * 0.15
-        weldArmorPiece(character, "UpperTorso", "NeckMail_" .. i, Vector3.new(0.10, 0.10, 0.10), CFrame.new(x, 0.72, -0.36), darkSteel, Enum.Material.Metal, Enum.PartType.Ball)
-    end
-    for i = 1, 3 do
-        local y = -0.56 - (i - 1) * 0.20
-        weldArmorPiece(character, "LowerTorso", "FauldFront" .. i, Vector3.new(1.42 - (i - 1) * 0.10, 0.20, 0.15), CFrame.new(0, y + 0.50, -0.39), steel)
-        weldArmorPiece(character, "LowerTorso", "FauldBack" .. i, Vector3.new(1.36 - (i - 1) * 0.10, 0.18, 0.13), CFrame.new(0, y + 0.50, 0.34), darkSteel)
-    end
-    weldArmorPiece(character, "LowerTorso", "WaistBelt", Vector3.new(1.46, 0.16, 0.56), CFrame.new(0, -0.42, 0), leather, Enum.Material.Fabric)
-    weldArmorPiece(character, "LowerTorso", "BeltBuckle", Vector3.new(0.22, 0.22, 0.08), CFrame.new(0, -0.42, -0.30), gold)
 
-    -- Layered pauldrons, upper-arm rerebraces, forearm vambraces and gauntlets.
-    for _, side in ipairs({{key="L", sign=-1}, {key="R", sign=1}}) do
-        local s = side.sign
-        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "PauldronBase", Vector3.new(0.76, 0.40, 0.82), CFrame.new(0, 0.34, 0), steel)
-        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "PauldronTop", Vector3.new(0.66, 0.16, 0.72), CFrame.new(0, 0.53, -0.02), brightSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "PauldronRim", Vector3.new(0.80, 0.10, 0.84), CFrame.new(0, 0.20, 0), darkSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftLowerArm" or "RightLowerArm", side.key .. "Vambrace", Vector3.new(0.48, 0.68, 0.54), CFrame.new(0, 0, -0.02), steel)
-        weldArmorPiece(character, side.key == "L" and "LeftLowerArm" or "RightLowerArm", side.key .. "VambraceRidge", Vector3.new(0.10, 0.62, 0.055), CFrame.new(0, 0, -0.31), brightSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftHand" or "RightHand", side.key .. "Gauntlet", Vector3.new(0.42, 0.22, 0.42), CFrame.new(0, 0.02, -0.04), darkSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftHand" or "RightHand", side.key .. "HandPlate", Vector3.new(0.32, 0.08, 0.34), CFrame.new(0, 0.13, -0.10), brightSteel)
-        weldArmorPiece(character, side.key == "L" and "LeftUpperArm" or "RightUpperArm", side.key .. "UpperArmStrap", Vector3.new(0.43, 0.10, 0.46), CFrame.new(0, -0.20, 0), leather, Enum.Material.Fabric)
-        weldArmorPiece(character, side.key == "L" and "LeftLowerArm" or "RightLowerArm", side.key .. "WristRim", Vector3.new(0.50, 0.12, 0.56), CFrame.new(0, -0.31, 0), gold)
+    -- Waist protection and overlapping articulated faulds.
+    local lower = bodySize("LowerTorso")
+    if lower then
+        for i = 1, 3 do
+            local y = -lower.Y * 0.18 - (i - 1) * lower.Y * 0.22
+            fittedPlate("LowerTorso", "FauldFront" .. i, Vector3.new(1.02 - (i - 1) * 0.08, 0.22, 0.20),
+                CFrame.new(0, y, -(lower.Z * 0.5 + 0.07 + (i - 1) * 0.018)), steel)
+            fittedPlate("LowerTorso", "FauldBack" .. i, Vector3.new(0.98 - (i - 1) * 0.08, 0.20, 0.18),
+                CFrame.new(0, y, lower.Z * 0.5 + 0.065 + (i - 1) * 0.018), darkSteel)
+        end
+        fittedPlate("LowerTorso", "WaistBelt", Vector3.new(1.04, 0.14, 1.08), CFrame.new(0, -lower.Y * 0.34, 0), leather, Enum.Material.Fabric)
+        fittedPlate("LowerTorso", "BeltBuckle", Vector3.new(0.16, 0.18, 0.20),
+            CFrame.new(0, -lower.Y * 0.34, -(lower.Z * 0.5 + 0.14)), gold)
     end
 
-    -- Articulated cuisses, knee cops, greaves and sabatons.
-    for _, side in ipairs({{key="L", sign=-1}, {key="R", sign=1}}) do
-        local upper = side.key == "L" and "LeftUpperLeg" or "RightUpperLeg"
-        local lower = side.key == "L" and "LeftLowerLeg" or "RightLowerLeg"
-        local foot = side.key == "L" and "LeftFoot" or "RightFoot"
-        weldArmorPiece(character, upper, side.key .. "CuissFront", Vector3.new(0.62, 0.72, 0.18), CFrame.new(0, 0, -0.25), steel)
-        weldArmorPiece(character, upper, side.key .. "CuissRidge", Vector3.new(0.08, 0.64, 0.05), CFrame.new(0, 0, -0.36), brightSteel)
-        weldArmorPiece(character, lower, side.key .. "Greave", Vector3.new(0.58, 0.78, 0.18), CFrame.new(0, 0, -0.25), steel)
-        weldArmorPiece(character, lower, side.key .. "GreaveRidge", Vector3.new(0.08, 0.70, 0.05), CFrame.new(0, 0, -0.36), brightSteel)
-        weldArmorPiece(character, lower, side.key .. "KneeCop", Vector3.new(0.58, 0.28, 0.20), CFrame.new(0, 0.36, -0.28), brightSteel)
-        weldArmorPiece(character, foot, side.key .. "Sabatons", Vector3.new(0.48, 0.18, 0.72), CFrame.new(0, 0.03, -0.10), darkSteel)
-        weldArmorPiece(character, lower, side.key .. "GreaveStrap", Vector3.new(0.60, 0.10, 0.48), CFrame.new(0, -0.22, 0), leather, Enum.Material.Fabric)
+    -- Rounded, dimension-matched shoulder and limb shells keep skin from showing through plates.
+    for _, side in ipairs({{key = "L", sign = -1}, {key = "R", sign = 1}}) do
+        local key = side.key
+        local upperArm = key == "L" and "LeftUpperArm" or "RightUpperArm"
+        local lowerArm = key == "L" and "LeftLowerArm" or "RightLowerArm"
+        local hand = key == "L" and "LeftHand" or "RightHand"
+        local upperLeg = key == "L" and "LeftUpperLeg" or "RightUpperLeg"
+        local lowerLeg = key == "L" and "LeftLowerLeg" or "RightLowerLeg"
+        local foot = key == "L" and "LeftFoot" or "RightFoot"
+
+        fittedShell(upperArm, key .. "UpperArmArmorShell", Vector3.new(1.12, 1.10, 1.14))
+        fittedShell(lowerArm, key .. "ForearmArmorShell", Vector3.new(1.12, 1.10, 1.14))
+        fittedShell(upperLeg, key .. "ThighArmorShell", Vector3.new(1.10, 1.08, 1.12))
+        fittedShell(lowerLeg, key .. "ShinArmorShell", Vector3.new(1.12, 1.10, 1.14))
+        fittedShell(hand, key .. "GauntletShell", Vector3.new(1.16, 1.16, 1.16))
+        fittedShell(foot, key .. "SabatonShell", Vector3.new(1.12, 1.18, 1.12))
+
+        local armUpperSize = bodySize(upperArm)
+        if armUpperSize then
+            fittedPlate(upperArm, key .. "PauldronTop", Vector3.new(1.22, 0.40, 1.22),
+                CFrame.new(0, armUpperSize.Y * 0.40, 0), brightSteel)
+            fittedPlate(upperArm, key .. "PauldronRim", Vector3.new(1.28, 0.13, 1.28),
+                CFrame.new(0, armUpperSize.Y * 0.18, 0), darkSteel)
+            fittedPlate(upperArm, key .. "UpperArmStrap", Vector3.new(1.08, 0.11, 1.10),
+                CFrame.new(0, -armUpperSize.Y * 0.30, 0), leather, Enum.Material.Fabric)
+        end
+
+        local armLowerSize = bodySize(lowerArm)
+        if armLowerSize then
+            fittedPlate(lowerArm, key .. "VambraceFront", Vector3.new(0.82, 0.88, 0.22),
+                CFrame.new(0, 0, -(armLowerSize.Z * 0.5 + 0.07)), brightSteel)
+            fittedPlate(lowerArm, key .. "VambraceRidge", Vector3.new(0.10, 0.78, 0.28),
+                CFrame.new(0, 0, -(armLowerSize.Z * 0.5 + 0.10)), gold)
+            fittedPlate(lowerArm, key .. "WristRim", Vector3.new(1.18, 0.12, 1.18),
+                CFrame.new(0, -armLowerSize.Y * 0.42, 0), darkSteel)
+        end
+
+        local thighSize = bodySize(upperLeg)
+        if thighSize then
+            fittedPlate(upperLeg, key .. "CuissFront", Vector3.new(0.88, 0.86, 0.22),
+                CFrame.new(0, 0, -(thighSize.Z * 0.5 + 0.07)), steel)
+            fittedPlate(upperLeg, key .. "CuissRidge", Vector3.new(0.10, 0.78, 0.28),
+                CFrame.new(0, 0, -(thighSize.Z * 0.5 + 0.10)), brightSteel)
+        end
+
+        local shinSize = bodySize(lowerLeg)
+        if shinSize then
+            fittedPlate(lowerLeg, key .. "GreaveFront", Vector3.new(0.88, 0.90, 0.22),
+                CFrame.new(0, 0, -(shinSize.Z * 0.5 + 0.07)), steel)
+            fittedPlate(lowerLeg, key .. "GreaveRidge", Vector3.new(0.10, 0.82, 0.28),
+                CFrame.new(0, 0, -(shinSize.Z * 0.5 + 0.10)), brightSteel)
+            fittedPlate(lowerLeg, key .. "KneeCop", Vector3.new(1.12, 0.30, 0.30),
+                CFrame.new(0, shinSize.Y * 0.43, -(shinSize.Z * 0.5 + 0.10)), brightSteel)
+            fittedPlate(lowerLeg, key .. "GreaveStrap", Vector3.new(1.10, 0.10, 1.12),
+                CFrame.new(0, -shinSize.Y * 0.30, 0), leather, Enum.Material.Fabric)
+        end
     end
 
-    -- Helmet shell, brow, face visor, eye slit, cheek guards and rear neck lames.
-    weldArmorPiece(character, "Head", "HelmetCrown", Vector3.new(1.08, 0.72, 1.08), CFrame.new(0, 0.30, 0), steel, Enum.Material.Metal, Enum.PartType.Ball)
-    weldArmorPiece(character, "Head", "HelmetBrow", Vector3.new(1.00, 0.13, 0.16), CFrame.new(0, 0.12, -0.49), brightSteel)
-    weldArmorPiece(character, "Head", "HelmetVisor", Vector3.new(0.86, 0.30, 0.13), CFrame.new(0, -0.12, -0.49), darkSteel)
-    weldArmorPiece(character, "Head", "HelmetEyeSlit", Vector3.new(0.58, 0.045, 0.025), CFrame.new(0, -0.06, -0.565), Color3.fromRGB(18, 22, 28), Enum.Material.SmoothPlastic)
-    weldArmorPiece(character, "Head", "HelmetChin", Vector3.new(0.72, 0.18, 0.14), CFrame.new(0, -0.34, -0.43), steel)
-    weldArmorPiece(character, "Head", "HelmetLeftCheek", Vector3.new(0.18, 0.48, 0.42), CFrame.new(-0.43, -0.20, -0.10), steel)
-    weldArmorPiece(character, "Head", "HelmetRightCheek", Vector3.new(0.18, 0.48, 0.42), CFrame.new(0.43, -0.20, -0.10), steel)
-    weldArmorPiece(character, "Head", "HelmetNeckGuard", Vector3.new(0.78, 0.22, 0.68), CFrame.new(0, -0.48, 0.12), darkSteel)
-    weldArmorPiece(character, "Head", "HelmetCrest", Vector3.new(0.12, 0.34, 0.24), CFrame.new(0, 0.70, 0.04), gold)
+    -- Full-size helmet shell is measured from the generated head, not a hard-coded small sphere.
+    if helmetEnabled then
+        local head = bodySize("Head")
+        if head then
+            fittedShell("Head", "HelmetCrownShell", Vector3.new(1.12, 1.22, 1.18), CFrame.new(0, 0.035, 0))
+            fittedPlate("Head", "HelmetBrow", Vector3.new(0.94, 0.16, 0.20),
+                CFrame.new(0, head.Y * 0.19, -(head.Z * 0.5 + 0.11)), brightSteel)
+            fittedPlate("Head", "HelmetVisor", Vector3.new(0.88, 0.34, 0.22),
+                CFrame.new(0, -head.Y * 0.015, -(head.Z * 0.5 + 0.12)), darkSteel)
+            fittedPlate("Head", "HelmetEyeSlit", Vector3.new(0.56, 0.045, 0.24),
+                CFrame.new(0, head.Y * 0.035, -(head.Z * 0.5 + 0.17)), Color3.fromRGB(12, 15, 20), Enum.Material.SmoothPlastic)
+            fittedPlate("Head", "HelmetChin", Vector3.new(0.76, 0.20, 0.22),
+                CFrame.new(0, -head.Y * 0.27, -(head.Z * 0.5 + 0.10)), steel)
+            fittedPlate("Head", "HelmetLeftCheek", Vector3.new(0.22, 0.66, 0.92),
+                CFrame.new(-head.X * 0.40, -head.Y * 0.12, 0), steel)
+            fittedPlate("Head", "HelmetRightCheek", Vector3.new(0.22, 0.66, 0.92),
+                CFrame.new(head.X * 0.40, -head.Y * 0.12, 0), steel)
+            fittedPlate("Head", "HelmetNeckLame", Vector3.new(0.88, 0.22, 0.90),
+                CFrame.new(0, -head.Y * 0.48, 0.08), darkSteel)
+            fittedPlate("Head", "HelmetCrest", Vector3.new(0.10, 0.40, 0.30),
+                CFrame.new(0, head.Y * 0.58, 0.05), gold)
+            for i = 1, 5 do
+                local x = -head.X * 0.30 + (i - 1) * head.X * 0.15
+                weldArmorPiece(character, "Head", "HelmetRivet_" .. i, Vector3.new(0.045, 0.045, 0.03),
+                    CFrame.new(x, head.Y * 0.19, -(head.Z * 0.5 + 0.19)), gold, Enum.Material.Metal, Enum.PartType.Ball)
+            end
+        end
+    end
 end
 
 local function addArmor(character: Model, armorName: string)
@@ -328,7 +430,8 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     for _, child in ipairs(character:GetChildren()) do
-        if child:IsA("Accessory") and string.sub(child.Name, 1, 13) == "SWORDMASTERS_" then
+        if (child:IsA("Accessory") and string.sub(child.Name, 1, 13) == "SWORDMASTERS_")
+            or string.sub(child.Name, 1, 17) == "SWORDMASTERS_Gear_" then
             child:Destroy()
         end
     end
@@ -348,7 +451,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
         animator.Parent = humanoid
     end
 
-    addLayeredArmor(character, profile.Armor)
+    addLayeredArmor(character, profile.Armor, profile.Helmet == true)
     appliedCharacters[character] = true
     return true
 end
