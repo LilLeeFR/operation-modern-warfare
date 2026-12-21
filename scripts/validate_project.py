@@ -37,6 +37,13 @@ if project_path.is_file():
     else:
         if tree["StarterPlayer"].get("$properties", {}).get("CharacterRigType") != "R6":
             errors.append("StarterPlayer.CharacterRigType must be R6")
+        workspace_properties = tree.get("Workspace", {}).get("$properties", {})
+        if workspace_properties.get("StreamingEnabled") is not True:
+            errors.append("Workspace.StreamingEnabled must be true for the large generated world")
+        if workspace_properties.get("StreamingMinRadius") != 64:
+            errors.append("Workspace.StreamingMinRadius must be 64 studs")
+        if workspace_properties.get("StreamingTargetRadius") != 512:
+            errors.append("Workspace.StreamingTargetRadius must be 512 studs")
 
 required = [
     "src/server/Bootstrap.server.lua",
