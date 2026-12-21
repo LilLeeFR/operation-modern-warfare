@@ -14,7 +14,7 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
@@ -173,6 +173,15 @@ def main() -> None:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    support_service = (ROOT / "src/server/Services/SupportService.lua").read_text(encoding="utf-8")
+    for required in ("RequestArtillery", "STRIKE_COUNT", "DestructionService.ApplyExplosion", "VehicleService.ApplyExplosion", "INCOMING ARTILLERY", "COOLDOWN"):
+        if required not in support_service:
+            fail(f"artillery support missing integration: {required}")
+    if "SupportService.RequestArtillery(player)" not in player_systems or "SupportService.Initialize()" not in player_bootstrap:
+        fail("artillery support is not integrated")
+    player_systems_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
+    if "REQUEST ARTILLERY SUPPORT" not in player_systems_controller or "Notification" not in player_systems_controller:
+        fail("artillery request UI or notification is missing")
     environment_service = (ROOT / "src/server/Services/EnvironmentService.lua").read_text(encoding="utf-8")
     for required in ("DayLengthSeconds", "SetWeather", "SetClockTime", "Lighting.ClockTime", "Atmosphere", "Clouds", "EnvironmentState"):
         if required not in environment_service:
