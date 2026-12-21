@@ -5,6 +5,7 @@ local VehicleConfig = {
         {Type = "Truck", Offset = Vector3.new(40, 3, 0)},
         {Type = "APC", Offset = Vector3.new(-40, 3, 36)},
         {Type = "Tank", Offset = Vector3.new(40, 3, 36)},
+        {Type = "Helicopter", Offset = Vector3.new(0, 8, 30)},
     },
     Types = {
         Jeep = {
@@ -61,6 +62,7 @@ local VehicleConfig = {
             Color = Color3.fromRGB(66, 78, 65),
             Seats = 6,
             Kind = "Air",
+            VerticalSpeed = 34,
         },
         FighterJet = {
             DisplayName = "Multirole Fighter",
@@ -72,6 +74,7 @@ local VehicleConfig = {
             Color = Color3.fromRGB(74, 82, 86),
             Seats = 1,
             Kind = "Air",
+            VerticalSpeed = 58,
         },
     },
 }
