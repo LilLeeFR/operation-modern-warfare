@@ -24,6 +24,7 @@ local function addPart(name, size, offset, color, material, shape)
     part.TopSurface = Enum.SurfaceType.Smooth
     part.BottomSurface = Enum.SurfaceType.Smooth
     if shape then part.Shape = shape end
+    if shape == Enum.PartType.Cylinder then offset = offset * CFrame.Angles(0, math.pi / 2, 0) end
     part.Parent = model
     table.insert(parts, {instance=part, offset=offset})
     return part
@@ -79,6 +80,7 @@ end
 local function render()
     camera = workspace.CurrentCamera
     if not camera or not model then return end
+    if model.Parent ~= camera then model.Parent = camera end
     recoil = math.max(0, recoil - 0.045)
     local base = CFrame.new(0.68, -0.67 + recoil * 0.12, -1.25 + recoil * 0.16) * CFrame.Angles(math.rad(-2 - recoil * 5), math.rad(2), math.rad(1))
     for _, entry in parts do
