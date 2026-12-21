@@ -11,6 +11,7 @@ local player = Players.LocalPlayer
 local initialized = false
 local gui
 local menu
+local backButton
 local request
 
 local function makeButton(parent, text, position, size, callback)
@@ -86,9 +87,19 @@ function MainMenuController.Initialize()
     end)
 
     makeButton(buttons, "LOADOUT", UDim2.fromOffset(0, 70), UDim2.new(1, 0, 0, 56), function()
+        menu.Visible = false
+        backButton.Visible = true
         WeaponController.OpenMenu()
         PlayerSystemsController.OpenMenu()
     end)
+
+    backButton = makeButton(gui, "BACK TO MAIN MENU", UDim2.new(0, 18, 0, 18), UDim2.fromOffset(220, 44), function()
+        WeaponController.CloseMenu()
+        PlayerSystemsController.CloseMenu()
+        backButton.Visible = false
+        menu.Visible = true
+    end)
+    backButton.Visible = false
 
     gui.Parent = player:WaitForChild("PlayerGui")
     PlayerController.SetMenuLocked(true)
