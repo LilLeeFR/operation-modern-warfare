@@ -7,6 +7,7 @@ local PlayerLifecycleService = require(script.Parent.Services.PlayerLifecycleSer
 local WorldFoundationService = require(script.Parent.Services.WorldFoundationService)
 local CharacterVisualService = require(script.Parent.Services.CharacterVisualService)
 local RagdollService = require(script.Parent.Services.RagdollService)
+local CharacterQualityService = require(script.Parent.Services.CharacterQualityService)
 
 Players.CharacterAutoLoads = true
 
@@ -15,5 +16,6 @@ PlayerLifecycleService.Initialize()
 WorldFoundationService.Initialize()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
+CharacterQualityService.Initialize()
 
 Logger.Info("SWORDMASTERS server foundation initialized.")
