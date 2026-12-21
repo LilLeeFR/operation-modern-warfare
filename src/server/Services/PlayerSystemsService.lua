@@ -3,6 +3,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.PlayerSystemsConfig)
+local SettingsConfig = require(ReplicatedStorage.Shared.Config.SettingsConfig)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local WeaponService = require(script.Parent.WeaponService)
 local MapService = require(script.Parent.MapService)
@@ -38,6 +39,7 @@ local function defaultProfile()
         Uniform="Olive",
         UnlockedWeapons={M4A1=true,M9=true},
         WeaponMastery={}, Achievements={}, Loadouts={},
+        Settings=table.clone(SettingsConfig.Defaults),
     }
 end
 
@@ -46,6 +48,13 @@ local function sanitizeProfile(data)
     if typeof(data) ~= "table" then return profile end
     for _, key in {"XP","Level","Kills","Deaths","ShotsFired"} do
         if typeof(data[key]) == "number" then profile[key] = math.max(0, math.floor(data[key])) end
+    end
+    if typeof(data.Settings) == "table" then
+        local saved = data.Settings
+        if typeof(saved.MasterVolume) == "number" then profile.Settings.MasterVolume = math.clamp(saved.MasterVolume, 0, 1) end
+        if typeof(saved.MouseSensitivity) == "number" then profile.Settings.MouseSensitivity = math.clamp(saved.MouseSensitivity, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity) end
+        if typeof(saved.Crosshair) == "boolean" then profile.Settings.Crosshair = saved.Crosshair end
+        if typeof(saved.Subtitles) == "boolean" then profile.Settings.Subtitles = saved.Subtitles end
     end
     if typeof(data.Inventory) == "table" then
         for item, count in data.Inventory do
@@ -119,7 +128,7 @@ local function publicProfile(player)
         Kills=p.Kills,Deaths=p.Deaths,ShotsFired=p.ShotsFired,
         Inventory=table.clone(p.Inventory),Class=p.Class,Equipment=table.clone(p.Equipment),
         Uniform=p.Uniform,UnlockedWeapons=unlocked,WeaponMastery=table.clone(p.WeaponMastery),
-        Achievements=achievements,Loadouts=table.clone(p.Loadouts),
+        Achievements=achievements,Loadouts=table.clone(p.Loadouts),Settings=table.clone(p.Settings),
     }
 end
 
@@ -505,6 +514,21 @@ local function handleAction(player,action,payload)
                 end
             end)
         end
+    elseif action=="UpdateSettings" and typeof(payload)=="table" and typeof(payload.Key)=="string" then
+        local key, value = payload.Key, payload.Value
+        if key == "MasterVolume" and typeof(value) == "number" then
+            p.Settings.MasterVolume = math.clamp(value, 0, 1)
+        elseif key == "MouseSensitivity" and typeof(value) == "number" then
+            p.Settings.MouseSensitivity = math.clamp(value, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity)
+        elseif key == "Crosshair" and typeof(value) == "boolean" then
+            p.Settings.Crosshair = value
+        elseif key == "Subtitles" and typeof(value) == "boolean" then
+            p.Settings.Subtitles = value
+        else
+            return
+        end
+        sync(player)
+        task.spawn(save, player)
     elseif action=="CampaignSync" then
         CampaignService.SendProgress(player)
     elseif action=="RadioCallout" then
