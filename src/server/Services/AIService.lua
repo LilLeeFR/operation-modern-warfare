@@ -19,6 +19,7 @@ local squads = {}
 local random = Random.new()
 local lastCommanderUpdate = 0
 local navigationRefreshCount = 0
+local matchGeneration = 0
 
 local TEAM_COLORS = {
     Friendly = Color3.fromRGB(55, 145, 235),
@@ -936,6 +937,8 @@ end
 function AIService.StartMatch(player)
     if not AIConfig.Enabled or active then return end
     active = true
+    matchGeneration += 1
+    local thisGeneration = matchGeneration
     local old = workspace:FindFirstChild("OMW_AI")
     if old then old:Destroy() end
     npcFolder = Instance.new("Folder")
@@ -948,20 +951,46 @@ function AIService.StartMatch(player)
     workspace:SetAttribute("OMW_PlayerTeam", playerTeam)
     local friendlyCount = AIConfig.FriendlyCount
     workspace:SetAttribute("OMW_AIDifficulty", "Normal")
+    workspace:SetAttribute("OMW_AISpawning", true)
+    workspace:SetAttribute("OMW_AISpawnedCount", 0)
+    workspace:SetAttribute("OMW_AITargetCount", friendlyCount + AIConfig.EnemyCount)
     navigationRefreshCount = 0
     workspace:SetAttribute("OMW_AINavigationRefreshCount", 0)
     workspace:SetAttribute("OMW_AILastNavigationRevision", workspace:GetAttribute("OMW_NavigationRevision") or 0)
     workspace:SetAttribute("OMW_AIDamageScale", 1)
     workspace:SetAttribute("OMW_AIDetectionScale", 1)
     local enemyCount = AIConfig.EnemyCount
-    for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
-    for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
-    runDiagnostics()
+
+    -- Build the squad in small batches so deploying the player and rendering the
+    -- battlefield are not blocked by 99 NPC rigs being created in one server frame.
+    task.spawn(function()
+        local created = 0
+        for index = 1, friendlyCount do
+            if not active or matchGeneration ~= thisGeneration or player.Parent ~= Players then return end
+            if createSoldier("Friendly", index, getSpawn("Friendly")) then created += 1 end
+            if index % 3 == 0 then
+                workspace:SetAttribute("OMW_AISpawnedCount", created)
+                task.wait()
+            end
+        end
+        for index = 1, enemyCount do
+            if not active or matchGeneration ~= thisGeneration or player.Parent ~= Players then return end
+            if createSoldier("Enemy", index, getSpawn("Enemy")) then created += 1 end
+            if index % 3 == 0 then
+                workspace:SetAttribute("OMW_AISpawnedCount", created)
+                task.wait()
+            end
+        end
+        if not active or matchGeneration ~= thisGeneration then return end
+        workspace:SetAttribute("OMW_AISpawnedCount", created)
+        workspace:SetAttribute("OMW_AISpawning", false)
+        runDiagnostics()
+    end)
 
     local lastAdaptiveUpdate = 0
     lastCommanderUpdate = 0
     task.spawn(function()
-        while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
+        while active and matchGeneration == thisGeneration and player.Parent == Players and player:GetAttribute("InMatch") == true do
             if os.clock() - lastCommanderUpdate >= 12 then
                 updateCommanderOrders()
                 lastCommanderUpdate = os.clock()
@@ -1073,6 +1102,10 @@ end
 
 function AIService.Stop()
     active = false
+    matchGeneration += 1
+    workspace:SetAttribute("OMW_AISpawning", false)
+    workspace:SetAttribute("OMW_AISpawnedCount", 0)
+    workspace:SetAttribute("OMW_AITargetCount", 0)
     workspace:SetAttribute("OMW_PlayerTeam", nil)
     table.clear(agents)
     table.clear(squads)
