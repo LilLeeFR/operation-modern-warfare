@@ -30,7 +30,8 @@ function MapService.Initialize(): boolean
     -- deployment map has not changed instead of rebuilding the whole world.
     local existingMap = Workspace:FindFirstChild("OMW_ActiveMap")
     if existingMap and existingMap:IsA("Folder") and existingMap:GetAttribute("MapId") == mapId
-        and existingMap:FindFirstChild("MilitaryBases") then
+        and existingMap:FindFirstChild("MilitaryBases")
+        and existingMap:GetAttribute("WorldBoundaryVersion") == 1 then
         Logger.Info("Reusing generated battlefield: " .. mapId)
         return true
     end
