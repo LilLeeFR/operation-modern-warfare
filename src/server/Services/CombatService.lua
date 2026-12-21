@@ -41,11 +41,11 @@ local function applyShot(player, origin, direction, stats)
             impactPosition = impactPosition or result.Position
             local model = result.Instance:FindFirstAncestorOfClass("Model")
             local humanoid = model and model:FindFirstChildOfClass("Humanoid")
-            if humanoid and humanoid.Health > 0 and model ~= character and not hitHumanoids[humanoid] then
+            if humanoid and humanoid.Health > 0 and model ~= character then
                 hitHumanoids[humanoid] = true
                 local damage = stats.Damage
                 if result.Instance.Name == "Head" then damage *= stats.HeadshotMultiplier end
-                humanoid:TakeDamage(damage)
+                hitDamage[humanoid] = (hitDamage[humanoid] or 0) + damage
             end
         end
     end
