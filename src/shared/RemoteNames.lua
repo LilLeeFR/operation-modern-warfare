@@ -7,4 +7,5 @@ return table.freeze({
     PlayerSystemsRequest = "PlayerSystemsRequest",
     PlayerSystemsState = "PlayerSystemsState",
     AICommandRequest = "AICommandRequest",
+    VehicleRequest = "VehicleRequest",
 })
