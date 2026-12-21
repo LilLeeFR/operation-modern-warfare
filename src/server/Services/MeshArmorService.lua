@@ -14,9 +14,7 @@ local EXCLUDED = {"sword", "shield", "weapon", "tool", "camera", "thumbnail", "d
 local SAFE_CHILDREN = { SurfaceAppearance = true, SpecialMesh = true, Decal = true, Texture = true }
 
 local BODY_PARTS = {
-    "Head", "UpperTorso", "LowerTorso",
-    "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
-    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+    "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg",
 }
 
 local function excluded(part: BasePart): boolean
@@ -109,8 +107,8 @@ end
 function MeshArmorService.Apply(character: Model): (boolean, string?)
     if not template then return false, "Mesh armor template did not load." end
     local humanoid = character:FindFirstChildOfClass("Humanoid")
-    if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
-        return false, "Mesh armor requires a complete R15 character."
+    if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R6 then
+        return false, "Mesh armor requires a complete R6 character."
     end
 
     local sourceFrame, sourceSize = template:GetBoundingBox()
