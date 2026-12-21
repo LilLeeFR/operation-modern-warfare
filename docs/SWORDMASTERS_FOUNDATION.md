@@ -66,3 +66,8 @@ This branch is not the finished 100-stage game. More detailed interactive interi
 ## Day-night environment
 
 `DayNightService` advances the world clock through a complete 24-hour cycle using `EnvironmentConfig.DayLengthSeconds` (30 minutes by default). It smoothly updates clock time, brightness, ambient lighting, and workspace time/daylight attributes. The service does not change the configured rendering technology. Visual lighting quality and time-of-day appearance still require Studio inspection.
+
+
+## Player-owned sandbox prop persistence
+
+The sandbox service stores each player's approved spawned-prop kinds and server-observed positions in a versioned DataStore key. It restores at most 20 validated props per player, rejects unknown kinds and out-of-bounds/non-finite coordinates, autosaves every 60 seconds, retries save operations, saves on player exit, and attempts a final save during server shutdown. This is per-player prop persistence, not a shared persistent world snapshot. Studio testing requires **Enable Studio Access to API Services** and a published test experience; DataStore availability and failure/rejoin behavior have not been runtime-tested here.
