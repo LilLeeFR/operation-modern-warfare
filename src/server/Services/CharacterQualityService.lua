@@ -47,6 +47,10 @@ function CharacterQualityService.Validate(character: Model)
     if type(armorProfile) ~= "string" or not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. "_Chest") then
         table.insert(missing, "chest armor accessory")
     end
+    if character:GetAttribute("SwordmastersHelmetEnabled") == true
+        and (type(armorProfile) ~= "string" or not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. "_Helmet")) then
+        table.insert(missing, "helmet accessory")
+    end
 
     if #missing > 0 then
         character:SetAttribute("SwordmastersCharacterQuality", "NeedsReview")
