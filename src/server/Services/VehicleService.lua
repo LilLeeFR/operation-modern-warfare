@@ -296,7 +296,7 @@ local function updateVehicle(state, deltaTime)
                 if waypoint then offset = Vector3.new(waypoint.Position.X - root.Position.X, 0, waypoint.Position.Z - root.Position.Z) end
             end
             local targetDirection = offset.Magnitude > 0.1 and offset.Unit or forward
-            local turnError = forward:Cross(targetDirection).Y
+            local turnError = targetDirection:Cross(forward).Y
             steer = math.clamp(turnError * 2.4, -1, 1)
             throttle = math.abs(turnError) > 0.75 and 0.35 or 0.85
             local obstacleParams = RaycastParams.new()
