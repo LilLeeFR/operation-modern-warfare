@@ -16,6 +16,7 @@ local initialized = false
 local request
 local gui
 local mainPanel
+local aboutPanel
 local modePanel
 local mapPanel
 local countryPanel
@@ -79,6 +80,7 @@ end
 
 local function showMain()
     mainPanel.Visible = true
+    aboutPanel.Visible = false
     modePanel.Visible = false
     mapPanel.Visible = false
     countryPanel.Visible = false
@@ -90,6 +92,7 @@ end
 
 local function showModes()
     mainPanel.Visible = false
+    aboutPanel.Visible = false
     modePanel.Visible = true
     mapPanel.Visible = false
     countryPanel.Visible = false
@@ -110,6 +113,7 @@ local function finishDeployment()
     if not deployPending then return end
     deployPending = false
     mainPanel.Visible = false
+    aboutPanel.Visible = false
     modePanel.Visible = false
     mapPanel.Visible = false
     countryPanel.Visible = false
@@ -158,6 +162,25 @@ function Controller.Initialize()
         WeaponController.OpenMenu()
         PlayerSystemsController.OpenMenu()
     end)
+    button(mainPanel, "ABOUT", UDim2.new(0.1, 0, 0.52, 144), UDim2.new(0.8, 0, 0, 58), function()
+        mainPanel.Visible = false
+        aboutPanel.Visible = true
+        backButton.Visible = true
+    end)
+
+    aboutPanel = panel("About", UDim2.fromScale(0.82, 0.72))
+    local aboutConstraint = Instance.new("UISizeConstraint")
+    aboutConstraint.MinSize = Vector2.new(300, 280)
+    aboutConstraint.MaxSize = Vector2.new(560, 420)
+    aboutConstraint.Parent = aboutPanel
+    label(aboutPanel, "ABOUT OPERATION: MODERN WARFARE", UDim2.fromOffset(22, 18), UDim2.new(1, -44, 0, 42))
+    local aboutText = label(aboutPanel, "A single-player Roblox military sandbox: deploy as one of twenty national factions, command friendly AI, fight opposing forces, capture objectives, use vehicles, and progress through a persistent campaign.\n\nEight enabled match modes • Six selectable battlefields • Infantry classes and loadouts • Ground and air vehicles • Destruction and tactical support.\n\nThis is an actively developed alpha. Some systems still need in-Studio testing and polish.", UDim2.fromOffset(26, 82), UDim2.new(1, -52, 1, -108))
+    aboutText.Font = Enum.Font.GothamMedium
+    aboutText.TextSize = 15
+    aboutText.TextWrapped = true
+    aboutText.TextYAlignment = Enum.TextYAlignment.Top
+    aboutText.TextXAlignment = Enum.TextXAlignment.Left
+    aboutPanel.Visible = false
 
     modePanel = panel("ModeSelection", UDim2.fromScale(0.86, 0.82))
     local modeConstraint = Instance.new("UISizeConstraint")
@@ -311,7 +334,10 @@ function Controller.Initialize()
     end, Color3.fromRGB(145, 55, 48))
 
     backButton = button(gui, "BACK", UDim2.fromOffset(22, 22), UDim2.fromOffset(150, 44), function()
-        if teamPanel.Visible then
+        if aboutPanel.Visible then
+            aboutPanel.Visible = false
+            showMain()
+        elseif teamPanel.Visible then
             teamPanel.Visible = false
             countryPanel.Visible = true
         elseif countryPanel.Visible then
