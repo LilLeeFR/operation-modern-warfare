@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local ContextActionService = game:GetService("ContextActionService")
-local GuiService = game:GetService("GuiService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
@@ -119,28 +118,9 @@ local function label(parent, text, position, size)
     return item
 end
 
-local function selectGuiObject(target)
-    task.defer(function()
-        local playerGui = player:FindFirstChildOfClass("PlayerGui")
-        if not target or not target:IsA("GuiObject") or not playerGui then return end
-        if not target:IsDescendantOf(playerGui) or not target.Visible or not target.Selectable then return end
-        GuiService.SelectedObject = target
-    end)
-end
-
-local function focusFirstButton(container)
-    task.defer(function()
-        local playerGui = player:FindFirstChildOfClass("PlayerGui")
-        if not container or not playerGui or not container:IsDescendantOf(playerGui) or not container.Visible then return end
-        for _, descendant in container:GetDescendants() do
-            if descendant:IsA("GuiButton") and descendant.Visible and descendant.Selectable
-                and descendant:IsDescendantOf(playerGui) then
-                GuiService.SelectedObject = descendant
-                return
-            end
-        end
-    end)
-end
+-- Keep controller navigation available without Roblox drawing a focus border.
+local function selectGuiObject(_target) end
+local function focusFirstButton(_container) end
 
 local function createBattlefieldBackdrop(parent)
     local viewport = Instance.new("ViewportFrame")
@@ -471,6 +451,12 @@ end
 function Controller.Initialize()
     if initialized then return end
     initialized = true
+    local selectionImage = Instance.new("Frame")
+    selectionImage.Name = "OMW_InvisibleSelectionImage"
+    selectionImage.Size = UDim2.fromOffset(0, 0)
+    selectionImage.BackgroundTransparency = 1
+    selectionImage.BorderSizePixel = 0
+    game:GetService("GuiService").SelectionImageObject = selectionImage
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     request = remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
 
