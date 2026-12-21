@@ -14,7 +14,7 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua", "src/server/Services/RadioService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
@@ -173,6 +173,12 @@ def main() -> None:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    radio_service = (ROOT / "src/server/Services/RadioService.lua").read_text(encoding="utf-8")
+    for required in ("SendPlayerCallout", "PLAYER_CALLOUTS", "MatchState", "InMatch"):
+        if required not in radio_service:
+            fail(f"radio system missing integration: {required}")
+    if "RadioService.SendPlayerCallout(player, payload)" not in player_systems or "RadioService.Send(player, \"SQUAD\"" not in ai_service or "RadioService.Initialize()" not in player_bootstrap:
+        fail("radio callouts are not integrated")
     dynamic_events = (ROOT / "src/server/Services/DynamicEventService.lua").read_text(encoding="utf-8")
     for required in ("StartMatch", "StopMatch", "spawnSupplyDrop", "SpawnReinforcements", "AdvanceObjective", "SUPPLY DROP INBOUND"):
         if required not in dynamic_events:
@@ -202,7 +208,7 @@ def main() -> None:
         if required not in death_controller:
             fail(f"death presentation missing integration: {required}")
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
-    if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller:
+    if "MatchState" not in match_controller or "MatchResult" not in match_controller or "ReturnToMenu" not in match_controller or '"Radio"' not in match_controller:
         fail("match HUD or result flow is missing")
     if "MatchService.Initialize()" not in player_bootstrap:
         fail("match service is not initialized")
