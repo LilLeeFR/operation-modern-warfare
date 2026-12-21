@@ -6,14 +6,14 @@ Players do not spawn with their personal Roblox avatar. Automatic default spawni
 The body proportions are randomized within a deliberately narrow range so the armor remains wearable and consistent. The system does not copy a player's real-world identity or personal avatar accessories. It uses Roblox's R15 humanoid generation and the experience's avatar body rules.
 
 ## Armor construction
-The default Knight profile now builds a full set of welded armor geometry directly onto R15 body segments. The set includes:
+The default Knight profile now builds a full set of welded armor geometry directly onto R15 body segments. Armor plate dimensions and offsets are calculated from the actual generated body-part sizes instead of assuming one fixed avatar scale. Rounded shell layers cover the upper arms, forearms, thighs, shins, hands, feet, and helmet base, while shaped front/back plates and raised trim provide the visible knight silhouette. The character generator now uses a consistent full-body R15 proportion profile with only small height variation, so armor sizing is predictable. The set includes:
 - Sculpted-looking chest and back plates, raised breastplate ridge, gorget, and overlapping front/back faulds.
 - Layered pauldrons with upper rims, upper-arm straps, vambraces, raised vambrace ridges, wrist rims, and gauntlet plates.
 - Separate thigh cuisses, raised greave ridges, knee cops, greave straps, and sabatons.
-- A helmet shell, brow, face visor, narrow eye slit, chin plate, cheek guards, neck guard, and crest.
+- A head-sized helmet shell, brow, face visor, narrow eye slit, chin plate, cheek guards, neck guard, rivets, and crest.
 - Steel, shadowed steel, bright edge highlights, and leather-colored fabric straps.
 
-Every armor piece is massless, non-collidable, non-touchable, non-queryable, and welded to its corresponding R15 body part. This avoids armor pieces interfering with character movement or physics. The geometry is procedurally assembled from Roblox Parts; it is substantially more detailed than the earlier single-piece accessories, but it is not a custom sculpted mesh or PBR-textured asset pack. Exact visual fit, clipping, and silhouette still require Roblox Studio inspection and adjustment.
+Every armor piece is massless, non-collidable, non-touchable, non-queryable, and welded to its corresponding R15 body part. This avoids armor pieces interfering with character movement or physics. The geometry is procedurally assembled from Roblox Parts; it is substantially more detailed than the earlier single-piece accessories, but it is not a custom sculpted mesh or PBR-textured asset pack. Runtime checks now compare the helmet shell against the generated Head dimensions and validate representative limb coverage. Exact visual fit, clipping, silhouette, and movement clearance still require Roblox Studio inspection and adjustment.
 
 ## Visual profiles
 CharacterVisualConfig retains Wanderer, Guard, Knight, and Legendary armor palettes and body-shape profiles. The player default remains Knight armor. Randomized skin colors from the HumanoidDescription are preserved instead of being overwritten by a fixed character skin color. Weapon grip, back-carry, and hip-carry attachment points remain available.
