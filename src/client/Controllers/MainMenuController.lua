@@ -5,7 +5,6 @@ local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
-local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local PlayerController = require(script.Parent.PlayerController)
 local CursorController = require(script.Parent.CursorController)
 local WeaponController = require(script.Parent.WeaponController)
@@ -160,15 +159,23 @@ function Controller.Initialize()
 
     modePanel = panel("ModeSelection", UDim2.fromOffset(570, 430))
     label(modePanel, "CHOOSE GAME MODE", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
-    local modeList = Instance.new("Frame")
+    local modeList = Instance.new("ScrollingFrame")
+    modeList.Name = "ModeList"
     modeList.BackgroundTransparency = 1
+    modeList.BorderSizePixel = 0
     modeList.Position = UDim2.fromOffset(22, 74)
     modeList.Size = UDim2.new(1, -44, 1, -96)
+    modeList.CanvasSize = UDim2.new()
+    modeList.ScrollBarThickness = 6
+    modeList.ScrollingDirection = Enum.ScrollingDirection.Y
     modeList.Parent = modePanel
     local modeGrid = Instance.new("UIGridLayout")
     modeGrid.CellSize = UDim2.new(0.5, -8, 0, 88)
     modeGrid.CellPadding = UDim2.fromOffset(12, 12)
     modeGrid.Parent = modeList
+    modeGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        modeList.CanvasSize = UDim2.fromOffset(0, modeGrid.AbsoluteContentSize.Y + 8)
+    end)
     local modeIds = {}
     for id in GameModeConfig.Modes do table.insert(modeIds, id) end
     table.sort(modeIds)
@@ -183,12 +190,18 @@ function Controller.Initialize()
         modeButton.BackgroundColor3 = definition.Enabled and Color3.fromRGB(38, 58, 68) or Color3.fromRGB(45, 48, 51)
         modeButton.AutoButtonColor = definition.Enabled
     end
+    modeList.CanvasSize = UDim2.fromOffset(0, modeGrid.AbsoluteContentSize.Y + 8)
     modePanel.Visible = false
 
     mapPanel = panel("MapSelection", UDim2.fromOffset(570, 430))
     label(mapPanel, "CHOOSE YOUR MAP", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
-    local mapList = Instance.new("Frame")
+    local mapList = Instance.new("ScrollingFrame")
+    mapList.Name = "MapList"
     mapList.BackgroundTransparency = 1
+    mapList.BorderSizePixel = 0
+    mapList.CanvasSize = UDim2.new()
+    mapList.ScrollBarThickness = 6
+    mapList.ScrollingDirection = Enum.ScrollingDirection.Y
     mapList.Position = UDim2.fromOffset(22, 74)
     mapList.Size = UDim2.new(1, -44, 1, -96)
     mapList.Parent = mapPanel
@@ -196,6 +209,9 @@ function Controller.Initialize()
     grid.CellSize = UDim2.new(0.5, -8, 0, 88)
     grid.CellPadding = UDim2.fromOffset(12, 12)
     grid.Parent = mapList
+    grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        mapList.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y + 8)
+    end)
     local ids = {}
     for id in MapConfig.Maps do table.insert(ids, id) end
     table.sort(ids)
@@ -211,8 +227,13 @@ function Controller.Initialize()
 
     countryPanel = panel("CountrySelection", UDim2.fromOffset(570, 430))
     label(countryPanel, "CHOOSE YOUR FACTION", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 42))
-    local countryList = Instance.new("Frame")
+    local countryList = Instance.new("ScrollingFrame")
+    countryList.Name = "CountryList"
     countryList.BackgroundTransparency = 1
+    countryList.BorderSizePixel = 0
+    countryList.CanvasSize = UDim2.new()
+    countryList.ScrollBarThickness = 6
+    countryList.ScrollingDirection = Enum.ScrollingDirection.Y
     countryList.Position = UDim2.fromOffset(22, 74)
     countryList.Size = UDim2.new(1, -44, 1, -96)
     countryList.Parent = countryPanel
@@ -220,6 +241,9 @@ function Controller.Initialize()
     countryGrid.CellSize = UDim2.new(0.333, -8, 0, 72)
     countryGrid.CellPadding = UDim2.fromOffset(10, 10)
     countryGrid.Parent = countryList
+    countryGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        countryList.CanvasSize = UDim2.fromOffset(0, countryGrid.AbsoluteContentSize.Y + 8)
+    end)
     local countryIds = {}
     for id in CountryConfig.Countries do table.insert(countryIds, id) end
     table.sort(countryIds)
@@ -234,6 +258,8 @@ function Controller.Initialize()
         countryButton.TextSize = 14
         countryButton.BackgroundColor3 = definition.Color
     end
+    mapList.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y + 8)
+    countryList.CanvasSize = UDim2.fromOffset(0, countryGrid.AbsoluteContentSize.Y + 8)
     countryPanel.Visible = false
 
     teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 340))
