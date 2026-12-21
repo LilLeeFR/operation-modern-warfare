@@ -333,6 +333,10 @@ def main() -> None:
         fail("base vehicle spawn pads or maintenance facility markers are missing")
     if "VehicleSpawn_" not in vehicle_service:
         fail("vehicle service does not use named base spawn pads")
+    if "for index, spawn in vehicleSpawns" not in map_builder or '"VehicleSpawn_" .. spawn.Type .. "_" .. index' not in map_builder:
+        fail("map vehicle spawn pad names do not match configured fleet indices")
+    if "VehicleTrainingComplete" not in vehicle_service or "CheckpointIndex" not in vehicle_service:
+        fail("vehicle training checkpoint completion is not wired")
     if "TurretAim" not in vehicle_controller or "OccupiedSeats" not in vehicle_controller or "VehicleHealth" not in vehicle_controller:
         fail("vehicle HUD/tank turret controller integration is missing")
     vehicle_docs = (ROOT / "docs/VEHICLES.md").read_text(encoding="utf-8")
