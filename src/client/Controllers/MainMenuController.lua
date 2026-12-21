@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
@@ -33,22 +35,49 @@ local campaignLabel
 local mapSelectionLabel
 local deploymentSummary
 local stateRemote
+local playMenuButton
 
 local function button(parent, text, position, size, callback, color)
+    local baseColor = color or Color3.fromRGB(38, 58, 68)
     local item = Instance.new("TextButton")
     item.Position = position
     item.Size = size
-    item.BackgroundColor3 = color or Color3.fromRGB(38, 58, 68)
+    item.BackgroundColor3 = baseColor
     item.BorderSizePixel = 0
     item.Text = text
     item.TextColor3 = Color3.fromRGB(245, 248, 250)
-    item.TextSize = 18
+    item.TextSize = 17
     item.Font = Enum.Font.GothamBold
     item.TextWrapped = true
+    item.AutoButtonColor = false
+    item.Selectable = true
+    item.SelectionOrder = 1
     item.Parent = parent
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 8)
     corner.Parent = item
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(143, 164, 151)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.58
+    stroke.Parent = item
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 90
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, baseColor:Lerp(Color3.fromRGB(255, 255, 255), 0.13)),
+        ColorSequenceKeypoint.new(1, baseColor:Lerp(Color3.fromRGB(0, 0, 0), 0.18)),
+    })
+    gradient.Parent = item
+    local function highlight(enabled)
+        TweenService:Create(item, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            BackgroundColor3 = enabled and baseColor:Lerp(Color3.fromRGB(220, 230, 215), 0.2) or baseColor,
+        }):Play()
+        TweenService:Create(stroke, TweenInfo.new(0.12), {Transparency = enabled and 0.12 or 0.58, Thickness = enabled and 1.6 or 1}):Play()
+    end
+    item.MouseEnter:Connect(function() highlight(true) end)
+    item.MouseLeave:Connect(function() highlight(false) end)
+    item.SelectionGained:Connect(function() highlight(true) end)
+    item.SelectionLost:Connect(function() highlight(false) end)
     item.Activated:Connect(callback)
     return item
 end
@@ -60,8 +89,18 @@ local function panel(name, size)
     frame.Position = UDim2.fromScale(0.5, 0.5)
     frame.Size = size
     frame.BackgroundColor3 = Color3.fromRGB(11, 19, 26)
+    frame.BorderSizePixel = 0
     frame.Parent = gui
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(104, 133, 117)
+    stroke.Transparency = 0.45
+    stroke.Thickness = 1
+    stroke.Parent = frame
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 90
+    gradient.Color = ColorSequence.new(Color3.fromRGB(23, 35, 39), Color3.fromRGB(8, 14, 19))
+    gradient.Parent = frame
     return frame
 end
 
@@ -88,6 +127,7 @@ local function showMain()
     backButton.Visible = false
     CursorController.SetMenuOpen("MainMenu", true)
     PlayerController.SetMenuLocked(true)
+    if playMenuButton then GuiService.SelectedObject = playMenuButton end
 end
 
 local function showModes()
@@ -154,9 +194,45 @@ function Controller.Initialize()
 
     mainPanel = panel("MainMenu", UDim2.fromScale(1, 1))
     mainPanel.BackgroundColor3 = Color3.fromRGB(7, 13, 18)
-    label(mainPanel, "OPERATION: MODERN WARFARE", UDim2.new(0.08, 0, 0.22, 0), UDim2.new(0.84, 0, 0, 68))
-    button(mainPanel, "PLAY", UDim2.new(0.1, 0, 0.52, 0), UDim2.new(0.8, 0, 0, 58), showModes)
-    button(mainPanel, "LOADOUT", UDim2.new(0.1, 0, 0.52, 72), UDim2.new(0.8, 0, 0, 58), function()
+    local topLine = Instance.new("Frame")
+    topLine.Name = "TacticalHeaderLine"
+    topLine.Position = UDim2.new(0.06, 0, 0.1, 0)
+    topLine.Size = UDim2.new(0.88, 0, 0, 2)
+    topLine.BackgroundColor3 = Color3.fromRGB(132, 159, 128)
+    topLine.BorderSizePixel = 0
+    topLine.Parent = mainPanel
+    local eyebrow = label(mainPanel, "SINGLE PLAYER  /  TACTICAL OPERATIONS  /  100 COMBATANTS", UDim2.new(0.08, 0, 0.145, 0), UDim2.new(0.84, 0, 0, 24))
+    eyebrow.TextSize = 12
+    eyebrow.TextColor3 = Color3.fromRGB(145, 171, 148)
+    eyebrow.TextXAlignment = Enum.TextXAlignment.Center
+    local titleLabel = label(mainPanel, "OPERATION: MODERN WARFARE", UDim2.new(0.06, 0, 0.21, 0), UDim2.new(0.88, 0, 0, 64))
+    titleLabel.TextSize = 31
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+    local subtitle = label(mainPanel, "DEPLOY  •  COMMAND  •  SURVIVE", UDim2.new(0.08, 0, 0.32, 0), UDim2.new(0.84, 0, 0, 24))
+    subtitle.TextSize = 13
+    subtitle.TextColor3 = Color3.fromRGB(172, 184, 174)
+    subtitle.TextXAlignment = Enum.TextXAlignment.Center
+    playMenuButton = button(mainPanel, "PLAY     /     DEPLOY TO BATTLE", UDim2.new(0.5, 0, 0.46, 0), UDim2.new(0.72, 0, 0, 58), showModes)
+    playMenuButton.AnchorPoint = Vector2.new(0.5, 0)
+    local playConstraint = Instance.new("UISizeConstraint")
+    playConstraint.MaxSize = Vector2.new(460, 64)
+    playConstraint.MinSize = Vector2.new(260, 54)
+    playConstraint.Parent = playMenuButton
+    button(mainPanel, "LOADOUT     /     WEAPONS & SOLDIER", UDim2.new(0.5, 0, 0.46, 72), UDim2.new(0.72, 0, 0, 58), function()
+        mainPanel.Visible = false
+        backButton.Visible = true
+        CursorController.SetMenuOpen("MainMenu", true)
+        WeaponController.OpenMenu()
+        PlayerSystemsController.OpenMenu()
+    end).AnchorPoint = Vector2.new(0.5, 0)
+    local loadoutButton = mainPanel:FindFirstChildWhichIsA("TextButton")
+    if loadoutButton then
+        local constraint = Instance.new("UISizeConstraint")
+        constraint.MaxSize = Vector2.new(460, 64)
+        constraint.MinSize = Vector2.new(260, 54)
+        constraint.Parent = loadoutButton
+    end
+    button(mainPanel, "ABOUT     /     OPERATION BRIEF", UDim2.new(0.5, 0, 0.46, 144), UDim2.new(0.72, 0, 0, 58), function()
         mainPanel.Visible = false
         backButton.Visible = true
         CursorController.SetMenuOpen("MainMenu", true)
@@ -167,7 +243,18 @@ function Controller.Initialize()
         mainPanel.Visible = false
         aboutPanel.Visible = true
         backButton.Visible = true
-    end)
+    end).AnchorPoint = Vector2.new(0.5, 0)
+    local aboutMenuButton = mainPanel:FindFirstChild("ABOUT     /     OPERATION BRIEF")
+    if aboutMenuButton then
+        local constraint = Instance.new("UISizeConstraint")
+        constraint.MaxSize = Vector2.new(460, 64)
+        constraint.MinSize = Vector2.new(260, 54)
+        constraint.Parent = aboutMenuButton
+    end
+    local versionLabel = label(mainPanel, "ALPHA 0.6.0   •   DEVELOPMENT BUILD", UDim2.new(0.08, 0, 0.91, 0), UDim2.new(0.84, 0, 0, 22))
+    versionLabel.TextSize = 11
+    versionLabel.TextColor3 = Color3.fromRGB(120, 139, 128)
+    versionLabel.TextXAlignment = Enum.TextXAlignment.Center
 
     aboutPanel = panel("About", UDim2.fromScale(0.82, 0.72))
     local aboutConstraint = Instance.new("UISizeConstraint")
