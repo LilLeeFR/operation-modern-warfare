@@ -7,7 +7,7 @@ local GameConfig = {
     MinimumPlayers = 1,
 
     Character = {
-        ExpectedRigType = Enum.HumanoidRigType.R15,
+        ExpectedRigType = Enum.HumanoidRigType.R6,
         WalkSpeed = 16,
         SprintSpeed = 23,
         CrouchSpeed = 8,
