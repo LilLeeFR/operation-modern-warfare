@@ -14,7 +14,7 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
@@ -76,9 +76,17 @@ def main() -> None:
         if weapon not in weapon_config:
             fail(f"weapon definition missing: {weapon}")
     combat = (ROOT / "src/server/Services/CombatService.lua").read_text(encoding="utf-8")
-    for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire", "GetPartBoundsInRadius"):
+    for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire", "GetPartBoundsInRadius", "DestructionService.ApplyImpact", "DestructionService.ApplyExplosion"):
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
+    destruction = (ROOT / "src/server/Services/DestructionService.lua").read_text(encoding="utf-8")
+    for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire"):
+        if required not in destruction:
+            fail(f"destruction system missing integration: {required}")
+    map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
+    for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
+        if required not in map_builder:
+            fail(f"map destructible wall marking missing: {required}")
     weapon_controller = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
     for required in ("WeaponViewmodel.SetWeapon", "request:FireServer(\"Sync\")", "Gunsmith"):
         if required not in weapon_controller:
