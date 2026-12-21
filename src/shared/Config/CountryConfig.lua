@@ -17,7 +17,7 @@ local CountryConfig = {
         Germany = {DisplayName = "Germany", FactionName = "German Armed Forces", Callsign = "GER", Uniform = "Urban", Color = Color3.fromRGB(92, 95, 85)},
         Italy = {DisplayName = "Italy", FactionName = "Italian Armed Forces", Callsign = "ITA", Uniform = "Urban", Color = Color3.fromRGB(75, 125, 92)},
         Russia = {DisplayName = "Russia", FactionName = "Russian Armed Forces", Callsign = "RUS", Uniform = "Olive", Color = Color3.fromRGB(115, 94, 82)},
-        Turkey = {DisplayName = "Türkiye", FactionName = "Turkish Armed Forces", Callsign = "TUR", Uniform = "Olive", Color = Color3.fromRGB(160, 65, 60)},
+        Turkey = {DisplayName = "Turkey", FactionName = "Turkish Armed Forces", Callsign = "TUR", Uniform = "Olive", Color = Color3.fromRGB(160, 65, 60)},
         Egypt = {DisplayName = "Egypt", FactionName = "Egyptian Armed Forces", Callsign = "EGY", Uniform = "Desert", Color = Color3.fromRGB(166, 135, 91)},
         SaudiArabia = {DisplayName = "Saudi Arabia", FactionName = "Royal Saudi Armed Forces", Callsign = "KSA", Uniform = "Desert", Color = Color3.fromRGB(62, 112, 82)},
         Nigeria = {DisplayName = "Nigeria", FactionName = "Nigerian Armed Forces", Callsign = "NGA", Uniform = "Olive", Color = Color3.fromRGB(58, 133, 92)},
