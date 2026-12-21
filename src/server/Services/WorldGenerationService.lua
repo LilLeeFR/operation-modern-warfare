@@ -17,7 +17,14 @@ local REGION_ORDER = {
 local REGION_MATERIALS = {
     VillageHeartland = Enum.Material.Grass,
     AncientForest = Enum.Material.Ground,
-    HighlandMarches = Enum.Material.Grass,
+    HighlandMarches = Enum.Material.Rock,
+    RuinedFrontier = Enum.Material.Ground,
+}
+
+local SURFACE_MATERIALS = {
+    VillageHeartland = Enum.Material.Grass,
+    AncientForest = Enum.Material.Grass,
+    HighlandMarches = Enum.Material.Rock,
     RuinedFrontier = Enum.Material.Ground,
 }
 
@@ -25,16 +32,19 @@ local function chooseRegion(cellX: number, cellZ: number): string
     local chunkSize = MapConfig.Build.TerrainChunkSize
     local worldX = -MapConfig.WorldSize.X / 2 + (cellX + 0.5) * chunkSize
     local worldZ = -MapConfig.WorldSize.Y / 2 + (cellZ + 0.5) * chunkSize
-    local regionalNoise = math.noise(worldX / 1050, worldZ / 1050, MapConfig.Seed + 31) * 2
-
-    if regionalNoise < -0.8 then
-        return "RuinedFrontier"
-    elseif regionalNoise < -0.38 then
-        return "HighlandMarches"
-    elseif regionalNoise < 0.08 then
-        return "AncientForest"
+    local regionalNoise = math.clamp(math.noise(worldX / 1050, worldZ / 1050, MapConfig.Seed + 31) + 0.5, 0, 1)
+    local totalWeight = 0
+    for _, name in ipairs(REGION_ORDER) do
+        totalWeight += MapConfig.Regions[name].Weight
     end
-    return "VillageHeartland"
+    local sample = regionalNoise * totalWeight
+    for _, name in ipairs(REGION_ORDER) do
+        sample -= MapConfig.Regions[name].Weight
+        if sample <= 0 then
+            return name
+        end
+    end
+    return REGION_ORDER[1]
 end
 
 local function terrainHeight(worldX: number, worldZ: number, regionName: string): number
@@ -199,6 +209,7 @@ local function generateRuinedFortress()
     local size = MapConfig.WorldSize
     local chunkSize = MapConfig.Build.TerrainChunkSize
     local selectedX, selectedZ
+    local selectedRegion = "RuinedFrontier"
     local bestDistance = math.huge
     for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
         for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
@@ -209,6 +220,7 @@ local function generateRuinedFortress()
                 local distance = Vector2.new(centerX, centerZ).Magnitude
                 if distance > 1050 and distance < bestDistance then
                     selectedX, selectedZ = centerX, centerZ
+                    selectedRegion = regionName
                     bestDistance = distance
                 end
             end
@@ -231,7 +243,7 @@ local function generateRuinedFortress()
     fortress.Name = "RuinedStoneFortress"
     fortress.Parent = buildings
     fortress:SetAttribute("LandmarkType", "Fortress")
-    fortress:SetAttribute("Region", "RuinedFrontier")
+    fortress:SetAttribute("Region", selectedRegion)
 
     local stone = Color3.fromRGB(91, 91, 88)
     local darkStone = Color3.fromRGB(62, 64, 63)
@@ -407,9 +419,9 @@ local function generateVegetation()
 
             local treeAmount = 0
             if regionName == "AncientForest" then
-                treeAmount = 7
+                treeAmount = random:NextInteger(2, 4)
             elseif regionName == "VillageHeartland" then
-                treeAmount = 2
+                treeAmount = random:NextInteger(0, 1)
             end
 
             for _ = 1, treeAmount do
@@ -427,7 +439,7 @@ local function generateVegetation()
             end
 
             if regionName == "HighlandMarches" or regionName == "RuinedFrontier" then
-                local rockAmount = random:NextInteger(1, 3)
+                local rockAmount = random:NextInteger(1, 2)
                 for _ = 1, rockAmount do
                     local rock = Instance.new("Part")
                     rock.Name = "WorldBoulder"
