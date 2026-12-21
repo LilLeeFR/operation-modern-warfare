@@ -111,6 +111,7 @@ for name in ("ClientRequest", "ServerNotice", "GetBootstrap", "SandboxRequest", 
 
 character_visual = read("src/server/Services/CharacterVisualService.lua")
 visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
+quality_service = read("src/server/Services/CharacterQualityService.lua")
 if 'DefaultProfile = "Knight"' not in visual_config:
     errors.append("The default player visual profile must use visible knight armor")
 ragdoll_service = read("src/server/Services/RagdollService.lua")
@@ -143,7 +144,6 @@ if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
 if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.EnableSpawning()")):
     errors.append("Character visual handlers must be connected before randomized spawning is enabled")
-quality_service = read("src/server/Services/CharacterQualityService.lua")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
 if "HelmetVisor" not in quality_service or "HelmetCrown" not in quality_service:
