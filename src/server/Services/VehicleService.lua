@@ -316,6 +316,7 @@ local function updateVehicle(state, deltaTime)
             end
         end
     end
+    if healthRatio <= 0.2 then throttle *= 0.35 end
     local velocity = root.AssemblyLinearVelocity
     local alpha = math.clamp(definition.Acceleration * deltaTime, 0, 1)
     if math.abs(throttle) < 0.05 then
