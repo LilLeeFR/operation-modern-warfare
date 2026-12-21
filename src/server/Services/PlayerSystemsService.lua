@@ -8,6 +8,7 @@ local WeaponService = require(script.Parent.WeaponService)
 local MapService = require(script.Parent.MapService)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local AIService = require(script.Parent.AIService)
+local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
@@ -375,6 +376,7 @@ local function handleAction(player,action,payload)
             Logger.Warn("Deployment cancelled: selected map failed to generate.")
             return
         end
+        VehicleService.SpawnForMatch()
         player:SetAttribute("SelectedMap", mapId)
         player:SetAttribute("Team", teamName)
         player:SetAttribute("InMatch", true)
