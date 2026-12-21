@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.PlayerSystemsConfig)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local WeaponService = require(script.Parent.WeaponService)
+local MapService = require(script.Parent.MapService)
+local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
@@ -361,9 +363,29 @@ local function handleAction(player,action,payload)
     if not p or typeof(action)~="string" then return end
     if action=="Sync" then
         sync(player)
-    elseif action=="StartMatch" then
-        player:SetAttribute("InMatch",true)
-        Logger.Info(player.Name.." entered the match; loadout changes are now locked.")
+    elseif action=="StartMatch" and typeof(payload)=="table" then
+        local mapId, teamName = payload.MapId, payload.Team
+        if typeof(mapId) ~= "string" or not MapConfig.Maps[mapId] then return end
+        if teamName ~= "Friendly" and teamName ~= "Enemy" then return end
+        if player:GetAttribute("InMatch") == true then return end
+        workspace:SetAttribute("OMW_SelectedMap", mapId)
+        if not MapService.Initialize() then
+            Logger.Warn("Deployment cancelled: selected map failed to generate.")
+            return
+        end
+        player:SetAttribute("SelectedMap", mapId)
+        player:SetAttribute("Team", teamName)
+        player:SetAttribute("InMatch", true)
+        player:LoadCharacter()
+        task.defer(function()
+            local character = player.Character or player.CharacterAdded:Wait()
+            local root = character:WaitForChild("HumanoidRootPart", 10)
+            if root then
+                local coordinate = teamName == "Friendly" and -220 or 220
+                character:PivotTo(CFrame.new(coordinate, 6, coordinate))
+            end
+        end)
+        Logger.Info(player.Name.." deployed to "..mapId.." as "..teamName.."; loadout changes are now locked.")
     elseif player:GetAttribute("InMatch") == true and (
         action=="SelectClass" or action=="SelectUniform" or action=="Equip"
         or action=="SaveLoadout" or action=="LoadLoadout"
