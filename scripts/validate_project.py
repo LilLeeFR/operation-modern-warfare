@@ -40,6 +40,7 @@ required = [
     "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerLifecycleService.lua",
     "src/server/Services/WorldFoundationService.lua",
+    "src/server/Services/WorldGenerationService.lua",
     "src/server/Services/CharacterVisualService.lua",
     "src/server/Services/RagdollService.lua",
     "src/server/Services/CharacterQualityService.lua",
@@ -68,7 +69,7 @@ if 'Platform = "PC"' not in game_config:
     errors.append("GameConfig must identify PC controls")
 
 server_bootstrap = read("src/server/Bootstrap.server.lua")
-for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "CharacterVisualService", "RagdollService"):
+for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
 if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server_bootstrap):
@@ -129,6 +130,11 @@ if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in vis
     errors.append("Character visuals use an unsupported Leather material enum")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
+
+world_generation = read("src/server/Services/WorldGenerationService.lua")
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "Terrain:Clear()", "Terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate"):
+    if token not in world_generation:
+        errors.append(f"World generation is missing required behavior: {token}")
 
 if errors:
     print("SWORDMASTERS validation failed:")
