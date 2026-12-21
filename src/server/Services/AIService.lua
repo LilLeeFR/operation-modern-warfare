@@ -1,0 +1,248 @@
+local Players = game:GetService("Players")
+local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
+
+local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
+
+local AIService = {}
+local active = false
+local npcFolder
+local agents = {}
+local random = Random.new()
+
+local TEAM_COLORS = {
+    Friendly = Color3.fromRGB(55, 145, 235),
+    Enemy = Color3.fromRGB(190, 65, 55),
+}
+
+local function makePart(model, name, size, color, offset, root)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.Color = color
+    part.Material = Enum.Material.SmoothPlastic
+    part.CanCollide = root == true
+    part.CanTouch = false
+    part.CanQuery = true
+    part.Massless = root ~= true
+    part.CFrame = CFrame.new(offset)
+    part.Parent = model
+    if not root then
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = model.HumanoidRootPart
+        weld.Part1 = part
+        weld.Parent = part
+    end
+    return part
+end
+
+local function createSoldier(team, index, spawnPosition)
+    local model = Instance.new("Model")
+    model.Name = string.format("%s_Soldier_%02d", team, index)
+    model:SetAttribute("Team", team)
+    model:SetAttribute("IsAI", true)
+
+    local root = Instance.new("Part")
+    root.Name = "HumanoidRootPart"
+    root.Size = Vector3.new(2, 2, 1)
+    root.Transparency = 1
+    root.CanCollide = true
+    root.Anchored = false
+    root.CFrame = CFrame.new(spawnPosition + Vector3.new(0, 4, 0))
+    root.Parent = model
+
+    local color = TEAM_COLORS[team]
+    local torso = makePart(model, "Torso", Vector3.new(2, 2.4, 1), Color3.fromRGB(75, 83, 73), Vector3.new(0, 0, 0))
+    makePart(model, "Head", Vector3.new(1.25, 1.25, 1.25), Color3.fromRGB(202, 169, 139), Vector3.new(0, 1.9, 0))
+    makePart(model, "Helmet", Vector3.new(1.45, 0.55, 1.4), color, Vector3.new(0, 2.55, 0))
+    makePart(model, "LeftArm", Vector3.new(0.75, 2.1, 0.8), Color3.fromRGB(91, 101, 83), Vector3.new(-1.35, 0, 0))
+    makePart(model, "RightArm", Vector3.new(0.75, 2.1, 0.8), Color3.fromRGB(91, 101, 83), Vector3.new(1.35, 0, 0))
+    makePart(model, "LeftLeg", Vector3.new(0.85, 2, 0.9), Color3.fromRGB(55, 61, 55), Vector3.new(-0.52, -2, 0))
+    makePart(model, "RightLeg", Vector3.new(0.85, 2, 0.9), Color3.fromRGB(55, 61, 55), Vector3.new(0.52, -2, 0))
+
+    local humanoid = Instance.new("Humanoid")
+    humanoid.MaxHealth = AIConfig.Health
+    humanoid.Health = AIConfig.Health
+    humanoid.WalkSpeed = AIConfig.WalkSpeed
+    humanoid.DisplayName = team .. " " .. index
+    humanoid.Parent = model
+    model.PrimaryPart = root
+    model.Parent = npcFolder
+    pcall(function() root:SetNetworkOwner(nil) end)
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "TeamMarker"
+    billboard.Size = UDim2.fromOffset(100, 22)
+    billboard.StudsOffset = Vector3.new(0, 3.5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 120
+    billboard.Parent = root
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1, 1)
+    text.BackgroundTransparency = 1
+    text.Text = team == "Friendly" and "FRIENDLY" or "HOSTILE"
+    text.TextColor3 = color
+    text.TextStrokeTransparency = 0.35
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 12
+    text.Parent = billboard
+
+    CollectionService:AddTag(model, "OMW_AI")
+    table.insert(agents, {Model = model, Humanoid = humanoid, Team = team, LastAttack = 0, LastGoal = nil})
+    humanoid.Died:Connect(function()
+        task.delay(8, function()
+            if active and model.Parent then
+                local position = spawnPosition
+                model:Destroy()
+                local replacement = createSoldier(team, index, position)
+                if replacement then return end
+            end
+        end)
+    end)
+    return model
+end
+
+local function getSpawn(team)
+    local baseFolder = workspace:FindFirstChild("OMW_ActiveMap")
+    local bases = baseFolder and baseFolder:FindFirstChild("MilitaryBases")
+    local base = bases and bases:FindFirstChild(team .. "MilitaryBase")
+    local apron = base and base:FindFirstChild("BaseApron")
+    local origin = apron and apron.Position or (team == "Friendly" and Vector3.new(-210, 0, -210) or Vector3.new(210, 0, 210))
+    local angle = random:NextNumber(0, math.pi * 2)
+    local radius = random:NextNumber(AIConfig.SpawnRadiusMin, AIConfig.SpawnRadiusMax)
+    return origin + Vector3.new(math.cos(angle) * radius, 3, math.sin(angle) * radius)
+end
+
+local function findTarget(agent)
+    local best, bestDistance
+    if agent.Team == "Enemy" then
+        for _, player in Players:GetPlayers() do
+            if player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == "Friendly" then
+                local character = player.Character
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if humanoid and humanoid.Health > 0 and root then
+                    local distance = (root.Position - agent.Model.PrimaryPart.Position).Magnitude
+                    if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+                        best, bestDistance = humanoid, distance
+                    end
+                end
+            end
+        end
+    else
+        for _, other in agents do
+            if other.Team == "Enemy" and other.Humanoid.Health > 0 and other.Model.Parent then
+                local distance = (other.Model.PrimaryPart.Position - agent.Model.PrimaryPart.Position).Magnitude
+                if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+                    best, bestDistance = other.Humanoid, distance
+                end
+            end
+        end
+        for _, player in Players:GetPlayers() do
+            if player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == "Enemy" then
+                local character = player.Character
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if humanoid and humanoid.Health > 0 and root then
+                    local distance = (root.Position - agent.Model.PrimaryPart.Position).Magnitude
+                    if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+                        best, bestDistance = humanoid, distance
+                    end
+                end
+            end
+        end
+    end
+    return best, bestDistance
+end
+
+local function moveToward(agent, destination)
+    local root = agent.Model.PrimaryPart
+    if not root then return end
+    if agent.LastGoal and (agent.LastGoal - destination).Magnitude < AIConfig.RepathDistance then return end
+    agent.LastGoal = destination
+    local path = PathfindingService:CreatePath({
+        AgentRadius = 2,
+        AgentHeight = 5,
+        AgentCanJump = true,
+        WaypointSpacing = 10,
+    })
+    local ok = pcall(function() path:ComputeAsync(root.Position, destination) end)
+    if ok and path.Status == Enum.PathStatus.Success then
+        local waypoints = path:GetWaypoints()
+        local waypoint = waypoints[math.min(2, #waypoints)]
+        if waypoint then
+            if waypoint.Action == Enum.PathWaypointAction.Jump then agent.Humanoid.Jump = true end
+            agent.Humanoid:MoveTo(waypoint.Position)
+            return
+        end
+    end
+    agent.Humanoid:MoveTo(destination)
+end
+
+local function think(agent, player)
+    local model, humanoid = agent.Model, agent.Humanoid
+    if not model.Parent or humanoid.Health <= 0 or not model.PrimaryPart then return end
+    local target, distance = findTarget(agent)
+    if target and distance then
+        local targetModel = target.Parent
+        local targetRoot = targetModel and targetModel:FindFirstChild("HumanoidRootPart")
+        if targetRoot then
+            if distance > AIConfig.AttackRange then
+                moveToward(agent, targetRoot.Position)
+            else
+                model:PivotTo(CFrame.lookAt(model:GetPivot().Position, Vector3.new(targetRoot.Position.X, model:GetPivot().Position.Y, targetRoot.Position.Z)))
+                local now = os.clock()
+                if now - agent.LastAttack >= AIConfig.AttackInterval then
+                    agent.LastAttack = now
+                    target:TakeDamage(AIConfig.AttackDamage)
+                end
+            end
+        end
+    elseif agent.Team == "Friendly" and player.Character then
+        local root = player.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local offset = Vector3.new(random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance), 0, random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance))
+            if (root.Position - model.PrimaryPart.Position).Magnitude > AIConfig.FollowDistance * 1.8 then
+                moveToward(agent, root.Position + offset)
+            end
+        end
+    else
+        local spawn = getSpawn(agent.Team)
+        if (spawn - model.PrimaryPart.Position).Magnitude > 90 then moveToward(agent, spawn) end
+    end
+end
+
+function AIService.StartMatch(player)
+    if not AIConfig.Enabled or active then return end
+    active = true
+    local old = workspace:FindFirstChild("OMW_AI")
+    if old then old:Destroy() end
+    npcFolder = Instance.new("Folder")
+    npcFolder.Name = "OMW_AI"
+    npcFolder.Parent = workspace
+    table.clear(agents)
+
+    local playerTeam = player:GetAttribute("Team")
+    local friendlyCount = playerTeam == "Friendly" and AIConfig.FriendlyCount - 1 or AIConfig.FriendlyCount
+    local enemyCount = playerTeam == "Enemy" and AIConfig.EnemyCount - 1 or AIConfig.EnemyCount
+    for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
+    for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
+
+    task.spawn(function()
+        while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
+            for _, agent in agents do
+                task.spawn(think, agent, player)
+            end
+            task.wait(AIConfig.ThinkInterval)
+        end
+    end)
+end
+
+function AIService.Stop()
+    active = false
+    table.clear(agents)
+    if npcFolder then npcFolder:Destroy() npcFolder = nil end
+end
+
+return AIService
