@@ -81,6 +81,7 @@ local function detonate(position, attacker)
     local overlap = OverlapParams.new()
     overlap.FilterType = Enum.RaycastFilterType.Exclude
     overlap.FilterDescendantsInstances = {}
+    overlap.MaxParts = 200
     local hit = workspace:GetPartBoundsInRadius(position, STRIKE_RADIUS, overlap)
     local damaged = {}
     for _, part in hit do
@@ -88,12 +89,24 @@ local function detonate(position, attacker)
         local humanoid = model and model:FindFirstChildOfClass("Humanoid")
         if humanoid and humanoid.Health > 0 and not damaged[humanoid] then
             damaged[humanoid] = true
-            local distance = (part.Position - position).Magnitude
-            local scale = math.clamp(1 - distance / STRIKE_RADIUS, 0.15, 1)
-            local before = humanoid.Health
-            humanoid:TakeDamage(STRIKE_DAMAGE * scale)
-            if before > 0 and humanoid.Health <= 0 and model:GetAttribute("Team") ~= attacker:GetAttribute("Team") then
-                MatchService.RecordKill(attacker:GetAttribute("Team"))
+            local targetRoot = model:FindFirstChild("HumanoidRootPart")
+            local targetPosition = targetRoot and targetRoot.Position or part.Position
+            local offset = targetPosition - (position + Vector3.new(0, 1, 0))
+            local distance = offset.Magnitude
+            local visible = distance <= 0.1
+            if distance > 0.1 and distance <= STRIKE_RADIUS then
+                local rayParams = RaycastParams.new()
+                rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                rayParams.FilterDescendantsInstances = {attacker.Character, model}
+                visible = workspace:Raycast(position + Vector3.new(0, 1, 0), offset, rayParams) == nil
+            end
+            if visible and distance <= STRIKE_RADIUS then
+                local scale = math.clamp(1 - distance / STRIKE_RADIUS, 0.15, 1)
+                local before = humanoid.Health
+                humanoid:TakeDamage(STRIKE_DAMAGE * scale)
+                if before > 0 and humanoid.Health <= 0 and model:GetAttribute("Team") ~= attacker:GetAttribute("Team") then
+                    MatchService.RecordKill(attacker:GetAttribute("Team"))
+                end
             end
         end
     end
