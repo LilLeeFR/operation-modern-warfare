@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
+local MatchService = require(script.Parent.MatchService)
 
 local AIService = {}
 local active = false
@@ -281,13 +282,19 @@ local function think(agent, player)
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
+                    local healthBefore = target.Health
                     target:TakeDamage(AIConfig.AttackDamage * damageScale)
+                    if healthBefore > 0 and target.Health <= 0 then
+                        MatchService.RecordKill(agent.Team)
+                    end
                 elseif not hasLineOfSight then
                     local coverPosition = findCoverPosition(agent, targetRoot)
                     if coverPosition then moveToward(agent, coverPosition) end
                 end
             end
         end
+    elseif workspace:GetAttribute("OMW_MatchActive") == true and typeof(workspace:GetAttribute("OMW_ObjectivePosition")) == "Vector3" then
+        moveToward(agent, workspace:GetAttribute("OMW_ObjectivePosition"))
     elseif agent.Team == "Friendly" and player.Character and (agent.Command == "Default" or agent.Command == "Follow" or agent.Command == "Regroup") then
         local root = player.Character:FindFirstChild("HumanoidRootPart")
         if root then
