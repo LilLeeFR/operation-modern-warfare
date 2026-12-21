@@ -7,12 +7,12 @@
 - Three saved loadout slots storing weapon, class, and uniform.
 - Assault, Medic, Engineer, Recon, and Support classes with weapon-category restrictions, damage modifiers, and armor ratings.
 - XP, levels, kill/death/shot statistics, weapon mastery counters, level-based weapon unlocks, and milestone achievements.
-- Protected DataStore profile loading and saving, with session defaults if persistence is unavailable.
+- Protected DataStore profile loading, periodic autosaving, and save-on-exit, with session defaults if persistence is unavailable.
 - Client profile panel opened with K, with inventory, customization, loadouts, progression, achievements, and training controls.
 - Generated training range with target dummies that reset after elimination.
 
 ## Controls
-- K: open/close player systems panel.
+- K or the on-screen SOLDIER button: open/close player systems panel.
 - G: existing gunsmith and weapon panel.
 - Select a class, uniform, or equipment item in the player systems panel.
 - Click an inventory item to use it.
