@@ -40,6 +40,7 @@ local playMenuButton
 local function button(parent, text, position, size, callback, color)
     local baseColor = color or Color3.fromRGB(38, 58, 68)
     local item = Instance.new("TextButton")
+    item.Name = text
     item.Position = position
     item.Size = size
     item.BackgroundColor3 = baseColor
@@ -225,7 +226,7 @@ function Controller.Initialize()
         WeaponController.OpenMenu()
         PlayerSystemsController.OpenMenu()
     end).AnchorPoint = Vector2.new(0.5, 0)
-    local loadoutButton = mainPanel:FindFirstChildWhichIsA("TextButton")
+    local loadoutButton = mainPanel:FindFirstChild("LOADOUT     /     WEAPONS & SOLDIER")
     if loadoutButton then
         local constraint = Instance.new("UISizeConstraint")
         constraint.MaxSize = Vector2.new(460, 64)
