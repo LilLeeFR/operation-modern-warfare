@@ -369,6 +369,7 @@ function DestructionService.ApplyExplosion(position, radius, damage)
     local hitParts = workspace:GetPartBoundsInRadius(position, radius, overlap)
     explosionCount += 1
     workspace:SetAttribute("OMW_DestructionExplosionCount", explosionCount)
+    workspace:SetAttribute("OMW_DestructionExplosionCandidateCount", #hitParts)
 
     local visibilityParams = RaycastParams.new()
     visibilityParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -449,6 +450,7 @@ function DestructionService.Initialize()
     workspace:SetAttribute("OMW_ImpactMarkCount", 0)
     workspace:SetAttribute("OMW_ExplosionOccludedPartCount", 0)
     workspace:SetAttribute("OMW_DestructionActiveFires", 0)
+    workspace:SetAttribute("OMW_DestructionExplosionCandidateCount", 0)
     workspace:SetAttribute("OMW_NavigationRevision", 0)
 end
 
