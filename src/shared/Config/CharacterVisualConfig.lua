@@ -1,5 +1,5 @@
 local CharacterVisualConfig = {
-    DefaultProfile = "Wanderer",
+    DefaultProfile = "Knight",
     Profiles = {
         Wanderer = {
             Height = 1.02, Width = 1.0, Depth = 1.0, Head = 1.0,
