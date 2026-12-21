@@ -297,6 +297,32 @@ local function think(agent, player)
     end
 end
 
+local function runDiagnostics()
+    local friendly, enemy, invalid = 0, 0, 0
+    for _, agent in agents do
+        if agent.Team == "Friendly" then
+            friendly += 1
+        elseif agent.Team == "Enemy" then
+            enemy += 1
+        else
+            invalid += 1
+        end
+        if not agent.Model.Parent or not agent.Model.PrimaryPart or agent.Humanoid.Parent ~= agent.Model then
+            invalid += 1
+        end
+        local squad = squads[agent.SquadId]
+        if not squad or not table.find(squad.Members, agent) then
+            invalid += 1
+        end
+    end
+    local passed = friendly == AIConfig.FriendlyCount and enemy == AIConfig.EnemyCount and invalid == 0
+    workspace:SetAttribute("OMW_AIDiagnosticPassed", passed)
+    workspace:SetAttribute("OMW_AIFriendlyCount", friendly)
+    workspace:SetAttribute("OMW_AIEnemyCount", enemy)
+    print(string.format("[OMW AI QA] %s | friendly=%d enemy=%d invalid=%d squads=%d", passed and "PASS" or "FAIL", friendly, enemy, invalid, #agents > 0 and (function() local count=0 for _ in squads do count+=1 end return count end)() or 0))
+    return passed
+end
+
 function AIService.StartMatch(player)
     if not AIConfig.Enabled or active then return end
     active = true
@@ -314,13 +340,16 @@ function AIService.StartMatch(player)
     local enemyCount = AIConfig.EnemyCount
     for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
     for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
+    runDiagnostics()
 
     task.spawn(function()
         while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
-            for _, agent in agents do
+            local cycleStarted = os.clock()
+            for index, agent in agents do
                 think(agent, player)
-                task.wait(0.025)
+                if index % 10 == 0 then task.wait(0.01) end
             end
+            workspace:SetAttribute("OMW_AIThinkCycleSeconds", os.clock() - cycleStarted)
             task.wait(AIConfig.ThinkInterval)
         end
         if player.Parent ~= Players then
