@@ -77,8 +77,6 @@ local function button(parent, text, position, size, callback, color)
     end
     item.MouseEnter:Connect(function() highlight(true) end)
     item.MouseLeave:Connect(function() highlight(false) end)
-    item.SelectionGained:Connect(function() highlight(true) end)
-    item.SelectionLost:Connect(function() highlight(false) end)
     item.Activated:Connect(callback)
     return item
 end
