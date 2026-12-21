@@ -134,7 +134,7 @@ if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.l
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
 world_generation = read("src/server/Services/WorldGenerationService.lua")
-for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "SwordmastersLakeCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
+for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrain:Clear()", "terrain:FillBlock", "math.noise", "SwordmastersWorldGenerated", "removeTemplateBaseplate", "generateVegetation", "generateMainRoad", "generateWaterFeatures", "generateVillage", "SwordmastersLakeCount", "HeartlandVillage", "MedievalCottage", "SwordmastersVillageBuildingCount", "ProceduralTree", "KingdomRoadSegment", "SwordmastersTreeCount", "SwordmastersBoulderCount", "% 2000000000"):
     if token not in world_generation:
         errors.append(f"World generation is missing required behavior: {token}")
 
