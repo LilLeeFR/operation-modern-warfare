@@ -16,6 +16,19 @@ function WorldQualityService.Validate()
         local spawn = world:FindFirstChild("SwordmastersSpawn")
         if not spawn or not spawn:IsA("SpawnLocation") then
             table.insert(issues, "valid world spawn")
+        else
+            local environment = world:FindFirstChild("Environment")
+            local platform = environment and environment:FindFirstChild("SwordmastersSpawnPlatform")
+            if not platform or not platform:IsA("BasePart") then
+                table.insert(issues, "solid spawn platform")
+            elseif not platform.Anchored or not platform.CanCollide then
+                table.insert(issues, "anchored collidable spawn platform")
+            elseif spawn.Position.Y - spawn.Size.Y / 2 < platform.Position.Y + platform.Size.Y / 2 - 0.1 then
+                table.insert(issues, "spawn location must sit above the spawn platform")
+            end
+            if not spawn.Enabled or not spawn.Anchored or not spawn.CanCollide then
+                table.insert(issues, "enabled, anchored, collidable spawn location")
+            end
         end
     end
 
