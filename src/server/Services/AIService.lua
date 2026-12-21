@@ -248,8 +248,8 @@ local function think(agent, player)
     local squad = squads[agent.SquadId]
     local target, distance = findTarget(agent)
     if target and squad then
-        if agent.Team == player:GetAttribute("Team") and os.clock() - (agent.LastRadioAt or 0) > 22 then
-            agent.LastRadioAt = os.clock()
+        if agent.Team == player:GetAttribute("Team") and os.clock() - (squad.LastRadioAt or 0) > 25 then
+            squad.LastRadioAt = os.clock()
             RadioService.Send(player, "SQUAD", "Enemy contact reported by " .. tostring(agent.Model.Name) .. ".")
         end
         squad.Target = target
