@@ -427,6 +427,19 @@ function VehicleService.SpawnTrainingVehicle(player)
     return false
 end
 
+function VehicleService.ClearMatchVehicles()
+    for _, player in Players:GetPlayers() do
+        player:SetAttribute("InVehicle", false)
+        player:SetAttribute("VehicleId", nil)
+    end
+    table.clear(vehicles)
+    if vehicleFolder then vehicleFolder:Destroy() end
+    vehicleFolder = Instance.new("Folder")
+    vehicleFolder.Name = "OMW_Vehicles"
+    vehicleFolder.Parent = workspace
+    workspace:SetAttribute("OMW_VehicleCount", 0)
+end
+
 function VehicleService.RemoveTrainingVehicle()
     for index = #vehicles, 1, -1 do
         local state = vehicles[index]
