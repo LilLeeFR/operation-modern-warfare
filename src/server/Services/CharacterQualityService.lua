@@ -60,19 +60,23 @@ end
 
 function CharacterQualityService.Initialize()
     local function bindPlayer(player: Player)
-        player.CharacterAdded:Connect(function(character)
-            task.delay(2, function()
+        local function validateWhenVisualsReady(character: Model)
+            task.spawn(function()
+                local deadline = os.clock() + 12
+                while character.Parent
+                    and character:GetAttribute("SwordmastersVisualProfile") == nil
+                    and os.clock() < deadline do
+                    task.wait(0.1)
+                end
                 if character.Parent then
                     CharacterQualityService.Validate(character)
                 end
             end)
-        end)
+        end
+
+        player.CharacterAdded:Connect(validateWhenVisualsReady)
         if player.Character then
-            task.delay(2, function()
-                if player.Character then
-                    CharacterQualityService.Validate(player.Character)
-                end
-            end)
+            validateWhenVisualsReady(player.Character)
         end
     end
 
