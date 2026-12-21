@@ -22,10 +22,12 @@ function RemoteService.Initialize()
     local getBootstrap = getOrCreate("RemoteFunction", RemoteNames.GetBootstrap)
     getOrCreate("RemoteEvent", RemoteNames.WeaponRequest)
     getOrCreate("RemoteEvent", RemoteNames.WeaponState)
+    getOrCreate("RemoteEvent", RemoteNames.PlayerSystemsRequest)
+    getOrCreate("RemoteEvent", RemoteNames.PlayerSystemsState)
     getBootstrap.OnServerInvoke = function(_player: Player)
-        return {projectVersion="0.3.0-combat", protocolVersion=2}
+        return {projectVersion="0.4.0-player-systems", protocolVersion=3}
     end
-    return {ClientRequest=clientRequest, ServerNotice=serverNotice, GetBootstrap=getBootstrap}
+    return {ClientRequest=clientRequest,ServerNotice=serverNotice,GetBootstrap=getBootstrap}
 end
 
 return RemoteService
