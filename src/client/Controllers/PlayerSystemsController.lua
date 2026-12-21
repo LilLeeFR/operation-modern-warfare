@@ -160,7 +160,8 @@ function Controller.Initialize()
     ContextActionService:BindAction("OMW_PlayerSystemsMenu",function(_,state)
         if state==Enum.UserInputState.Begin then toggle() end
         return Enum.ContextActionResult.Sink
-    end,false,Enum.KeyCode.ButtonSelect)
+    end,true,Enum.KeyCode.ButtonSelect)
+    ContextActionService:SetTitle("OMW_PlayerSystemsMenu","SOLDIER")
 end
 
 return Controller
