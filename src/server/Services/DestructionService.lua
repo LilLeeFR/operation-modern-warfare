@@ -265,18 +265,31 @@ end
 function DestructionService.ApplyExplosion(position, radius, damage)
     local overlap = OverlapParams.new()
     overlap.FilterType = Enum.RaycastFilterType.Exclude
-    local map = workspace:FindFirstChild("OMW_ActiveMap")
-    overlap.FilterDescendantsInstances = {}
+    overlap.MaxParts = 200
+    overlap.FilterDescendantsInstances = debrisFolder and {debrisFolder} or {}
     local hitParts = workspace:GetPartBoundsInRadius(position, radius, overlap)
     explosionCount += 1
     workspace:SetAttribute("OMW_DestructionExplosionCount", explosionCount)
+
+    local visibilityParams = RaycastParams.new()
+    visibilityParams.FilterType = Enum.RaycastFilterType.Exclude
+    visibilityParams.FilterDescendantsInstances = debrisFolder and {debrisFolder} or {}
     local damaged = {}
     local ignited = 0
     local destroyedThisBlast = 0
+    local occludedParts = 0
     for _, part in hitParts do
-        if part:IsA("BasePart") and getDestructibleRoot(part) and not damaged[part] then
+        if part.Parent and part:IsA("BasePart") and getDestructibleRoot(part) and not damaged[part] then
             damaged[part] = true
-            local distance = (part.Position - position).Magnitude
+            local offset = part.Position - position
+            local distance = offset.Magnitude
+            local obstruction = distance > 0.1 and workspace:Raycast(position, offset, visibilityParams) or nil
+            local visible = not obstruction or obstruction.Instance == part
+            if not visible then
+                occludedParts += 1
+                continue
+            end
+
             local scale = math.clamp(1 - distance / radius, 0, 1)
             local profile = getMaterialProfile(part.Material)
             if profile then
@@ -289,13 +302,14 @@ function DestructionService.ApplyExplosion(position, radius, damage)
                 if health <= 0 then
                     local structure = findStructure(part)
                     local structuralRole = part:GetAttribute("OMW_StructuralRole")
-                    if destroyedThisBlast < 6 then spawnDebris(part, part.Position - position, 4) end
+                    local debrisDirection = part.Position - position
+                    if destroyedThisBlast < 6 then spawnDebris(part, debrisDirection, 4) end
                     destroyedThisBlast += 1
                     part:Destroy()
                     destroyedPartCount += 1
                     workspace:SetAttribute("OMW_DestroyedPartCount", destroyedPartCount)
                     workspace:SetAttribute("OMW_NavigationRevision", (workspace:GetAttribute("OMW_NavigationRevision") or 0) + 1)
-                    updateStructureAfterPartDestroyed(structure, structuralRole, part.Position - position)
+                    updateStructureAfterPartDestroyed(structure, structuralRole, debrisDirection)
                 elseif ignited < 8 then
                     ignite(part)
                     ignited += 1
@@ -303,6 +317,7 @@ function DestructionService.ApplyExplosion(position, radius, damage)
             end
         end
     end
+    workspace:SetAttribute("OMW_ExplosionOccludedPartCount", occludedParts)
     local craterRadius = math.clamp(radius * 0.28, 3, 9)
     pcall(function()
         Terrain:FillBall(position - Vector3.new(0, 2, 0), craterRadius, Enum.Material.Air)
