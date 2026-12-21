@@ -10,11 +10,11 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
     "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
-    "src/shared/Config/PlayerSystemsConfig.lua",
+    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua",
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/PlayerSystemsService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
@@ -109,6 +109,15 @@ def main() -> None:
             fail(f"player systems remote is missing: {remote}")
     if not (ROOT / "docs/PLAYER_SYSTEMS.md").is_file():
         fail("player systems documentation is missing")
+    ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
+    for required in ("PathfindingService", "StartMatch", "DetectionRange", "AttackInterval", "workspace:Raycast"):
+        if required not in ai_service:
+            fail(f"AI service missing integration: {required}")
+    if not (ROOT / "docs/AI_SYSTEMS.md").is_file():
+        fail("AI systems documentation is missing")
+    player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
+    if "AIService.StartMatch(player)" not in player_systems:
+        fail("AI service is not connected to match deployment")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
