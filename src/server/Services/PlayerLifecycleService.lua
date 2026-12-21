@@ -23,7 +23,6 @@ local function onPlayerAdded(player: Player)
 end
 
 function PlayerLifecycleService.Initialize()
-    Players.CharacterAutoLoads = true
     Players.PlayerAdded:Connect(onPlayerAdded)
     for _, player in Players:GetPlayers() do
         onPlayerAdded(player)
