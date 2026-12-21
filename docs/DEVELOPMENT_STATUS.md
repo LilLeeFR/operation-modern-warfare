@@ -321,7 +321,7 @@ All ten stages have code-level implementation updates and documentation. The str
 |---:|---|---|
 | 81 | Teams and country selection | Expanded the campaign selector from 12 to exactly 20 countries. The selected national faction is assigned to both sides, base flags, AI insignia, player attributes, HUD, and match results. |
 | 82 | Map selection and voting | Six maps now have tactical descriptions in the single-player map ballot. Since the game is one-human-versus-AI, the player casts the only map selection; no multiplayer vote tally is represented. |
-| 83 | Deployment UI | Expanded deployment with map ballot selection, faction/opponent summary, mode/map confirmation, and team-side selection. Server validation remains authoritative before deployment. |
+| 83 | Deployment UI | Main menu now contains exactly PLAY, LOADOUT, and ABOUT. PLAY opens mode, map ballot, country/faction, and team selection; deployment shows faction/opponent and operation summary. Server validation remains authoritative before deployment. |
 | 84 | Conquest | All three map-relative sectors are active simultaneously; sector ownership scores for the controlling team. |
 | 85 | Team Deathmatch | Confirmed player and AI kills award team score; friendly kills do not award points; score limit and match timer determine the result. |
 | 86 | Capture the Flag and Domination | CTF requires the carrier's own flag to be home before scoring, supports teammate flag return, and resets carried flags after elimination. Domination scores only when a team controls a majority of the three active zones. |
