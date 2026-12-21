@@ -90,7 +90,7 @@ local function runEvents(player, token)
             local created = AIService.SpawnReinforcements(opposingTeam, 5)
             notify(player, string.format("ENEMY REINFORCEMENTS DETECTED — %d NEW HOSTILES", created))
             Logger.Info("Dynamic event: enemy reinforcement wave.")
-        else
+        elseif eventId == 3 then
             local advanced = MatchService.AdvanceObjective()
             if advanced then
                 notify(player, "FRONTLINE SHIFT — OBJECTIVE LOCATION UPDATED")
