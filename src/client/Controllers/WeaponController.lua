@@ -238,6 +238,10 @@ function WeaponController.SetFiring(enabled)
     if enabled then task.spawn(fireLoop) else firing = false end
 end
 
+function WeaponController.SetAiming(enabled)
+    WeaponViewmodel.SetAiming(enabled)
+end
+
 function WeaponController.Reload()
     if request then
         WeaponViewmodel.Reload()
