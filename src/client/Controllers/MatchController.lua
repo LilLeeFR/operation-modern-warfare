@@ -111,7 +111,7 @@ function Controller.Initialize()
             render(payload)
         elseif kind == "Ended" then
             hud.Visible = false
-            resultText.Text = string.upper(payload.Winner or "DRAW") .. " VICTORY\n" .. tostring(payload.ModeName or "MATCH") .. "\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\n" .. tostring(payload.Reason or "")
+            resultText.Text = (payload.Winner == "Draw" and "MATCH DRAW" or string.upper(payload.Winner or "TEAM") .. " VICTORY") .. "\\n" .. tostring(payload.ModeName or "MATCH") .. "\\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\\n" .. tostring(payload.Reason or "")
             resultPanel.Visible = true
         end
     end)
