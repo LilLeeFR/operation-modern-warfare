@@ -4,7 +4,7 @@ A single-player Roblox military FPS built in Luau for Roblox Studio and synchron
 
 ## Current development status
 
-**Current source version: `0.6.0-alpha` — final roadmap implementation is committed, but public release remains blocked on Roblox Studio runtime, device, persistence, performance, and asset-license verification.**
+**Current source version: `0.7.0-alpha` — final roadmap implementation is committed, but public release remains blocked on Roblox Studio runtime, device, persistence, performance, and asset-license verification.**
 
 The project now contains integrated systems for:
 - Battlefield map generation, team deployment, country/faction selection, and eight enabled match modes.
@@ -14,6 +14,8 @@ The project now contains integrated systems for:
 - Conquest/objective scoring, Team Deathmatch kill scoring, match timers, match results, and return-to-menu flow.
 - Dynamic day/night, weather, artillery support, supply drops, reinforcement waves, frontline shifts, and tactical radio callouts.
 - Persistent player profiles and campaign progression, plus server/client performance diagnostics.
+
+**Visual quality follow-through:** the 0.7.0-alpha pass adds more detailed AI soldier gear and uniform variation, movement/combat animation states, first-person weapon sway/aim/reload/muzzle effects, more detailed bases and vehicles, cinematic lighting, organized menu tabs, and expanded Xbox mappings. See [Visual Quality and Controller Upgrade](docs/VISUAL_QUALITY.md). These remain source-level improvements pending Studio and physical-controller verification.
 
 **This is still a development build, not a released or fully verified game.** All eight match modes have initial mechanics, but the complete game still needs Studio runtime testing and additional high-quality authored assets. AI soldiers now use proportioned R15 rigs with combat gear and default movement animations, but final authored uniforms, weapon/vehicle meshes, bespoke animations, effects, and licensed/original audio are still needed. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
 
