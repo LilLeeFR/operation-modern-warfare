@@ -44,6 +44,8 @@ To build a place file locally:
 Run:
 `python3 scripts/validate_project.py`
 
+See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) for the latest automated validation result and outstanding Studio tests.
+
 This checks project JSON, required files, service wiring, remote identifiers, persistence safeguards, and project identity. It is not Luau static analysis and does not replace Roblox Studio runtime testing.
 
 ## Development rules
