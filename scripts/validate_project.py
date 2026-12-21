@@ -35,8 +35,8 @@ if project_path.is_file():
     except (ValueError, KeyError, TypeError) as exc:
         errors.append(f"Invalid Rojo project configuration: {exc}")
     else:
-        if tree["StarterPlayer"].get("$properties", {}).get("CharacterRigType") != "R6":
-            errors.append("StarterPlayer.CharacterRigType must be R6")
+        if "CharacterRigType" in tree["StarterPlayer"].get("$properties", {}):
+            errors.append("CharacterRigType is an experience setting and must not be serialized as a Rojo StarterPlayer property")
         workspace_properties = tree.get("Workspace", {}).get("$properties", {})
         if workspace_properties.get("StreamingEnabled") is not True:
             errors.append("Workspace.StreamingEnabled must be true for the large generated world")
