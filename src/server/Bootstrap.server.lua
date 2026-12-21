@@ -14,6 +14,7 @@ local EnvironmentService = require(script.Parent.Services.EnvironmentService)
 local SupportService = require(script.Parent.Services.SupportService)
 local DynamicEventService = require(script.Parent.Services.DynamicEventService)
 local RadioService = require(script.Parent.Services.RadioService)
+local CampaignService = require(script.Parent.Services.CampaignService)
 
 RemoteService.Initialize()
 
