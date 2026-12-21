@@ -19,7 +19,7 @@
 - Configurable 30-minute day-night cycle with changing clock time, brightness, and ambient lighting.
 - Server-configured hinged cottage doors with E-key proximity prompts and distance/cooldown checks.
 - Four peaceful R6 village civilians with role labels, tunic/sleeve/trouser overlays, simple pathfinding wander behavior, and proximity conversations.
-- M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, owner-only cleanup, and E-key pickup/drop for the owner.
+- M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, owner-only cleanup, E-key pickup/drop, and versioned per-player DataStore save/restore.
 - Left Shift sprint and C crouch routed through the player controller with R6 Motor6D pose handling.
 - Structural checks for project configuration, service wiring, R6 characters, world generation, furnished cottages, peaceful civilians, sandbox limits, door interactions, and movement input.
 
@@ -31,7 +31,7 @@
 - Individual-piece building destruction and structural-collapse simulation.
 - Player/world persistence, shared-world lifecycle, and robust multiplayer state handling.
 - Additional world regions, landmarks, polish, optimization, and original art/animation assets.
-- Complete Roblox Studio visual, physics, network, and performance verification.
+- Complete Roblox Studio visual, physics, network, DataStore, and performance verification.
 
 Weapon-use and combat systems are not part of this development pass. Legacy military modules remain inactive and must not be treated as SWORDMASTERS gameplay.
 
