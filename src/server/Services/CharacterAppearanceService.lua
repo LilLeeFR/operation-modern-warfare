@@ -135,6 +135,7 @@ function CharacterAppearanceService.Apply(character: Model)
     end
     local lowerTorso = findPart(character, {"LowerTorso", "Torso"})
     local leftUpperArm = findPart(character, {"LeftUpperArm", "Left Arm"})
+    local rightUpperArm = findPart(character, {"RightUpperArm", "Right Arm"})
     local leftLowerLeg = findPart(character, {"LeftLowerLeg", "Left Leg"})
     local rightLowerLeg = findPart(character, {"RightLowerLeg", "Right Leg"})
     local leftFoot = findPart(character, {"LeftFoot", "Left Leg"})
@@ -151,11 +152,27 @@ function CharacterAppearanceService.Apply(character: Model)
         CFrame.new(0.48, -0.04, 0), darkGear, head)
     makeGear(folder, "HelmetCommsMic", Vector3.new(0.07, 0.07, 0.34),
         CFrame.new(0.28, -0.32, -0.2), darkGear, head)
+    makeGear(folder, "HelmetRailLeft", Vector3.new(0.12, 0.16, 0.52),
+        CFrame.new(-0.55, 0.02, 0.02), darkGear, head)
+    makeGear(folder, "HelmetRailRight", Vector3.new(0.12, 0.16, 0.52),
+        CFrame.new(0.55, 0.02, 0.02), darkGear, head)
+    makeGear(folder, "HelmetNightVisionMount", Vector3.new(0.22, 0.16, 0.12),
+        CFrame.new(0, 0.12, -0.57), Color3.fromRGB(26, 31, 30), head)
     if torso then
         makeGear(folder, "VestShoulderStrapLeft", Vector3.new(0.18, 0.72, 0.16),
             CFrame.new(-0.48, 0.12, -0.28), darkGear, torso)
         makeGear(folder, "VestShoulderStrapRight", Vector3.new(0.18, 0.72, 0.16),
             CFrame.new(0.48, 0.12, -0.28), darkGear, torso)
+    end
+    if torso then
+        makeGear(folder, "ShoulderArmorLeft", Vector3.new(0.42, 0.22, 0.42),
+            CFrame.new(-0.58, 0.48, 0), gearColor, torso)
+        makeGear(folder, "ShoulderArmorRight", Vector3.new(0.42, 0.22, 0.42),
+            CFrame.new(0.58, 0.48, 0), gearColor, torso)
+        makeGear(folder, "FieldRadio", Vector3.new(0.28, 0.42, 0.16),
+            CFrame.new(0.67, 0.12, 0.12), darkGear, torso)
+        makeGear(folder, "FieldRadioAntenna", Vector3.new(0.045, 0.48, 0.045),
+            CFrame.new(0.7, 0.55, 0.12), Color3.fromRGB(19, 24, 23), torso, Enum.PartType.Cylinder)
     end
     if lowerTorso then
         makeGear(folder, "UtilityBeltPouchLeft", Vector3.new(0.3, 0.3, 0.22),
@@ -188,8 +205,12 @@ function CharacterAppearanceService.Apply(character: Model)
             CFrame.new(0, 0, -0.04), darkGear, rightHand)
     end
     if leftUpperArm then
-        makeGear(folder, "FactionShoulderPatch", Vector3.new(0.12, 0.34, 0.36),
+        makeGear(folder, "FactionShoulderPatchLeft", Vector3.new(0.12, 0.34, 0.36),
             CFrame.new(-0.28, 0.02, 0), Color3.fromRGB(58, 104, 79), leftUpperArm)
+    end
+    if rightUpperArm then
+        makeGear(folder, "FactionShoulderPatchRight", Vector3.new(0.12, 0.34, 0.36),
+            CFrame.new(0.28, 0.02, 0), Color3.fromRGB(58, 104, 79), rightUpperArm)
     end
     local backWeapon = Instance.new("Model")
     backWeapon.Name = "SlungServiceRifle"
