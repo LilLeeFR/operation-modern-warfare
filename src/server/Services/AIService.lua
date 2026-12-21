@@ -277,14 +277,35 @@ end
 
 local function moveToward(agent, destination)
     local root = agent.Model.PrimaryPart
-    if not root then return end
+    local humanoid = agent.Humanoid
+    if not root or not humanoid or humanoid.Health <= 0 then return end
     local navigationRevision = workspace:GetAttribute("OMW_NavigationRevision") or 0
-    if agent.LastNavigationRevision ~= navigationRevision then
-        agent.LastGoal = nil
-        agent.LastNavigationRevision = navigationRevision
+    local destinationChanged = not agent.LastGoal or (agent.LastGoal - destination).Magnitude >= AIConfig.RepathDistance
+    local navigationChanged = agent.LastNavigationRevision ~= navigationRevision
+    if not destinationChanged and not navigationChanged and agent.PathWaypoints then
+        local waypoint = agent.PathWaypoints[agent.PathIndex]
+        if waypoint and (root.Position - waypoint.Position).Magnitude <= 5 then
+            agent.PathIndex += 1
+            waypoint = agent.PathWaypoints[agent.PathIndex]
+            if waypoint then
+                if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
+                humanoid:MoveTo(waypoint.Position)
+            end
+        end
+        return
     end
-    if agent.LastGoal and (agent.LastGoal - destination).Magnitude < AIConfig.RepathDistance then return end
+
     agent.LastGoal = destination
+    agent.LastNavigationRevision = navigationRevision
+    agent.PathWaypoints = nil
+    agent.PathIndex = nil
+    if agent.PathConnection then
+        agent.PathConnection:Disconnect()
+        agent.PathConnection = nil
+    end
+    agent.PathToken = (agent.PathToken or 0) + 1
+    local token = agent.PathToken
+
     local path = PathfindingService:CreatePath({
         AgentRadius = 2,
         AgentHeight = 5,
@@ -294,14 +315,40 @@ local function moveToward(agent, destination)
     local ok = pcall(function() path:ComputeAsync(root.Position, destination) end)
     if ok and path.Status == Enum.PathStatus.Success then
         local waypoints = path:GetWaypoints()
-        local waypoint = waypoints[math.min(2, #waypoints)]
-        if waypoint then
-            if waypoint.Action == Enum.PathWaypointAction.Jump then agent.Humanoid.Jump = true end
-            agent.Humanoid:MoveTo(waypoint.Position)
+        if #waypoints >= 2 then
+            agent.PathWaypoints = waypoints
+            agent.PathIndex = 2
+            local function moveToCurrentWaypoint()
+                if agent.PathToken ~= token or not agent.Model.Parent or humanoid.Health <= 0 then return end
+                local waypoint = agent.PathWaypoints and agent.PathWaypoints[agent.PathIndex]
+                if not waypoint then
+                    agent.PathWaypoints = nil
+                    agent.PathIndex = nil
+                    return
+                end
+                if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
+                humanoid:MoveTo(waypoint.Position)
+            end
+            agent.PathConnection = humanoid.MoveToFinished:Connect(function(reached)
+                if agent.PathToken ~= token or not reached then
+                    if agent.PathToken == token then agent.LastGoal = nil end
+                    return
+                end
+                agent.PathIndex += 1
+                moveToCurrentWaypoint()
+            end)
+            local blockedConnection
+            blockedConnection = path.Blocked:Connect(function(blockedIndex)
+                if agent.PathToken == token and agent.PathIndex and blockedIndex >= agent.PathIndex then
+                    agent.LastGoal = nil
+                    if blockedConnection then blockedConnection:Disconnect() end
+                end
+            end)
+            moveToCurrentWaypoint()
             return
         end
     end
-    agent.Humanoid:MoveTo(destination)
+    humanoid:MoveTo(destination)
 end
 
 local function supportNearby(agent, player)
