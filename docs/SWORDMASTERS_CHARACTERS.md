@@ -15,7 +15,7 @@ The server-side `RagdollService.SetRagdoll(character, true)` temporarily replace
 Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later stages.
 
 ## Spawn and rig safeguards
-The world foundation forces R15 character creation and removes competing template SpawnLocations so Roblox cannot select an old baseplate spawn. The player lifecycle also places each newly loaded character above the dedicated SWORDMASTERS world spawn. These are runtime safeguards and still require a fresh Roblox Studio Play test.
+Set the experience avatar type to R15 in Roblox Studio's Avatar settings; the runtime character pipeline checks the resulting rig and refuses to apply R15-only armor offsets to an incompatible rig. The world foundation removes competing template SpawnLocations so Roblox cannot select an old baseplate spawn. The player lifecycle also places each newly loaded character above the dedicated SWORDMASTERS world spawn. These are runtime safeguards and still require a fresh Roblox Studio Play test.
 
 ## Studio QA
 Verify all four profiles on R15 rigs, check accessory alignment while walking and jumping, verify no accessory collision or mass issues, and test ragdoll/restore on a disposable test rig. Ragdoll physics and attachment alignment must be visually checked in Roblox Studio before production use.
