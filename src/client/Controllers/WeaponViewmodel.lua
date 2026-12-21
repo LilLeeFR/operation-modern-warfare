@@ -18,6 +18,10 @@ local reloadDuration = 1.65
 local bobClock = 0
 local aiming = false
 local aimAlpha = 0
+local muzzleFlashUntil = 0
+local muzzleFlashPart
+local muzzleFlashLight
+local equipStartedAt = 0
 local player = Players.LocalPlayer
 
 local function addPart(name, size, offset, color, material, shape)
@@ -57,6 +61,14 @@ local function build(weaponId, attachments)
     addPart("UpperRail", Vector3.new(0.13, 0.045, length * 0.9), CFrame.new(0, 0.145, -0.02), metal)
     addPart("Barrel", Vector3.new(0.085, 0.085, length * 0.68), CFrame.new(0, 0.015, -length * 0.79), metal, Enum.Material.Metal, Enum.PartType.Cylinder)
     addPart("MuzzleRing", Vector3.new(0.13, 0.13, 0.07), CFrame.new(0, 0.015, -length * 1.13), dark, Enum.Material.Metal, Enum.PartType.Cylinder)
+    muzzleFlashPart = addPart("MuzzleFlash", Vector3.new(0.24, 0.24, 0.34), CFrame.new(0, 0.015, -length * 1.2), Color3.fromRGB(255, 190, 86), Enum.Material.Neon, Enum.PartType.Ball)
+    muzzleFlashPart.Transparency = 1
+    muzzleFlashLight = Instance.new("PointLight")
+    muzzleFlashLight.Name = "MuzzleFlashLight"
+    muzzleFlashLight.Color = Color3.fromRGB(255, 190, 110)
+    muzzleFlashLight.Range = 8
+    muzzleFlashLight.Brightness = 0
+    muzzleFlashLight.Parent = muzzleFlashPart
     addPart("Magazine", Vector3.new(0.15, category == "Machine Gun" and 0.38 or 0.28, 0.22), CFrame.new(0, -0.24, 0.04), grip, Enum.Material.Metal)
     addPart("PistolGrip", Vector3.new(0.14, 0.3, 0.17), CFrame.new(0, -0.25, length * 0.28) * CFrame.Angles(math.rad(-12), 0, 0), grip, Enum.Material.SmoothPlastic)
     if category ~= "Pistol" and category ~= "Launcher" then
@@ -123,6 +135,13 @@ local function render(deltaTime)
     local aimSwayScale = 1 - aimAlpha * 0.78
     local targetFov = aiming and 58 or (sprinting and 78 or 70)
     camera.FieldOfView += (targetFov - camera.FieldOfView) * math.clamp(deltaTime * 8, 0, 1)
+    local equipAmount = equipStartedAt > 0 and (1 - math.clamp((os.clock() - equipStartedAt) / 0.34, 0, 1)) or 0
+    if equipAmount <= 0 then equipStartedAt = 0 end
+    if muzzleFlashPart then
+        local flashActive = os.clock() < muzzleFlashUntil
+        muzzleFlashPart.Transparency = flashActive and 0.08 or 1
+        if muzzleFlashLight then muzzleFlashLight.Brightness = flashActive and 2.8 or 0 end
+    end
     local reloadAmount = 0
     local reloadElapsed = os.clock() - reloadStartedAt
     if reloadStartedAt > 0 and reloadElapsed < reloadDuration then
@@ -133,8 +152,8 @@ local function render(deltaTime)
     local baseX = 0.68 + (0.1 - 0.68) * aimAlpha
     local baseY = -0.67 + ( -0.61 + 0.67) * aimAlpha
     local baseZ = -1.25 + (-1.08 + 1.25) * aimAlpha
-    local base = CFrame.new(baseX + bobX + sway.X * 0.55 * aimSwayScale, baseY + recoil * 0.12 + bobY * (1 - aimAlpha) + crouchRaise - sprintDrop - reloadAmount * 0.12, baseZ + recoil * 0.16 + reloadAmount * 0.1)
-        * CFrame.Angles(math.rad(-2 - recoil * 5 + (sprinting and 12 or 0) + reloadAmount * 12 + sway.Y * 18 * aimSwayScale), math.rad(2 + sway.X * 24 * aimSwayScale), math.rad(1 - sway.X * 22 * aimSwayScale + (sprinting and -7 or 0)))
+    local base = CFrame.new(baseX + bobX + sway.X * 0.55 * aimSwayScale, baseY + recoil * 0.12 + bobY * (1 - aimAlpha) + crouchRaise - sprintDrop - reloadAmount * 0.12 - equipAmount * 0.22, baseZ + recoil * 0.16 + reloadAmount * 0.1)
+        * CFrame.Angles(math.rad(-2 - recoil * 5 + (sprinting and 12 or 0) + reloadAmount * 12 + equipAmount * 22 + sway.Y * 18 * aimSwayScale), math.rad(2 + sway.X * 24 * aimSwayScale), math.rad(1 - sway.X * 22 * aimSwayScale + (sprinting and -7 or 0) - equipAmount * 18))
     for _, entry in parts do
         local offset = entry.offset
         if entry.instance.Name == "Magazine" and reloadStartedAt > 0 then
@@ -154,6 +173,7 @@ function WeaponViewmodel.SetWeapon(weaponId, attachments)
     local attachmentKey = tostring(attachments.Optic) .. "|" .. tostring(attachments.Muzzle) .. "|" .. tostring(attachments.Underbarrel) .. "|" .. tostring(attachments.Magazine)
     if currentId == weaponId and currentAttachmentKey == attachmentKey and model then return end
     build(weaponId, attachments)
+    equipStartedAt = os.clock()
     currentAttachmentKey = attachmentKey
     if not renderBound then
         renderBound = true
@@ -163,6 +183,10 @@ end
 
 function WeaponViewmodel.Kick()
     recoil = math.min(1, recoil + 0.22)
+end
+
+function WeaponViewmodel.Flash()
+    muzzleFlashUntil = os.clock() + 0.045
 end
 
 function WeaponViewmodel.Reload()
