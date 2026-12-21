@@ -251,15 +251,10 @@ function Controller.Initialize()
     end
     button(mainPanel, "ABOUT     /     OPERATION BRIEF", UDim2.new(0.5, 0, 0.46, 144), UDim2.new(0.72, 0, 0, 58), function()
         mainPanel.Visible = false
-        backButton.Visible = true
-        CursorController.SetMenuOpen("MainMenu", true)
-        WeaponController.OpenMenu()
-        PlayerSystemsController.OpenMenu()
-    end)
-    button(mainPanel, "ABOUT", UDim2.new(0.1, 0, 0.52, 144), UDim2.new(0.8, 0, 0, 58), function()
-        mainPanel.Visible = false
         aboutPanel.Visible = true
         backButton.Visible = true
+        CursorController.SetMenuOpen("MainMenu", true)
+        PlayerController.SetMenuLocked(true)
     end).AnchorPoint = Vector2.new(0.5, 0)
     local aboutMenuButton = mainPanel:FindFirstChild("ABOUT     /     OPERATION BRIEF")
     if aboutMenuButton then
