@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
+local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
+local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local CampaignService = require(script.Parent.CampaignService)
@@ -503,6 +505,14 @@ end
 function MatchService.ValidateConfiguration()
     local valid = true
     local enabledCount = 0
+    local requiredModes = {"Conquest", "TeamDeathmatch", "CaptureTheFlag", "Domination", "SearchAndDestroy", "Headquarters", "Frontline", "Hardpoint"}
+    for _, modeId in requiredModes do
+        local definition = GameModeConfig.Modes[modeId]
+        if not definition or definition.Enabled ~= true then
+            Logger.Warn("Required game mode is missing or disabled: " .. modeId)
+            valid = false
+        end
+    end
     for modeId, definition in GameModeConfig.Modes do
         if definition.Enabled == true then
             enabledCount += 1
@@ -517,9 +527,31 @@ function MatchService.ValidateConfiguration()
             end
         end
     end
+    local countryCount = 0
+    for countryId in CountryConfig.Countries do
+        countryCount += 1
+        if not table.find(CountryConfig.CampaignOrder, countryId) then
+            Logger.Warn("Country missing from campaign order: " .. countryId)
+            valid = false
+        end
+    end
+    if countryCount ~= 20 or #CountryConfig.CampaignOrder ~= 20 then
+        Logger.Warn("Country configuration must contain exactly twenty campaign factions.")
+        valid = false
+    end
+    local mapCount = 0
+    for _, mapDefinition in MapConfig.Maps do
+        mapCount += 1
+        if typeof(mapDefinition.Description) ~= "string" or mapDefinition.Description == "" then
+            valid = false
+        end
+    end
+    if mapCount < 6 or enabledCount ~= #requiredModes then valid = false end
     if enabledCount == 0 then valid = false end
     workspace:SetAttribute("OMW_MatchConfigValid", valid)
     workspace:SetAttribute("OMW_EnabledModeCount", enabledCount)
+    workspace:SetAttribute("OMW_CountryCount", countryCount)
+    workspace:SetAttribute("OMW_MapCount", mapCount)
     return valid
 end
 
