@@ -307,3 +307,12 @@ The main menu now keeps the player in the menu until the server confirms `InMatc
 | 75 | Helicopters | Helicopter configuration profile exists; flight controls, rotor physics and air movement are not yet implemented. |
 
 Vehicle code is repository-integrated but has not been run in Roblox Studio. Seat entry, collision stability, server physics, steering, and performance require runtime verification. Vehicle damage, AI driving, passenger transport, and base facility polish remain outstanding.
+
+
+## Phase 8 — Vehicles and bases (Stage 76 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 76 | Vehicle damage and destruction | Server-authoritative bullet and explosive damage now reduce vehicle health. Damaged vehicles emit smoke; destroyed vehicles disable their driver seat and entry prompt and remain as wrecks with fire effects. |
+
+Vehicle damage has code-level integration only. Damage thresholds, seat ejection, wreck collision, and explosive balance require Studio testing.
