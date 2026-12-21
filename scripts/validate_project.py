@@ -43,7 +43,6 @@ required = [
     "src/server/Services/WorldGenerationService.lua",
     "src/server/Services/WorldQualityService.lua",
     "src/server/Services/CharacterVisualService.lua",
-    "src/server/Services/MeshArmorService.lua",
     "src/server/Services/RagdollService.lua",
     "src/server/Services/CharacterQualityService.lua",
     "src/shared/Config/CharacterVisualConfig.lua",
@@ -119,29 +118,37 @@ for name in ("ClientRequest", "ServerNotice", "GetBootstrap", "SandboxRequest", 
 
 
 character_visual = read("src/server/Services/CharacterVisualService.lua")
-mesh_armor = read("src/server/Services/MeshArmorService.lua")
 visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
 quality_service = read("src/server/Services/CharacterQualityService.lua")
-if 'require(script.Parent.MeshArmorService)' not in character_visual or "MeshArmorService.Initialize()" not in character_visual or "MeshArmorService.Apply(character)" not in character_visual:
-    errors.append("The fitted mesh armor service must initialize and apply to player characters")
-if "ASSET_ID = 125699725030648" not in mesh_armor or "LoadAssetAsync(ASSET_ID)" not in mesh_armor:
-    errors.append("The character pipeline must load the selected free sculpted medieval armor asset")
-for token in ("SurfaceAppearance", "CanCollide = false", "CanTouch = false", "CanQuery = false", "WeldConstraint", "uniformScale", "SwordmastersMeshArmorApplied"):
-    if token not in mesh_armor:
-        errors.append(f"Mesh armor fitting is missing required safety or fitting behavior: {token}")
-if "MeshArmorService.Apply(character)" not in character_visual or "GambesonTorso" not in character_visual:
-    errors.append("Characters must receive the fitted mesh armor and dark cloth underlayers")
-if "SWORDMASTERS_Gear_Mesh_" not in quality_service or "SwordmastersMeshArmorPieceCount" not in quality_service:
-    errors.append("Character QA must verify the fitted mesh armor set")
-if "DefaultProfile = \"Knight\"" not in visual_config:
+if 'DefaultProfile = "Knight"' not in visual_config:
     errors.append("The default player visual profile must use visible knight armor")
 ragdoll_service = read("src/server/Services/RagdollService.lua")
 if "Enum.HumanoidRigType.R15" not in character_visual:
     errors.append("Character visual service must validate R15 rigs")
-if "WeldConstraint" not in character_visual:
-    errors.append("Character underlayers must be safely welded to R15 body parts")
-if "SwordmastersCharacterQuality" not in quality_service or "CanTouch" not in quality_service or "CanQuery" not in quality_service:
-    errors.append("Character QA must validate generated character safety")
+if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in character_visual:
+    errors.append("Character visuals must build welded, articulated armor geometry")
+if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function fittedCurvedPlate" not in character_visual or "local function bodySize" not in character_visual:
+    errors.append("Armor geometry must derive its size from the actual Robloxian 2.0 R15 body-part dimensions")
+for detail in ("LeftPectoralDome", "RightPectoralDome", "SternumRidge", "LeftCuirassSideDome", "RightCuirassSideDome", "ElbowCop"):
+    if detail not in character_visual:
+        errors.append(f"Curved knight armor detail is missing: {detail}")
+if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
+    errors.append("Helmet shell must be head-sized and included in character quality checks")
+if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
+    errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
+if "piece.Reflectance = piece.Material == Enum.Material.Metal and 0.08 or 0" not in character_visual or "piece.CastShadow = true" not in character_visual:
+    errors.append("Metal armor must use a consistent polished, smooth finish")
+if "local cloth = Color3.fromRGB(54, 38, 31)" not in character_visual or "part.Color = cloth" not in character_visual or "part.Color = trousers" not in character_visual:
+    errors.append("Covered body segments must use dark cloth colors so skin cannot show through armor seams")
+if "1.09, cloth" not in character_visual or "1.09, trousers" not in character_visual:
+    errors.append("Underlayers must overlap body segments enough to reduce visible gaps at joints")
+if "SWORDMASTERS_Gear_Underlayer_GambesonTorso" not in quality_service or "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot" not in quality_service:
+    errors.append("Character QA must validate the medieval underclothing coverage")
+if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
+    errors.append("Changing visual profiles must remove old welded armor pieces before rebuilding them")
+for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "SabatonShell", "HelmetVisor", "HelmetEyeSlit"):
+    if armor_piece not in character_visual:
+        errors.append(f"Detailed armor component is missing: {armor_piece}")
 for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
     if profile not in visual_config:
         errors.append(f"Missing character visual profile: {profile}")
@@ -160,6 +167,8 @@ if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bo
     errors.append("Character visual handlers must be connected before randomized spawning is enabled")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
+if "HelmetVisor" not in quality_service or "HelmetCrownShell" not in quality_service:
+    errors.append("Character QA must validate the detailed helmet geometry")
 if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
     errors.append("Character visual profile switching/idempotency safeguards are missing")
 if "SWORDMASTERS_Gear_" not in character_visual or "REQUIRED_ARMOR_PARTS" not in quality_service:
