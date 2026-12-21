@@ -8,7 +8,7 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 - Server-created NPC soldier models with team attributes, health, team-colored helmets, and overhead identification.
 - Friendly and enemy NPCs detect opposing AI soldiers and the opposing human player within a configurable range.
 - Raycast line-of-sight checks gate attacks.
-- PathfindingService movement with Humanoid:MoveTo fallback.
+- PathfindingService movement follows the full waypoint sequence, detects blocked paths, and recalculates after destruction revisions; Humanoid:MoveTo remains the fallback when path computation fails.
 - Friendly soldiers regroup toward the player when no target is visible.
 - Defeated NPCs are replaced after a delay.
 - Staggered thinking reduces synchronized decision spikes. The server records each AI think-cycle duration as `workspace` attribute `OMW_AIThinkCycleSeconds`.
@@ -27,4 +27,4 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 The server supports Easy, Normal, Hard, and Expert profiles using configurable damage and detection multipliers. Normal is the match default. These profiles are available through the AI service API; a player-facing difficulty selector and a fully tuned adaptive difficulty loop are not yet complete.
 
 ### Remaining limitations
-NPCs now use proportioned R15 humanoid rigs with welded helmet, plate-carrier, backpack, shoulder armor, team patch, and visible service-rifle components. Default Roblox R15 idle/walk/run animation tracks are attempted with a safe blockout fallback if rig creation fails. These are still not final authored uniform meshes, custom facial details, or bespoke combat animations. Full commander strategy, enemy squad orders, personality-driven tactics, weapon-specific ballistics, and complete friendly-fire awareness remain incomplete. Pathfinding quality, 99-NPC performance, and all command/role behaviors require Roblox Studio runtime testing. The automated deployment diagnostics are not a substitute for a complete 50-versus-50 live battle test.
+NPCs now use proportioned R15 humanoid rigs with welded helmet, plate-carrier, backpack, shoulder armor, team patch, and visible service-rifle components. Default Roblox R15 idle/walk/run animation tracks are attempted with a safe blockout fallback if rig creation fails. These are still not final authored uniform meshes, custom facial details, or bespoke combat animations. Full commander strategy, enemy squad orders, personality-driven tactics, weapon-specific ballistics, and complete friendly-fire awareness remain incomplete. Pathfinding quality, 99-NPC performance, and all command/role behaviors require Roblox Studio runtime testing. Path waypoint progression and blocked-path recovery were corrected in the current code, but still need in-game confirmation. The automated deployment diagnostics are not a substitute for a complete 50-versus-50 live battle test.
