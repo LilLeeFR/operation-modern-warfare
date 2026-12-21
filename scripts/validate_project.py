@@ -120,6 +120,13 @@ if "SwordmastersHelmetEnabled" not in quality_service or '"_Helmet"' not in qual
     errors.append("Character QA must validate enabled helmet accessories")
 if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
     errors.append("Character visual profile switching/idempotency safeguards are missing")
+if "SwordmastersWaistAttachment" not in character_visual or "SwordmastersLeftBracerAttachment" not in character_visual or "SwordmastersRightBracerAttachment" not in character_visual:
+    errors.append("Character armor belt and bracer attachment points are missing")
+for armor_piece in ("_WaistBelt", "_LeftBracer", "_RightBracer"):
+    if armor_piece not in character_visual or armor_piece not in quality_service:
+        errors.append(f"Character armor piece is not created and quality-checked: {armor_piece}")
+if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in visual_config:
+    errors.append("Character visuals use an unsupported Leather material enum")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
