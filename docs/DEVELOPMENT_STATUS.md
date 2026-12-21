@@ -12,36 +12,41 @@
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 1 | Roblox project architecture and repository setup | Implemented, committed, pushed, and verified on main (commit 9b57f22) |
-| 2 | Roblox Studio and Rojo synchronization foundation | Project mapping and setup guide implemented; Studio connection not yet tested |
-| 3 | Core game initialization and service architecture | Server/client bootstraps and service modules implemented |
-| 4 | Shared modules and server/client communication | Shared config and server-created remotes implemented; live round-trip not Studio-tested |
-| 5 | Input architecture | ContextActionService sprint/crouch bindings implemented |
-| 6 | Camera system | First-person camera policy implemented; device testing pending |
-| 7 | Player controller | Baseline R15 humanoid sprint/crouch controller implemented |
-| 8 | Character architecture | Character lifecycle and R15 validation scaffolding implemented; custom soldier rig is a later art stage |
+| 1 | Roblox project architecture and repository setup | Implemented, committed, pushed, and verified on main |
+| 2 | Roblox Studio and Rojo synchronization foundation | Rojo 7.8.1 CLI and Studio plugin installed by user; project connected and mapped folders visible in Studio |
+| 3 | Core game initialization and service architecture | Server/client bootstraps and service modules implemented; basic Play startup reported successful |
+| 4 | Shared modules and server/client communication | Shared config and server-created remotes implemented; no dedicated remote round-trip test recorded |
+| 5 | Input architecture | ContextActionService sprint/crouch bindings implemented; user reports controls work |
+| 6 | Camera system | First-person camera policy implemented; user reports expected first-person behavior |
+| 7 | Player controller | Baseline R15 humanoid sprint/crouch controller implemented; user reports controls work |
+| 8 | Character architecture | Character lifecycle and R15 validation scaffolding implemented; user reports character movement and respawn work |
 | 9 | Animation foundation | Animator lifecycle and safe track-loading foundation implemented; animation assets not yet supplied |
-| 10 | Integrated foundation testing | BLOCKED pending Roblox Studio/Rojo runtime test on the user's computer |
+| 10 | Integrated foundation testing | Basic Studio Play test passed per user report: project starts, player controls work, character respawns, and Output has no errors |
 
 ## Verification boundaries
 
 Completed in this environment:
 - Repository identity and push permissions checked.
-- Current main branch inspected; its latest commit had an empty tree, so no existing working source files were deleted by this batch.
 - Project JSON parsed and validated.
 - Required source files and Rojo mappings validated.
-- Python structural validation passed.
-- Luau was reviewed for API usage and module integration.
+- Python structural validation and GitHub Actions validation passed.
+- Luau source reviewed for API usage and module integration.
 
-Not performed:
-- Roblox Studio Play test.
-- Rojo Studio plugin connection on the user's computer.
-- Luau type analysis in Roblox Studio.
-- Client/server runtime test.
+User-reported Roblox Studio checks:
+- Rojo 7.8.1 server and Studio plugin connected successfully.
+- Expected ReplicatedStorage, ServerScriptService, and StarterPlayer project folders appeared in Explorer.
+- Play mode started.
+- Output showed no errors.
+- Player controls worked and character respawned.
+
+Not independently performed by the assistant:
+- Direct access to the user's Roblox Studio session or machine.
+- Dedicated remote round-trip test.
+- Animation playback with final animation assets.
 - Xbox controller, touch, or mobile device test.
 - Roblox publishing.
 
-Stages 1–9 are source-implemented and structurally checked, but Stage 10 remains blocked until Studio testing is completed. Do not count Batch 1 as complete yet.
+Batch 1 foundation is complete at the current scope. The checks above are basic integration checks, not proof of all future game systems or device compatibility.
 
 ## Exact roadmap — all 100 stages
 
