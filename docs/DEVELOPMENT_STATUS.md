@@ -194,3 +194,44 @@ Not independently verified: Roblox Studio terrain rendering, actual map appearan
 98. Controller and Roblox device compatibility.
 99. Final graphics, performance, and integration testing.
 100. Final quality assurance, GitHub synchronization, Roblox publishing, and release verification.
+
+## Batch 4 — Weapons and combat (Stages 31–40)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 31 | Weapon architecture | Shared weapon definitions, per-player server weapon state, validated remotes, and client weapon controller added. |
+| 32 | Assault rifles | M4A1, AK-12, and SCAR-H configured with distinct damage, rate, magazine, range, and spread values. |
+| 33 | SMGs and shotguns | MP5, Vector, and M870 configured; shotgun uses multiple server raycast pellets with aggregated damage. |
+| 34 | Machine guns | M249 and M240B configured with larger magazines and weapon-specific firing characteristics. |
+| 35 | Sniper rifles and DMRs | M24 and MK14 configured with longer range and higher damage profiles. |
+| 36 | Pistols and secondary weapons | M9 and M1911 configured and selectable from the loadout panel. |
+| 37 | Rocket launchers and explosives | RPG-7 and fragmentation explosive profiles added with server-side impact and radius damage. Ballistic projectile travel and grenade throw arcs remain future work. |
+| 38 | Firing, recoil, and damage | Server-enforced fire rate/ammunition, validated shot origin/direction, server raycasts, pellet spread, headshot multipliers, explosive area damage, and local viewmodel recoil added. |
+| 39 | Attachments and gunsmith | Red-dot/4x optics, suppressor, compensator, vertical grip, and extended magazine definitions; loadout panel applies stat and visible attachment changes. |
+| 40 | Weapon and combat testing | Structural validator and weapon documentation expanded. Roblox Studio runtime verification of all weapons and device inputs is still required. |
+
+### Batch 4 implementation notes
+
+Added:
+- `src/shared/Config/WeaponConfig.lua`
+- `src/server/Services/WeaponService.lua`
+- `src/server/Services/CombatService.lua`
+- `src/client/Controllers/WeaponController.lua`
+- `src/client/Controllers/WeaponViewmodel.lua`
+- `docs/WEAPONS_AND_COMBAT.md`
+
+Updated:
+- `src/shared/RemoteNames.lua`
+- `src/server/Services/RemoteService.lua`
+- `src/server/Bootstrap.server.lua`
+- `src/client/Bootstrap.client.lua`
+- `src/client/Controllers/InputController.lua`
+- `scripts/validate_project.py`
+
+The client has a weapon/ammo HUD, a selectable loadout and attachment panel, first-person procedural weapon geometry, and recoil movement. Mouse, keyboard, gamepad, and touch action bindings are included. The server owns weapon state and damage decisions.
+
+### Batch 4 verification boundaries
+
+Repository implementation and structural checks are in place. This does not establish that the Luau scripts compile or that every weapon behaves correctly in Studio. The user must verify firing, reload completion, weapon switching, attachments, damage, respawn, touch controls, and controller controls in Roblox Studio. Weapon visuals are procedural blockout geometry and still need authored models, textures, animations, sounds, muzzle effects, and impact effects. Launcher/explosive flight is currently impact-based rather than ballistic.
+
+**Do not begin Batch 5 until the user has tested the Batch 4 combat foundation in Studio and confirmed the result.**
