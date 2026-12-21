@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 
 local NPCService = {}
 local random = Random.new(MapConfig.Seed + 731)
@@ -288,6 +289,10 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
 end
 
 function NPCService.Initialize()
+    if not GameConfig.Sandbox.AllowNPCSpawning then
+        Workspace:SetAttribute("SwordmastersVillageCivilianCount", 0)
+        return
+    end
     local world = Workspace:WaitForChild("SWORDMASTERS_World")
     local folder = world:WaitForChild("NPCs")
     local center = Workspace:GetAttribute("SwordmastersVillageCenter")
