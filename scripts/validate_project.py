@@ -34,6 +34,7 @@ if project_path.is_file():
             errors.append("Rojo source mappings do not match src/shared, src/server, and src/client")
     except (ValueError, KeyError, TypeError) as exc:
         errors.append(f"Invalid Rojo project configuration: {exc}")
+    else:
         if tree["StarterPlayer"].get("$properties", {}).get("CharacterRigType") != "R6":
             errors.append("StarterPlayer.CharacterRigType must be R6")
 
