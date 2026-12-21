@@ -290,3 +290,7 @@ Code-level destruction integration has been added to the server combat raycast a
 | 70 | Destruction performance testing | Per-session counters now track impacts, explosions, and destroyed parts; debris generation is capped per blast. These are diagnostics and safeguards, not a completed Roblox Studio stress test. |
 
 Stage 70 remains runtime-unverified. Studio testing is required to measure frame time, physics load, debris cleanup, and pathfinding behavior during sustained combat.
+
+
+## Deployment menu follow-up
+The main menu now keeps the player in the menu until the server confirms `InMatch = true`. PLAY opens map selection, map selection opens team selection, and BACK is visible during map/team selection. The client shows a deployment-in-progress message and returns an error message if the server does not confirm deployment within 15 seconds. The server's `CharacterAutoLoads = false` setup continues to prevent a character from spawning before a valid deployment request.
