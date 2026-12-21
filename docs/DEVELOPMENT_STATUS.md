@@ -16,6 +16,7 @@
 - R6 player character loading, respawn flow, armor visuals, and character quality checks.
 - Seeded procedural 4,096-by-4,096-stud world with four regions, lakes, river, road, vegetation, a village, and a ruined fortress.
 - Four furnished cottage blockouts with doors, beds, tables, benches, storage props, and hearths.
+- Configurable 30-minute day-night cycle with changing clock time, brightness, and ambient lighting.
 - Server-configured hinged cottage doors with E-key proximity prompts and distance/cooldown checks.
 - Four peaceful R6 village civilians with role labels, tunic/sleeve/trouser overlays, simple pathfinding wander behavior, and proximity conversations.
 - M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, and owner-only cleanup.
