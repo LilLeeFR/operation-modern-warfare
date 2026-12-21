@@ -396,6 +396,45 @@ def main() -> None:
         fail("player deployment positions are not set to the open base helipads")
     if "Vector3.new(-210, 2, -182)" not in map_builder or "Vector3.new(210, 2, 238)" not in map_builder:
         fail("map spawn pads are not positioned on the open base helipads")
+    environment_config = (ROOT / "src/shared/Config/EnvironmentConfig.lua").read_text(encoding="utf-8")
+    environment_controller = (ROOT / "src/client/Controllers/EnvironmentController.lua").read_text(encoding="utf-8")
+    for required in ("colorCorrection", "OMW_ClockTime", 'stateRemote:FireAllClients("Clock"', "weatherIds"):
+        if required not in environment_service:
+            fail(f"day/night synchronization missing: {required}")
+    for required in ("Storm =", "DayLengthSeconds", "WeatherChangeInterval"):
+        if required not in environment_config:
+            fail(f"environment configuration missing: {required}")
+    for required in ("OMW_LocalLightningFlash", "Thunderstorm", 'kind == "Clock"', "WeatherParticles"):
+        if required not in environment_controller:
+            fail(f"client weather presentation missing: {required}")
+    for required in ("overlap.MaxParts = 200", "rayParams", "workspace:Raycast(position"):
+        if required not in support_service:
+            fail(f"artillery line-of-sight or query budget missing: {required}")
+    for required in ("activeSupplyDrop", "EnvironmentService.SetWeather", "weatherIds", "% 4 + 1"):
+        if required not in dynamic_events:
+            fail(f"dynamic weather/event lifecycle missing: {required}")
+    settings_config = (ROOT / "src/shared/Config/SettingsConfig.lua").read_text(encoding="utf-8")
+    for required in ("RadioVolume", "MasterVolume"):
+        if required not in settings_config or required not in player_systems:
+            fail(f"radio/master audio setting persistence missing: {required}")
+    for required in ("OMW_RadioVolume", "OMW_AudioBus", "ResponsiveScale", "radioVolumeLabel"):
+        if required not in settings_controller:
+            fail(f"radio mixer or responsive settings UI missing: {required}")
+    for required in ("loadSucceeded", "CountryConfig.Countries[country]", "#profile.ConqueredCountries < 20", "for attempt = 1, 3"):
+        if required not in campaign_service:
+            fail(f"campaign persistence/country progression protection missing: {required}")
+    for required in ("cloneProfileValue", "Version=2", "for attempt = 1, 3", "RadioVolume"):
+        if required not in player_systems:
+            fail(f"versioned retry-safe player profile persistence missing: {required}")
+    for required in ("OMW_ActiveCombatantCount", "OMW_PerformanceTier"):
+        if required not in performance_service:
+            fail(f"server performance telemetry missing: {required}")
+    if "SERVER " not in performance_controller or "OMW_PerformanceTier" not in performance_controller:
+        fail("client performance HUD does not include server status")
+    if not (ROOT / "docs/RELEASE_CHECKLIST.md").is_file():
+        fail("final release checklist missing")
+    if 'ProjectVersion = "0.6.0-alpha"' not in game_config or 'projectVersion="0.6.0-alpha"' not in remote_service:
+        fail("final alpha version metadata is inconsistent")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
     print("PASS: map pipeline, weapon definitions, and server-authoritative combat integration validated.")
     print("NOTE: Structural validation is not Luau analysis or Roblox Studio runtime testing.")
