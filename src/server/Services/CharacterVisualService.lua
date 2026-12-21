@@ -157,11 +157,13 @@ local function addArmor(character: Model, armorName: string)
 end
 
 function CharacterVisualService.ApplyProfile(character: Model, profileName: string?)
-    if appliedCharacters[character] then
+    local selectedProfileName = profileName or Config.DefaultProfile
+    if appliedCharacters[character]
+        and character:GetAttribute("SwordmastersVisualProfile") == selectedProfileName then
         return true
     end
 
-    local profile = Config.Profiles[profileName or Config.DefaultProfile]
+    local profile = Config.Profiles[selectedProfileName]
     if not profile then
         return false, "Unknown character visual profile."
     end
@@ -178,6 +180,12 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
         return false, "SWORDMASTERS visual profiles require an R15 character."
     end
 
+    for _, child in ipairs(character:GetChildren()) do
+        if child:IsA("Accessory") and string.sub(child.Name, 1, 13) == "SWORDMASTERS_" then
+            child:Destroy()
+        end
+    end
+
     setScale(humanoid, "BodyHeightScale", profile.Height)
     setScale(humanoid, "BodyWidthScale", profile.Width)
     setScale(humanoid, "BodyDepthScale", profile.Depth)
@@ -185,7 +193,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     setBodyColors(character, profile)
     ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
-    character:SetAttribute("SwordmastersVisualProfile", profileName or Config.DefaultProfile)
+    character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
     character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     local animator = humanoid:FindFirstChildOfClass("Animator")
