@@ -33,6 +33,8 @@ local function addPart(model, root, name, size, offset, color, material, shape, 
     part.CanQuery = true
     part.Massless = true
     if shape then part.Shape = shape end
+    local damageMultipliers = {Windshield = 1.6, EngineHood = 1.25, LowerHull = 0.85, Cabin = 0.95, Wheel = 1.2, TankTurret = 0.8, MainCannon = 0.7}
+    part:SetAttribute("VehicleDamageMultiplier", damageMultipliers[name] or 1)
     part.Parent = model
     addWeld(root, part)
     return part
@@ -69,6 +71,7 @@ local function createVehicle(typeId, team, spawnCFrame)
     root.CanCollide = true
     root.CanTouch = true
     root.CanQuery = true
+    root:SetAttribute("VehicleDamageMultiplier", 1)
     root.Parent = model
     model.PrimaryPart = root
 
@@ -95,9 +98,12 @@ local function createVehicle(typeId, team, spawnCFrame)
         addPart(model, root, "ArmoredRoof", Vector3.new(definition.BodySize.X * 0.9, 1.1, definition.BodySize.Z * 0.7), Vector3.new(0, 2.1, 0.6), Color3.fromRGB(57, 68, 55), Enum.Material.Metal)
         addPart(model, root, "RearRamp", Vector3.new(definition.BodySize.X * 0.72, 2.7, 0.3), Vector3.new(0, 0.1, definition.BodySize.Z * 0.48), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
     elseif typeId == "Truck" then
+        addPart(model, root, "CargoBed", Vector3.new(definition.BodySize.X * 0.78, 0.45, definition.BodySize.Z * 0.48), Vector3.new(0, 0.95, definition.BodySize.Z * 0.25), Color3.fromRGB(49, 58, 48), Enum.Material.Metal)
         for _, side in {-1, 1} do
             addPart(model, root, "CargoRail", Vector3.new(0.35, 1.5, definition.BodySize.Z * 0.42), Vector3.new(side * definition.BodySize.X * 0.47, 1.8, definition.BodySize.Z * 0.25), Color3.fromRGB(54, 65, 52), Enum.Material.Metal)
+            addPart(model, root, "SideMirror", Vector3.new(0.18, 0.8, 0.8), Vector3.new(side * definition.BodySize.X * 0.5, 1.8, -definition.BodySize.Z * 0.27), Color3.fromRGB(35, 39, 39), Enum.Material.Metal)
         end
+        addPart(model, root, "FrontBumper", Vector3.new(definition.BodySize.X * 0.94, 0.55, 0.65), Vector3.new(0, -0.25, -definition.BodySize.Z * 0.52), Color3.fromRGB(38, 43, 40), Enum.Material.Metal)
     elseif typeId == "Helicopter" then
         addPart(model, root, "TailBoom", Vector3.new(1.1, 1.1, 13), Vector3.new(0, 0.5, definition.BodySize.Z * 0.68), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "TailFin", Vector3.new(0.45, 4, 2), Vector3.new(0, 2, definition.BodySize.Z * 1.18), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
@@ -117,15 +123,28 @@ local function createVehicle(typeId, team, spawnCFrame)
     elseif typeId == "Jeep" then
         for _, side in {-1, 1} do
             addPart(model, root, "RollBar", Vector3.new(0.35, 2.5, 0.35), Vector3.new(side * definition.BodySize.X * 0.4, 2, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
+            local headlight = addPart(model, root, "Headlight", Vector3.new(1.1, 0.7, 0.25), Vector3.new(side * definition.BodySize.X * 0.34, 0.55, -definition.BodySize.Z * 0.51), Color3.fromRGB(235, 218, 155), Enum.Material.Neon)
+            headlight.Transparency = 0.12
+            addPart(model, root, "SideMirror", Vector3.new(0.18, 0.8, 0.8), Vector3.new(side * definition.BodySize.X * 0.5, 1.8, -definition.BodySize.Z * 0.27), Color3.fromRGB(35, 39, 39), Enum.Material.Metal)
         end
         addPart(model, root, "RollBarCross", Vector3.new(definition.BodySize.X * 0.85, 0.35, 0.35), Vector3.new(0, 3.1, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
+        addPart(model, root, "FrontBumper", Vector3.new(definition.BodySize.X * 0.94, 0.55, 0.65), Vector3.new(0, -0.25, -definition.BodySize.Z * 0.52), Color3.fromRGB(38, 43, 40), Enum.Material.Metal)
     end
 
     local wheelX = definition.BodySize.X * 0.54
     local wheelZ = definition.BodySize.Z * 0.32
-    for _, x in {-wheelX, wheelX} do
-        for _, z in {-wheelZ, wheelZ} do
-            addPart(model, root, "Wheel", Vector3.new(2.2, 1.2, 2.2), Vector3.new(x, -0.72, z), Color3.fromRGB(27, 29, 28), Enum.Material.Rubber, Enum.PartType.Cylinder)
+    if typeId == "Tank" then
+        for _, side in {-1, 1} do
+            addPart(model, root, "TrackBelt", Vector3.new(1.35, 2.5, definition.BodySize.Z * 0.92), Vector3.new(side * wheelX, -0.55, 0), Color3.fromRGB(39, 43, 39), Enum.Material.Metal)
+            for index = -2, 2 do
+                addPart(model, root, "RoadWheel", Vector3.new(1.45, 1.45, 1.45), Vector3.new(side * (wheelX + 0.15), -0.8, index * 3.5), Color3.fromRGB(28, 32, 29), Enum.Material.Metal, Enum.PartType.Cylinder)
+            end
+        end
+    else
+        for _, x in {-wheelX, wheelX} do
+            for _, z in {-wheelZ, wheelZ} do
+                addPart(model, root, "Wheel", Vector3.new(2.2, 1.2, 2.2), Vector3.new(x, -0.72, z), Color3.fromRGB(27, 29, 28), Enum.Material.Rubber, Enum.PartType.Cylinder)
+            end
         end
     end
 
@@ -614,10 +633,12 @@ function VehicleService.SpawnForMatch()
     for _, team in {"Friendly", "Enemy"} do
         local base = bases:FindFirstChild(team .. "MilitaryBase")
         local apron = base and base:FindFirstChild("BaseApron")
+        local pads = base and base:FindFirstChild("VehicleSpawnPads")
         if apron then
-            for _, entry in VehicleConfig.SpawnPerTeam do
-                local position = apron.CFrame * CFrame.new(entry.Offset)
-                if createVehicle(entry.Type, team, position) then spawned += 1 end
+            for index, entry in VehicleConfig.SpawnPerTeam do
+                local pad = pads and pads:FindFirstChild("VehicleSpawn_" .. entry.Type .. "_" .. index)
+                local spawnCFrame = pad and pad.CFrame or (apron.CFrame * CFrame.new(entry.Offset))
+                if createVehicle(entry.Type, team, spawnCFrame) then spawned += 1 end
             end
         end
     end
