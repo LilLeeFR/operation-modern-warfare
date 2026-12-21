@@ -1,4 +1,5 @@
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 local Logger = require(game:GetService("ReplicatedStorage").Shared.Util.Logger)
 
 local PerformanceService = {}
@@ -30,6 +31,11 @@ function PerformanceService.Initialize()
             local serverFps = frames / elapsed
             local aiCount = countModels("OMW_AI")
             local vehicleCount = countModels("OMW_Vehicles")
+            local activePlayers = 0
+            for _, player in Players:GetPlayers() do
+                if player:GetAttribute("InMatch") == true then activePlayers += 1 end
+            end
+            local combatantCount = aiCount + activePlayers
             local debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
             local impactFolder = workspace:FindFirstChild("OMW_ImpactMarks")
             local debrisCount = debrisFolder and #debrisFolder:GetChildren() or 0
@@ -39,6 +45,8 @@ function PerformanceService.Initialize()
             workspace:SetAttribute("OMW_ServerFPS", math.floor(serverFps + 0.5))
             workspace:SetAttribute("OMW_ServerFrameTimeMs", math.floor(average * 1000 * 10 + 0.5) / 10)
             workspace:SetAttribute("OMW_ActiveAICount", aiCount)
+            workspace:SetAttribute("OMW_ActivePlayerCount", activePlayers)
+            workspace:SetAttribute("OMW_ActiveCombatantCount", combatantCount)
             workspace:SetAttribute("OMW_ActiveVehicleCount", vehicleCount)
             workspace:SetAttribute("OMW_DestructionDebrisCount", debrisCount)
             workspace:SetAttribute("OMW_ImpactMarkCount", impactMarkCount)
@@ -46,6 +54,8 @@ function PerformanceService.Initialize()
             local warning = serverFps < 28 or debrisCount > 150 or impactMarkCount > 220
                 or activeFires >= 12 or explosionCandidates >= 200
             workspace:SetAttribute("OMW_PerformanceWarning", warning)
+            local tier = serverFps < 22 and "Critical" or (warning and "Watch" or "Healthy")
+            workspace:SetAttribute("OMW_PerformanceTier", tier)
             if warning and os.clock() - lastWarning > 30 then
                 lastWarning = os.clock()
                 Logger.Warn(string.format("Performance warning: server %.1f FPS, %d AI models, %d vehicles, %d debris, %d impact marks, %d fires, %d blast candidates.", serverFps, aiCount, vehicleCount, debrisCount, impactMarkCount, activeFires, explosionCandidates))
