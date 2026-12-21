@@ -4,16 +4,16 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local RemoteService = require(script.Parent.Services.RemoteService)
 local MapService = require(script.Parent.Services.MapService)
 local PlayerService = require(script.Parent.Services.PlayerService)
+local CombatService = require(script.Parent.Services.CombatService)
 
 RemoteService.Initialize()
 
--- Build the map before players spawn so the spawn locations exist.
 local mapReady = MapService.Initialize()
-
 if not mapReady then
-	Logger.Warn("Map generation did not complete; check the messages above for the cause.")
+    Logger.Warn("Map generation did not complete; check the messages above for the cause.")
 end
 
 PlayerService.Initialize()
+CombatService.Initialize()
 
-Logger.Info("Server foundation initialized.")
+Logger.Info("Server foundation and combat systems initialized.")
