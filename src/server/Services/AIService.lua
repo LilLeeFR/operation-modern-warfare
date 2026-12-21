@@ -388,6 +388,23 @@ function AIService.IssueCommand(player, command)
     return true
 end
 
+function AIService.SpawnReinforcements(team, requestedCount)
+    if not active or (team ~= "Friendly" and team ~= "Enemy") then return 0 end
+    local count = math.clamp(math.floor(tonumber(requestedCount) or 0), 0, AIConfig.MaxReinforcements)
+    local existing = 0
+    for _, agent in agents do
+        if agent.Team == team and agent.Humanoid.Health > 0 then existing += 1 end
+    end
+    count = math.min(count, AIConfig.FriendlyCount + AIConfig.EnemyCount + AIConfig.MaxReinforcements - existing)
+    local spawn = getSpawn(team)
+    local created = 0
+    for index = 1, count do
+        local offset = Vector3.new(random:NextNumber(-24, 24), 0, random:NextNumber(-24, 24))
+        if createSoldier(team, #agents + index, spawn + offset) then created += 1 end
+    end
+    return created
+end
+
 function AIService.SetDifficulty(player, difficulty)
     if player:GetAttribute("InMatch") ~= true then return false end
     local allowed = AIConfig.DifficultyProfiles[difficulty]
