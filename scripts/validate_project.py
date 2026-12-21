@@ -119,6 +119,12 @@ def main() -> None:
     for required in ("PenetrationResistance", "getPenetrationThickness", "function DestructionService.ApplyImpact(result, damage, direction, penetrationEnergy)", "BulletImpact", "Enum.PartType.Cylinder"):
         if required not in destruction:
             fail(f"material penetration or surface impact system missing: {required}")
+    for required in ("GlassShard", "WoodSplinter", "Instance.new(\"WedgePart\")", "CanCollide = not isGlass"):
+        if required not in destruction:
+            fail(f"wood/glass destruction effects missing: {required}")
+    for required in ("trunk:SetAttribute(\"OMW_Destructible\", true)", "pier:SetAttribute(\"OMW_Destructible\", true)", "watchtower:SetAttribute(\"OMW_Destructible\", true)"):
+        if required not in map_builder:
+            fail(f"wooden environment destructibility missing: {required}")
     for weapon_id in ("M4A1", "AK12", "SCARH", "MP5", "Vector", "M870", "M249", "M240B", "M24", "MK14", "M9", "M1911"):
         if not any(line.strip().startswith(f"{weapon_id} = ") and "Penetration=" in line for line in weapon_config.splitlines()):
             fail(f"weapon penetration value missing: {weapon_id}")
