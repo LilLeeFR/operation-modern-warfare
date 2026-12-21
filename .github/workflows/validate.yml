@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, "swordmasters/**"]
 
+permissions:
+  contents: read
+
 jobs:
   structure:
     runs-on: ubuntu-latest
@@ -18,3 +21,18 @@ jobs:
           python-version: "3.x"
       - name: Validate SWORDMASTERS project structure
         run: python scripts/validate_project.py
+      - name: Install pinned Rojo CLI
+        uses: notthebestdev/setup-rojo@accb580d537f1a3ebcb1e6980d73a55b281fb753
+        with:
+          version: v7.8.1
+      - name: Build Roblox place from Rojo project
+        run: |
+          mkdir -p build
+          rojo build default.project.json --output build/SWORDMASTERS.rbxlx
+      - name: Upload built Roblox place
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWORDMASTERS-Rojo-build
+          path: build/SWORDMASTERS.rbxlx
+          if-no-files-found: error
+          retention-days: 14
