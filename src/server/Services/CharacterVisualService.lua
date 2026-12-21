@@ -443,9 +443,6 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     task.wait()
     ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
-    character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
-    character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
-    character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     local animator = humanoid:FindFirstChildOfClass("Animator")
     if not animator then
         animator = Instance.new("Animator")
@@ -453,6 +450,9 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     addLayeredArmor(character, profile.Armor, profile.Helmet == true)
+    character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
+    character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
+    character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
     appliedCharacters[character] = true
     return true
 end
