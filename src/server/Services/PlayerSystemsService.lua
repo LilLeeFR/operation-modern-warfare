@@ -10,6 +10,7 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
 local PlayerSystemsService = {}
 local profiles = {}
+local profileLoadSucceeded = {}
 local returnPositions = {}
 local store = DataStoreService:GetDataStore(Config.DataStoreName)
 local stateRemote
@@ -116,10 +117,23 @@ end
 
 local function save(player)
     local profile = profiles[player]
-    if not profile then return end
+    if not profile then return false end
+    if profileLoadSucceeded[player] ~= true then
+        Logger.Warn("Profile save skipped for " .. player.Name .. " because the profile did not load successfully; protecting existing saved data.")
+        return false
+    end
     local snapshot = table.clone(profile)
-    local ok, err = pcall(function() store:SetAsync("Player_" .. player.UserId,snapshot) end)
-    if not ok then Logger.Warn("Profile save failed for " .. player.Name .. ": " .. tostring(err)) end
+    local ok, result = pcall(function()
+        return store:UpdateAsync("Player_" .. player.UserId,function()
+            return snapshot
+        end)
+    end)
+    if not ok then
+        Logger.Warn("Profile save failed for " .. player.Name .. ": " .. tostring(result))
+        return false
+    end
+    Logger.Info("Profile saved successfully for " .. player.Name .. ".")
+    return true
 end
 
 local function applyCharacterProfile(player)
@@ -171,8 +185,17 @@ local function applyCharacterProfile(player)
 end
 
 local function load(player)
-    local ok, data = pcall(function() return store:GetAsync("Player_" .. player.UserId) end)
-    if not ok then Logger.Warn("Profile load failed for " .. player.Name .. "; using session defaults.") end
+    local ok, data = pcall(function()
+        return store:GetAsync("Player_" .. player.UserId)
+    end)
+    profileLoadSucceeded[player] = ok
+    if not ok then
+        Logger.Warn("Profile load failed for " .. player.Name .. ": " .. tostring(data) .. ". Using session defaults; saving is disabled for this session to protect existing saved data.")
+    elseif data == nil then
+        Logger.Info("No saved profile found for " .. player.Name .. "; creating a new profile.")
+    else
+        Logger.Info("Profile loaded successfully for " .. player.Name .. ".")
+    end
     profiles[player] = sanitizeProfile(ok and data or nil)
     player:SetAttribute("PlayerLevel",profiles[player].Level)
     WeaponService.InitializePlayer(player)
