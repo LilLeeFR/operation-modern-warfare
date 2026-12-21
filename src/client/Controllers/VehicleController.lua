@@ -76,6 +76,7 @@ function Controller.Initialize()
 
     local bindFlightControls
     local function bindCharacter(character)
+        bindFlightControls(false)
         if seatedConnection then seatedConnection:Disconnect() end
         local humanoid = character:WaitForChild("Humanoid", 10)
         if not humanoid then return end
