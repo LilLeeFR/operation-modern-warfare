@@ -25,6 +25,7 @@ local function setMenuVisible(visible)
     CursorController.SetMenuOpen("Gunsmith", visible)
     if visible then
         WeaponController.SetFiring(false)
+        WeaponController.SetAiming(false)
     end
 end
 
