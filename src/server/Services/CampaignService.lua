@@ -80,6 +80,10 @@ local function load(player)
     local ok, data = pcall(function()
         return store:GetAsync(key)
     end)
+    if player.Parent ~= Players then
+        loaded[player] = nil
+        return
+    end
     loadSucceeded[player] = ok
     if ok then
         profiles[player] = sanitize(data)
