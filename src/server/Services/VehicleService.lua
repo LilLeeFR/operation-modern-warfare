@@ -64,7 +64,7 @@ local function createVehicle(typeId, team, spawnCFrame)
     root.Parent = model
     model.PrimaryPart = root
 
-    addPart(model, root, "LowerHull", definition.BodySize * Vector3.new(0.96, 0.48, 0.92), Vector3.new(0, -0.42, 0), definition.Color, Enum.Material.Metal)
+    addPart(model, root, "LowerHull", Vector3.new(definition.BodySize.X * 0.96, definition.BodySize.Y * 0.48, definition.BodySize.Z * 0.92), Vector3.new(0, -0.42, 0), definition.Color, Enum.Material.Metal)
     addPart(model, root, "EngineHood", Vector3.new(definition.BodySize.X * 0.9, definition.BodySize.Y * 0.42, definition.BodySize.Z * 0.34), Vector3.new(0, 0.82, -definition.BodySize.Z * 0.29), definition.Color, Enum.Material.Metal)
     addPart(model, root, "Cabin", Vector3.new(definition.BodySize.X * 0.78, definition.BodySize.Y * 0.8, definition.BodySize.Z * 0.4), Vector3.new(0, 1.18, definition.BodySize.Z * 0.12), Color3.fromRGB(44, 54, 56), Enum.Material.Metal)
     local windshield = addPart(model, root, "Windshield", Vector3.new(definition.BodySize.X * 0.72, definition.BodySize.Y * 0.38, 0.18), Vector3.new(0, 1.42, -definition.BodySize.Z * 0.08), Color3.fromRGB(80, 117, 132), Enum.Material.Glass)
