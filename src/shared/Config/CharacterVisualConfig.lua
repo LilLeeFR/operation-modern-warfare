@@ -13,7 +13,7 @@ local CharacterVisualConfig = {
             Helmet = false,
         },
         Guard = {
-            Height = 1.0, Width = 1.04, Depth = 1.02, Head = 1.0,
+            Height = 1.0, Width = 1.0, Depth = 1.0, Head = 0.98,
             BodyColor = Color3.fromRGB(82, 91, 105),
             HeadColor = Color3.fromRGB(210, 174, 132),
             LeftArmColor = Color3.fromRGB(82, 91, 105),
@@ -24,7 +24,7 @@ local CharacterVisualConfig = {
             Helmet = true,
         },
         Knight = {
-            Height = 1.03, Width = 1.08, Depth = 1.05, Head = 1.0,
+            Height = 1.02, Width = 1.0, Depth = 1.0, Head = 0.96,
             BodyColor = Color3.fromRGB(62, 72, 91),
             HeadColor = Color3.fromRGB(210, 174, 132),
             LeftArmColor = Color3.fromRGB(62, 72, 91),
@@ -35,7 +35,7 @@ local CharacterVisualConfig = {
             Helmet = true,
         },
         Legendary = {
-            Height = 1.06, Width = 1.1, Depth = 1.08, Head = 1.02,
+            Height = 1.04, Width = 1.02, Depth = 1.02, Head = 0.98,
             BodyColor = Color3.fromRGB(74, 43, 35),
             HeadColor = Color3.fromRGB(210, 174, 132),
             LeftArmColor = Color3.fromRGB(74, 43, 35),
