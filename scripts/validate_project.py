@@ -114,6 +114,12 @@ if "CharacterQualityService.Initialize()" not in server_bootstrap:
 quality_service = read("src/server/Services/CharacterQualityService.lua")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
+if "profile.Helmet" not in character_visual or "HatAttachment" not in character_visual:
+    errors.append("Profile-driven helmet accessory support is missing")
+if "SwordmastersHelmetEnabled" not in quality_service or '"_Helmet"' not in quality_service:
+    errors.append("Character QA must validate enabled helmet accessories")
+if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
+    errors.append("Character visual profile switching/idempotency safeguards are missing")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
 
