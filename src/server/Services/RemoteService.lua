@@ -2,36 +2,50 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
 local RemoteService = {}
-
-local function getOrCreate(className: string, name: string): Instance
-    local folder = ReplicatedStorage:WaitForChild("Remotes")
-    local existing = folder:FindFirstChild(name)
-    if existing then
-        assert(existing.ClassName == className, string.format("Remote %s exists as %s, expected %s", name, existing.ClassName, className))
-        return existing
-    end
-    local remote = Instance.new(className)
-    remote.Name = name
-    remote.Parent = folder
-    return remote
-end
+local REMOTE_CLASSES = {
+    ClientRequest = "RemoteEvent",
+    ServerNotice = "RemoteEvent",
+    GetBootstrap = "RemoteFunction",
+    SandboxRequest = "RemoteEvent",
+    SandboxState = "RemoteEvent",
+    WorldState = "RemoteEvent",
+    CombatRequest = "RemoteEvent",
+    CombatState = "RemoteEvent",
+    MagicRequest = "RemoteEvent",
+    MagicState = "RemoteEvent",
+    ObjectRequest = "RemoteEvent",
+    ObjectState = "RemoteEvent",
+}
 
 function RemoteService.Initialize()
-    local clientRequest = getOrCreate("RemoteEvent", RemoteNames.ClientRequest)
-    local serverNotice = getOrCreate("RemoteEvent", RemoteNames.ServerNotice)
-    local getBootstrap = getOrCreate("RemoteFunction", RemoteNames.GetBootstrap)
-    getOrCreate("RemoteEvent", RemoteNames.WeaponRequest)
-    getOrCreate("RemoteEvent", RemoteNames.WeaponState)
-    getOrCreate("RemoteEvent", RemoteNames.PlayerSystemsRequest)
-    getOrCreate("RemoteEvent", RemoteNames.PlayerSystemsState)
-    getOrCreate("RemoteEvent", RemoteNames.AICommandRequest)
-    getOrCreate("RemoteEvent", RemoteNames.VehicleRequest)
-    getOrCreate("RemoteEvent", RemoteNames.MatchState)
-    getOrCreate("RemoteEvent", RemoteNames.EnvironmentState)
-    getBootstrap.OnServerInvoke = function(_player: Player)
-        return {projectVersion="0.7.0-alpha", protocolVersion=4}
+    local folder = ReplicatedStorage:WaitForChild("Remotes")
+    local remotes = {}
+
+    for key, className in pairs(REMOTE_CLASSES) do
+        local name = RemoteNames[key]
+        assert(type(name) == "string", "Missing remote name: " .. key)
+
+        local remote = folder:FindFirstChild(name)
+        if remote then
+            assert(remote.ClassName == className, string.format("%s must be a %s", name, className))
+        else
+            remote = Instance.new(className)
+            remote.Name = name
+            remote.Parent = folder
+        end
+        remotes[key] = remote
     end
-    return {ClientRequest=clientRequest,ServerNotice=serverNotice,GetBootstrap=getBootstrap}
+
+    remotes.GetBootstrap.OnServerInvoke = function(_player: Player)
+        return {
+            projectName = "SWORDMASTERS",
+            projectVersion = "0.1.0-alpha",
+            maximumPlayers = 4,
+            platform = "PC",
+        }
+    end
+
+    return remotes
 end
 
 return RemoteService
