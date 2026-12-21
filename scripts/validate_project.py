@@ -244,7 +244,7 @@ def main() -> None:
         fail("AI soldiers are not assigned selected national faction identity")
     if 'isPlayerFriendly and "●" or "HOSTILE"' not in ai_service or "OMW_PlayerTeam" not in ai_service or "MaxDistance = 220" not in ai_service:
         fail("player-relative friendly blue-dot and hostile-only overhead markers are missing")
-    for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap", "aboutPanel", 'button(mainPanel, "ABOUT"', "CHOOSE GAME MODE"):
+    for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap", "aboutPanel", 'button(mainPanel, "ABOUT     /     OPERATION BRIEF"', "CHOOSE GAME MODE"):
         if required not in main_menu:
             fail(f"map ballot/deployment summary UI missing: {required}")
     if main_menu.count('button(mainPanel, "') != 3:
