@@ -177,7 +177,7 @@ def main() -> None:
     for required in ("SendPlayerCallout", "PLAYER_CALLOUTS", "MatchState", "InMatch"):
         if required not in radio_service:
             fail(f"radio system missing integration: {required}")
-    if "RadioService.SendPlayerCallout(player, payload)" not in player_systems or "RadioService.Send(player, \"SQUAD\"" not in ai_service or "RadioService.Initialize()" not in player_bootstrap:
+    if "RadioService.SendPlayerCallout(player, payload)" not in player_systems or 'RadioService.Send(player, "SQUAD"' not in ai_service or "RadioService.Initialize()" not in player_bootstrap:
         fail("radio callouts are not integrated")
     dynamic_events = (ROOT / "src/server/Services/DynamicEventService.lua").read_text(encoding="utf-8")
     for required in ("StartMatch", "StopMatch", "spawnSupplyDrop", "SpawnReinforcements", "AdvanceObjective", "SUPPLY DROP INBOUND"):
