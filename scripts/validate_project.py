@@ -61,6 +61,7 @@ required = [
     "src/client/Controllers/AnimationController.lua",
     "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/SandboxController.lua",
+    "src/client/Controllers/CursorController.lua",
     "src/shared/Config/GameConfig.lua",
     "src/shared/Config/MapConfig.lua",
     "src/shared/Config/EnvironmentConfig.lua",
@@ -109,7 +110,7 @@ if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server
 client_bootstrap = read("src/client/Bootstrap.client.lua")
 if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
     errors.append("Player movement and sandbox menu controllers must be initialized by the client bootstrap")
-for name in ("InputController", "CameraController", "CharacterController", "AnimationController"):
+for name in ("InputController", "CameraController", "CharacterController", "AnimationController", "CursorController", "PlayerController", "SandboxController"):
     if f"{name}.Initialize()" not in client_bootstrap:
         errors.append(f"Client bootstrap does not initialize {name}")
 if re.search(r"VehicleController|MatchController|WeaponController", client_bootstrap):
