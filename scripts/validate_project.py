@@ -90,7 +90,7 @@ def main() -> None:
         if required not in player_config:
             fail(f"player systems configuration missing: {required}")
     player_service = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
-    for required in ("DataStoreService", "CanEquipWeapon", "AwardKill", "SaveLoadout", "Training", "UseItem"):
+    for required in ("DataStoreService", "CanEquipWeapon", "AwardKill", "SaveLoadout", "Training", "UseItem", "profileLoadSucceeded", "UpdateAsync", "Profile save skipped", "Profile loaded successfully"):
         if required not in player_service:
             fail(f"player systems service missing integration: {required}")
     player_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
