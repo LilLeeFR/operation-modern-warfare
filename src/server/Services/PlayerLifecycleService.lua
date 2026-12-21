@@ -6,6 +6,7 @@ local PlayerLifecycleService = {}
 
 local random = Random.new()
 local loadingPlayers = {}
+local spawningEnabled = false
 
 local SKIN_TONES = {
     Color3.fromRGB(245, 214, 181),
@@ -88,13 +89,12 @@ function PlayerLifecycleService.LoadRandomCharacter(player: Player)
         loadingPlayers[player] = nil
         if not success then
             warn("[SWORDMASTERS] Random human character load failed: " .. tostring(message))
-            if player.Parent == Players and not player.Character then
-                local fallbackSuccess, fallbackMessage = pcall(function()
-                    player:LoadCharacterAsync()
+            if player.Parent == Players and spawningEnabled then
+                task.delay(2, function()
+                    if player.Parent == Players and not player.Character and not loadingPlayers[player] then
+                        PlayerLifecycleService.LoadRandomCharacter(player)
+                    end
                 end)
-                if not fallbackSuccess then
-                    warn("[SWORDMASTERS] Character fallback load failed: " .. tostring(fallbackMessage))
-                end
             end
         end
     end)
@@ -106,8 +106,17 @@ local function onPlayerAdded(player: Player)
     end)
     if player.Character then
         task.spawn(configureCharacter, player, player.Character)
-    else
+    elseif spawningEnabled then
         PlayerLifecycleService.LoadRandomCharacter(player)
+    end
+end
+
+function PlayerLifecycleService.EnableSpawning()
+    spawningEnabled = true
+    for _, player in Players:GetPlayers() do
+        if not player.Character then
+            PlayerLifecycleService.LoadRandomCharacter(player)
+        end
     end
 end
 
