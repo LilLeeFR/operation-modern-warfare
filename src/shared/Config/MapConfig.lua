@@ -3,12 +3,12 @@ local MapConfig = {
     MapSize = 512,
     GroundY = 0,
     Maps = {
-        UrbanFront = {DisplayName = "Urban Front", Theme = "Urban", Seed = 1101},
-        RedDunes = {DisplayName = "Red Dunes", Theme = "Desert", Seed = 2202},
-        PineRidge = {DisplayName = "Pine Ridge", Theme = "Forest", Seed = 3303},
-        Frostline = {DisplayName = "Frostline", Theme = "Mountain", Seed = 4404},
-        Breakwater = {DisplayName = "Breakwater", Theme = "Coastal", Seed = 5505},
-        Ironworks = {DisplayName = "Ironworks", Theme = "Industrial", Seed = 6606},
+        UrbanFront = {DisplayName = "Urban Front", Theme = "Urban", Seed = 1101, Description = "Dense streets, close-range lanes, and contested command blocks."},
+        RedDunes = {DisplayName = "Red Dunes", Theme = "Desert", Seed = 2202, Description = "Open desert approaches, rocky cover, and long sightlines."},
+        PineRidge = {DisplayName = "Pine Ridge", Theme = "Forest", Seed = 3303, Description = "Pine woodland, field bunkers, and broken forest trails."},
+        Frostline = {DisplayName = "Frostline", Theme = "Mountain", Seed = 4404, Description = "Cold high ground, exposed ridges, and rocky outposts."},
+        Breakwater = {DisplayName = "Breakwater", Theme = "Coastal", Seed = 5505, Description = "Coastal defenses, piers, and industrial shoreline routes."},
+        Ironworks = {DisplayName = "Ironworks", Theme = "Industrial", Seed = 6606, Description = "Factories, storage tanks, metal cover, and tight service roads."},
     },
     Build = {
         GroundThickness = 12,
