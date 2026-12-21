@@ -432,3 +432,12 @@ Match combat characters now receive a replicated team attribute during character
 | 94 | Dynamic events and frontlines | Added timed supply drops that restore health and ammunition, opposing-team reinforcement waves with a per-team cap, and objective/frontline shifts. Events stop when the match ends or the player returns to the menu. |
 
 Dynamic event timing, supply-drop placement, reinforcement balance, and objective changes require Roblox Studio runtime testing.
+
+
+## Phase 10 — Audio and communications (Stage 95 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 95 | Audio and communications | Added server-validated tactical radio callouts for enemy spotted, medic/ammo requests, regroup and defend, plus friendly AI contact reports. A timed radio HUD presents messages. Licensed/original weapon, vehicle, ambience, and radio voice audio assets are still required; no unlicensed audio has been added. |
+
+Radio message delivery and UI require Studio verification. Audio asset integration remains incomplete pending licensed/original assets.
