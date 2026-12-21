@@ -99,17 +99,31 @@ local function applyShot(player,origin,direction,stats)
         VehicleService.ApplyExplosion(impactPosition, stats.ExplosiveRadius, stats.Damage * classMultiplier, player)
         local overlap=OverlapParams.new()
         overlap.FilterType=Enum.RaycastFilterType.Exclude
+        overlap.MaxParts=200
         overlap.FilterDescendantsInstances={character}
         local hitParts=workspace:GetPartBoundsInRadius(impactPosition,stats.ExplosiveRadius,overlap)
+        local blastVisibility=RaycastParams.new()
+        blastVisibility.FilterType=Enum.RaycastFilterType.Exclude
+        local blastExclusions={character}
+        local destructionDebris=workspace:FindFirstChild("OMW_DestructionDebris")
+        if destructionDebris then table.insert(blastExclusions,destructionDebris) end
+        blastVisibility.FilterDescendantsInstances=blastExclusions
         local damaged={}
         for _,part in hitParts do
             local model=part:FindFirstAncestorOfClass("Model")
             local humanoid=model and model:FindFirstChildOfClass("Humanoid")
             if humanoid and humanoid.Health>0 and model~=character and not damaged[humanoid] then
-                damaged[humanoid]=true
-                local distance=(model:GetPivot().Position-impactPosition).Magnitude
-                local scale=math.clamp(1-distance/stats.ExplosiveRadius,0,1)
-                damageHumanoid(player,humanoid,stats.Damage*classMultiplier*scale)
+                local targetRoot=model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+                if targetRoot then
+                    local offset=targetRoot.Position-impactPosition
+                    local obstruction=offset.Magnitude>0.1 and workspace:Raycast(impactPosition,offset,blastVisibility) or nil
+                    if not obstruction or obstruction.Instance:IsDescendantOf(model) then
+                        damaged[humanoid]=true
+                        local distance=offset.Magnitude
+                        local scale=math.clamp(1-distance/stats.ExplosiveRadius,0,1)
+                        damageHumanoid(player,humanoid,stats.Damage*classMultiplier*scale)
+                    end
+                end
             end
         end
     end
