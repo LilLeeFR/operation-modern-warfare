@@ -351,6 +351,9 @@ function PlayerSystemsService.AwardKill(player,target)
     local p=profiles[player]
     if not p then return end
     p.Kills+=1
+    if target and target:GetAttribute("Team") and target:GetAttribute("Team") ~= player:GetAttribute("Team") then
+        MatchService.RecordKill(player:GetAttribute("Team"))
+    end
     addXP(player,Config.XPPerKill)
     checkAchievements(player)
     if target and target:GetAttribute("TrainingTarget") then
