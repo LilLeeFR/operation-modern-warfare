@@ -13,6 +13,8 @@ local hudText
 local resultPanel
 local resultText
 local returnButton
+local radioText
+local radioToken = 0
 local requestRemote
 
 local function formatTime(seconds)
@@ -87,6 +89,20 @@ function Controller.Initialize()
     resultText.TextSize = 25
     resultText.TextWrapped = true
     resultText.Parent = resultPanel
+    radioText = Instance.new("TextLabel")
+    radioText.AnchorPoint = Vector2.new(0, 1)
+    radioText.Position = UDim2.new(0, 20, 1, -28)
+    radioText.Size = UDim2.fromOffset(420, 42)
+    radioText.BackgroundColor3 = Color3.fromRGB(8, 17, 25)
+    radioText.BackgroundTransparency = 0.2
+    radioText.BorderSizePixel = 0
+    radioText.Font = Enum.Font.GothamBold
+    radioText.TextColor3 = Color3.fromRGB(190, 220, 245)
+    radioText.TextSize = 14
+    radioText.TextXAlignment = Enum.TextXAlignment.Left
+    radioText.Visible = false
+    radioText.Parent = gui
+    Instance.new("UICorner", radioText).CornerRadius = UDim.new(0, 6)
     returnButton = Instance.new("TextButton")
     returnButton.Position = UDim2.new(0.5, -145, 1, -72)
     returnButton.Size = UDim2.fromOffset(290, 48)
@@ -109,6 +125,14 @@ function Controller.Initialize()
         if typeof(payload) ~= "table" then return end
         if kind == "Started" or kind == "Update" then
             render(payload)
+        elseif kind == "Radio" then
+            radioToken += 1
+            local token = radioToken
+            radioText.Text = "  [" .. string.upper(tostring(payload.Channel or "RADIO")) .. "]  " .. tostring(payload.Message or "")
+            radioText.Visible = true
+            task.delay(6, function()
+                if token == radioToken and radioText then radioText.Visible = false end
+            end)
         elseif kind == "Ended" then
             hud.Visible = false
             resultText.Text = (payload.Winner == "Draw" and "MATCH DRAW" or string.upper(payload.Winner or "TEAM") .. " VICTORY") .. "\n" .. tostring(payload.ModeName or "MATCH") .. "\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\n" .. tostring(payload.Reason or "")
