@@ -37,13 +37,13 @@ local function ensureBodyColors(character: Model)
     colors.LeftLegColor3 = trousers
     colors.RightLegColor3 = trousers
 
-    for _, partName in ipairs({"UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"}) do
+    for _, partName in ipairs({"Torso", "Left Arm", "Right Arm", "UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"}) do
         local part = character:FindFirstChild(partName)
         if part and part:IsA("BasePart") then
             part.Color = cloth
         end
     end
-    for _, partName in ipairs({"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"}) do
+    for _, partName in ipairs({"Left Leg", "Right Leg", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"}) do
         local part = character:FindFirstChild(partName)
         if part and part:IsA("BasePart") then
             part.Color = trousers
@@ -95,8 +95,11 @@ end
 
 local function ensureWeaponAttachmentPoints(character: Model)
     local config = Config.WeaponAttachments
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local isR6 = humanoid and humanoid.RigType == Enum.HumanoidRigType.R6
     for _, definition in pairs(config) do
-        local part = character:FindFirstChild(definition.Part)
+        local partName = (isR6 and definition.R6Part) or definition.R15Part or definition.Part
+        local part = partName and character:FindFirstChild(partName)
         if part and part:IsA("BasePart") then
             ensureAttachment(part, definition.Name, definition.Position)
         end
@@ -483,6 +486,145 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
     end
 end
 
+local function addLayeredArmorR6(character: Model, armorName: string, helmetEnabled: boolean)
+    local palette = Config.ArmorMaterials[armorName]
+    if not palette then return end
+
+    local steel = armorName == "Legendary" and Color3.fromRGB(133, 91, 43) or Color3.fromRGB(91, 91, 87)
+    local darkSteel = Color3.fromRGB(43, 44, 43)
+    local brightSteel = Color3.fromRGB(139, 137, 126)
+    local cloth = Color3.fromRGB(43, 29, 25)
+    local trousers = Color3.fromRGB(31, 30, 29)
+    local leather = Color3.fromRGB(55, 37, 28)
+    local gold = Color3.fromRGB(151, 112, 55)
+
+    local function sizeOf(partName: string): Vector3?
+        local part = character:FindFirstChild(partName)
+        return part and part:IsA("BasePart") and part.Size or nil
+    end
+    local function piece(partName: string, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?, shape: Enum.PartType?)
+        return weldArmorPiece(character, partName, name, size, offset, color, material, shape)
+    end
+    local function plate(partName: string, name: string, scale: Vector3, offset: CFrame, color: Color3, material: Enum.Material?)
+        local bodySize = sizeOf(partName)
+        if not bodySize then return nil end
+        return piece(partName, name,
+            Vector3.new(bodySize.X * scale.X, bodySize.Y * scale.Y, math.max(0.06, bodySize.Z * scale.Z)),
+            offset, color, material or Enum.Material.Metal)
+    end
+    local function fabricCylinder(partName: string, name: string, color: Color3, offsetY: number, scale: number)
+        local bodySize = sizeOf(partName)
+        if not bodySize then return nil end
+        return piece(partName, "Underlayer_" .. name,
+            Vector3.new(bodySize.Y * scale, bodySize.X * scale, bodySize.Z * scale),
+            CFrame.new(0, offsetY, 0) * CFrame.Angles(0, 0, math.rad(90)),
+            color, Enum.Material.Fabric, Enum.PartType.Cylinder)
+    end
+
+    local torso = sizeOf("Torso")
+    local head = sizeOf("Head")
+    local leftArm = sizeOf("Left Arm")
+    local rightArm = sizeOf("Right Arm")
+    local leftLeg = sizeOf("Left Leg")
+    local rightLeg = sizeOf("Right Leg")
+    if not torso or not head or not leftArm or not rightArm or not leftLeg or not rightLeg then
+        return
+    end
+
+    piece("Torso", "Underlayer_GambesonTorso", torso * 1.045, CFrame.new(), cloth, Enum.Material.Fabric, Enum.PartType.Block)
+    piece("Torso", "Underlayer_GambesonWaist",
+        Vector3.new(torso.X * 1.06, torso.Y * 0.48, torso.Z * 1.08),
+        CFrame.new(0, -torso.Y * 0.34, 0), cloth, Enum.Material.Fabric)
+    fabricCylinder("Left Arm", "LeftGambesonSleeve", cloth, 0, 1.08)
+    fabricCylinder("Right Arm", "RightGambesonSleeve", cloth, 0, 1.08)
+    fabricCylinder("Left Arm", "LeftSleeveCuff", leather, -leftArm.Y * 0.36, 1.10)
+    fabricCylinder("Right Arm", "RightSleeveCuff", leather, -rightArm.Y * 0.36, 1.10)
+    fabricCylinder("Left Leg", "LeftTrousersUpper", trousers, leftLeg.Y * 0.12, 1.07)
+    fabricCylinder("Right Leg", "RightTrousersUpper", trousers, rightLeg.Y * 0.12, 1.07)
+    fabricCylinder("Left Leg", "LeftTrousersLower", trousers, -leftLeg.Y * 0.28, 1.09)
+    fabricCylinder("Right Leg", "RightTrousersLower", trousers, -rightLeg.Y * 0.28, 1.09)
+    piece("Left Arm", "Underlayer_LeftLeatherGlove", Vector3.new(leftArm.X * 1.12, leftArm.Y * 0.24, leftArm.Z * 1.12),
+        CFrame.new(0, -leftArm.Y * 0.40, 0), leather, Enum.Material.Fabric, Enum.PartType.Ball)
+    piece("Right Arm", "Underlayer_RightLeatherGlove", Vector3.new(rightArm.X * 1.12, rightArm.Y * 0.24, rightArm.Z * 1.12),
+        CFrame.new(0, -rightArm.Y * 0.40, 0), leather, Enum.Material.Fabric, Enum.PartType.Ball)
+    piece("Left Leg", "Underlayer_LeftLeatherBoot", Vector3.new(leftLeg.X * 1.12, leftLeg.Y * 0.22, leftLeg.Z * 1.12),
+        CFrame.new(0, -leftLeg.Y * 0.40, 0), leather, Enum.Material.Fabric, Enum.PartType.Ball)
+    piece("Right Leg", "Underlayer_RightLeatherBoot", Vector3.new(rightLeg.X * 1.12, rightLeg.Y * 0.22, rightLeg.Z * 1.12),
+        CFrame.new(0, -rightLeg.Y * 0.40, 0), leather, Enum.Material.Fabric, Enum.PartType.Ball)
+
+    local front = -(torso.Z * 0.5 + 0.07)
+    local back = torso.Z * 0.5 + 0.07
+    plate("Torso", "Breastplate", Vector3.new(0.94, 0.78, 0.24), CFrame.new(0, 0.04, front), steel)
+    plate("Torso", "BreastplateRidge", Vector3.new(0.055, 0.68, 0.20), CFrame.new(0, 0.04, front - 0.055), brightSteel)
+    plate("Torso", "GorgetFront", Vector3.new(0.72, 0.18, 0.28), CFrame.new(0, torso.Y * 0.43, front - 0.02), brightSteel)
+    plate("Torso", "GorgetBack", Vector3.new(0.72, 0.16, 0.24), CFrame.new(0, torso.Y * 0.43, back), steel)
+    plate("Torso", "Backplate", Vector3.new(1.02, 0.82, 0.18), CFrame.new(0, 0.03, back), darkSteel)
+    plate("Torso", "CuirassLeftSide", Vector3.new(0.12, 0.72, 0.92), CFrame.new(-torso.X * 0.49, 0.02, 0), darkSteel)
+    plate("Torso", "CuirassRightSide", Vector3.new(0.12, 0.72, 0.92), CFrame.new(torso.X * 0.49, 0.02, 0), darkSteel)
+    plate("Torso", "WaistBelt", Vector3.new(1.05, 0.13, 1.08), CFrame.new(0, -torso.Y * 0.40, 0), leather, Enum.Material.Fabric)
+    plate("Torso", "BeltBuckle", Vector3.new(0.15, 0.16, 0.20), CFrame.new(0, -torso.Y * 0.40, front - 0.06), gold)
+    for row = 1, 3 do
+        for column = 1, 4 do
+            local x = -torso.X * 0.30 + (column - 1) * torso.X * 0.20
+            local y = torso.Y * 0.26 - (row - 1) * torso.Y * 0.22
+            piece("Torso", "BreastplateRivet_" .. row .. "_" .. column,
+                Vector3.new(0.045, 0.045, 0.035), CFrame.new(x, y, front - 0.08), gold, Enum.Material.Metal, Enum.PartType.Ball)
+        end
+    end
+
+    for _, side in ipairs({
+        {key = "L", arm = "Left Arm", leg = "Left Leg", armSize = leftArm, legSize = leftLeg},
+        {key = "R", arm = "Right Arm", leg = "Right Leg", armSize = rightArm, legSize = rightLeg},
+    }) do
+        piece(side.arm, side.key .. "PauldronTop",
+            Vector3.new(side.armSize.X * 1.16, side.armSize.Y * 0.38, side.armSize.Z * 1.16),
+            CFrame.new(0, side.armSize.Y * 0.34, 0), steel, Enum.Material.Metal, Enum.PartType.Ball)
+        plate(side.arm, side.key .. "PauldronRim", Vector3.new(1.20, 0.10, 1.20),
+            CFrame.new(0, side.armSize.Y * 0.18, 0), darkSteel)
+        plate(side.arm, side.key .. "VambraceFront", Vector3.new(0.88, 0.42, 0.28),
+            CFrame.new(0, -side.armSize.Y * 0.30, -(side.armSize.Z * 0.5 + 0.055)), steel)
+        plate(side.arm, side.key .. "VambraceRidge", Vector3.new(0.10, 0.38, 0.25),
+            CFrame.new(0, -side.armSize.Y * 0.30, -(side.armSize.Z * 0.5 + 0.09)), brightSteel)
+        plate(side.arm, side.key .. "WristRim", Vector3.new(1.10, 0.10, 1.10),
+            CFrame.new(0, -side.armSize.Y * 0.43, 0), darkSteel)
+        plate(side.leg, side.key .. "CuissFront", Vector3.new(0.88, 0.42, 0.28),
+            CFrame.new(0, side.legSize.Y * 0.28, -(side.legSize.Z * 0.5 + 0.055)), steel)
+        plate(side.leg, side.key .. "CuissRidge", Vector3.new(0.10, 0.38, 0.25),
+            CFrame.new(0, side.legSize.Y * 0.28, -(side.legSize.Z * 0.5 + 0.09)), brightSteel)
+        plate(side.leg, side.key .. "GreaveFront", Vector3.new(0.88, 0.42, 0.28),
+            CFrame.new(0, -side.legSize.Y * 0.30, -(side.legSize.Z * 0.5 + 0.055)), steel)
+        plate(side.leg, side.key .. "GreaveRidge", Vector3.new(0.10, 0.38, 0.25),
+            CFrame.new(0, -side.legSize.Y * 0.30, -(side.legSize.Z * 0.5 + 0.09)), brightSteel)
+        piece(side.leg, side.key .. "KneeCop",
+            Vector3.new(side.legSize.X * 1.10, side.legSize.Y * 0.20, side.legSize.Z * 1.12),
+            CFrame.new(0, -side.legSize.Y * 0.03, -(side.legSize.Z * 0.5 + 0.07)), brightSteel, Enum.Material.Metal, Enum.PartType.Ball)
+    end
+
+    local tabardWidth = torso.X * 0.44
+    local tabardHeight = torso.Y * 0.72
+    local tabardDepth = math.max(0.07, torso.Z * 0.12)
+    for _, panel in ipairs({
+        {name = "TabardFront", z = -(torso.Z * 0.5 + 0.11)},
+        {name = "TabardBack", z = torso.Z * 0.5 + 0.11},
+    }) do
+        piece("Torso", panel.name, Vector3.new(tabardWidth, tabardHeight, tabardDepth),
+            CFrame.new(0, -torso.Y * 0.78, panel.z), Color3.fromRGB(25, 22, 21), Enum.Material.Fabric)
+        piece("Torso", panel.name .. "GoldEdge", Vector3.new(0.035, tabardHeight * 0.96, tabardDepth * 0.6),
+            CFrame.new(-tabardWidth * 0.47, -torso.Y * 0.78, panel.z - tabardDepth * 0.55), gold, Enum.Material.Metal)
+    end
+
+    if helmetEnabled then
+        piece("Head", "HelmetCrownShell", head * 1.12, CFrame.new(0, head.Y * 0.06, 0),
+            steel, Enum.Material.Metal, Enum.PartType.Ball)
+        piece("Head", "HelmetVisor", Vector3.new(head.X * 0.92, head.Y * 0.20, 0.18),
+            CFrame.new(0, -head.Y * 0.06, -(head.Z * 0.5 + 0.045)), darkSteel)
+        piece("Head", "HelmetEyeSlit", Vector3.new(head.X * 0.58, 0.035, 0.035),
+            CFrame.new(0, -head.Y * 0.03, -(head.Z * 0.5 + 0.15)), Color3.fromRGB(16, 18, 18))
+        piece("Head", "HelmetBrow", Vector3.new(head.X * 0.98, 0.07, 0.12),
+            CFrame.new(0, head.Y * 0.04, -(head.Z * 0.5 + 0.08)), brightSteel)
+    end
+end
+
 local function addArmor(character: Model, armorName: string)
     local armor = Config.ArmorMaterials[armorName]
     if not armor then
@@ -582,12 +724,11 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     if not humanoid or not humanoid:IsA("Humanoid") then
         return false, "Character has no Humanoid."
     end
-    local upperTorso = character:FindFirstChild("UpperTorso") or character:WaitForChild("UpperTorso", 10)
-    if not upperTorso then
-        return false, "R15 UpperTorso did not load."
-    end
-    if humanoid.RigType ~= Enum.HumanoidRigType.R15 then
-        return false, "SWORDMASTERS visual profiles require an R15 character."
+    local isR6 = humanoid.RigType == Enum.HumanoidRigType.R6
+    local requiredTorsoName = isR6 and "Torso" or "UpperTorso"
+    local torso = character:FindFirstChild(requiredTorsoName) or character:WaitForChild(requiredTorsoName, 10)
+    if not torso then
+        return false, requiredTorsoName .. " did not load."
     end
 
     for _, child in ipairs(character:GetChildren()) do
@@ -597,10 +738,12 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
         end
     end
 
-    setScale(humanoid, "BodyHeightScale", profile.Height)
-    setScale(humanoid, "BodyWidthScale", profile.Width)
-    setScale(humanoid, "BodyDepthScale", profile.Depth)
-    setScale(humanoid, "HeadScale", profile.Head)
+    if not isR6 then
+        setScale(humanoid, "BodyHeightScale", profile.Height)
+        setScale(humanoid, "BodyWidthScale", profile.Width)
+        setScale(humanoid, "BodyDepthScale", profile.Depth)
+        setScale(humanoid, "HeadScale", profile.Head)
+    end
     task.wait()
     ensureBodyColors(character)
     ensureWeaponAttachmentPoints(character)
@@ -611,7 +754,11 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
         animator.Parent = humanoid
     end
 
-    addLayeredArmor(character, profile.Armor, profile.Helmet == true)
+    if isR6 then
+        addLayeredArmorR6(character, profile.Armor, profile.Helmet == true)
+    else
+        addLayeredArmor(character, profile.Armor, profile.Helmet == true)
+    end
     character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
     character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
