@@ -117,6 +117,31 @@ local function applyCharacterProfile(player)
     character:SetAttribute("BackpackStyle",p.Equipment.Backpack)
     character:SetAttribute("UniformStyle",p.Uniform)
     character:SetAttribute("ClassDamageMultiplier",class.DamageMultiplier)
+    local gear=character:FindFirstChild("OMW_CharacterGear")
+    if gear then
+        local helmet=gear:FindFirstChild("CombatHelmetShell")
+        if helmet then
+            helmet.Size=p.Equipment.Helmet=="LightHelmet" and Vector3.new(1.02,0.32,1.02) or Vector3.new(1.12,0.42,1.12)
+        end
+        local vestColor=p.Equipment.Vest=="ReconVest" and Color3.fromRGB(70,78,82) or Color3.fromRGB(48,58,52)
+        for _,name in {"TacticalVestFront","TacticalVestBack","VestShoulderLeft","VestShoulderRight"} do
+            local part=gear:FindFirstChild(name)
+            if part and part:IsA("BasePart") then
+                part.Color=vestColor
+                if p.Equipment.Vest=="HeavyVest" and name=="TacticalVestFront" then
+                    part.Size=Vector3.new(1.5,0.9,0.22)
+                elseif name=="TacticalVestFront" then
+                    part.Size=Vector3.new(1.42,0.82,0.18)
+                end
+            end
+        end
+        local pack=gear:FindFirstChild("TacticalPack")
+        if pack then
+            pack.Size=p.Equipment.Backpack=="AssaultPack" and Vector3.new(0.82,0.9,0.34)
+                or (p.Equipment.Backpack=="MedicalPack" and Vector3.new(0.78,0.9,0.32) or Vector3.new(0.72,0.82,0.28))
+            pack.Color=p.Equipment.Backpack=="MedicalPack" and Color3.fromRGB(76,92,78) or Color3.fromRGB(48,58,52)
+        end
+    end
     local bodyColors = character:FindFirstChildOfClass("BodyColors")
     if bodyColors then
         local palette = {Olive=Color3.fromRGB(76,91,65),Desert=Color3.fromRGB(145,126,91),Urban=Color3.fromRGB(70,76,82)}
