@@ -439,6 +439,14 @@ local function generateVegetation()
     local chunkSize = MapConfig.Build.TerrainChunkSize
     local startX = -size.X / 2
     local startZ = -size.Y / 2
+    local spawnCellX = math.floor((0 - startX) / chunkSize)
+    local spawnCellZ = math.floor((chunkSize - startZ) / chunkSize)
+    local spawnCenter = Vector2.new(
+        startX + spawnCellX * chunkSize + chunkSize / 2,
+        startZ + spawnCellZ * chunkSize + chunkSize / 2
+    )
+    local roadCellZ = math.floor((0 - startZ) / chunkSize)
+    local roadCenterZ = startZ + roadCellZ * chunkSize + chunkSize / 2
     local treeCount = 0
     local rockCount = 0
 
@@ -461,6 +469,8 @@ local function generateVegetation()
                 local x = centerX + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 local z = centerZ + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 if (math.abs(x) > 150 or math.abs(z) > 150)
+                    and (Vector2.new(x, z) - spawnCenter).Magnitude > 58
+                    and math.abs(z - roadCenterZ) > 18
                     and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
                     and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
