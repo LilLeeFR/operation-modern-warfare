@@ -4,6 +4,9 @@ local WorldQualityService = {}
 
 function WorldQualityService.Validate()
     local issues = {}
+    if not Workspace.StreamingEnabled then
+        table.insert(issues, "Workspace streaming must be enabled for the large generated world")
+    end
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     if not world then
         table.insert(issues, "SWORDMASTERS_World folder")
