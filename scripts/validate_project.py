@@ -127,8 +127,11 @@ if "Enum.HumanoidRigType.R15" not in character_visual:
     errors.append("Character visual service must validate R15 rigs")
 if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in character_visual:
     errors.append("Character visuals must build welded, articulated armor geometry")
-if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function bodySize" not in character_visual:
-    errors.append("Armor geometry must derive its size from the actual R15 body-part dimensions")
+if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function fittedCurvedPlate" not in character_visual or "local function bodySize" not in character_visual:
+    errors.append("Armor geometry must derive its size from the actual Robloxian 2.0 R15 body-part dimensions")
+for detail in ("LeftPectoralDome", "RightPectoralDome", "SternumRidge", "LeftCuirassSideDome", "RightCuirassSideDome", "ElbowCop"):
+    if detail not in character_visual:
+        errors.append(f"Curved knight armor detail is missing: {detail}")
 if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
     errors.append("Helmet shell must be head-sized and included in character quality checks")
 if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
