@@ -478,6 +478,10 @@ def main() -> None:
     for required in ("OMW_CinematicBloom", "OMW_SunRays", "ShadowSoftness", "EnvironmentSpecularScale"):
         if required not in environment_service:
             fail(f"cinematic environment presentation missing: {required}")
+    player_appearance = (ROOT / "src/server/Services/CharacterAppearanceService.lua").read_text(encoding="utf-8")
+    for required in ("CombatGoggles", "HelmetCommsEarCup", "LeftKneePad", "LeftCombatBoot", "LeftTacticalGlove", "SlungServiceRifle", "FactionShoulderPatch"):
+        if required not in player_appearance:
+            fail(f"player soldier appearance upgrade missing: {required}")
     player_movement = (ROOT / "src/client/Controllers/PlayerController.lua").read_text(encoding="utf-8")
     if "HipHeight" not in player_movement or "CameraOffset" not in player_movement:
         fail("player crouch stance presentation is missing")
