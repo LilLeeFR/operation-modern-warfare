@@ -45,6 +45,14 @@ local function makePart(model, name, size, color, offset, root)
 end
 
 local ROLES = {"Assault", "Medic", "Engineer", "Support", "Recon", "Assault", "Support"}
+local PERSONALITIES = {
+    {Name = "Aggressive", DetectionMultiplier = 1.08, AttackRangeMultiplier = 1.08, AttackIntervalMultiplier = 0.94, CoverPreference = 0.2, RetreatHealth = 0.12},
+    {Name = "Defensive", DetectionMultiplier = 0.96, AttackRangeMultiplier = 0.95, AttackIntervalMultiplier = 1.08, CoverPreference = 0.9, RetreatHealth = 0.42},
+    {Name = "Cautious", DetectionMultiplier = 1, AttackRangeMultiplier = 0.92, AttackIntervalMultiplier = 1.12, CoverPreference = 1, RetreatHealth = 0.55},
+    {Name = "Supportive", DetectionMultiplier = 1, AttackRangeMultiplier = 0.95, AttackIntervalMultiplier = 1.04, CoverPreference = 0.82, RetreatHealth = 0.34},
+    {Name = "ObjectiveFocused", DetectionMultiplier = 1.04, AttackRangeMultiplier = 1, AttackIntervalMultiplier = 1, CoverPreference = 0.62, RetreatHealth = 0.18},
+    {Name = "Recon", DetectionMultiplier = 1.2, AttackRangeMultiplier = 1.05, AttackIntervalMultiplier = 1.08, CoverPreference = 0.96, RetreatHealth = 0.38},
+}
 
 local function addGear(model, hostName, name, size, color, offset, shape)
     local host = model:FindFirstChild(hostName)
@@ -203,10 +211,12 @@ local function createSoldier(team, index, spawnPosition)
     CollectionService:AddTag(model, "OMW_AI")
     local squadId = team .. "_Squad_" .. math.ceil(index / AIConfig.SquadSize)
     local role = ROLES[((index - 1) % #ROLES) + 1]
+    local personality = PERSONALITIES[((index - 1) % #PERSONALITIES) + 1]
     model:SetAttribute("SquadId", squadId)
     model:SetAttribute("Role", role)
+    model:SetAttribute("AIPersonality", personality.Name)
     model:SetAttribute("SquadLeader", index % AIConfig.SquadSize == 1)
-    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, SquadId = squadId, Index = index, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
+    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, Personality = personality, SquadId = squadId, Index = index, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
     squads[squadId] = squads[squadId] or {Team = team, Members = {}, Target = nil, TargetExpires = 0}
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
@@ -254,7 +264,8 @@ local function findTarget(agent)
     local best, bestDistance
     local origin = agent.Model.PrimaryPart.Position
     local roleRange = agent.Role == "Recon" and AIConfig.ReconDetectionMultiplier or 1
-    local detectionRange = AIConfig.DetectionRange * roleRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1)
+    local personalityRange = agent.Personality and agent.Personality.DetectionMultiplier or 1
+    local detectionRange = AIConfig.DetectionRange * roleRange * personalityRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1)
     for _, other in agents do
         if other.Team ~= agent.Team and other.Humanoid.Health > 0 and other.Model.Parent and other.Model.PrimaryPart then
             local distance = (other.Model.PrimaryPart.Position - origin).Magnitude
@@ -571,6 +582,25 @@ local function think(agent, player)
     end
     local roleSupporting = supportNearby(agent, player)
     if roleSupporting then return end
+    local personality = agent.Personality or PERSONALITIES[1]
+    local healthRatio = humanoid.MaxHealth > 0 and humanoid.Health / humanoid.MaxHealth or 1
+    if agent.Command == "Default" and healthRatio <= personality.RetreatHealth then
+        local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
+        local fallbackPosition, fallbackDistance
+        if objectiveFolder then
+            for _, zone in objectiveFolder:GetChildren() do
+                if zone:IsA("BasePart") and zone:GetAttribute("Active") == true and zone:GetAttribute("Owner") == agent.Team then
+                    local candidateDistance = (zone.Position - model.PrimaryPart.Position).Magnitude
+                    if not fallbackDistance or candidateDistance < fallbackDistance then
+                        fallbackPosition, fallbackDistance = zone.Position, candidateDistance
+                    end
+                end
+            end
+        end
+        fallbackPosition = fallbackPosition or getSpawn(agent.Team)
+        moveToward(agent, fallbackPosition)
+        if not target or not distance or distance > AIConfig.AttackRange * 0.65 then return end
+    end
     if agent.Command == "Hold" and agent.CommandPosition then
         if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 7 then moveToward(agent, agent.CommandPosition) end
         if not target then return end
@@ -617,7 +647,8 @@ local function think(agent, player)
         local targetModel = target.Parent
         local targetRoot = targetModel and targetModel:FindFirstChild("HumanoidRootPart")
         if targetRoot then
-            if distance > AIConfig.AttackRange then
+            local attackRange = AIConfig.AttackRange * (personality.AttackRangeMultiplier or 1)
+            if distance > attackRange then
                 moveToward(agent, targetRoot.Position)
             else
                 local origin = model.PrimaryPart.Position + Vector3.new(0, 1.4, 0)
@@ -630,7 +661,8 @@ local function think(agent, player)
                 model:PivotTo(CFrame.lookAt(model:GetPivot().Position, Vector3.new(targetRoot.Position.X, model:GetPivot().Position.Y, targetRoot.Position.Z)))
                 local now = os.clock()
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
-                if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
+                local attackInterval = AIConfig.AttackInterval * (personality.AttackIntervalMultiplier or 1)
+                if hasLineOfSight and now - agent.LastAttack >= attackInterval then
                     agent.LastAttack = now
                     spawnAIFireEffects(agent, targetRoot.Position)
                     local healthBefore = target.Health
@@ -640,7 +672,13 @@ local function think(agent, player)
                     end
                 elseif not hasLineOfSight then
                     local coverPosition = findCoverPosition(agent, targetRoot)
-                    if coverPosition then moveToward(agent, coverPosition) end
+                    if coverPosition and random:NextNumber() <= (personality.CoverPreference or 0.7) then
+                        moveToward(agent, coverPosition)
+                    elseif personality.Name == "Aggressive" then
+                        local direction = (targetRoot.Position - model.PrimaryPart.Position).Unit
+                        local flankOffset = Vector3.new(-direction.Z, 0, direction.X) * 14
+                        moveToward(agent, targetRoot.Position + flankOffset)
+                    end
                 end
             end
         end
