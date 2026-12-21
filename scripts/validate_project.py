@@ -10,7 +10,7 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
     "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
-    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua", "src/shared/Config/VehicleConfig.lua",
+    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua", "src/shared/Config/VehicleConfig.lua", "src/shared/Config/CountryConfig.lua", "src/shared/Config/GameModeConfig.lua",
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
@@ -79,6 +79,18 @@ def main() -> None:
     for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire", "GetPartBoundsInRadius", "DestructionService.ApplyImpact", "DestructionService.ApplyExplosion"):
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
+    country_config = (ROOT / "src/shared/Config/CountryConfig.lua").read_text(encoding="utf-8")
+    for country in ("UnitedStates", "UnitedKingdom", "Canada", "Germany", "France", "Russia", "China", "Japan", "Australia", "Turkey", "India", "Brazil"):
+        if country not in country_config:
+            fail(f"country faction missing: {country}")
+    mode_config = (ROOT / "src/shared/Config/GameModeConfig.lua").read_text(encoding="utf-8")
+    for mode in ("Conquest", "TeamDeathmatch", "CaptureTheFlag", "Domination", "SearchAndDestroy", "Headquarters", "Frontline", "Hardpoint"):
+        if mode not in mode_config:
+            fail(f"game mode missing: {mode}")
+    main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
+    for required in ("ModeSelection", "CountrySelection", "selectedMode", "selectedCountry", "GameModeConfig", "CountryConfig"):
+        if required not in main_menu:
+            fail(f"deployment selection UI missing: {required}")
     vehicle_config = (ROOT / "src/shared/Config/VehicleConfig.lua").read_text(encoding="utf-8")
     for vehicle in ("Jeep", "Truck", "APC", "Tank", "Helicopter", "FighterJet"):
         if vehicle not in vehicle_config:
@@ -88,6 +100,8 @@ def main() -> None:
         if required not in vehicle_service:
             fail(f"vehicle service missing integration: {required}")
     player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
+    if "SelectedMode" not in player_systems or "FactionName" not in player_systems:
+        fail("selected mode and country are not applied to the player")
     if "VehicleService.SpawnForMatch()" not in player_systems or "VehicleService.AssignAIDrivers()" not in player_systems or "VehicleService.SpawnTrainingVehicle(player)" not in player_systems:
         fail("vehicle spawning is not connected to deployment")
     vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
