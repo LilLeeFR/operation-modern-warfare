@@ -275,7 +275,6 @@ local function updateVehicle(state, deltaTime)
     local steer = seat.SteerFloat
     local health = model:GetAttribute("VehicleHealth") or definition.Health
     local healthRatio = health / math.max(1, definition.Health)
-    if healthRatio <= 0.2 then throttle *= 0.35 end
     if definition.Kind ~= "Air" and throttle < 0 then throttle *= (definition.ReverseSpeed or definition.MaxSpeed * 0.35) / definition.MaxSpeed end
     local forward = root.CFrame.LookVector
     if state.AIDriver and occupant.Parent and occupant.Parent:GetAttribute("IsAI") == true then
