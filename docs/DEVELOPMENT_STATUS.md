@@ -401,3 +401,13 @@ Death/respawn presentation and timing still require Roblox Studio runtime testin
 | Stage | Scope | Current status |
 |---:|---|---|
 | 90 | Full integration testing | Expanded GitHub structural validation across match, country, mode, AI, vehicle, destruction, deployment and client HUD integration. MatchService validates enabled mode durations, score limits and objective counts at server startup and publishes diagnostic attributes. Full multi-system Roblox Studio testing remains outstanding. |
+
+
+## Phase 10 — Environment (Stages 91–92 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 91 | Day/night cycle | Server-controlled 30-minute day/night cycle adjusts ClockTime, brightness, ambient light, and global shadows. |
+| 92 | Dynamic weather | Clear, rain, fog, and sandstorm profiles update Atmosphere and Terrain Clouds. Rain/sandstorm particle effects and a weather HUD are client-side. Weather changes on a timed interval and is replicated to players. |
+
+Day/night lighting, weather visibility, particle performance, and weather transitions require Roblox Studio testing on target devices.
