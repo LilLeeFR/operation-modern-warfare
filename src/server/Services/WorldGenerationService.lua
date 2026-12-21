@@ -552,8 +552,10 @@ function WorldGenerationService.Initialize()
         local chunkSize = MapConfig.Build.TerrainChunkSize
         local startX = -size.X / 2
         local startZ = -size.Y / 2
-        local cellX = math.floor((0 - startX) / chunkSize)
-        local cellZ = math.floor((0 - startZ) / chunkSize)
+        local spawnTargetX = 0
+        local spawnTargetZ = chunkSize
+        local cellX = math.floor((spawnTargetX - startX) / chunkSize)
+        local cellZ = math.floor((spawnTargetZ - startZ) / chunkSize)
         local spawnX = startX + cellX * chunkSize + chunkSize / 2
         local spawnZ = startZ + cellZ * chunkSize + chunkSize / 2
         local spawnY = terrainHeight(spawnX, spawnZ, chooseRegion(cellX, cellZ))
