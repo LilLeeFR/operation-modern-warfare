@@ -354,3 +354,14 @@ AI vehicle operation requires Studio testing for seat occupancy, driving directi
 | 80 | Vehicle testing and training | Added a vehicle handling course with slalom markers and checkpoint gates. The pre-match Training action spawns a dedicated training jeep; Return from Training removes it and restores the player's previous position. |
 
 The vehicle course is a training foundation, not a substitute for Studio testing. Vehicle physics, AI driving and all vehicle types remain runtime-unverified.
+
+
+## Phase 9 — Modes and presentation (Stages 81–83 initial implementation)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 81 | Teams and country selection | Deployment now includes a 12-country faction selector. The server validates the chosen country and records faction name/callsign and selected team on the player. |
+| 82 | Map selection and voting | Six map choices remain selectable during deployment. Single-player map selection is implemented; multiplayer voting is not applicable to the current one-human server design. |
+| 83 | Deployment UI | PLAY now leads through game mode, map, country/faction, and team selection. The server validates selections before creating the match and spawning the player. |
+
+Eight game-mode definitions have been added to shared configuration. Their full distinct objective mechanics and match scoring are still in development (Stages 84–87).
