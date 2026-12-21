@@ -89,8 +89,15 @@ local function createSoldier(team, index, spawnPosition)
     text.Parent = billboard
 
     CollectionService:AddTag(model, "OMW_AI")
-    table.insert(agents, {Model = model, Humanoid = humanoid, Team = team, LastAttack = 0, LastGoal = nil})
+    local agent = {Model = model, Humanoid = humanoid, Team = team, LastAttack = 0, LastGoal = nil}
+    table.insert(agents, agent)
     humanoid.Died:Connect(function()
+        for index, entry in agents do
+            if entry == agent then
+                table.remove(agents, index)
+                break
+            end
+        end
         task.delay(8, function()
             if active and model.Parent then
                 local position = spawnPosition
