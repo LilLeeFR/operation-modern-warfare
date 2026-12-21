@@ -394,3 +394,10 @@ Capture the Flag and Search & Destroy remain visibly marked "Coming Soon" and ar
 | 88 | Death camera and respawn | Added a scripted death camera, red vignette, local blur, five-second countdown, and camera restoration on character respawn. The server respawns players after five seconds while they are in a match or training. |
 
 Death/respawn presentation and timing still require Roblox Studio runtime testing, including deaths during match-end transitions and training.
+
+
+## Phase 9 — Integration QA (Stage 90 code-level update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 90 | Full integration testing | Expanded GitHub structural validation across match, country, mode, AI, vehicle, destruction, deployment and client HUD integration. MatchService validates enabled mode durations, score limits and objective counts at server startup and publishes diagnostic attributes. Full multi-system Roblox Studio testing remains outstanding. |
