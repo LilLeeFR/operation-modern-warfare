@@ -315,52 +315,26 @@ The main menu now keeps the player in the menu until the server confirms `InMatc
 
 All ten stages have code-level implementation updates and documentation. The structural fleet diagnostic runs when match vehicles spawn and publishes pass/fail attributes, but it has not been observed in Roblox Studio. No Studio vehicle physics, driving, turret, helicopter, damage, AI-navigation, passenger, training, or MicroProfiler test is claimed. Tank cannon firing, animated APC ramp, advanced helicopter flight, and coordinated AI vehicle tactics remain outside the current implementation.
 
-## Phase 9 — Modes and presentation (Stages 81–83 initial implementation)
+## Phase 9 — Modes and presentation (Stages 81–90 implementation update)
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 81 | Teams and country selection | Deployment now includes a 12-country faction selector. The server validates the chosen country and records faction name/callsign and selected team on the player. |
-| 82 | Map selection and voting | Six map choices remain selectable during deployment. Single-player map selection is implemented; multiplayer voting is not applicable to the current one-human server design. |
-| 83 | Deployment UI | PLAY now leads through game mode, map, country/faction, and team selection. The server validates selections before creating the match and spawning the player. |
+| 81 | Teams and country selection | Expanded the campaign selector from 12 to exactly 20 countries. The selected national faction is assigned to both sides, base flags, AI insignia, player attributes, HUD, and match results. |
+| 82 | Map selection and voting | Six maps now have tactical descriptions in the single-player map ballot. Since the game is one-human-versus-AI, the player casts the only map selection; no multiplayer vote tally is represented. |
+| 83 | Deployment UI | Expanded deployment with map ballot selection, faction/opponent summary, mode/map confirmation, and team-side selection. Server validation remains authoritative before deployment. |
+| 84 | Conquest | All three map-relative sectors are active simultaneously; sector ownership scores for the controlling team. |
+| 85 | Team Deathmatch | Confirmed player and AI kills award team score; friendly kills do not award points; score limit and match timer determine the result. |
+| 86 | Capture the Flag and Domination | CTF requires the carrier's own flag to be home before scoring, supports teammate flag return, and resets carried flags after elimination. Domination scores only when a team controls a majority of the three active zones. |
+| 87 | Remaining objective modes | Headquarters rotates captured active locations; Frontline advances toward the opposing base and can be pushed back; Hardpoint rotates on a timer; Search & Destroy uses alternating roles and a five-second defuse hold. |
+| 88 | Death and respawn | Added server-timed five-second match respawn, cancellation after match end/leave, and base-side spawn placement. Client death camera, vignette, blur, and countdown remain connected. |
+| 89 | Multiplayer-style UI, markers, tactical map, and match-end presentation | Added faction-aware score HUD, objective/base/player tactical map, M/View/on-screen toggle, objective map markers, and faction/map/mode-specific result screen. Enemy positions are not exposed without detection data. |
+| 90 | Full match integration testing | Expanded structural validation for all twenty factions, six map descriptions, eight enabled modes, map-relative objectives, mode rules, respawn wiring, national visuals, and tactical HUD. GitHub validation is not a substitute for Studio runtime testing. |
 
-Eight game modes now have server-side match mechanics: capture-zone modes, Team Deathmatch scoring, flag capture, and alternating bomb plant/defuse rounds. Balance and Studio runtime verification remain outstanding.
+### Phase 9 behavior and verification boundaries
 
+The server remains authoritative for deployment validation, objective capture, scores, flags, bomb rounds, match timers, respawn eligibility, and winner determination. All three Conquest and Domination sectors are active at match start; other zone modes use their active-objective rules. The map ballot is intentionally a single-player selection, not a simulated multiplayer voting system.
 
-## Phase 9 — Modes and presentation (Stages 86–87 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 86 | Capture the Flag and Domination | Domination uses three capture zones with team-control scoring. Capture the Flag now has base flags, pickup/carry visuals, return-on-death, and capture scoring. |
-| 87 | Headquarters, Frontline, and Hardpoint | Added active-zone rotation for Headquarters and Hardpoint, sequential frontline advancement, and Search & Destroy bomb plant/defuse rounds with alternating attacker/defender roles. |
-
-Conquest, Domination, Headquarters, Frontline, and Hardpoint use server-controlled capture zones; Capture the Flag and Search & Destroy use separate flag and bomb-round mechanics. All modes still require objective-specific balancing and Roblox Studio runtime verification.
-
-
-### Phase 9 — Match lifecycle
-Match timer expiry and score limits now end the active match, set a winner/draw result, and show the client result panel. Returning to the main menu clears AI, vehicles, objective markers, and match attributes. Objective status in the HUD includes capture progress percentages.
-
-
-## Match modes and lifecycle
-The server match service tracks capture progress and zone ownership, awards Conquest/Domination/Headquarters/Frontline/Hardpoint objective points, and awards Team Deathmatch kill points. Match timers and score limits trigger a result state. The client shows live scores, timer, objective ownership/progress, and the result panel. Return-to-menu clears the active match AI, vehicles, and objective markers.
-
-Capture the Flag uses base flags, player pickup/carry, return-on-death, and capture scoring. Search & Destroy uses alternating attacker/defender rounds, bomb planting, defusing, and timed detonation.
-
-
-## Phase 9 — Death and respawn (Stage 88 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 88 | Death camera and respawn | Added a scripted death camera, red vignette, local blur, five-second countdown, and camera restoration on character respawn. The server respawns players after five seconds while they are in a match or training. |
-
-Death/respawn presentation and timing still require Roblox Studio runtime testing, including deaths during match-end transitions and training.
-
-
-## Phase 9 — Integration QA (Stage 90 code-level update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 90 | Full integration testing | Expanded GitHub structural validation across match, country, mode, AI, vehicle, destruction, deployment and client HUD integration. MatchService validates enabled mode durations, score limits and objective counts at server startup and publishes diagnostic attributes. Full multi-system Roblox Studio testing remains outstanding. |
-
+The tactical map displays bases, objectives, and the player's location. It does not display enemy positions because a reliable player-facing enemy detection feed is not yet integrated. The AI and objective balance, all map spawn placements, national insignia appearance, mode-specific scoring, CTF flag return, S&D timing, Frontline direction, map UI scale, respawn timing, and match cleanup still require Roblox Studio runtime verification. The five-second server respawn currently applies to active matches; training uses its separate training lifecycle.
 
 ## Phase 10 — Environment (Stages 91–92 implementation update)
 
