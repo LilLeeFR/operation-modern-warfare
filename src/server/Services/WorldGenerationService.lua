@@ -110,8 +110,16 @@ function WorldGenerationService.Initialize()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local spawn = world and world:FindFirstChild("SwordmastersSpawn")
     if spawn and spawn:IsA("SpawnLocation") then
-        local spawnY = terrainHeight(0, 0, chooseRegion(0, 0))
-        spawn.CFrame = CFrame.new(0, spawnY + MapConfig.Build.SpawnHeight, 0)
+        local size = MapConfig.WorldSize
+        local chunkSize = MapConfig.Build.TerrainChunkSize
+        local startX = -size.X / 2
+        local startZ = -size.Y / 2
+        local cellX = math.floor((0 - startX) / chunkSize)
+        local cellZ = math.floor((0 - startZ) / chunkSize)
+        local spawnX = startX + cellX * chunkSize + chunkSize / 2
+        local spawnZ = startZ + cellZ * chunkSize + chunkSize / 2
+        local spawnY = terrainHeight(spawnX, spawnZ, chooseRegion(cellX, cellZ))
+        spawn.CFrame = CFrame.new(spawnX, spawnY + MapConfig.Build.SpawnHeight, spawnZ)
     end
 
     Workspace:SetAttribute("SwordmastersWorldSeed", MapConfig.Seed)
