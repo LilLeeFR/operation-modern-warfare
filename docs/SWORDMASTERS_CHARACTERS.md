@@ -4,7 +4,7 @@
 Player and humanoid NPC presentation is based on Roblox R15 rigs. The runtime visual service checks the rig type and waits for UpperTorso before applying attachment-based armor. It refuses to silently apply R15 offsets to an incompatible rig.
 
 ## Visual profiles
-`CharacterVisualConfig` defines body proportions, body colors, armor families, and material palettes for Wanderer, Guard, Knight, and Legendary profiles. The server applies the Wanderer profile on player character spawn. NPC systems can call `CharacterVisualService.ApplyProfile(model, "Guard")`, `"Knight"`, or `"Legendary"` when those NPCs are introduced.
+`CharacterVisualConfig` defines body proportions, body colors, armor families, and material palettes for Wanderer, Guard, Knight, and Legendary profiles. The server applies the Knight profile on player character spawn by default, with the Guard, Wanderer, and Legendary profiles available for later character/NPC configuration. NPC systems can call `CharacterVisualService.ApplyProfile(model, "Guard")`, `"Knight"`, or `"Legendary"` when those NPCs are introduced.
 
 The current armor geometry is built from Roblox instances and standard/custom R15 accessory attachment points. Each profile now receives a chest piece, paired shoulder plates, a waist belt, and paired forearm bracers. Guard, Knight, and Legendary profiles also receive a simple metallic helmet accessory. Profile changes remove and replace SWORDMASTERS-generated accessories while preserving unrelated player accessories. These additions create a more complete armor silhouette, but remain procedural block-based geometry—not bespoke high-detail meshes, layered clothing, texture maps, or custom animation assets. They require Studio visual review and likely proportion/offset tuning before they can be called finished.
 
@@ -13,6 +13,9 @@ The server-side `RagdollService.SetRagdoll(character, true)` temporarily replace
 
 ## Animation
 Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later stages.
+
+## Spawn and rig safeguards
+The world foundation forces R15 character creation and removes competing template SpawnLocations so Roblox cannot select an old baseplate spawn. The player lifecycle also places each newly loaded character above the dedicated SWORDMASTERS world spawn. These are runtime safeguards and still require a fresh Roblox Studio Play test.
 
 ## Studio QA
 Verify all four profiles on R15 rigs, check accessory alignment while walking and jumping, verify no accessory collision or mass issues, and test ragdoll/restore on a disposable test rig. Ragdoll physics and attachment alignment must be visually checked in Roblox Studio before production use.
