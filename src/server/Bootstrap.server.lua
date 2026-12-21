@@ -11,6 +11,7 @@ local DestructionService = require(script.Parent.Services.DestructionService)
 local VehicleService = require(script.Parent.Services.VehicleService)
 local MatchService = require(script.Parent.Services.MatchService)
 local EnvironmentService = require(script.Parent.Services.EnvironmentService)
+local SupportService = require(script.Parent.Services.SupportService)
 
 RemoteService.Initialize()
 
@@ -26,6 +27,7 @@ DestructionService.Initialize()
 VehicleService.Initialize()
 MatchService.Initialize()
 EnvironmentService.Initialize()
+SupportService.Initialize()
 CombatService.Initialize()
 
 Logger.Info("Server foundation, player systems, and combat systems initialized.")
