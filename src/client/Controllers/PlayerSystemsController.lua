@@ -101,6 +101,8 @@ local function createHotbar()
     end
 end
 
+local setPanelVisible
+
 local function render()
     if not profile or not panel then return end
     renderHotbar()
@@ -200,7 +202,8 @@ local function render()
     elseif selectedTab=="INVENTORY" then
         addLabel("TACTICAL INVENTORY",24)
         addLabel("Use the four numbered slots at the bottom of your screen, or select an item below.",38)
-        for slot,item in {{1,"Medkit"},{2,"ArmorPlate"},{3,"AmmoCrate"},{4,"SmokeGrenade"}} do
+        for _,entry in {{1,"Medkit"},{2,"ArmorPlate"},{3,"AmmoCrate"},{4,"SmokeGrenade"}} do
+            local slot,item=entry[1],entry[2]
             local count=profile.Inventory[item] or 0
             addButton(string.format("SLOT %d  |  %s  |  %d REMAINING",slot,item,count),function()
                 if count>0 then request:FireServer("UseItem",item) end
@@ -241,7 +244,7 @@ local function render()
     addButton("CLOSE COMMAND CENTER  /  SELECT",function() setPanelVisible(false) end)
 end
 
-local function setPanelVisible(visible)
+setPanelVisible = function(visible)
     if not panel then return end
     panel.Visible=visible
     CursorController.SetMenuOpen("Soldier",visible)
