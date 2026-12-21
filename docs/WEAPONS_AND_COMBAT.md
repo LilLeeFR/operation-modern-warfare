@@ -36,3 +36,7 @@ Destruction is authoritative on the server. This implementation is an initial de
 - Local bullet tracers now provide visible shot feedback, and the ammo HUD decrements immediately while waiting for the server-authoritative state response.
 - CombatService now sends the authoritative weapon state after every syntactically valid Fire request, including rejected shots, so the client can reconcile its displayed ammo.
 - These changes still require Studio confirmation for single-shot and automatic weapons, hit registration, reloads, and all supported input devices.
+
+
+## Stage 61 — Material-specific durability
+The server destruction service now uses centralized material profiles for Glass, Wood, Fabric, Plastic, Metal, CorrodedMetal, DiamondPlate, Concrete, Brick, Rock, Slate, Granite, Marble, Asphalt, Cobblestone, Pavement, Sandstone, Sand, Ground, Grass, and Ice. Each profile defines gameplay durability, bullet-damage response, explosive-damage response, and a material class. Health is initialized once per destructible part and tracked through server-owned `OMW_MaxHealth`, `OMW_Health`, `OMW_MaterialClass`, and `OMW_LastDamage` attributes. Explicit per-part health overrides remain supported. These are gameplay balance values, not real-world material specifications.
