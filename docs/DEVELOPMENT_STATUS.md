@@ -371,10 +371,10 @@ Eight game-mode definitions have been added to shared configuration. Their full 
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 86 | Capture the Flag and Domination | Domination uses three capture zones with team-control scoring. Capture the Flag remains disabled in the mode selector until flag pickup, return, and capture rules are built. |
-| 87 | Headquarters, Frontline, and Hardpoint | Added active-zone rotation for Headquarters and Hardpoint, plus sequential frontline objective advancement. Search & Destroy remains disabled until planting/defusing and round rules are implemented. |
+| 86 | Capture the Flag and Domination | Domination uses three capture zones with team-control scoring. Capture the Flag now has base flags, pickup/carry visuals, return-on-death, and capture scoring. |
+| 87 | Headquarters, Frontline, and Hardpoint | Added active-zone rotation for Headquarters and Hardpoint, sequential frontline advancement, and Search & Destroy bomb plant/defuse rounds with alternating attacker/defender roles. |
 
-The enabled objective modes share the server-controlled capture-zone engine. They are functional foundations but still require objective-specific balancing and Roblox Studio runtime verification.
+Conquest, Domination, Headquarters, Frontline, and Hardpoint use server-controlled capture zones; Capture the Flag and Search & Destroy use separate flag and bomb-round mechanics. All modes still require objective-specific balancing and Roblox Studio runtime verification.
 
 
 ### Phase 9 — Match lifecycle
