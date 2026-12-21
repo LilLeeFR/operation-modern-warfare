@@ -154,6 +154,8 @@ def main() -> None:
     server_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
     if "VehicleService.Initialize()" not in server_bootstrap:
         fail("vehicle service is not initialized by the server bootstrap")
+    if not (ROOT / "docs/VEHICLES.md").is_file():
+        fail("vehicle system documentation is missing")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
     for required in ("finishDeployment", 'GetAttributeChangedSignal("InMatch")', "GENERATING BATTLEFIELD", "backButton.Visible = true"):
         if required not in main_menu:
