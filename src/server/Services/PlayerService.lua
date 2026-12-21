@@ -18,7 +18,7 @@ local function configureCharacter(player: Player, character: Model)
         return
     end
     if humanoid.RigType ~= GameConfig.Character.ExpectedRigType then
-        Logger.Warn(string.format("%s spawned with %s; experience is configured for R15", player.Name, humanoid.RigType.Name))
+        Logger.Warn(string.format("%s spawned with %s; experience is configured for R6", player.Name, humanoid.RigType.Name))
         return
     end
 
