@@ -298,8 +298,25 @@ local function think(agent, player)
                 end
             end
         end
-    elseif workspace:GetAttribute("OMW_MatchActive") == true and typeof(workspace:GetAttribute("OMW_ObjectivePosition")) == "Vector3" then
-        moveToward(agent, workspace:GetAttribute("OMW_ObjectivePosition"))
+    elseif workspace:GetAttribute("OMW_MatchActive") == true then
+        local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
+        local objectivePosition
+        local nearestDistance
+        if objectiveFolder then
+            for _, zone in objectiveFolder:GetChildren() do
+                if zone:IsA("BasePart") and zone:GetAttribute("Active") == true and zone:GetAttribute("Owner") ~= agent.Team then
+                    local distanceToZone = (zone.Position - model.PrimaryPart.Position).Magnitude
+                    if not nearestDistance or distanceToZone < nearestDistance then
+                        objectivePosition = zone.Position
+                        nearestDistance = distanceToZone
+                    end
+                end
+            end
+        end
+        objectivePosition = objectivePosition or workspace:GetAttribute("OMW_ObjectivePosition")
+        if typeof(objectivePosition) == "Vector3" then
+            moveToward(agent, objectivePosition)
+        end
     elseif agent.Team == "Friendly" and player.Character and (agent.Command == "Default" or agent.Command == "Follow" or agent.Command == "Regroup") then
         local root = player.Character:FindFirstChild("HumanoidRootPart")
         if root then
