@@ -17,6 +17,7 @@ local agents = {}
 local squads = {}
 local random = Random.new()
 local lastCommanderUpdate = 0
+local navigationRefreshCount = 0
 
 local TEAM_COLORS = {
     Friendly = Color3.fromRGB(55, 145, 235),
@@ -319,6 +320,11 @@ local function moveToward(agent, destination)
     local navigationRevision = workspace:GetAttribute("OMW_NavigationRevision") or 0
     local destinationChanged = not agent.LastGoal or (agent.LastGoal - destination).Magnitude >= AIConfig.RepathDistance
     local navigationChanged = agent.LastNavigationRevision ~= navigationRevision
+    if agent.LastNavigationRevision ~= nil and navigationChanged then
+        navigationRefreshCount += 1
+        workspace:SetAttribute("OMW_AINavigationRefreshCount", navigationRefreshCount)
+        workspace:SetAttribute("OMW_AILastNavigationRevision", navigationRevision)
+    end
     if not destinationChanged and not navigationChanged and agent.PathWaypoints then
         local waypoint = agent.PathWaypoints[agent.PathIndex]
         if waypoint and (root.Position - waypoint.Position).Magnitude <= 5 then
@@ -825,6 +831,9 @@ function AIService.StartMatch(player)
     local playerTeam = player:GetAttribute("Team")
     local friendlyCount = AIConfig.FriendlyCount
     workspace:SetAttribute("OMW_AIDifficulty", "Normal")
+    navigationRefreshCount = 0
+    workspace:SetAttribute("OMW_AINavigationRefreshCount", 0)
+    workspace:SetAttribute("OMW_AILastNavigationRevision", workspace:GetAttribute("OMW_NavigationRevision") or 0)
     workspace:SetAttribute("OMW_AIDamageScale", 1)
     workspace:SetAttribute("OMW_AIDetectionScale", 1)
     local enemyCount = AIConfig.EnemyCount
