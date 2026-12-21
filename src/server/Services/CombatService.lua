@@ -138,7 +138,8 @@ function CombatService.Initialize()
             local stats=WeaponService.GetEffectiveStats(player)
             if humanoid and humanoid.Health>0 and head and stats and validVector(origin) and validVector(direction)
                 and (origin-head.Position).Magnitude<=12 and WeaponService.CanFire(player,now) then
-                PlayerSystemsService.RecordShot(player,stats.Name and WeaponService.GetState(player).weaponId or "M4A1")
+                local weaponState=WeaponService.GetState(player)
+                PlayerSystemsService.RecordShot(player,weaponState.weaponId)
                 applyShot(player,origin,direction,stats)
                 sendState(player,stateRemote)
             end
