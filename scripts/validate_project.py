@@ -110,7 +110,7 @@ def main() -> None:
     if not (ROOT / "docs/PLAYER_SYSTEMS.md").is_file():
         fail("player systems documentation is missing")
     ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
-    for required in ("PathfindingService", "StartMatch", "DetectionRange", "AttackInterval", "workspace:Raycast"):
+    for required in ("PathfindingService", "StartMatch", "DetectionRange", "AttackInterval", "workspace:Raycast", "IssueCommand", "SquadLeader", "MedicRange", "OMW_AIDifficulty"):
         if required not in ai_service:
             fail(f"AI service missing integration: {required}")
     if not (ROOT / "docs/AI_SYSTEMS.md").is_file():
@@ -118,6 +118,12 @@ def main() -> None:
     player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
     if "AIService.StartMatch(player)" not in player_systems:
         fail("AI service is not connected to match deployment")
+    remote_names = (ROOT / "src/shared/RemoteNames.lua").read_text(encoding="utf-8")
+    remote_service = (ROOT / "src/server/Services/RemoteService.lua").read_text(encoding="utf-8")
+    player_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
+    for required in ("AICommandRequest",):
+        if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
+            fail(f"AI command remote integration missing: {required}")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
