@@ -203,19 +203,19 @@ local function createSoldier(team, index, spawnPosition)
     local color = TEAM_COLORS[team]
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "TeamMarker"
-    billboard.Size = UDim2.fromOffset(100, 22)
+    billboard.Size = team == "Friendly" and UDim2.fromOffset(26, 26) or UDim2.fromOffset(100, 22)
     billboard.StudsOffset = Vector3.new(0, 4.2, 0)
     billboard.AlwaysOnTop = true
-    billboard.MaxDistance = 120
+    billboard.MaxDistance = 220
     billboard.Parent = root
     local text = Instance.new("TextLabel")
     text.Size = UDim2.fromScale(1, 1)
     text.BackgroundTransparency = 1
-    text.Text = team == "Friendly" and "FRIENDLY" or "HOSTILE"
+    text.Text = team == "Friendly" and "●" or "HOSTILE"
     text.TextColor3 = color
-    text.TextStrokeTransparency = 0.35
-    text.Font = Enum.Font.GothamBold
-    text.TextSize = 12
+    text.TextStrokeTransparency = 0.25
+    text.Font = Enum.Font.GothamBlack
+    text.TextSize = team == "Friendly" and 20 or 12
     text.Parent = billboard
 
     CollectionService:AddTag(model, "OMW_AI")
