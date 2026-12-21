@@ -27,6 +27,7 @@ local selectedCountry = CountryConfig.DefaultCountry
 local deployPending = false
 local deployAttempt = 0
 local teamStatus
+local factionLabel
 
 local function button(parent, text, position, size, callback, color)
     local item = Instance.new("TextButton")
@@ -170,7 +171,7 @@ function Controller.Initialize()
     table.sort(modeIds)
     for _, id in modeIds do
         local definition = GameModeConfig.Modes[id]
-        local modeButton = button(modeList, definition.DisplayName .. "\\n" .. definition.Description, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+        local modeButton = button(modeList, definition.DisplayName .. "\n" .. definition.Description, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
             selectedMode = id
             showMaps()
         end)
@@ -218,8 +219,9 @@ function Controller.Initialize()
     table.sort(countryIds)
     for _, id in countryIds do
         local definition = CountryConfig.Countries[id]
-        local countryButton = button(countryList, definition.DisplayName .. "\\n" .. definition.Callsign, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
+        local countryButton = button(countryList, definition.DisplayName .. "\n" .. definition.Callsign, UDim2.new(), UDim2.new(1, 0, 1, 0), function()
             selectedCountry = id
+            factionLabel.Text = "FACTION: " .. definition.DisplayName
             countryPanel.Visible = false
             teamPanel.Visible = true
         end)
@@ -230,7 +232,7 @@ function Controller.Initialize()
 
     teamPanel = panel("TeamSelection", UDim2.fromOffset(480, 340))
     label(teamPanel, "CHOOSE YOUR TEAM", UDim2.fromOffset(22, 16), UDim2.new(1, -44, 0, 48))
-    local factionLabel = label(teamPanel, "FACTION: " .. CountryConfig.Countries[selectedCountry].DisplayName, UDim2.fromOffset(22, 62), UDim2.new(1, -44, 0, 26))
+    factionLabel = label(teamPanel, "FACTION: " .. CountryConfig.Countries[selectedCountry].DisplayName, UDim2.fromOffset(22, 62), UDim2.new(1, -44, 0, 26))
     factionLabel.TextSize = 14
     teamStatus = label(teamPanel, "SELECT A SIDE TO DEPLOY", UDim2.fromOffset(22, 90), UDim2.new(1, -44, 0, 30))
     teamStatus.TextSize = 13
