@@ -210,6 +210,47 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
         )
     end
 
+    -- Padded medieval underclothing covers the body beneath the metal plates.
+    -- The cloth shells are deliberately slightly larger than the body segments so skin
+    -- does not show through the seams when the character bends or moves.
+    local cloth = Color3.fromRGB(77, 49, 34)
+    local trousers = Color3.fromRGB(43, 45, 52)
+    local gloveLeather = Color3.fromRGB(55, 37, 28)
+
+    local function fabricBall(partName: string, pieceName: string, scale: number, color: Color3)
+        local size = bodySize(partName)
+        if not size then
+            return nil
+        end
+        return weldArmorPiece(character, partName, "Underlayer_" .. pieceName,
+            size * scale, CFrame.new(), color, Enum.Material.Fabric, Enum.PartType.Ball)
+    end
+
+    local function fabricCylinder(partName: string, pieceName: string, scale: number, color: Color3)
+        local size = bodySize(partName)
+        if not size then
+            return nil
+        end
+        return weldArmorPiece(character, partName, "Underlayer_" .. pieceName,
+            Vector3.new(size.Y * scale, size.X * scale, size.Z * scale),
+            CFrame.Angles(0, 0, math.rad(90)), color, Enum.Material.Fabric, Enum.PartType.Cylinder)
+    end
+
+    fabricBall("UpperTorso", "GambesonTorso", 1.045, cloth)
+    fabricBall("LowerTorso", "GambesonWaist", 1.055, cloth)
+    fabricCylinder("LeftUpperArm", "LeftGambesonSleeve", 1.055, cloth)
+    fabricCylinder("RightUpperArm", "RightGambesonSleeve", 1.055, cloth)
+    fabricCylinder("LeftLowerArm", "LeftSleeveCuff", 1.055, cloth)
+    fabricCylinder("RightLowerArm", "RightSleeveCuff", 1.055, cloth)
+    fabricCylinder("LeftUpperLeg", "LeftTrousersUpper", 1.045, trousers)
+    fabricCylinder("RightUpperLeg", "RightTrousersUpper", 1.045, trousers)
+    fabricCylinder("LeftLowerLeg", "LeftTrousersLower", 1.05, trousers)
+    fabricCylinder("RightLowerLeg", "RightTrousersLower", 1.05, trousers)
+    fabricBall("LeftHand", "LeftLeatherGlove", 1.10, gloveLeather)
+    fabricBall("RightHand", "RightLeatherGlove", 1.10, gloveLeather)
+    fabricBall("LeftFoot", "LeftLeatherBoot", 1.08, gloveLeather)
+    fabricBall("RightFoot", "RightLeatherBoot", 1.08, gloveLeather)
+
     -- Torso cuirass: front, back, wrapped side lames, raised edges and rivets.
     local upper = bodySize("UpperTorso")
     if upper then
