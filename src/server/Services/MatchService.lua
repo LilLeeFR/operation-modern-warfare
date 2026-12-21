@@ -146,8 +146,8 @@ end
 
 local function getBasePositions()
     local positions = {
-        Friendly = Vector3.new(-220, 4, -220),
-        Enemy = Vector3.new(220, 4, 220),
+        Friendly = Vector3.new(-220, 1, -220),
+        Enemy = Vector3.new(220, 1, 220),
     }
     local map = workspace:FindFirstChild("OMW_ActiveMap")
     local bases = map and map:FindFirstChild("MilitaryBases")
@@ -155,7 +155,7 @@ local function getBasePositions()
         for _, team in {"Friendly", "Enemy"} do
             local base = bases:FindFirstChild(team .. "MilitaryBase")
             local apron = base and base:FindFirstChild("BaseApron")
-            if apron then positions[team] = apron.Position + Vector3.new(0, 4, 0) end
+            if apron then positions[team] = apron.Position end
         end
     end
     return positions
