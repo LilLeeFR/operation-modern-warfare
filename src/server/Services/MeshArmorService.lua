@@ -199,7 +199,7 @@ function MeshArmorService.Apply(character: Model): (boolean, string?)
     end
     if added < 6 or mappedCount < 4 then
         for _, child in ipairs(character:GetChildren()) do
-            if string.sub(child.Name, 1, 26) == "SWORDMASTERS_Gear_Mesh_" then
+            if string.sub(child.Name, 1, 23) == "SWORDMASTERS_Gear_Mesh_" then
                 child:Destroy()
             end
         end
