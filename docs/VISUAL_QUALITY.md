@@ -15,7 +15,8 @@ This is a visual-presentation and usability pass over the existing Roblox projec
 - Added visible first-person sleeves and gloves, additional receiver/rail/trigger/stock detail, and smoother equip transitions.
 - Added camera-relative sway, movement bob, sprint lowering, crouch offset, aim-down-sights blending, reduced aim sway, and aim FOV changes.
 - Reloads now animate the weapon and magazine; firing now triggers a short local muzzle flash and light in addition to recoil and the existing tracer.
-- These are procedural viewmodel animations. Authored weapon models, hand IK, bespoke reload animation assets, and licensed weapon audio are still outstanding.
+- The player R15 character also receives layered goggles/comms, belt pouches, shoulder straps, knee pads, boots, gloves, a faction shoulder patch, and a procedural slung service rifle for third-person presentation.
+- These are procedural viewmodel/character details and use standard Roblox animation assets. Authored weapon models, hand IK, bespoke reload/locomotion animation packs, and licensed weapon audio are still outstanding.
 
 ## Battlefield and vehicle detail
 
