@@ -162,7 +162,7 @@ local function render()
     end
     if player:GetAttribute("InMatch") == true then
         addLabel("SQUAD COMMANDS — orders apply to your team AI",30)
-        for _,command in {"Follow","Hold","Defend","Attack","Regroup"} do
+        for _,command in {"Follow","Hold","Defend","Attack","Regroup","Move","Support","Protect","EnterVehicle","ExitVehicle"} do
             addButton("ORDER: "..string.upper(command),function()
                 if commandRemote then commandRemote:FireServer(command) end
             end)
