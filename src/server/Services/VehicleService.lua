@@ -226,6 +226,21 @@ local function updateVehicle(state, deltaTime)
     local throttle = seat.ThrottleFloat
     local steer = seat.SteerFloat
     local forward = root.CFrame.LookVector
+    if state.AIDriver and occupant.Parent and occupant.Parent:GetAttribute("IsAI") == true then
+        local target = state.AITarget
+        if target then
+            local offset = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+            if offset.Magnitude < 22 then
+                state.AIDriver = false
+                occupant.Sit = false
+                return
+            end
+            local targetDirection = offset.Unit
+            local turnError = forward:Cross(targetDirection).Y
+            steer = math.clamp(turnError * 2.4, -1, 1)
+            throttle = math.abs(turnError) > 0.75 and 0.35 or 0.85
+        end
+    end
     local velocity = root.AssemblyLinearVelocity
     local alpha = math.clamp(definition.Acceleration * deltaTime, 0, 1)
     local desired = Vector3.new(forward.X, 0, forward.Z) * throttle * definition.MaxSpeed
@@ -337,6 +352,45 @@ function VehicleService.ApplyExplosion(position, radius, damage, attacker)
             VehicleService.ApplyDamage(part, damage * scale, attacker)
         end
     end
+end
+
+function VehicleService.AssignAIDrivers()
+    local npcFolder = workspace:FindFirstChild("OMW_AI")
+    local map = workspace:FindFirstChild("OMW_ActiveMap")
+    local bases = map and map:FindFirstChild("MilitaryBases")
+    if not npcFolder or not bases then return 0 end
+    local assigned = 0
+    for _, team in {"Friendly", "Enemy"} do
+        local targetTeam = team == "Friendly" and "Enemy" or "Friendly"
+        local targetBase = bases:FindFirstChild(targetTeam .. "MilitaryBase")
+        local targetApron = targetBase and targetBase:FindFirstChild("BaseApron")
+        local state
+        for _, candidate in vehicles do
+            if candidate.Team == team and candidate.Config.Kind == "Ground" and candidate.Model:GetAttribute("VehicleType") == "Jeep" and not candidate.Seat.Occupant then
+                state = candidate
+                break
+            end
+        end
+        local soldier
+        for _, model in npcFolder:GetChildren() do
+            if model:GetAttribute("Team") == team and model:GetAttribute("IsAI") == true then
+                local humanoid = model:FindFirstChildOfClass("Humanoid")
+                if humanoid and humanoid.Health > 0 and not humanoid.Sit then
+                    soldier = humanoid
+                    break
+                end
+            end
+        end
+        if state and soldier and targetApron then
+            state.AIDriver = true
+            state.AITarget = targetApron.Position
+            state.Seat:Sit(soldier)
+            assigned += 1
+        end
+    end
+    workspace:SetAttribute("OMW_AIVehicleDrivers", assigned)
+    Logger.Info(string.format("Assigned %d AI vehicle drivers.", assigned))
+    return assigned
 end
 
 function VehicleService.SpawnForMatch()
