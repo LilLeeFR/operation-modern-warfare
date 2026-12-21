@@ -13,6 +13,7 @@ local profiles = {}
 local returnPositions = {}
 local store = DataStoreService:GetDataStore(Config.DataStoreName)
 local stateRemote
+local weaponStateRemote
 local requestRemote
 
 local function defaultProfile()
@@ -321,9 +322,9 @@ local function handleAction(player,action,payload)
         if allowed[payload.Slot] and allowed[payload.Slot][payload.Item] then
             p.Equipment[payload.Slot]=payload.Item applyCharacterProfile(player) sync(player)
         end
-    elseif action=="SaveLoadout" and typeof(payload)=="number" then
+    elseif action=="SaveLoadout" and typeof(payload)=="number" and payload==payload and payload>=1 and payload<=Config.MaxLoadoutSlots then
         saveLoadout(player,math.floor(payload))
-    elseif action=="LoadLoadout" and typeof(payload)=="number" then
+    elseif action=="LoadLoadout" and typeof(payload)=="number" and payload==payload and payload>=1 and payload<=Config.MaxLoadoutSlots then
         if loadLoadout(player,math.floor(payload)) then sync(player) end
     elseif action=="UseItem" and typeof(payload)=="string" then
         local count=p.Inventory[payload]
@@ -337,12 +338,26 @@ local function handleAction(player,action,payload)
                 player:SetAttribute("ArmorRating",math.min(Config.MaxArmor,(player:GetAttribute("ArmorRating") or 0)+25))
             elseif payload=="AmmoCrate" then
                 WeaponService.AddReserveAmmo(player,60)
+                if weaponStateRemote then weaponStateRemote:FireClient(player,"State",WeaponService.GetState(player)) end
             elseif payload=="SmokeGrenade" then
                 local root=character and character:FindFirstChild("HumanoidRootPart")
                 if root then
+                    local cloud=Instance.new("Part")
+                    cloud.Name="SmokeGrenadeCloud"
+                    cloud.Size=Vector3.new(1,1,1)
+                    cloud.CFrame=root.CFrame*CFrame.new(0,0,-8)
+                    cloud.Anchored=true
+                    cloud.CanCollide=false
+                    cloud.CanTouch=false
+                    cloud.CanQuery=false
+                    cloud.Transparency=1
+                    cloud.Parent=workspace
                     local smoke=Instance.new("Smoke")
-                    smoke.Opacity=0.45 smoke.RiseVelocity=5 smoke.Size=12 smoke.Parent=root
-                    task.delay(12,function() if smoke.Parent then smoke:Destroy() end end)
+                    smoke.Opacity=0.45
+                    smoke.RiseVelocity=5
+                    smoke.Size=12
+                    smoke.Parent=cloud
+                    task.delay(12,function() if cloud.Parent then cloud:Destroy() end end)
                 else return end
             else return end
             p.Inventory[payload]-=1
@@ -362,6 +377,7 @@ function PlayerSystemsService.Initialize()
     local remotes=ReplicatedStorage:WaitForChild("Remotes")
     requestRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
     stateRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsState)
+    weaponStateRemote=remotes:WaitForChild(RemoteNames.WeaponState)
     requestRemote.OnServerEvent:Connect(handleAction)
     local function bindCharacter(player,character)
         task.wait(0.25)
