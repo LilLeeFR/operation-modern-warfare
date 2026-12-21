@@ -45,6 +45,12 @@ local function buildPayload()
         Mode = current.ModeId,
         ModeName = GameModeConfig.Modes[current.ModeId].DisplayName,
         Team = current.PlayerTeam,
+        FriendlyFactionName = workspace:GetAttribute("OMW_FriendlyFactionName") or "Friendly Forces",
+        EnemyFactionName = workspace:GetAttribute("OMW_EnemyFactionName") or "Enemy Forces",
+        FriendlyCountry = workspace:GetAttribute("OMW_FriendlyCountry"),
+        EnemyCountry = workspace:GetAttribute("OMW_EnemyCountry"),
+        MapId = workspace:GetAttribute("OMW_SelectedMap"),
+        BasePositions = current.BasePositions,
         FriendlyScore = current.Scores.Friendly,
         EnemyScore = current.Scores.Enemy,
         TimeRemaining = current.TimeRemaining,
@@ -166,6 +172,22 @@ local function getBasePositions()
     return positions
 end
 
+local function getObjectivePositions(basePositions, count)
+    local friendly = basePositions.Friendly
+    local enemy = basePositions.Enemy
+    local direction = Vector3.new(enemy.X - friendly.X, 0, enemy.Z - friendly.Z)
+    if direction.Magnitude < 1 then direction = Vector3.new(1, 0, 0) end
+    local perpendicular = Vector3.new(-direction.Unit.Z, 0, direction.Unit.X)
+    local positions = {}
+    for index = 1, count do
+        local fraction = count == 1 and 0.5 or (0.22 + ((index - 1) / (count - 1)) * 0.56)
+        local center = friendly:Lerp(enemy, fraction)
+        local lateral = count == 3 and (index == 2 and 0 or (index == 1 and -18 or 18)) or 0
+        table.insert(positions, Vector3.new(center.X, 1.5, center.Z) + perpendicular * lateral)
+    end
+    return positions
+end
+
 local function resetFlag(flagTeam, carrier)
     if not current or not current.Flags or not current.Flags[flagTeam] then return end
     local flag = current.Flags[flagTeam]
@@ -216,7 +238,7 @@ local function createFlag(team, position)
     model.Parent = objectiveFolder
     local flag = {Team = team, Model = model, Prompt = prompt, Carrier = nil, Position = position}
     prompt.Triggered:Connect(function(player)
-        if not current or not current.Active or player:GetAttribute("InMatch") ~= true then return end
+        if not current or not current.Active or current.ModeId ~= "CaptureTheFlag" or player:GetAttribute("InMatch") ~= true then return end
         if player:GetAttribute("Team") == team or current.FlagCarriers[player] or flag.Carrier then return end
         local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
         if not root then return end
@@ -244,6 +266,15 @@ local function createFlag(team, position)
         current.CarrierVisuals[player] = carried
         send("Update", buildPayload())
     end)
+    banner.Touched:Connect(function(hit)
+        if not current or not current.Active or not flag.Carrier then return end
+        local character = hit:FindFirstAncestorOfClass("Model")
+        local player = character and Players:GetPlayerFromCharacter(character)
+        if player and player:GetAttribute("InMatch") == true and player:GetAttribute("Team") == team then
+            resetFlag(team, flag.Carrier)
+            send("Update", buildPayload())
+        end
+    end)
     return flag
 end
 
@@ -257,7 +288,9 @@ local function tickFlags()
             resetFlag(flagTeam, player)
         else
             local ownBase = current.BasePositions[playerTeam]
-            if ownBase and (root.Position - ownBase).Magnitude <= 28 then
+            local ownFlag = current.Flags[playerTeam]
+            local ownFlagIsHome = ownFlag ~= nil and ownFlag.Carrier == nil
+            if ownBase and ownFlagIsHome and (root.Position - ownBase).Magnitude <= 28 then
                 current.Scores[playerTeam] += 1
                 resetFlag(flagTeam, player)
                 send("Update", buildPayload())
@@ -273,6 +306,7 @@ local function plantBomb()
     current.BombSite.Prompt.ActionText = "Defuse Bomb"
     current.BombSite.Prompt.ObjectText = "Armed Device"
     current.BombSite.Prompt.Enabled = current.PlayerTeam == current.DefenderTeam
+    current.BombSite.Prompt.HoldDuration = 5
     current.BombSite.Part.Color = Color3.fromRGB(220, 55, 45)
     send("Update", buildPayload())
 end
@@ -294,6 +328,7 @@ local function finishBombRound(winnerTeam)
     current.BombSite.Prompt.ActionText = current.PlayerTeam == current.AttackerTeam and "Plant Bomb" or "Defend Site"
     current.BombSite.Prompt.ObjectText = "Bomb Site"
     current.BombSite.Prompt.Enabled = current.PlayerTeam == current.AttackerTeam
+    current.BombSite.Prompt.HoldDuration = 2
     current.BombSite.Part.Color = Color3.fromRGB(60, 65, 70)
     current.BombSite.Part.Position = current.BasePositions[current.DefenderTeam] + Vector3.new(0, 1, 0)
     send("Update", buildPayload())
@@ -498,8 +533,9 @@ function MatchService.StartMatch(player, modeId, teamName)
         createBombSite()
     end
     local objectiveCount = definition.ObjectiveCount or 0
+    local objectivePositions = getObjectivePositions(current.BasePositions, objectiveCount)
     for index = 1, objectiveCount do
-        local position = POSITIONS[index] or POSITIONS[1]
+        local position = objectivePositions[index] or POSITIONS[index] or POSITIONS[1]
         local zone = createObjective(string.char(64 + index), position, index == 1)
         table.insert(current.Objectives, zone)
     end
