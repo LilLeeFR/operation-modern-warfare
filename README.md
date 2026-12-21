@@ -14,9 +14,8 @@ This is an actively developed source-level build, not a finished or fetch-ready 
 - Enterable buildings and interactive interiors.
 - Peaceful village civilians with R6 rigs, simple pathfinding, role labels, and proximity conversations.
 - R6 player armor visuals and character customization.
-- Magic and physical object manipulation (remaining stages).
-- Individual-piece destruction and structural collapse.
-- Sandbox build menu opened with M; E opens/closes generated cottage doors.
+- Server-validated physical prop placement, owner-only pickup/drop, and per-player prop persistence.
+- Sandbox build menu opened with M; E interacts with doors, chest lids, villagers, and owned props.
 - Sprint with Left Shift and crouch with C.
 - Solo and shared multiplayer worlds, maximum four human players.
 - PC keyboard-and-mouse controls only. No VR.
@@ -49,7 +48,7 @@ This checks project JSON, required files, service wiring, remote identifiers, pe
 
 ## Development rules
 
-- Server authority for NPC spawning, magic, object manipulation, destruction, and world reset.
+- Server authority for NPC spawning, prop manipulation, player limits, and saved sandbox state.
 - Sandbox prop spawning uses an allowlist, server-computed placement, per-player/global caps, request throttling, and owner-only cleanup.
 - Treat all client remote requests as untrusted.
 - Track asset sources and licenses.
