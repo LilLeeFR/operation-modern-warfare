@@ -365,3 +365,13 @@ The vehicle course is a training foundation, not a substitute for Studio testing
 | 83 | Deployment UI | PLAY now leads through game mode, map, country/faction, and team selection. The server validates selections before creating the match and spawning the player. |
 
 Eight game-mode definitions have been added to shared configuration. Their full distinct objective mechanics and match scoring are still in development (Stages 84–87).
+
+
+## Phase 9 — Modes and presentation (Stages 86–87 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 86 | Capture the Flag and Domination | Domination uses three capture zones with team-control scoring. Capture the Flag remains disabled in the mode selector until flag pickup, return, and capture rules are built. |
+| 87 | Headquarters, Frontline, and Hardpoint | Added active-zone rotation for Headquarters and Hardpoint, plus sequential frontline objective advancement. Search & Destroy remains disabled until planting/defusing and round rules are implemented. |
+
+The enabled objective modes share the server-controlled capture-zone engine. They are functional foundations but still require objective-specific balancing and Roblox Studio runtime verification.
