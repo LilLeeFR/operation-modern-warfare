@@ -16,11 +16,13 @@ local stateRemote
 local gui
 local panel
 local volumeLabel
+local radioVolumeLabel
 local sensitivityLabel
 local crosshairButton
 local subtitlesButton
 local settings = table.clone(SettingsConfig.Defaults)
 local masterSoundGroup
+local radioSoundGroup
 
 local function initializeMasterSoundGroup()
     masterSoundGroup = SoundService:FindFirstChild("OMW_MasterVolume")
@@ -30,25 +32,34 @@ local function initializeMasterSoundGroup()
         masterSoundGroup.Name = "OMW_MasterVolume"
         masterSoundGroup.Parent = SoundService
     end
-    for _, descendant in game:GetDescendants() do
-        if descendant:IsA("Sound") then
-            descendant.SoundGroup = masterSoundGroup
-        end
+    radioSoundGroup = SoundService:FindFirstChild("OMW_RadioVolume")
+    if not radioSoundGroup or not radioSoundGroup:IsA("SoundGroup") then
+        if radioSoundGroup then radioSoundGroup:Destroy() end
+        radioSoundGroup = Instance.new("SoundGroup")
+        radioSoundGroup.Name = "OMW_RadioVolume"
+        radioSoundGroup.Parent = SoundService
     end
-    game.DescendantAdded:Connect(function(descendant)
-        if descendant:IsA("Sound") then
-            descendant.SoundGroup = masterSoundGroup
+    local function routeSound(descendant)
+        if not descendant:IsA("Sound") then return end
+        local function applyBus()
+            descendant.SoundGroup = descendant:GetAttribute("OMW_AudioBus") == "Radio" and radioSoundGroup or masterSoundGroup
         end
-    end)
+        applyBus()
+        descendant:GetAttributeChangedSignal("OMW_AudioBus"):Connect(applyBus)
+    end
+    for _, descendant in game:GetDescendants() do routeSound(descendant) end
+    game.DescendantAdded:Connect(routeSound)
 end
 
 local function apply()
     if masterSoundGroup then masterSoundGroup.Volume = settings.MasterVolume end
+    if radioSoundGroup then radioSoundGroup.Volume = settings.MasterVolume * (settings.RadioVolume or 1) end
     UserInputService.MouseDeltaSensitivity = settings.MouseSensitivity
     player:SetAttribute("ShowCrosshair", settings.Crosshair)
     player:SetAttribute("ShowSubtitles", settings.Subtitles)
     if volumeLabel then volumeLabel.Text = string.format("MASTER VOLUME  %d%%", math.floor(settings.MasterVolume * 100 + 0.5)) end
     if sensitivityLabel then sensitivityLabel.Text = string.format("MOUSE SENSITIVITY  %.1fx", settings.MouseSensitivity) end
+    if radioVolumeLabel then radioVolumeLabel.Text = string.format("RADIO VOLUME  %d%%", math.floor((settings.RadioVolume or 0.85) * 100 + 0.5)) end
     if crosshairButton then crosshairButton.Text = "CROSSHAIR  " .. (settings.Crosshair and "ON" or "OFF") end
     if subtitlesButton then subtitlesButton.Text = "RADIO SUBTITLES  " .. (settings.Subtitles and "ON" or "OFF") end
 end
@@ -116,7 +127,7 @@ function Controller.Initialize()
     panel.Name = "SettingsPanel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Position = UDim2.fromScale(0.5, 0.5)
-    panel.Size = UDim2.fromOffset(430, 340)
+    panel.Size = UDim2.fromOffset(430, 390)
     panel.BackgroundColor3 = Color3.fromRGB(13, 20, 27)
     panel.BorderSizePixel = 0
     panel.Visible = false
@@ -165,10 +176,25 @@ function Controller.Initialize()
         updateSetting("MouseSensitivity", math.min(SettingsConfig.MaximumSensitivity, settings.MouseSensitivity + 0.1))
     end)
 
-    crosshairButton = makeButton("CROSSHAIR  ON", UDim2.fromOffset(22, 164), UDim2.new(1, -44, 0, 42), function()
+    radioVolumeLabel = Instance.new("TextLabel")
+    radioVolumeLabel.BackgroundTransparency = 1
+    radioVolumeLabel.Position = UDim2.fromOffset(22, 164)
+    radioVolumeLabel.Size = UDim2.fromOffset(220, 34)
+    radioVolumeLabel.TextColor3 = Color3.fromRGB(225, 232, 236)
+    radioVolumeLabel.TextSize = 14
+    radioVolumeLabel.Font = Enum.Font.GothamBold
+    radioVolumeLabel.TextXAlignment = Enum.TextXAlignment.Left
+    radioVolumeLabel.Parent = panel
+    makeButton("-", UDim2.fromOffset(270, 162), UDim2.fromOffset(48, 38), function()
+        updateSetting("RadioVolume", math.max(0, math.floor(((settings.RadioVolume or 0.85) - 0.1) * 10 + 0.5) / 10))
+    end)
+    makeButton("+", UDim2.fromOffset(326, 162), UDim2.fromOffset(48, 38), function()
+        updateSetting("RadioVolume", math.min(1, math.floor(((settings.RadioVolume or 0.85) + 0.1) * 10 + 0.5) / 10))
+    end)
+    crosshairButton = makeButton("CROSSHAIR  ON", UDim2.fromOffset(22, 216), UDim2.new(1, -44, 0, 42), function()
         updateSetting("Crosshair", not settings.Crosshair)
     end)
-    subtitlesButton = makeButton("RADIO SUBTITLES  ON", UDim2.fromOffset(22, 216), UDim2.new(1, -44, 0, 42), function()
+    subtitlesButton = makeButton("RADIO SUBTITLES  ON", UDim2.fromOffset(22, 268), UDim2.new(1, -44, 0, 42), function()
         updateSetting("Subtitles", not settings.Subtitles)
     end)
     makeButton("CLOSE", UDim2.new(1, -102, 1, -54), UDim2.fromOffset(80, 36), function()
