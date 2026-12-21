@@ -109,6 +109,10 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     if not humanoid or not humanoid:IsA("Humanoid") then
         return false, "Character has no Humanoid."
     end
+    local upperTorso = character:FindFirstChild("UpperTorso") or character:WaitForChild("UpperTorso", 10)
+    if not upperTorso then
+        return false, "R15 UpperTorso did not load."
+    end
     if humanoid.RigType ~= Enum.HumanoidRigType.R15 then
         return false, "SWORDMASTERS visual profiles require an R15 character."
     end
