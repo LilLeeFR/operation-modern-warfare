@@ -450,3 +450,12 @@ Radio message delivery and UI require Studio verification. Audio asset integrati
 | 96 | Campaign system | Added a persistent DataStore campaign profile tracking operations completed, wins/losses, campaign points, conquered countries, and latest country/mode/result. Winning an operation records the opposing country as conquered; the main menu displays operation/win/country progress. |
 
 Campaign persistence requires Studio API Services access and must be runtime-tested for save/load, retries, and server shutdown behavior.
+
+
+## Phase 10 — Saving and settings (Stage 97 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 97 | Saving and settings | Added persistent player settings for master volume, mouse sensitivity, crosshair visibility, and radio subtitles. Settings are sanitized, saved in the player profile DataStore, and applied by a client settings panel. Campaign progression uses its own persistent DataStore. |
+
+Settings persistence and input/audio behavior require Studio verification across keyboard, mouse, and controller devices.
