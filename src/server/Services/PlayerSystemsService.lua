@@ -408,6 +408,7 @@ local function handleAction(player,action,payload)
         player:SetAttribute("Country", countryId)
         player:SetAttribute("FactionName", CountryConfig.Countries[countryId].FactionName)
         player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
+        player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
         local enemyCountryId = CountryConfig.CampaignOrder[1]
         for index, orderedCountry in CountryConfig.CampaignOrder do
             if orderedCountry == countryId then
@@ -416,6 +417,11 @@ local function handleAction(player,action,payload)
             end
         end
         player:SetAttribute("EnemyCountry", enemyCountryId)
+        player:SetAttribute("EnemyFactionName", CountryConfig.Countries[enemyCountryId].FactionName)
+        workspace:SetAttribute("OMW_FriendlyCountry", teamName == "Friendly" and countryId or enemyCountryId)
+        workspace:SetAttribute("OMW_EnemyCountry", teamName == "Friendly" and enemyCountryId or countryId)
+        workspace:SetAttribute("OMW_FriendlyFactionName", teamName == "Friendly" and CountryConfig.Countries[countryId].FactionName or CountryConfig.Countries[enemyCountryId].FactionName)
+        workspace:SetAttribute("OMW_EnemyFactionName", teamName == "Friendly" and CountryConfig.Countries[enemyCountryId].FactionName or CountryConfig.Countries[countryId].FactionName)
         player:SetAttribute("Team", teamName)
         player:SetAttribute("MatchEnded", false)
         player:SetAttribute("InMatch", true)
@@ -557,6 +563,14 @@ local function handleAction(player,action,payload)
         player:SetAttribute("SelectedMap", nil)
         player:SetAttribute("SelectedMode", nil)
         player:SetAttribute("Country", nil)
+        player:SetAttribute("FactionName", nil)
+        player:SetAttribute("FactionCallsign", nil)
+        player:SetAttribute("EnemyCountry", nil)
+        player:SetAttribute("EnemyFactionName", nil)
+        workspace:SetAttribute("OMW_FriendlyCountry", nil)
+        workspace:SetAttribute("OMW_EnemyCountry", nil)
+        workspace:SetAttribute("OMW_FriendlyFactionName", nil)
+        workspace:SetAttribute("OMW_EnemyFactionName", nil)
         if player.Character then player.Character:Destroy() end
     elseif action=="ReturnFromTraining" then
         if player:GetAttribute("InTraining") ~= true then return end
