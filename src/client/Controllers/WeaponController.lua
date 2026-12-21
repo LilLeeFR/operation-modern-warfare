@@ -5,6 +5,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local WeaponViewmodel = require(script.Parent.WeaponViewmodel)
+local CursorController = require(script.Parent.CursorController)
 
 local WeaponController = {}
 local player = Players.LocalPlayer
@@ -15,6 +16,15 @@ local gui
 local firing = false
 local initialized = false
 local menu
+
+local function setMenuVisible(visible)
+    if not menu then return end
+    menu.Visible = visible
+    CursorController.SetMenuOpen("Gunsmith", visible)
+    if visible then
+        WeaponController.SetFiring(false)
+    end
+end
 
 local function makeButton(parent, text, position, size, callback)
     local button = Instance.new("TextButton")
@@ -84,7 +94,7 @@ local function buildGunsmith()
         local config = WeaponConfig.Weapons[id]
         makeButton(weapons, config.Name .. "  ·  " .. config.Category, UDim2.fromOffset(5, 0), UDim2.new(1, -10, 0, 31), function()
             request:FireServer("Equip", id)
-            menu.Visible = false
+            setMenuVisible(false)
         end)
     end
     task.defer(function()
@@ -113,7 +123,7 @@ local function buildGunsmith()
         end)
     end
     makeButton(menu, "CLOSE", UDim2.new(1, -76, 0, 8), UDim2.fromOffset(62, 28), function()
-        menu.Visible = false
+        setMenuVisible(false)
     end)
 end
 
@@ -215,12 +225,15 @@ function WeaponController.Initialize()
     end)
     request:FireServer("Sync")
     UserInputService.InputBegan:Connect(function(input, processed)
+        if input.KeyCode == Enum.KeyCode.Escape and menu.Visible then
+            setMenuVisible(false)
+            return
+        end
         if processed then return end
-        if input.KeyCode == Enum.KeyCode.G then menu.Visible = not menu.Visible end
-        if input.KeyCode == Enum.KeyCode.Escape and menu.Visible then menu.Visible = false end
+        if input.KeyCode == Enum.KeyCode.G then setMenuVisible(not menu.Visible) end
     end)
     ContextActionService:BindAction("OMW_GunsmithMenu", function(_, state)
-        if state == Enum.UserInputState.Begin then menu.Visible = not menu.Visible end
+        if state == Enum.UserInputState.Begin then setMenuVisible(not menu.Visible) end
         return Enum.ContextActionResult.Sink
     end, true, Enum.KeyCode.ButtonY)
     ContextActionService:SetTitle("OMW_GunsmithMenu", "LOADOUT")
