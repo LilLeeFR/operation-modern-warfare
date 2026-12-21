@@ -12,6 +12,7 @@ local player=Players.LocalPlayer
 local request,stateRemote,commandRemote,profile,gui,panel,hotbar
 local hotbarButtons={}
 local initialized=false
+local selectedTab="PROFILE"
 
 local function addLabel(text,height)
     local l=Instance.new("TextLabel")
@@ -32,6 +33,8 @@ local function addButton(text,callback)
     b.Size=UDim2.new(1,-12,0,30)
     b.BackgroundColor3=Color3.fromRGB(38,49,56)
     b.BorderSizePixel=0
+    b.AutoButtonColor=true
+    b.Selectable=true
     b.Text=text
     b.TextColor3=Color3.fromRGB(235,240,242)
     b.TextSize=12
@@ -104,84 +107,138 @@ local function render()
     for _,child in panel:GetChildren() do
         if child:IsA("GuiObject") and not child:IsA("UIListLayout") then child:Destroy() end
     end
-    addLabel(string.format("SOLDIER PROFILE  |  LEVEL %d  |  %d / %d XP",profile.Level,profile.XP,profile.XPToNextLevel),28)
-    addLabel(string.format("KILLS %d     DEATHS %d     SHOTS %d",profile.Kills,profile.Deaths,profile.ShotsFired),22)
-    addLabel("CLASS",22)
-    for classId,class in Config.Classes do
-        addButton((profile.Class==classId and "✓ " or "")..classId.." — "..class.Description,function()
-            request:FireServer("SelectClass",classId)
+    addLabel("SOLDIER COMMAND CENTER",32)
+    addLabel(string.format("LEVEL %d  |  %d / %d XP  |  %d KILLS  /  %d DEATHS",profile.Level,profile.XP,profile.XPToNextLevel,profile.Kills,profile.Deaths),28)
+    local tabs=Instance.new("Frame")
+    tabs.Name="CategoryTabs"
+    tabs.Size=UDim2.new(1,-12,0,38)
+    tabs.BackgroundTransparency=1
+    tabs.Parent=panel
+    local tabLayout=Instance.new("UIListLayout")
+    tabLayout.FillDirection=Enum.FillDirection.Horizontal
+    tabLayout.HorizontalAlignment=Enum.HorizontalAlignment.Center
+    tabLayout.VerticalAlignment=Enum.VerticalAlignment.Center
+    tabLayout.Padding=UDim.new(0,4)
+    tabLayout.Parent=tabs
+    local tabNames={"PROFILE","LOADOUT","INVENTORY","SQUAD","TRAINING"}
+    for _,tabName in tabNames do
+        local tab=Instance.new("TextButton")
+        tab.Name=tabName.."Tab"
+        tab.Size=UDim2.new(0.2,-4,1,0)
+        tab.BackgroundColor3=selectedTab==tabName and Color3.fromRGB(55,104,83) or Color3.fromRGB(30,42,47)
+        tab.BorderSizePixel=0
+        tab.Text=tabName
+        tab.TextColor3=Color3.fromRGB(238,244,239)
+        tab.TextSize=10
+        tab.Font=Enum.Font.GothamBold
+        tab.TextWrapped=true
+        tab.AutoButtonColor=true
+        tab.Selectable=true
+        tab.Parent=tabs
+        Instance.new("UICorner",tab).CornerRadius=UDim.new(0,5)
+        tab.Activated:Connect(function()
+            selectedTab=tabName
+            render()
         end)
     end
-    addLabel("UNIFORM",22)
-    for _,uniform in {"Olive","Desert","Urban"} do
-        addButton((profile.Uniform==uniform and "✓ " or "")..uniform,function()
-            request:FireServer("SelectUniform",uniform)
-        end)
-    end
-    addLabel("INVENTORY — use the numbered slots at the bottom of the screen",30)
-    for _,item in {"Medkit","ArmorPlate","AmmoCrate","SmokeGrenade"} do
-        addLabel(item.."  x"..tostring(profile.Inventory[item] or 0),22)
-    end
-    addLabel("EQUIPMENT",22)
-    local options={
-        {Slot="Helmet",Items={"CombatHelmet","LightHelmet"}},
-        {Slot="Vest",Items={"StandardVest","HeavyVest","ReconVest"}},
-        {Slot="Backpack",Items={"FieldPack","AssaultPack","MedicalPack"}},
-    }
-    for _,entry in options do
-        for _,item in entry.Items do
-            addButton(entry.Slot..": "..item..(profile.Equipment[entry.Slot]==item and " ✓" or ""),function()
-                request:FireServer("Equip",{Slot=entry.Slot,Item=item})
+    addLabel("KILLS CONFIRMED  "..tostring(profile.Kills).."     DEATHS  "..tostring(profile.Deaths).."     SHOTS  "..tostring(profile.ShotsFired),22)
+    if selectedTab=="PROFILE" then
+        addLabel("SOLDIER CLASS",24)
+        for classId,class in Config.Classes do
+            addButton((profile.Class==classId and "✓  " or "")..classId.." — "..class.Description,function()
+                request:FireServer("SelectClass",classId)
             end)
         end
-    end
-    addLabel("SAVED LOADOUTS — save current class, uniform, and weapon",34)
-    for slot=1,3 do
-        local saved=profile.Loadouts[slot]
-        local savedName=saved and (saved.Class.." / "..(WeaponConfig.Weapons[saved.WeaponId] and WeaponConfig.Weapons[saved.WeaponId].Name or saved.WeaponId)) or "EMPTY"
-        addButton("SAVE SLOT "..slot.."  |  "..savedName,function() request:FireServer("SaveLoadout",slot) end)
-        addButton("LOAD SLOT "..slot,function() request:FireServer("LoadLoadout",slot) end)
-    end
-    addLabel("WEAPON UNLOCKS / MASTERY",22)
-    addLabel("Unlocked: "..table.concat(profile.UnlockedWeapons,", "),52)
-    if next(profile.WeaponMastery) then
-        for weaponId,shots in profile.WeaponMastery do
-            addLabel(weaponId.." — "..tostring(shots).." shots",20)
-        end
-    else
-        addLabel("No weapon mastery recorded yet.",24)
-    end
-    addLabel("ACHIEVEMENTS",22)
-    if #profile.Achievements>0 then
-        for _,id in profile.Achievements do
-            local achievement=Config.Achievements[id]
-            addLabel(achievement and (achievement.Name.." — "..achievement.Description) or id,32)
-        end
-    else
-        addLabel("No achievements earned yet.",28)
-    end
-    if player:GetAttribute("InMatch") == true then
-        addLabel("SQUAD COMMANDS — orders apply to your team AI",30)
-        for _,command in {"Follow","Hold","Defend","Attack","Regroup","Move","Support","Protect","EnterVehicle","ExitVehicle"} do
-            addButton("ORDER: "..string.upper(command),function()
-                if commandRemote then commandRemote:FireServer(command) end
+        addLabel("UNIFORM",24)
+        for _,uniform in {"Olive","Desert","Urban"} do
+            addButton((profile.Uniform==uniform and "✓  " or "")..uniform,function()
+                request:FireServer("SelectUniform",uniform)
             end)
         end
-        addButton("REQUEST ARTILLERY SUPPORT",function() request:FireServer("RequestArtillery") end)
-        addButton("REQUEST AIR SUPPORT",function() request:FireServer("RequestAirSupport") end)
-        addLabel("RADIO CALLOUTS",22)
-        for _,callout in {{"EnemySpotted","ENEMY SPOTTED"},{"NeedMedic","NEED MEDIC"},{"NeedAmmo","NEED AMMO"},{"Regroup","REGROUP"},{"Defend","DEFEND THIS POSITION"}} do
-            addButton("RADIO: "..callout[2],function() request:FireServer("RadioCallout",callout[1]) end)
+        addLabel("PROTECTIVE EQUIPMENT",24)
+        local options={
+            {Slot="Helmet",Items={"CombatHelmet","LightHelmet"}},
+            {Slot="Vest",Items={"StandardVest","HeavyVest","ReconVest"}},
+            {Slot="Backpack",Items={"FieldPack","AssaultPack","MedicalPack"}},
+        }
+        for _,entry in options do
+            addLabel(entry.Slot,20)
+            for _,item in entry.Items do
+                addButton(item..(profile.Equipment[entry.Slot]==item and "  ✓ EQUIPPED" or ""),function()
+                    request:FireServer("Equip",{Slot=entry.Slot,Item=item})
+                end)
+            end
         end
-        addLabel("AI DIFFICULTY",22)
-        for _,difficulty in {"Easy","Normal","Hard","Expert","Adaptive"} do
-            addButton("SET DIFFICULTY: "..string.upper(difficulty),function()
-                if commandRemote then commandRemote:FireServer("Difficulty:"..difficulty) end
+    elseif selectedTab=="LOADOUT" then
+        addLabel("SAVED LOADOUTS",24)
+        addLabel("Save or restore your class, uniform, equipment and weapon configuration.",34)
+        for slot=1,3 do
+            local saved=profile.Loadouts[slot]
+            local savedName=saved and (saved.Class.." / "..(WeaponConfig.Weapons[saved.WeaponId] and WeaponConfig.Weapons[saved.WeaponId].Name or saved.WeaponId)) or "EMPTY"
+            addButton("SAVE SLOT "..slot.."  |  "..savedName,function() request:FireServer("SaveLoadout",slot) end)
+            addButton("LOAD SLOT "..slot,function() request:FireServer("LoadLoadout",slot) end)
+        end
+        addLabel("WEAPON UNLOCKS",24)
+        addLabel("Unlocked: "..table.concat(profile.UnlockedWeapons,", "),64)
+        addLabel("WEAPON MASTERY",24)
+        if next(profile.WeaponMastery) then
+            for weaponId,shots in profile.WeaponMastery do
+                addLabel(weaponId.." — "..tostring(shots).." shots",20)
+            end
+        else
+            addLabel("No weapon mastery recorded yet.",24)
+        end
+        addLabel("ACHIEVEMENTS",24)
+        if #profile.Achievements>0 then
+            for _,id in profile.Achievements do
+                local achievement=Config.Achievements[id]
+                addLabel(achievement and (achievement.Name.." — "..achievement.Description) or id,34)
+            end
+        else
+            addLabel("No achievements earned yet.",28)
+        end
+    elseif selectedTab=="INVENTORY" then
+        addLabel("TACTICAL INVENTORY",24)
+        addLabel("Use the four numbered slots at the bottom of your screen, or select an item below.",38)
+        for slot,item in {{1,"Medkit"},{2,"ArmorPlate"},{3,"AmmoCrate"},{4,"SmokeGrenade"}} do
+            local count=profile.Inventory[item] or 0
+            addButton(string.format("SLOT %d  |  %s  |  %d REMAINING",slot,item,count),function()
+                if count>0 then request:FireServer("UseItem",item) end
             end)
         end
+        addLabel("Consumables replenish on respawn according to the selected loadout.",32)
+    elseif selectedTab=="SQUAD" then
+        if player:GetAttribute("InMatch") == true then
+            addLabel("SQUAD ORDERS",24)
+            addLabel("Issue tactical orders to your friendly AI soldiers.",32)
+            for _,command in {"Follow","Hold","Defend","Attack","Regroup","Move","Support","Protect","EnterVehicle","ExitVehicle"} do
+                addButton("ORDER  /  "..string.upper(command),function()
+                    if commandRemote then commandRemote:FireServer(command) end
+                end)
+            end
+            addLabel("CALL IN SUPPORT",24)
+            addButton("REQUEST ARTILLERY SUPPORT",function() request:FireServer("RequestArtillery") end)
+            addButton("REQUEST AIR SUPPORT",function() request:FireServer("RequestAirSupport") end)
+            addLabel("RADIO CALLOUTS",24)
+            for _,callout in {{"EnemySpotted","ENEMY SPOTTED"},{"NeedMedic","NEED MEDIC"},{"NeedAmmo","NEED AMMO"},{"Regroup","REGROUP"},{"Defend","DEFEND THIS POSITION"}} do
+                addButton("RADIO  /  "..callout[2],function() request:FireServer("RadioCallout",callout[1]) end)
+            end
+            addLabel("AI DIFFICULTY",24)
+            for _,difficulty in {"Easy","Normal","Hard","Expert","Adaptive"} do
+                addButton("DIFFICULTY  /  "..string.upper(difficulty),function()
+                    if commandRemote then commandRemote:FireServer("Difficulty:"..difficulty) end
+                end)
+            end
+        else
+            addLabel("SQUAD COMMANDS ARE AVAILABLE AFTER DEPLOYMENT.",48)
+        end
+    elseif selectedTab=="TRAINING" then
+        addLabel("TRAINING & PRACTICE",24)
+        addLabel("Practice movement, aiming, weapon handling and equipment before deploying.",42)
+        addButton("ENTER TRAINING RANGE",function() request:FireServer("Training") end)
+        addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
     end
-    addButton("ENTER TRAINING RANGE",function() request:FireServer("Training") end)
-    addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
+    addButton("CLOSE COMMAND CENTER  /  SELECT",function() setPanelVisible(false) end)
 end
 
 local function setPanelVisible(visible)
