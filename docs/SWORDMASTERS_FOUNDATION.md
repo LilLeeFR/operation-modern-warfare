@@ -21,7 +21,7 @@ The server creates `Workspace.SWORDMASTERS_World` with folders for environment, 
 
 ## Networking rules
 
-All gameplay-changing remotes are created by the server. Future handlers must validate player permissions, argument types, distance, rate limits, and server-owned state. Never accept client-authoritative damage or world-reset commands.
+The server enforces the four-human-player cap before player lifecycle loading. All gameplay-changing remotes are created by the server. Handlers validate player permissions, argument types, distance, rate limits, and server-owned state. Never accept client-authoritative world-reset commands.
 
 ## Current controls
 
