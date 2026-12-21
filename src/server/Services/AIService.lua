@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 
 local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
 local MatchService = require(script.Parent.MatchService)
@@ -438,6 +439,49 @@ local function findCoverPosition(agent, targetRoot)
     return bestPosition
 end
 
+local function spawnAIFireEffects(agent, targetPosition)
+    local model = agent.Model
+    local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
+    local root = model.PrimaryPart
+    local muzzle = hand and hand:IsA("BasePart") and (hand.Position + hand.CFrame.LookVector * 1.1)
+        or (root and root.Position + Vector3.new(0, 1.5, 0))
+    if not muzzle then return end
+
+    local destination = targetPosition + Vector3.new(0, 1.1, 0)
+    local distance = (destination - muzzle).Magnitude
+    if distance < 1 then return end
+
+    local tracer = Instance.new("Part")
+    tracer.Name = "OMW_AITracer"
+    tracer.Anchored = true
+    tracer.CanCollide = false
+    tracer.CanTouch = false
+    tracer.CanQuery = false
+    tracer.CastShadow = false
+    tracer.Material = Enum.Material.Neon
+    tracer.Color = TEAM_COLORS[agent.Team] or Color3.fromRGB(255, 190, 95)
+    tracer.Transparency = 0.16
+    tracer.Size = Vector3.new(0.045, 0.045, distance)
+    tracer.CFrame = CFrame.lookAt((muzzle + destination) * 0.5, destination)
+    tracer.Parent = workspace
+    Debris:AddItem(tracer, 0.075)
+
+    local flash = Instance.new("Part")
+    flash.Name = "OMW_AIMuzzleFlash"
+    flash.Shape = Enum.PartType.Ball
+    flash.Size = Vector3.new(0.22, 0.22, 0.22)
+    flash.Anchored = true
+    flash.CanCollide = false
+    flash.CanTouch = false
+    flash.CanQuery = false
+    flash.CastShadow = false
+    flash.Material = Enum.Material.Neon
+    flash.Color = Color3.fromRGB(255, 205, 112)
+    flash.CFrame = CFrame.new(muzzle)
+    flash.Parent = workspace
+    Debris:AddItem(flash, 0.045)
+end
+
 local function think(agent, player)
     local model, humanoid = agent.Model, agent.Humanoid
     if not model.Parent or humanoid.Health <= 0 or not model.PrimaryPart then return end
@@ -490,6 +534,7 @@ local function think(agent, player)
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
+                    spawnAIFireEffects(agent, targetRoot.Position)
                     local healthBefore = target.Health
                     target:TakeDamage(AIConfig.AttackDamage * damageScale * (agent.Role == "Support" and AIConfig.SupportDamageMultiplier or 1))
                     if healthBefore > 0 and target.Health <= 0 then
