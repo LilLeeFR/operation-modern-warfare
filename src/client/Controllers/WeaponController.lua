@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ContextActionService = game:GetService("ContextActionService")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 
@@ -12,6 +13,26 @@ local currentState
 local gui
 local firing = false
 local initialized = false
+local menu
+
+local function makeButton(parent, text, position, size, callback)
+    local button = Instance.new("TextButton")
+    button.Size = size
+    button.Position = position
+    button.BackgroundColor3 = Color3.fromRGB(35, 45, 52)
+    button.BorderSizePixel = 0
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(240, 244, 246)
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamMedium
+    button.AutoButtonColor = true
+    button.Parent = parent
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 5)
+    corner.Parent = button
+    button.Activated:Connect(callback)
+    return button
+end
 
 local function updateHud()
     if not gui or not currentState then return end
@@ -19,6 +40,80 @@ local function updateHud()
     if not panel then return end
     panel.Weapon.Text = currentState.name .. "  |  " .. currentState.category
     panel.Ammo.Text = currentState.reloading and "RELOADING..." or string.format("%d  /  %d", currentState.ammo, currentState.reserve)
+end
+
+local function buildGunsmith()
+    menu = Instance.new("Frame")
+    menu.Name = "Gunsmith"
+    menu.AnchorPoint = Vector2.new(0.5, 0.5)
+    menu.Position = UDim2.fromScale(0.5, 0.5)
+    menu.Size = UDim2.fromOffset(440, 390)
+    menu.BackgroundColor3 = Color3.fromRGB(16, 22, 27)
+    menu.BackgroundTransparency = 0.04
+    menu.Visible = false
+    menu.Parent = gui
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = menu
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.fromOffset(14, 8)
+    title.Size = UDim2.new(1, -28, 0, 30)
+    title.Font = Enum.Font.GothamBold
+    title.Text = "LOADOUT  /  GUNSMITH"
+    title.TextSize = 17
+    title.TextColor3 = Color3.fromRGB(235, 240, 242)
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = menu
+
+    local weapons = Instance.new("ScrollingFrame")
+    weapons.Name = "Weapons"
+    weapons.Position = UDim2.fromOffset(12, 46)
+    weapons.Size = UDim2.new(0.53, -14, 1, -58)
+    weapons.BackgroundColor3 = Color3.fromRGB(24, 31, 37)
+    weapons.BorderSizePixel = 0
+    weapons.ScrollBarThickness = 5
+    weapons.CanvasSize = UDim2.fromOffset(0, 0)
+    weapons.Parent = menu
+    local weaponLayout = Instance.new("UIListLayout")
+    weaponLayout.Padding = UDim.new(0, 5)
+    weaponLayout.Parent = weapons
+    local weaponIds = {"M4A1","AK12","SCARH","MP5","Vector","M870","M249","M240B","M24","MK14","M9","M1911","RPG7","Frag"}
+    for _, id in weaponIds do
+        local config = WeaponConfig.Weapons[id]
+        makeButton(weapons, config.Name .. "  ·  " .. config.Category, UDim2.fromOffset(5, 0), UDim2.new(1, -10, 0, 31), function()
+            request:FireServer("Equip", id)
+            menu.Visible = false
+        end)
+    end
+    task.defer(function()
+        weapons.CanvasSize = UDim2.fromOffset(0, weaponLayout.AbsoluteContentSize.Y + 8)
+    end)
+
+    local attachments = Instance.new("Frame")
+    attachments.Name = "Attachments"
+    attachments.Position = UDim2.new(0.55, 0, 0, 46)
+    attachments.Size = UDim2.new(0.43, -12, 1, -58)
+    attachments.BackgroundTransparency = 1
+    attachments.Parent = menu
+    local attachmentTitle = Instance.new("TextLabel")
+    attachmentTitle.BackgroundTransparency = 1
+    attachmentTitle.Size = UDim2.new(1, 0, 0, 25)
+    attachmentTitle.Font = Enum.Font.GothamBold
+    attachmentTitle.Text = "ATTACHMENTS"
+    attachmentTitle.TextColor3 = Color3.fromRGB(190, 205, 211)
+    attachmentTitle.TextSize = 13
+    attachmentTitle.Parent = attachments
+    local attachmentIds = {"OpticRedDot","Optic4x","Suppressor","Compensator","VerticalGrip","ExtendedMagazine"}
+    for index, id in attachmentIds do
+        local label = id:gsub("(%l)(%u)", "%1 %2")
+        makeButton(attachments, label, UDim2.fromOffset(0, 28 + (index - 1) * 43), UDim2.new(1, 0, 0, 36), function()
+            request:FireServer("Attach", id)
+        end)
+    end
+    makeButton(menu, "CLOSE", UDim2.new(1, -76, 0, 8), UDim2.fromOffset(62, 28), function()
+        menu.Visible = false
+    end)
 end
 
 local function createHud()
@@ -31,9 +126,9 @@ local function createHud()
     panel.Name = "Panel"
     panel.AnchorPoint = Vector2.new(1, 1)
     panel.Position = UDim2.new(1, -28, 1, -28)
-    panel.Size = UDim2.fromOffset(230, 70)
+    panel.Size = UDim2.fromOffset(250, 76)
     panel.BackgroundColor3 = Color3.fromRGB(13, 18, 22)
-    panel.BackgroundTransparency = 0.2
+    panel.BackgroundTransparency = 0.18
     panel.BorderSizePixel = 0
     panel.Parent = gui
     local corner = Instance.new("UICorner")
@@ -43,7 +138,7 @@ local function createHud()
     weapon.Name = "Weapon"
     weapon.BackgroundTransparency = 1
     weapon.Position = UDim2.fromOffset(12, 7)
-    weapon.Size = UDim2.new(1, -24, 0, 24)
+    weapon.Size = UDim2.new(1, -24, 0, 25)
     weapon.Font = Enum.Font.GothamBold
     weapon.TextSize = 14
     weapon.TextXAlignment = Enum.TextXAlignment.Left
@@ -52,10 +147,10 @@ local function createHud()
     local ammo = Instance.new("TextLabel")
     ammo.Name = "Ammo"
     ammo.BackgroundTransparency = 1
-    ammo.Position = UDim2.fromOffset(12, 32)
-    ammo.Size = UDim2.new(1, -24, 0, 30)
+    ammo.Position = UDim2.fromOffset(12, 34)
+    ammo.Size = UDim2.new(1, -24, 0, 32)
     ammo.Font = Enum.Font.GothamMedium
-    ammo.TextSize = 22
+    ammo.TextSize = 23
     ammo.TextXAlignment = Enum.TextXAlignment.Left
     ammo.TextColor3 = Color3.fromRGB(255, 255, 255)
     ammo.Parent = panel
@@ -71,13 +166,15 @@ local function createHud()
     crosshair.TextSize = 20
     crosshair.TextColor3 = Color3.fromRGB(245, 245, 245)
     crosshair.Parent = gui
+    buildGunsmith()
 end
 
 local function fireOnce()
     if not currentState or currentState.reloading or currentState.ammo <= 0 then return end
     local camera = workspace.CurrentCamera
-    if not camera then return end
-    request:FireServer("Fire", {origin=camera.CFrame.Position, direction=camera.CFrame.LookVector})
+    if camera then
+        request:FireServer("Fire", {origin=camera.CFrame.Position, direction=camera.CFrame.LookVector})
+    end
 end
 
 local function fireLoop()
@@ -86,8 +183,8 @@ local function fireLoop()
     while firing do
         fireOnce()
         local config = currentState and WeaponConfig.Weapons[currentState.weaponId]
-        task.wait(config and config.FireRate or 0.12)
         if not config or not config.Automatic then break end
+        task.wait(config.FireRate)
     end
     firing = false
 end
@@ -98,14 +195,6 @@ end
 
 function WeaponController.Reload()
     if request then request:FireServer("Reload") end
-end
-
-function WeaponController.Equip(weaponId)
-    if request and WeaponConfig.Weapons[weaponId] then request:FireServer("Equip", weaponId) end
-end
-
-function WeaponController.Attach(attachmentId)
-    if request and WeaponConfig.Attachments[attachmentId] then request:FireServer("Attach", attachmentId) end
 end
 
 function WeaponController.Initialize()
@@ -123,13 +212,13 @@ function WeaponController.Initialize()
     end)
     UserInputService.InputBegan:Connect(function(input, processed)
         if processed then return end
-        if input.KeyCode == Enum.KeyCode.R then WeaponController.Reload()
-        elseif input.KeyCode == Enum.KeyCode.One then WeaponController.Equip("M4A1")
-        elseif input.KeyCode == Enum.KeyCode.Two then WeaponController.Equip("MP5")
-        elseif input.KeyCode == Enum.KeyCode.Three then WeaponController.Equip("M249")
-        elseif input.KeyCode == Enum.KeyCode.Four then WeaponController.Equip("M24")
-        elseif input.KeyCode == Enum.KeyCode.Five then WeaponController.Equip("M9") end
+        if input.KeyCode == Enum.KeyCode.G then menu.Visible = not menu.Visible end
+        if input.KeyCode == Enum.KeyCode.Escape and menu.Visible then menu.Visible = false end
     end)
+    ContextActionService:BindAction("OMW_GunsmithMenu", function(_, state)
+        if state == Enum.UserInputState.Begin then menu.Visible = not menu.Visible end
+        return Enum.ContextActionResult.Sink
+    end, false, Enum.KeyCode.ButtonY)
 end
 
 return WeaponController
