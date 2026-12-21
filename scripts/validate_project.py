@@ -42,6 +42,7 @@ required = [
     "src/server/Services/WorldFoundationService.lua",
     "src/server/Services/CharacterVisualService.lua",
     "src/server/Services/RagdollService.lua",
+    "src/server/Services/CharacterQualityService.lua",
     "src/shared/Config/CharacterVisualConfig.lua",
     "docs/SWORDMASTERS_CHARACTERS.md",
     "src/client/Bootstrap.client.lua",
@@ -108,5 +109,11 @@ for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
         errors.append(f"Missing character visual profile: {profile}")
 if "function RagdollService.SetRagdoll" not in ragdoll_service:
     errors.append("Ragdoll service API is missing")
+if "Enum.Material.Leather" in visual_config:
+    errors.append("Character visual config uses an unsupported Leather material enum")
+if "SwordmastersWeaponGrip" not in character_visual and "WeaponAttachments" not in visual_config:
+    errors.append("Character weapon attachment points are not configured")
+if "CharacterQualityService.Initialize()" not in server_bootstrap:
+    errors.append("Character quality assurance service is not initialized")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
