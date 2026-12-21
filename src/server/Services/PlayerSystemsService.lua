@@ -446,6 +446,11 @@ function PlayerSystemsService.Initialize()
     local function bindCharacter(player,character)
         task.wait(0.25)
         local weaponState=WeaponService.ResetForRespawn(player)
+        local profile=profiles[player]
+        if profile then
+            profile.Inventory=table.clone(Config.StartingInventory)
+            sync(player)
+        end
         if weaponState and weaponStateRemote then
             weaponStateRemote:FireClient(player,"State",weaponState)
         end
