@@ -49,6 +49,19 @@ local function configureDoor(door: BasePart)
     hinge.TargetAngle = 0
     hinge.Parent = door
 
+    local handle = building:FindFirstChild("DoorHandle", true)
+    if handle and handle:IsA("BasePart") then
+        handle.Anchored = false
+        handle.CanCollide = false
+        handle.CanTouch = false
+        handle.CanQuery = false
+        local handleWeld = Instance.new("WeldConstraint")
+        handleWeld.Name = "DoorHandleWeld"
+        handleWeld.Part0 = door
+        handleWeld.Part1 = handle
+        handleWeld.Parent = handle
+    end
+
     door.Anchored = false
     door:SetAttribute("SwordmastersInteractiveDoor", true)
     door:SetAttribute("SwordmastersDoorOpen", false)
