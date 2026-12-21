@@ -51,6 +51,7 @@ required = [
     "src/server/Services/SandboxService.lua",
     "src/server/Services/BuildingInteractionService.lua",
     "src/server/Services/NPCService.lua",
+    "src/server/Services/DayNightService.lua",
     "src/shared/Config/CharacterVisualConfig.lua",
     "docs/SWORDMASTERS_CHARACTERS.md",
     "src/client/Bootstrap.client.lua",
@@ -177,7 +178,7 @@ if "Enum.HumanoidRigType.R6" not in mesh_armor or '"Right Arm"' not in mesh_armo
 appearance_service = read("src/server/Services/CharacterAppearanceService.lua")
 if 'Expected a complete R15 character' in appearance_service:
     errors.append("Character appearance service must not reject R6 characters")
-if "SandboxService.Initialize()" not in server_bootstrap or "BuildingInteractionService.Initialize()" not in server_bootstrap or "NPCService.Initialize()" not in server_bootstrap:
+if "SandboxService.Initialize()" not in server_bootstrap or "BuildingInteractionService.Initialize()" not in server_bootstrap or "NPCService.Initialize()" not in server_bootstrap or "DayNightService.Initialize()" not in server_bootstrap:
     errors.append("Sandbox props and interactive building doors must be initialized by the server bootstrap")
 if not (server_bootstrap.find("WorldGenerationService.Initialize()") < server_bootstrap.find("NPCService.Initialize()") < server_bootstrap.find("WorldQualityService.Initialize()")):
     errors.append("Village NPCs must spawn after world generation and before final world quality validation")
@@ -206,6 +207,10 @@ if "TerrainChunkSize = 128" not in map_config:
     errors.append("World terrain must use the improved 128-stud detail grid")
 
 world_foundation = read("src/server/Services/WorldFoundationService.lua")
+day_night = read("src/server/Services/DayNightService.lua")
+for token in ("EnvironmentConfig.DayLengthSeconds", "RunService.Heartbeat", "Lighting.ClockTime", "Lighting.Ambient", "SwordmastersDaylight"):
+    if token not in day_night:
+        errors.append(f"Day-night cycle is missing required behavior: {token}")
 if "StarterPlayer" in world_foundation or "CharacterRigType" in world_foundation:
     errors.append("World foundation must not access the non-scriptable/removed StarterPlayer rig setting")
 if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDescendants()" not in world_foundation:
