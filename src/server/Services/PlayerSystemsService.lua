@@ -67,7 +67,20 @@ local function sanitizeProfile(data)
         for index = 1, Config.MaxLoadoutSlots do
             local slot = data.Loadouts[index]
             if typeof(slot) == "table" and typeof(slot.WeaponId) == "string" and WeaponConfig.Weapons[slot.WeaponId] and Config.Classes[slot.Class] then
-                profile.Loadouts[index] = {WeaponId=slot.WeaponId,Class=slot.Class,Uniform=slot.Uniform}
+                local attachments={}
+                if typeof(slot.Attachments)=="table" then
+                    for _,attachmentId in slot.Attachments do
+                        if WeaponConfig.Attachments[attachmentId] then table.insert(attachments,attachmentId) end
+                    end
+                end
+                local equipment=table.clone(profile.Equipment)
+                if typeof(slot.Equipment)=="table" then
+                    for slotName,item in slot.Equipment do
+                        local allowed={Helmet={CombatHelmet=true,LightHelmet=true},Vest={StandardVest=true,HeavyVest=true,ReconVest=true},Backpack={FieldPack=true,AssaultPack=true,MedicalPack=true}}
+                        if allowed[slotName] and allowed[slotName][item] then equipment[slotName]=item end
+                    end
+                end
+                profile.Loadouts[index]={WeaponId=slot.WeaponId,Class=slot.Class,Uniform=slot.Uniform,Attachments=attachments,Equipment=equipment}
             end
         end
     end
@@ -201,7 +214,9 @@ local function saveLoadout(player, index)
     local p = profiles[player]
     if not p or index < 1 or index > Config.MaxLoadoutSlots then return end
     local state = WeaponService.GetState(player)
-    p.Loadouts[index] = {WeaponId=state.weaponId,Class=p.Class,Uniform=p.Uniform}
+    local attachments={}
+    for _,attachmentId in state.attachments do table.insert(attachments,attachmentId) end
+    p.Loadouts[index]={WeaponId=state.weaponId,Class=p.Class,Uniform=p.Uniform,Attachments=attachments,Equipment=table.clone(p.Equipment)}
     sync(player)
 end
 
@@ -213,7 +228,11 @@ local function loadLoadout(player, index)
     p.Class = slot.Class
     if not allowedWeapon(p,slot.WeaponId) then p.Class=previousClass return false end
     WeaponService.Equip(player,slot.WeaponId)
-    p.Uniform = slot.Uniform or p.Uniform
+    for _,attachmentId in slot.Attachments or {} do
+        WeaponService.SetAttachment(player,attachmentId)
+    end
+    p.Equipment=table.clone(slot.Equipment or p.Equipment)
+    p.Uniform=slot.Uniform or p.Uniform
     applyCharacterProfile(player)
     return true
 end
