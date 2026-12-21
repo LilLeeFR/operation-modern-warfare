@@ -296,65 +296,24 @@ Stage 70 remains runtime-unverified. Studio testing is required to measure frame
 The main menu now keeps the player in the menu until the server confirms `InMatch = true`. PLAY opens map selection, map selection opens team selection, and BACK is visible during map/team selection. The client shows a deployment-in-progress message and returns an error message if the server does not confirm deployment within 15 seconds. The server's `CharacterAutoLoads = false` setup continues to prevent a character from spawning before a valid deployment request.
 
 
-## Phase 8 — Vehicles and bases (Stages 71–72 initial implementation)
+## Phase 8 — Vehicles and bases (Stages 71–80 implementation update)
 
 | Stage | Scope | Current status |
 |---:|---|---|
-| 71 | Vehicle architecture | Shared vehicle definitions, server vehicle creation/ownership, seat entry prompts, server-side driving loop, match deployment spawning, and a seated-driver HUD added. |
-| 72 | Jeeps and trucks | Tactical jeeps and military transport trucks spawn at both team bases. Their VehicleSeats provide throttle/steering input and the server applies acceleration, steering, and speed limits. |
-| 73 | Tanks | Vehicle configuration profile exists; tracked tank construction, turret, weapon and driving behavior are not yet implemented. |
-| 74 | Armored personnel carriers | APC configuration profile exists; APC model, passenger capacity and transport behavior are not yet implemented. |
-| 75 | Helicopters | Helicopter configuration profile exists; flight controls, rotor physics and air movement are not yet implemented. |
+| 71 | Vehicle architecture | Added explicit vehicle class/health/operational/speed/seat metadata, server-owned physics, validated driver-only flight/turret requests, occupancy accounting, and a runtime fleet validator. |
+| 72 | Jeeps and trucks | Added distinct jeep/truck details, mirrors, bumpers, headlights, cargo bed/rails, reverse-speed limits, and braking profiles. |
+| 73 | Tanks | Tank tracked geometry now uses track belts and road wheels. The turret traverses toward the seated driver's camera; the cannon remains visual and does not fire. |
+| 74 | Armored personnel carriers | APCs spawn with armored hull/roof, rear-ramp geometry, and configured eight-seat capacity. |
+| 75 | Helicopters | Utility helicopters use server-side lift/forward/yaw movement and Q/Z altitude controls. The main rotor now rotates through a Motor6D. |
+| 76 | Vehicle damage and destruction | Bullet/explosive damage uses component multipliers; severe hull damage reduces mobility, smoke marks damaged vehicles, and destroyed vehicles disable seats/prompts and remain as wrecks. |
+| 77 | AI vehicle operation | One AI jeep driver per team follows a PathfindingService route, steers around immediate obstacles, reverses when stuck, and attempts route recalculation after a stall. |
+| 78 | Transport and passengers | Driver/passenger seats have explicit roles, team-validated entry prompts, occupied-seat counts, and capacity metadata. |
+| 79 | Base vehicle facilities and spawns | Both bases now contain named invisible spawn pads for each fleet vehicle plus hangar/garage maintenance-facility markers. Vehicle spawning uses the named pads with an apron fallback. |
+| 80 | Vehicle testing and training | Added sequential checkpoint completion to the vehicle handling course and a server fleet diagnostic that verifies expected vehicle counts, roots, and seat capacity for both teams. |
 
-Vehicle code is repository-integrated but has not been run in Roblox Studio. Seat entry, collision stability, server physics, steering, and performance require runtime verification. Vehicle damage, AI driving, passenger transport, and base facility polish remain outstanding.
+### Phase 8 verification boundaries
 
-
-## Phase 8 — Vehicles and bases (Stage 76 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 76 | Vehicle damage and destruction | Server-authoritative bullet and explosive damage now reduce vehicle health. Damaged vehicles emit smoke; destroyed vehicles disable their driver seat and entry prompt and remain as wrecks with fire effects. |
-
-Vehicle damage has code-level integration only. Damage thresholds, seat ejection, wreck collision, and explosive balance require Studio testing.
-
-
-## Phase 8 — Vehicles and bases (Stages 73–74 and 78 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 73 | Tanks | Tank chassis profile, turret and main-cannon visual geometry added; tanks spawn at both bases. Weapon/turret operation remains incomplete. |
-| 74 | Armored personnel carriers | APC hull and rear-ramp visual geometry added; APCs spawn at both bases. |
-| 78 | Transport and passengers | Jeep, truck, tank, and APC passenger seat positions and team-validated ride prompts added. Driver and passenger seats share vehicle identity attributes; transport capacity still needs Studio verification. |
-
-The helicopter and fighter-jet entries remain configuration profiles only. They are not yet spawned or flyable.
-
-
-## Phase 8 — Vehicles and bases (Stage 75 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 75 | Helicopters | Utility helicopters now spawn at both team bases with a server-driven lift force, forward movement, yaw steering, and Q/Z altitude controls. The helicopter includes a tail boom, fin, mast, and rotor blade geometry. |
-
-Helicopter flight and collision behavior are not yet runtime-verified. Fighter aircraft, advanced flight dynamics, weapons, and AI pilots remain outstanding.
-
-
-## Phase 8 — Vehicles and bases (Stage 77 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 77 | AI vehicle operation | One friendly and one enemy AI soldier can be assigned to a team jeep. AI drivers steer toward the opposing base and leave the vehicle when they reach the target area. This is a basic direct-drive behavior, not advanced obstacle-aware vehicle tactics. |
-
-AI vehicle operation requires Studio testing for seat occupancy, driving direction, stuck recovery, and interaction with the live battle.
-
-
-## Phase 8 — Vehicles and bases (Stage 80 implementation update)
-
-| Stage | Scope | Current status |
-|---:|---|---|
-| 80 | Vehicle testing and training | Added a vehicle handling course with slalom markers and checkpoint gates. The pre-match Training action spawns a dedicated training jeep; Return from Training removes it and restores the player's previous position. |
-
-The vehicle course is a training foundation, not a substitute for Studio testing. Vehicle physics, AI driving and all vehicle types remain runtime-unverified.
-
+All ten stages have code-level implementation updates and documentation. The structural fleet diagnostic runs when match vehicles spawn and publishes pass/fail attributes, but it has not been observed in Roblox Studio. No Studio vehicle physics, driving, turret, helicopter, damage, AI-navigation, passenger, training, or MicroProfiler test is claimed. Tank cannon firing, animated APC ramp, advanced helicopter flight, and coordinated AI vehicle tactics remain outside the current implementation.
 
 ## Phase 9 — Modes and presentation (Stages 81–83 initial implementation)
 
