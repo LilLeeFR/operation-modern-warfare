@@ -112,6 +112,12 @@ local function spawnObject(player: Player, kind: string)
     local ground = findGroundPosition(target)
     local spawnPosition = ground + Vector3.new(0, definition.Size.Y / 2 + 0.15, 0)
 
+    local spawnedFolder = getSpawnedFolder()
+    if not spawnedFolder then
+        notify(player, false, "The world object folder is not ready.", #owned)
+        return
+    end
+
     local model = Instance.new("Model")
     model.Name = "PlayerSandboxObject"
     model:SetAttribute("OwnerUserId", player.UserId)
@@ -134,7 +140,7 @@ local function spawnObject(player: Player, kind: string)
     end
     part.Parent = model
     model.PrimaryPart = part
-    model.Parent = getSpawnedFolder()
+    model.Parent = spawnedFolder
 
     local canSetOwner = part:CanSetNetworkOwnership()
     if canSetOwner then
@@ -179,7 +185,7 @@ function SandboxService.Initialize()
             end
             spawnObject(player, kind)
         elseif action == "ClearOwned" then
-            if GameConfig.Sandbox.RequireResetConfirmation and payload and payload.Confirmed ~= true then
+            if GameConfig.Sandbox.RequireResetConfirmation and (not payload or payload.Confirmed ~= true) then
                 notify(player, false, "Confirm the clear action in the sandbox menu.", #getOwnedObjects(player))
                 return
             end
