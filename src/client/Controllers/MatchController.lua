@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local MainMenuController = require(script.Parent.MainMenuController)
@@ -142,7 +144,19 @@ function Controller.Initialize()
     mapToggleButton.TextSize = 12
     mapToggleButton.Font = Enum.Font.GothamBold
     mapToggleButton.Parent = hud
+    mapToggleButton.Selectable = true
+    mapToggleButton.AutoButtonColor = false
     Instance.new("UICorner", mapToggleButton).CornerRadius = UDim.new(0, 5)
+    local mapStroke = Instance.new("UIStroke")
+    mapStroke.Color = Color3.fromRGB(136, 166, 143)
+    mapStroke.Transparency = 0.35
+    mapStroke.Parent = mapToggleButton
+    mapToggleButton.MouseEnter:Connect(function()
+        TweenService:Create(mapToggleButton, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(52, 119, 91)}):Play()
+    end)
+    mapToggleButton.MouseLeave:Connect(function()
+        TweenService:Create(mapToggleButton, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(35, 91, 143)}):Play()
+    end)
     mapToggleButton.Activated:Connect(function() setMapVisible(not mapVisible) end)
     hudText = Instance.new("TextLabel")
     hudText.BackgroundTransparency = 1
@@ -262,7 +276,19 @@ function Controller.Initialize()
     returnButton.TextSize = 16
     returnButton.Font = Enum.Font.GothamBold
     returnButton.Parent = resultPanel
+    returnButton.Selectable = true
+    returnButton.AutoButtonColor = false
     Instance.new("UICorner", returnButton).CornerRadius = UDim.new(0, 7)
+    local resultStroke = Instance.new("UIStroke")
+    resultStroke.Color = Color3.fromRGB(145, 174, 153)
+    resultStroke.Transparency = 0.3
+    resultStroke.Parent = returnButton
+    returnButton.MouseEnter:Connect(function()
+        TweenService:Create(returnButton, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(48, 119, 91)}):Play()
+    end)
+    returnButton.MouseLeave:Connect(function()
+        TweenService:Create(returnButton, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(35, 91, 143)}):Play()
+    end)
     returnButton.Activated:Connect(function()
         requestRemote:FireServer("ReturnToMenu")
         resultPanel.Visible = false
@@ -297,6 +323,7 @@ function Controller.Initialize()
             end)
         elseif kind == "Ended" then
             hud.Visible = false
+            task.defer(function() if resultPanel.Visible then GuiService.SelectedObject = returnButton end end)
             setMapVisible(false)
             local winningFaction = payload.Winner == "Friendly" and payload.FriendlyFactionName
                 or (payload.Winner == "Enemy" and payload.EnemyFactionName or "NO WINNER")
