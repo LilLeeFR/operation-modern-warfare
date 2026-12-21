@@ -29,6 +29,7 @@ local function applyShot(player, origin, direction, stats)
     params.IgnoreWater = true
 
     local pelletCount = math.clamp(stats.Pellets or 1, 1, 12)
+    local hitDamage = {}
     local hitHumanoids = {}
     local impactPosition
     for _ = 1, pelletCount do
@@ -49,7 +50,17 @@ local function applyShot(player, origin, direction, stats)
         end
     end
 
+    for humanoid, damage in hitDamage do
+        if humanoid.Health > 0 then humanoid:TakeDamage(damage) end
+    end
+
     if stats.ExplosiveRadius > 0 and impactPosition then
+        local visual = Instance.new("Explosion")
+        visual.Position = impactPosition
+        visual.BlastRadius = stats.ExplosiveRadius
+        visual.BlastPressure = 0
+        visual.DestroyJointRadiusPercent = 0
+        visual.Parent = workspace
         local overlap = OverlapParams.new()
         overlap.FilterType = Enum.RaycastFilterType.Exclude
         overlap.FilterDescendantsInstances = {character}
@@ -92,7 +103,9 @@ function CombatService.Initialize()
         if now - (lastRequest[player] or 0) < 0.015 then return end
         lastRequest[player] = now
 
-        if action == "Equip" and typeof(payload) == "string" then
+        if action == "Sync" then
+            sendState(player, stateRemote)
+        elseif action == "Equip" and typeof(payload) == "string" then
             if WeaponService.Equip(player, payload) then sendState(player, stateRemote) end
         elseif action == "Reload" then
             local started, duration = WeaponService.BeginReload(player)
