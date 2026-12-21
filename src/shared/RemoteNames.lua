@@ -6,4 +6,5 @@ return table.freeze({
     WeaponState = "WeaponState",
     PlayerSystemsRequest = "PlayerSystemsRequest",
     PlayerSystemsState = "PlayerSystemsState",
+    AICommandRequest = "AICommandRequest",
 })
