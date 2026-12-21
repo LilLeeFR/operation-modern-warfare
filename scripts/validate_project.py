@@ -75,13 +75,15 @@ for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService"
         errors.append(f"Server bootstrap does not initialize {name}")
 if "Players.CharacterAutoLoads = false" not in server_bootstrap:
     errors.append("Automatic Roblox avatar spawning must remain disabled")
+player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
 if "description.BodyTypeScale" not in player_lifecycle or "description.ProportionScale" not in player_lifecycle:
     errors.append("Random human characters must use human-like R15 body proportions")
 if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
     errors.append("Random human characters must respawn through the custom appearance pipeline")
-player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
+if "spawningEnabled" not in player_lifecycle or "PlayerLifecycleService.EnableSpawning()" not in server_bootstrap:
+    errors.append("Randomized character spawning must wait until world generation completes")
 if "Players.CharacterAutoLoads = true" in player_lifecycle:
     errors.append("PlayerLifecycleService must not re-enable auto-spawn during world generation")
 if "placeCharacterAtWorldSpawn" not in player_lifecycle or 'FindFirstChild("SwordmastersSpawn")' not in player_lifecycle or "character:PivotTo(spawn.CFrame * CFrame.new(0, 5, 0))" not in player_lifecycle:
