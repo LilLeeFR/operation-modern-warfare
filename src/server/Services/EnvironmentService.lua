@@ -107,7 +107,7 @@ function EnvironmentService.Initialize()
             elapsed += 5
             if elapsed >= EnvironmentConfig.WeatherChangeInterval then
                 elapsed = 0
-                local weatherIds = {"Clear", "Rain", "Fog", "Sandstorm"}
+                local weatherIds = {"Clear", "Rain", "Fog", "Sandstorm", "Storm"}
                 local nextWeather = weatherIds[random:NextInteger(1, #weatherIds)]
                 applyWeather(nextWeather)
             end
