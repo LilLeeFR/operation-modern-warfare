@@ -33,3 +33,10 @@ Structural validation does not compile Luau or prove DataStore permissions, targ
 7. Confirm Output reports a successful profile save when leaving or during the periodic autosave.
 
 A blocked/failed load deliberately disables saves for that player session. This prevents temporary Studio permissions or service failures from replacing a real saved profile with defaults.
+
+
+## Final-phase settings and persistence
+- The settings panel has a separate radio audio bus volume. Sound instances tagged with the `OMW_AudioBus` attribute set to `Radio` are routed to the radio SoundGroup; other sounds use the master SoundGroup.
+- The settings panel scales to the current viewport for smaller screens.
+- Player profiles use schema version 2 and three bounded save attempts with backoff. Failed loads disable saving for that session.
+- Actual voice and weapon/vehicle audio assets are not bundled; only original/licensed assets with verified provenance should be added.
