@@ -10,18 +10,18 @@ PROJECT_FILE = ROOT / "default.project.json"
 REQUIRED_FILES = [
     "src/shared/Config/GameConfig.lua", "src/shared/Config/CharacterConfig.lua",
     "src/shared/Config/MapConfig.lua", "src/shared/Config/WeaponConfig.lua",
-    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua",
+    "src/shared/Config/PlayerSystemsConfig.lua", "src/shared/Config/AIConfig.lua", "src/shared/Config/VehicleConfig.lua",
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -79,6 +79,20 @@ def main() -> None:
     for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire", "GetPartBoundsInRadius", "DestructionService.ApplyImpact", "DestructionService.ApplyExplosion"):
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
+    vehicle_config = (ROOT / "src/shared/Config/VehicleConfig.lua").read_text(encoding="utf-8")
+    for vehicle in ("Jeep", "Truck", "APC", "Tank", "Helicopter", "FighterJet"):
+        if vehicle not in vehicle_config:
+            fail(f"vehicle configuration missing: {vehicle}")
+    vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
+    for required in ("SpawnForMatch", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle"):
+        if required not in vehicle_service:
+            fail(f"vehicle service missing integration: {required}")
+    player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
+    if "VehicleService.SpawnForMatch()" not in player_systems:
+        fail("vehicle spawning is not connected to deployment")
+    vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
+    if "humanoid.Seated" not in vehicle_controller:
+        fail("vehicle HUD is not connected to the seated state")
     destruction = (ROOT / "src/server/Services/DestructionService.lua").read_text(encoding="utf-8")
     for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire", "OMW_NavigationRevision", "OMW_DestroyedPartCount"):
         if required not in destruction:
