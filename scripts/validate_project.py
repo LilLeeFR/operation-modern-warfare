@@ -84,14 +84,14 @@ def main() -> None:
         if vehicle not in vehicle_config:
             fail(f"vehicle configuration missing: {vehicle}")
     vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
-    for required in ("SpawnForMatch", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed", "PassengerSeat_"):
+    for required in ("SpawnForMatch", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed", "PassengerSeat_", "VehicleRequest", "VerticalInput", "VectorForce"):
         if required not in vehicle_service:
             fail(f"vehicle service missing integration: {required}")
     player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
     if "VehicleService.SpawnForMatch()" not in player_systems:
         fail("vehicle spawning is not connected to deployment")
     vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
-    if "humanoid.Seated" not in vehicle_controller:
+    if "humanoid.Seated" not in vehicle_controller or "vehicleRequest:FireServer("Vertical"" not in vehicle_controller:
         fail("vehicle HUD is not connected to the seated state")
     destruction = (ROOT / "src/server/Services/DestructionService.lua").read_text(encoding="utf-8")
     for required in ("OMW_Destructible", "OMW_Health", "OMW_MaxHealth", "BulletImpact", "FillBall", "DestructionDebris", "EnvironmentalFire", "OMW_NavigationRevision", "OMW_DestroyedPartCount"):
@@ -146,7 +146,7 @@ def main() -> None:
     remote_names = (ROOT / "src/shared/RemoteNames.lua").read_text(encoding="utf-8")
     remote_service = (ROOT / "src/server/Services/RemoteService.lua").read_text(encoding="utf-8")
     player_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
-    for required in ("AICommandRequest",):
+    for required in ("AICommandRequest", "VehicleRequest",):
         if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
             fail(f"AI command remote integration missing: {required}")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
