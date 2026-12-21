@@ -364,7 +364,7 @@ The vehicle course is a training foundation, not a substitute for Studio testing
 | 82 | Map selection and voting | Six map choices remain selectable during deployment. Single-player map selection is implemented; multiplayer voting is not applicable to the current one-human server design. |
 | 83 | Deployment UI | PLAY now leads through game mode, map, country/faction, and team selection. The server validates selections before creating the match and spawning the player. |
 
-Eight game-mode definitions have been added to shared configuration. Their full distinct objective mechanics and match scoring are still in development (Stages 84–87).
+Eight game modes now have server-side match mechanics: capture-zone modes, Team Deathmatch scoring, flag capture, and alternating bomb plant/defuse rounds. Balance and Studio runtime verification remain outstanding.
 
 
 ## Phase 9 — Modes and presentation (Stages 86–87 implementation update)
@@ -384,7 +384,7 @@ Match timer expiry and score limits now end the active match, set a winner/draw 
 ## Match modes and lifecycle
 The server match service tracks capture progress and zone ownership, awards Conquest/Domination/Headquarters/Frontline/Hardpoint objective points, and awards Team Deathmatch kill points. Match timers and score limits trigger a result state. The client shows live scores, timer, objective ownership/progress, and the result panel. Return-to-menu clears the active match AI, vehicles, and objective markers.
 
-Capture the Flag and Search & Destroy remain visibly marked "Coming Soon" and are rejected by the server until their separate flag/bomb mechanics are complete.
+Capture the Flag uses base flags, player pickup/carry, return-on-death, and capture scoring. Search & Destroy uses alternating attacker/defender rounds, bomb planting, defusing, and timed detonation.
 
 
 ## Phase 9 — Death and respawn (Stage 88 implementation update)
@@ -485,4 +485,4 @@ Performance counters are diagnostics, not proof of stable frame rates. Profile t
 |---:|---|---|
 | 100 | Final QA, GitHub sync, and release preparation | Updated project version metadata, README, current system documentation, and a detailed Roblox Studio release checklist. The source repository is synchronized on main. Public release is intentionally blocked until Studio runtime, persistence, performance, device, asset-license, and complete gameplay tests pass. |
 
-**Roadmap implementation is at release-preparation stage, not release-ready.** Capture the Flag and Search & Destroy remain disabled; several visual/audio assets and advanced AI/vehicle behaviors remain incomplete. The game has not been published.
+**Roadmap implementation is at release-preparation stage, not release-ready.** All eight match modes are enabled, but several visual/audio assets and advanced AI/vehicle behaviors remain incomplete. Full Studio testing and publishing have not been completed.
