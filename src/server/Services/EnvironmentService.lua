@@ -89,6 +89,7 @@ function EnvironmentService.Initialize()
         task.delay(2, function()
             if player.Parent == Players and stateRemote then
                 stateRemote:FireClient(player, "Weather", {Id = currentWeather, Name = EnvironmentConfig.Weather[currentWeather].DisplayName})
+                stateRemote:FireClient(player, "Clock", {Time = clockTime, Daylight = workspace:GetAttribute("OMW_Daylight")})
             end
         end)
     end)
