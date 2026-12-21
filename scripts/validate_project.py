@@ -231,6 +231,8 @@ if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDesc
     errors.append("World foundation must remove competing template spawn locations")
 
 world_quality = read("src/server/Services/WorldQualityService.lua")
+if "Workspace.StreamingEnabled" not in world_quality:
+    errors.append("World quality assurance must verify that workspace streaming is enabled")
 for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerated", "SwordmastersWorldQuality", "SwordmastersFortressCount", "SwordmastersVillageBuildingCount", "SwordmastersRiverSegmentCount", "SwordmastersSpawnPlatform"):
     if token not in world_quality:
         errors.append(f"World quality assurance is missing required behavior: {token}")
