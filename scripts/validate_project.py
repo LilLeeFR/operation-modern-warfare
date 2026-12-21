@@ -78,6 +78,8 @@ if "Players.CharacterAutoLoads = false" not in server_bootstrap or "player:LoadC
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "Players.CharacterAutoLoads = true" in player_lifecycle:
     errors.append("PlayerLifecycleService must not re-enable auto-spawn during world generation")
+if "placeCharacterAtWorldSpawn" not in player_lifecycle or 'FindFirstChild("SwordmastersSpawn")' not in player_lifecycle or "character:PivotTo(spawn.CFrame * CFrame.new(0, 5, 0))" not in player_lifecycle:
+    errors.append("PlayerLifecycleService must place characters safely above the dedicated world spawn")
 if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server_bootstrap):
     errors.append("Military services must not be started by the SWORDMASTERS server bootstrap")
 
@@ -99,6 +101,8 @@ for name in ("ClientRequest", "ServerNotice", "GetBootstrap", "SandboxRequest", 
 
 character_visual = read("src/server/Services/CharacterVisualService.lua")
 visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
+if 'DefaultProfile = "Knight"' not in visual_config:
+    errors.append("The default player visual profile must use visible knight armor")
 ragdoll_service = read("src/server/Services/RagdollService.lua")
 if "Enum.HumanoidRigType.R15" not in character_visual:
     errors.append("Character visual service must validate R15 rigs")
@@ -140,6 +144,12 @@ if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.l
 map_config = read("src/shared/Config/MapConfig.lua")
 if "TerrainChunkSize = 128" not in map_config:
     errors.append("World terrain must use the improved 128-stud detail grid")
+
+world_foundation = read("src/server/Services/WorldFoundationService.lua")
+if "StarterPlayer.CharacterRigType = Enum.HumanoidRigType.R15" not in world_foundation:
+    errors.append("World foundation must enforce the R15 character rig")
+if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDescendants()" not in world_foundation:
+    errors.append("World foundation must remove competing template spawn locations")
 
 world_quality = read("src/server/Services/WorldQualityService.lua")
 for token in ("function WorldQualityService.Validate", "SwordmastersWorldGenerated", "SwordmastersWorldQuality", "SwordmastersFortressCount", "SwordmastersVillageBuildingCount", "SwordmastersRiverSegmentCount", "SwordmastersSpawnPlatform"):
