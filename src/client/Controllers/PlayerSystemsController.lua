@@ -9,7 +9,7 @@ local CursorController=require(script.Parent.CursorController)
 
 local Controller={}
 local player=Players.LocalPlayer
-local request,stateRemote,profile,gui,panel,hotbar
+local request,stateRemote,commandRemote,profile,gui,panel,hotbar
 local hotbarButtons={}
 local initialized=false
 
@@ -160,6 +160,14 @@ local function render()
     else
         addLabel("No achievements earned yet.",28)
     end
+    if player:GetAttribute("InMatch") == true then
+        addLabel("SQUAD COMMANDS — orders apply to all friendly AI",30)
+        for _,command in {"Follow","Hold","Defend","Attack","Regroup"} do
+            addButton("ORDER: "..string.upper(command),function()
+                if commandRemote then commandRemote:FireServer(command) end
+            end)
+        end
+    end
     addButton("ENTER TRAINING RANGE",function() request:FireServer("Training") end)
     addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
 end
@@ -192,6 +200,7 @@ function Controller.Initialize()
     local remotes=ReplicatedStorage:WaitForChild("Remotes")
     request=remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
     stateRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsState)
+    commandRemote=remotes:WaitForChild(RemoteNames.AICommandRequest)
     gui=Instance.new("ScreenGui")
     gui.Name="OMW_PlayerSystems"
     gui.ResetOnSpawn=false
