@@ -30,6 +30,8 @@ The game is sandbox-first. It will not use mandatory quests, RPG progression, NP
 
 ## Open and synchronize
 
+Before testing, confirm the Roblox experience's Avatar Type is set to **R6** in Roblox Studio's experience settings. This is an experience-level setting; it is not a serializable `StarterPlayer.CharacterRigType` property in Rojo.
+
 1. Open a terminal in the repository folder.
 2. Run `rojo serve default.project.json`.
 3. Open the Roblox Studio place and connect the Rojo plugin.
