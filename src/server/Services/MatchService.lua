@@ -59,6 +59,9 @@ local function buildPayload()
 end
 
 local function updateZoneVisual(zone)
+    zone.Part:SetAttribute("Owner", zone.Owner)
+    zone.Part:SetAttribute("Active", zone.Active)
+    zone.Part:SetAttribute("Progress", zone.Progress)
     zone.Part.Color = colorFor(zone.Owner)
     zone.Label.Text = zone.Id .. "  |  " .. string.upper(zone.Owner)
     zone.Label.TextColor3 = colorFor(zone.Owner)
