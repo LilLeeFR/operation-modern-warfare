@@ -129,7 +129,8 @@ local function deploy(team)
     deployPending = true
     deployAttempt += 1
     local thisAttempt = deployAttempt
-    teamStatus.Text = "GENERATING BATTLEFIELD... PLEASE WAIT"
+    local faction = CountryConfig.Countries[selectedCountry]
+    teamStatus.Text = "DEPLOYING " .. faction.Callsign .. " AS " .. string.upper(team) .. " FORCES... PLEASE WAIT"
     request:FireServer("StartMatch", {MapId = selectedMap, Team = team, Mode = selectedMode, Country = selectedCountry})
     task.delay(15, function()
         if deployPending and deployAttempt == thisAttempt and player:GetAttribute("InMatch") ~= true then
