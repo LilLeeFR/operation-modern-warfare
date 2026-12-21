@@ -253,6 +253,7 @@ function Controller.Initialize()
         mainPanel.Visible = false
         aboutPanel.Visible = true
         backButton.Visible = true
+        GuiService.SelectedObject = backButton
         CursorController.SetMenuOpen("MainMenu", true)
         PlayerController.SetMenuLocked(true)
     end).AnchorPoint = Vector2.new(0.5, 0)
@@ -358,6 +359,7 @@ function Controller.Initialize()
             mapSelectionLabel.Text = "CURRENT SELECTION: " .. definition.DisplayName
             mapPanel.Visible = false
             countryPanel.Visible = true
+            focusFirstButton(countryPanel)
         end)
         mapButton.TextSize = 13
         mapButton.BackgroundColor3 = id == selectedMap and Color3.fromRGB(35, 91, 143) or Color3.fromRGB(38, 58, 68)
