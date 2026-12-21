@@ -303,6 +303,12 @@ function WeaponController.Initialize()
     request = remotes:WaitForChild(RemoteNames.WeaponRequest)
     stateRemote = remotes:WaitForChild(RemoteNames.WeaponState)
     createHud()
+    player:GetAttributeChangedSignal("InVehicle"):Connect(function()
+        if player:GetAttribute("InVehicle") == true then
+            WeaponController.SetFiring(false)
+            WeaponController.SetAiming(false)
+        end
+    end)
     player:GetAttributeChangedSignal("ShowCrosshair"):Connect(function()
         local crosshair = gui and gui:FindFirstChild("Crosshair")
         if crosshair then crosshair.Visible = player:GetAttribute("ShowCrosshair") ~= false end
