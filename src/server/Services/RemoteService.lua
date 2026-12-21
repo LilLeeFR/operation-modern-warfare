@@ -29,7 +29,7 @@ function RemoteService.Initialize()
     getOrCreate("RemoteEvent", RemoteNames.MatchState)
     getOrCreate("RemoteEvent", RemoteNames.EnvironmentState)
     getBootstrap.OnServerInvoke = function(_player: Player)
-        return {projectVersion="0.4.0-player-systems", protocolVersion=3}
+        return {projectVersion="0.5.0-alpha", protocolVersion=4}
     end
     return {ClientRequest=clientRequest,ServerNotice=serverNotice,GetBootstrap=getBootstrap}
 end
