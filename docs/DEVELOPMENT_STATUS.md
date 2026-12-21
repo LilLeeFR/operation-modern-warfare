@@ -552,3 +552,13 @@ Expanded the deployment diagnostics to verify the configured 49 friendly and 50 
 Implemented centralized material-specific durability and damage response in `DestructionService.lua`. Profiles now cover glass, wood, fabric, plastic, multiple metal types, concrete/brick/asphalt masonry, rock/stone, earth, sand, grass, and ice. Each profile defines gameplay health plus separate bullet and explosion damage multipliers. Per-part health is initialized once and tracked through server-owned attributes; explicit per-part max-health overrides remain supported. Added structural validation for the material profile table and documentation in `docs/DESTRUCTION_SYSTEM.md`.
 
 **Verification:** GitHub source updates are committed. Automated structural validation is configured to check material profile integration; Luau compilation and Roblox Studio material-damage tests have not yet been performed. The material values are gameplay balance settings, not real-world structural ratings.
+
+
+## Phase 7 — Destruction (Stages 62–63)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 62 | Bullet penetration and surface impacts | Added surface-aligned impact marks, per-material penetration resistance, weapon-family penetration-energy values, thickness estimation along the shot ray, energy depletion between penetrated surfaces, and server-authoritative ray continuation. |
+| 63 | Wood and glass destruction | Glass now emits bounded short-lived wedge shards; wood emits elongated splinters. Tree trunks, coastal pier pieces, and the desert watchtower are marked destructible. Existing temporary wood ignition remains explosion-driven. |
+
+**Verification boundary:** source integration and structural assertions have been added. The validator and Roblox Studio tests still need to run. Penetration thickness is an OBB-based gameplay approximation, not full ballistic physics. Wood/glass debris appearance, collision, and performance require Studio inspection.
