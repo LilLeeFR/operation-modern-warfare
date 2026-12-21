@@ -330,7 +330,7 @@ def main() -> None:
         fail("match controller is not initialized by the client bootstrap")
     game_config = (ROOT / "src/shared/Config/GameConfig.lua").read_text(encoding="utf-8")
     remote_service = (ROOT / "src/server/Services/RemoteService.lua").read_text(encoding="utf-8")
-    if 'ProjectVersion = "0.5.0-alpha"' not in game_config or 'projectVersion="0.5.0-alpha"' not in remote_service:
+    if 'ProjectVersion = "0.6.0-alpha"' not in game_config or 'projectVersion="0.6.0-alpha"' not in remote_service:
         fail("project version metadata is inconsistent")
     if not (ROOT / "docs/RELEASE_CHECKLIST.md").is_file():
         fail("release checklist is missing")
