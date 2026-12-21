@@ -82,10 +82,19 @@ local function notify(player: Player, success: boolean, message: string, count: 
     end
 end
 
-local function findGroundPosition(origin: Vector3): Vector3
+local function findGroundPosition(origin: Vector3, player: Player): Vector3
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = {Workspace:FindFirstChild("SWORDMASTERS_World")}
+    local excluded = {}
+    if player.Character then table.insert(excluded, player.Character) end
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    if world then
+        local spawned = world:FindFirstChild("SpawnedObjects")
+        local npcs = world:FindFirstChild("NPCs")
+        if spawned then table.insert(excluded, spawned) end
+        if npcs then table.insert(excluded, npcs) end
+    end
+    params.FilterDescendantsInstances = excluded
     local result = Workspace:Raycast(origin + Vector3.new(0, 12, 0), Vector3.new(0, -80, 0), params)
     return result and result.Position or origin
 end
@@ -242,7 +251,7 @@ local function spawnObject(player: Player, kind: string)
     end
 
     local target = root.Position + root.CFrame.LookVector * 12
-    local ground = findGroundPosition(target)
+    local ground = findGroundPosition(target, player)
     local spawnPosition = ground + Vector3.new(0, (OBJECTS[kind] and OBJECTS[kind].Size.Y or 4) / 2 + 0.15, 0)
     createObjectAtPosition(player, kind, spawnPosition, false)
 end
