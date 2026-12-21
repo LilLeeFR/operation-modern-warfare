@@ -57,17 +57,21 @@ function CharacterQualityService.Validate(character: Model)
             table.insert(missing, partName)
         end
     end
+    local helmetRequired = character:GetAttribute("SwordmastersHelmetEnabled") ~= false
     for _, armorPartName in ipairs(REQUIRED_ARMOR_PARTS) do
-        local armorPart = character:FindFirstChild(armorPartName)
-        if not armorPart or not armorPart:IsA("BasePart") then
-            table.insert(missing, armorPartName)
-        elseif armorPart.CanCollide or armorPart.CanTouch or armorPart.CanQuery
-            or not armorPart.Massless or armorPart.Anchored then
-            table.insert(missing, armorPartName .. " physics flags")
-        else
-            local weld = armorPart:FindFirstChildOfClass("WeldConstraint")
-            if not weld or weld.Part1 ~= armorPart or not weld.Part0 or not weld.Part0:IsA("BasePart") then
-                table.insert(missing, armorPartName .. " body weld")
+        local isHelmetPart = string.find(armorPartName, "_Helmet", 1, true) ~= nil
+        if not isHelmetPart or helmetRequired then
+            local armorPart = character:FindFirstChild(armorPartName)
+            if not armorPart or not armorPart:IsA("BasePart") then
+                table.insert(missing, armorPartName)
+            elseif armorPart.CanCollide or armorPart.CanTouch or armorPart.CanQuery
+                or not armorPart.Massless or armorPart.Anchored then
+                table.insert(missing, armorPartName .. " physics flags")
+            else
+                local weld = armorPart:FindFirstChildOfClass("WeldConstraint")
+                if not weld or weld.Part1 ~= armorPart or not weld.Part0 or not weld.Part0:IsA("BasePart") then
+                    table.insert(missing, armorPartName .. " body weld")
+                end
             end
         end
     end
