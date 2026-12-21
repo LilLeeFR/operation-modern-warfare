@@ -106,8 +106,8 @@ function CharacterAppearanceService.Apply(character: Model)
     end
     local head = findPart(character, {"Head"})
     local torso = findPart(character, {"UpperTorso", "Torso"})
-    if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 or not head or not torso then
-        return false, "Expected a complete R15 character."
+    if not humanoid or not head or not torso then
+        return false, "Expected a complete Roblox character with Head and Torso."
     end
     local folder = Instance.new("Folder")
     folder.Name = APPEARANCE_FOLDER
