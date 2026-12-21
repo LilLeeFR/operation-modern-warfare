@@ -299,6 +299,19 @@ function MatchService.ReturnToMenu()
     workspace:SetAttribute("OMW_ObjectivePosition", nil)
 end
 
+function MatchService.AdvanceObjective()
+    if not current or not current.Active or #current.Objectives == 0 then return false end
+    current.ActiveObjectiveIndex = current.ActiveObjectiveIndex % #current.Objectives + 1
+    current.LastRotation = os.clock()
+    for index, zone in current.Objectives do
+        zone.Active = index == current.ActiveObjectiveIndex
+        updateZoneVisual(zone)
+    end
+    workspace:SetAttribute("OMW_ObjectivePosition", current.Objectives[current.ActiveObjectiveIndex].Position)
+    send("Update", buildPayload())
+    return true
+end
+
 function MatchService.GetSnapshot()
     if not current then return nil end
     return {
