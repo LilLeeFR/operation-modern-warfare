@@ -209,6 +209,10 @@ function WeaponController.Reload()
     if request then request:FireServer("Reload") end
 end
 
+function WeaponController.OpenMenu()
+    if menu then setMenuVisible(true) end
+end
+
 function WeaponController.Initialize()
     if initialized then return end
     initialized = true
