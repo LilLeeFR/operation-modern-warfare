@@ -345,3 +345,12 @@ Helicopter flight and collision behavior are not yet runtime-verified. Fighter a
 | 77 | AI vehicle operation | One friendly and one enemy AI soldier can be assigned to a team jeep. AI drivers steer toward the opposing base and leave the vehicle when they reach the target area. This is a basic direct-drive behavior, not advanced obstacle-aware vehicle tactics. |
 
 AI vehicle operation requires Studio testing for seat occupancy, driving direction, stuck recovery, and interaction with the live battle.
+
+
+## Phase 8 — Vehicles and bases (Stage 80 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 80 | Vehicle testing and training | Added a vehicle handling course with slalom markers and checkpoint gates. The pre-match Training action spawns a dedicated training jeep; Return from Training removes it and restores the player's previous position. |
+
+The vehicle course is a training foundation, not a substitute for Studio testing. Vehicle physics, AI driving and all vehicle types remain runtime-unverified.
