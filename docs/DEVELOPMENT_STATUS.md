@@ -7,12 +7,12 @@
 - Protected working boundary: do not push or merge this development work to `main`.
 - Project: SWORDMASTERS, a PC keyboard-and-mouse medieval fantasy sandbox for Roblox.
 - Target player rig: R6.
-- Maximum human players per server: four.
+- Maximum human players per server: four, enforced by PlayerLimitService.
 - Roadmap: 100 stages in ten batches, following the project owner's master prompt.
 
 ## Implemented in the current source branch
 
-- Rojo project structure, server/client bootstraps, shared configuration, and server-created remotes.
+- Rojo project structure, server/client bootstraps, shared configuration, server-created remotes, and a server-enforced four-player cap.
 - R6 player character loading, respawn flow, armor visuals, and character quality checks.
 - Seeded procedural 4,096-by-4,096-stud world with four regions, lakes, river, road, vegetation, a village, and a ruined fortress.
 - Four furnished cottage blockouts with doors, beds, tables, benches, storage props, and hearths.
