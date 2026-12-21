@@ -72,8 +72,6 @@ local function makeButton(parent, text, position, size, callback)
     end
     button.MouseEnter:Connect(function() highlight(true) end)
     button.MouseLeave:Connect(function() highlight(false) end)
-    button.SelectionGained:Connect(function() highlight(true) end)
-    button.SelectionLost:Connect(function() highlight(false) end)
     button.Activated:Connect(callback)
     return button
 end
