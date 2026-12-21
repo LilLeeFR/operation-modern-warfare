@@ -115,7 +115,7 @@ local function createVehicle(typeId, team, spawnCFrame)
             Vector3.new(side * (definition.BodySize.X * 0.43 + 0.04), 0.22, 0.35), team == "Friendly" and Color3.fromRGB(66, 137, 194) or Color3.fromRGB(177, 74, 57), Enum.Material.SmoothPlastic)
     end
     addVisual("RoofAntenna", Vector3.new(0.07, 2.2, 0.07),
-        Vector3.new(definition.BodySize.X * 0.34, definition.BodySize.Y + 1.1, definition.BodySize.Z * 0.22), Color3.fromRGB(25, 31, 29), Enum.Material.Metal, Enum.PartType.Cylinder)
+        Vector3.new(definition.BodySize.X * 0.34, definition.BodySize.Y + 1.1, definition.BodySize.Z * 0.22), Color3.fromRGB(25, 31, 29), Enum.Material.Metal)
     addVisual("WindshieldWiperL", Vector3.new(0.08, 0.08, definition.BodySize.X * 0.28),
         Vector3.new(-definition.BodySize.X * 0.16, 1.12, -definition.BodySize.Z * 0.32), Color3.fromRGB(24, 28, 28), Enum.Material.Metal)
     addVisual("WindshieldWiperR", Vector3.new(0.08, 0.08, definition.BodySize.X * 0.28),
