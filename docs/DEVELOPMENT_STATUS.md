@@ -375,3 +375,7 @@ Eight game-mode definitions have been added to shared configuration. Their full 
 | 87 | Headquarters, Frontline, and Hardpoint | Added active-zone rotation for Headquarters and Hardpoint, plus sequential frontline objective advancement. Search & Destroy remains disabled until planting/defusing and round rules are implemented. |
 
 The enabled objective modes share the server-controlled capture-zone engine. They are functional foundations but still require objective-specific balancing and Roblox Studio runtime verification.
+
+
+### Phase 9 — Match lifecycle
+Match timer expiry and score limits now end the active match, set a winner/draw result, and show the client result panel. Returning to the main menu clears AI, vehicles, objective markers, and match attributes. Objective status in the HUD includes capture progress percentages.
