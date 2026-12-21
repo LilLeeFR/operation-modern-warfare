@@ -40,3 +40,7 @@ Destruction is authoritative on the server. This implementation is an initial de
 
 ## Stage 61 — Material-specific durability
 The server destruction service now uses centralized material profiles for Glass, Wood, Fabric, Plastic, Metal, CorrodedMetal, DiamondPlate, Concrete, Brick, Rock, Slate, Granite, Marble, Asphalt, Cobblestone, Pavement, Sandstone, Sand, Ground, Grass, and Ice. Each profile defines gameplay durability, bullet-damage response, explosive-damage response, and a material class. Health is initialized once per destructible part and tracked through server-owned `OMW_MaxHealth`, `OMW_Health`, `OMW_MaterialClass`, and `OMW_LastDamage` attributes. Explicit per-part health overrides remain supported. These are gameplay balance values, not real-world material specifications.
+
+
+## Stage 62 — Bullet penetration and surface impacts
+Impact marks are now thin, surface-aligned cylinders with material-sensitive appearance rather than floating spherical dots. Material profiles include penetration resistance. Each weapon has a configured penetration-energy value; the server estimates the struck part's thickness along the shot direction, applies the appropriate resistance cost, and only continues the authoritative ray when the weapon has enough remaining energy or has destroyed the struck destructible part. Penetration energy is reduced between successive surfaces in the same pellet path. Weapon penetration values are intentionally differentiated by weapon family; final balance and edge cases need Studio testing.
