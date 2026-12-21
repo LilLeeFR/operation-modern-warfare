@@ -8,12 +8,20 @@ local player = Players.LocalPlayer
 local currentHumanoid: Humanoid? = nil
 local sprinting = false
 local crouching = false
+local menuLocked = false
 
 local function applyMovement()
     if not currentHumanoid or currentHumanoid.Health <= 0 then
         return
     end
 
+    if menuLocked then
+        currentHumanoid.WalkSpeed = 0
+        currentHumanoid.JumpPower = 0
+        return
+    end
+
+    currentHumanoid.JumpPower = GameConfig.Character.JumpPower
     if crouching then
         currentHumanoid.WalkSpeed = GameConfig.Character.CrouchSpeed
     elseif sprinting then
@@ -24,6 +32,11 @@ local function applyMovement()
 
     player:SetAttribute("IsSprinting", sprinting and not crouching)
     player:SetAttribute("IsCrouching", crouching)
+end
+
+function PlayerController.SetMenuLocked(locked: boolean)
+    menuLocked = locked
+    applyMovement()
 end
 
 function PlayerController.SetSprinting(enabled: boolean)
