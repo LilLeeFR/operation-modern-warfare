@@ -191,6 +191,37 @@ function CharacterAppearanceService.Apply(character: Model)
         makeGear(folder, "FactionShoulderPatch", Vector3.new(0.12, 0.34, 0.36),
             CFrame.new(-0.28, 0.02, 0), Color3.fromRGB(58, 104, 79), leftUpperArm)
     end
+    local backWeapon = Instance.new("Model")
+    backWeapon.Name = "SlungServiceRifle"
+    backWeapon.Parent = folder
+    local weaponBase = torso.CFrame * CFrame.new(0.32, 0.1, 0.53) * CFrame.Angles(math.rad(-12), math.rad(180), math.rad(14))
+    local function backWeaponPart(name, size, offset, color, material)
+        local part = Instance.new("Part")
+        part.Name = name
+        part.Size = size
+        part.CFrame = weaponBase * CFrame.new(offset)
+        part.Color = color
+        part.Material = material
+        part.TopSurface = Enum.SurfaceType.Smooth
+        part.BottomSurface = Enum.SurfaceType.Smooth
+        part.CanCollide = false
+        part.CanTouch = false
+        part.CanQuery = false
+        part.Massless = true
+        part.CastShadow = false
+        part.Parent = backWeapon
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = torso
+        weld.Part1 = part
+        weld.Parent = part
+        return part
+    end
+    local receiver = backWeaponPart("Receiver", Vector3.new(0.2, 0.22, 0.92), Vector3.zero, Color3.fromRGB(35, 40, 38), Enum.Material.Metal)
+    backWeapon.PrimaryPart = receiver
+    backWeaponPart("Barrel", Vector3.new(0.09, 0.09, 0.72), Vector3.new(0, 0.02, -0.78), Color3.fromRGB(23, 27, 26), Enum.Material.Metal)
+    backWeaponPart("Stock", Vector3.new(0.2, 0.24, 0.52), Vector3.new(0, -0.02, 0.68), Color3.fromRGB(49, 59, 48), Enum.Material.SmoothPlastic)
+    backWeaponPart("Magazine", Vector3.new(0.15, 0.38, 0.22), Vector3.new(0, -0.27, 0.06), Color3.fromRGB(25, 30, 29), Enum.Material.Metal)
+    backWeaponPart("Optic", Vector3.new(0.2, 0.14, 0.24), Vector3.new(0, 0.17, -0.12), Color3.fromRGB(20, 25, 25), Enum.Material.Metal)
     addWeaponAttachments(character)
     character:SetAttribute("OMWAppearanceApplied", true)
     return true
