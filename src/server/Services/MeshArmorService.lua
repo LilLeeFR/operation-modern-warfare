@@ -16,6 +16,8 @@ local EXCLUDED_NAME_FRAGMENTS = {
     "handle", "arrow", "bow", "quiver"
 }
 
+local SAFE_VISUAL_CHILD_CLASSES = { SpecialMesh = true, SurfaceAppearance = true, Decal = true, Texture = true }
+
 local BODY_PART_NAMES = {
     "Head", "UpperTorso", "LowerTorso",
     "LeftUpperArm", "LeftLowerArm", "LeftHand",
@@ -69,6 +71,11 @@ local function loadTemplate(): (boolean, string?)
     for _, descendant in ipairs(loaded:GetDescendants()) do
         if descendant:IsA("BasePart") and not isExcluded(descendant) then
             local clone = descendant:Clone()
+            for _, nested in ipairs(clone:GetDescendants()) do
+                if not SAFE_VISUAL_CHILD_CLASSES[nested.ClassName] then
+                    nested:Destroy()
+                end
+            end
             clone.Anchored = true
             clone.CanCollide = false
             clone.CanTouch = false
