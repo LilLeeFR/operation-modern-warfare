@@ -42,6 +42,7 @@ required = [
     "src/server/Bootstrap.server.lua",
     "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerLifecycleService.lua",
+    "src/server/Services/PlayerLimitService.lua",
     "src/server/Services/WorldFoundationService.lua",
     "src/server/Services/WorldGenerationService.lua",
     "src/server/Services/WorldQualityService.lua",
@@ -82,11 +83,16 @@ if "ExpectedRigType = Enum.HumanoidRigType.R6" not in game_config:
     errors.append("Shared character configuration must expect R6 rigs")
 
 server_bootstrap = read("src/server/Bootstrap.server.lua")
-for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "WorldQualityService", "CharacterVisualService", "RagdollService"):
+for name in ("RemoteService", "PlayerLimitService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "WorldQualityService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
 if "Players.CharacterAutoLoads = false" not in server_bootstrap:
     errors.append("Automatic Roblox avatar spawning must remain disabled")
+player_limit = read("src/server/Services/PlayerLimitService.lua")
+if "GameConfig.MaximumPlayers" not in player_limit or "player:Kick" not in player_limit:
+    errors.append("Server must enforce the configured four-player world limit")
+if not (server_bootstrap.find("PlayerLimitService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.Initialize()")):
+    errors.append("Player limit enforcement must be connected before player lifecycle loading")
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
