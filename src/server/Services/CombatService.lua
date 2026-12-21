@@ -130,7 +130,6 @@ local function applyShot(player,origin,direction,stats)
 end
 
 function CombatService.Initialize()
-    DestructionService.Initialize()
     local remotes=ReplicatedStorage:WaitForChild("Remotes")
     local request=remotes:WaitForChild(RemoteNames.WeaponRequest)
     local stateRemote=remotes:WaitForChild(RemoteNames.WeaponState)
