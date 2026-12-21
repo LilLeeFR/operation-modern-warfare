@@ -6,6 +6,8 @@ local TweenService = game:GetService("TweenService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local CursorController = require(script.Parent.CursorController)
+local PlayerController = require(script.Parent.PlayerController)
 
 local Controller = {}
 local player = Players.LocalPlayer
@@ -58,8 +60,8 @@ end
 local function setOpen(open: boolean)
     if not panel then return end
     panel.Visible = open
-    local playerController = require(script.Parent.PlayerController)
-    playerController.SetMenuLocked(open)
+    PlayerController.SetMenuLocked(open)
+    CursorController.SetMenuOpen("Sandbox", open)
     if open then
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
