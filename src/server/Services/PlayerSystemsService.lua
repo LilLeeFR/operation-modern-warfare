@@ -23,6 +23,7 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local PlayerSystemsService = {}
 local profiles = {}
 local profileLoadSucceeded = {}
+local respawnTokens = {}
 local returnPositions = {}
 local store = DataStoreService:GetDataStore(Config.DataStoreName)
 local stateRemote
@@ -624,6 +625,34 @@ function PlayerSystemsService.Initialize()
         if humanoid and humanoid:IsA("Humanoid") then
             humanoid.Died:Connect(function()
                 PlayerSystemsService.RecordDeath(player)
+                if player:GetAttribute("InMatch") ~= true or player:GetAttribute("MatchEnded") == true then return end
+                respawnTokens[player] = (respawnTokens[player] or 0) + 1
+                local token = respawnTokens[player]
+                task.delay(5, function()
+                    if respawnTokens[player] ~= token or player.Parent ~= Players
+                        or player:GetAttribute("InMatch") ~= true or player:GetAttribute("MatchEnded") == true then return end
+                    local nextCharacter
+                    local addedConnection = player.CharacterAdded:Connect(function(character)
+                        nextCharacter = character
+                    end)
+                    local loaded, loadError = pcall(function() player:LoadCharacter() end)
+                    if not loaded then
+                        Logger.Warn("Respawn failed for " .. player.Name .. ": " .. tostring(loadError))
+                        addedConnection:Disconnect()
+                        return
+                    end
+                    nextCharacter = nextCharacter or player.Character
+                    addedConnection:Disconnect()
+                    if not nextCharacter then return end
+                    local team = player:GetAttribute("Team")
+                    local map = workspace:FindFirstChild("OMW_ActiveMap")
+                    local bases = map and map:FindFirstChild("MilitaryBases")
+                    local base = bases and bases:FindFirstChild(tostring(team) .. "MilitaryBase")
+                    local apron = base and base:FindFirstChild("BaseApron")
+                    local spawnPosition = apron and (apron.Position + Vector3.new(0, 5, 28))
+                        or (team == "Friendly" and Vector3.new(-210, 5, -182) or Vector3.new(210, 5, 238))
+                    nextCharacter:PivotTo(CFrame.lookAt(spawnPosition, spawnPosition + Vector3.new(0, 0, 1)))
+                end)
             end)
         end
     end
@@ -639,6 +668,7 @@ function PlayerSystemsService.Initialize()
         VehicleService.RemoveTrainingVehicle()
         player:SetAttribute("InTraining", false)
         profiles[player]=nil
+        respawnTokens[player]=nil
         returnPositions[player]=nil
     end)
     for _,player in Players:GetPlayers() do
