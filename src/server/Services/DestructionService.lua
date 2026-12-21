@@ -287,14 +287,18 @@ local function ignite(part)
                 overlap.MaxParts = MAX_FIRE_SPREAD_PARTS
                 overlap.FilterDescendantsInstances = {part}
                 local nearby = workspace:GetPartBoundsInRadius(part.Position, 7, overlap)
+                local spreadParams = RaycastParams.new()
+                spreadParams.FilterType = Enum.RaycastFilterType.Exclude
+                spreadParams.FilterDescendantsInstances = {part}
                 local spreadCount = 0
                 for _, candidate in nearby do
-                    if candidate:IsA("BasePart")
+                    if candidate.Parent and candidate:IsA("BasePart")
                         and (candidate.Material == Enum.Material.Wood or candidate.Material == Enum.Material.WoodPlanks)
-                        and candidate:GetAttribute("OMW_Destructible") == true
+                        and getDestructibleRoot(candidate) ~= nil
                         and not candidate:GetAttribute("OMW_OnFire") then
                         local offset = candidate.Position - part.Position
-                        local visible = not workspace:Raycast(part.Position, offset, RaycastParams.new())
+                        local spreadResult = workspace:Raycast(part.Position, offset, spreadParams)
+                        local visible = not spreadResult or spreadResult.Instance == candidate
                         if visible then
                             if ignite(candidate) then spreadCount += 1 end
                             if spreadCount >= 2 or activeFireCount >= MAX_ACTIVE_FIRES then break end
