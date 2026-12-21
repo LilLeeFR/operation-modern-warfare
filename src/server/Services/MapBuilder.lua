@@ -79,6 +79,49 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     local door = makePart(model, "Door", Vector3.new(doorWidth - 0.5, doorHeight, 0.8), CFrame.new(x, doorHeight / 2, z - depth / 2 - 0.5), Color3.fromRGB(53, 57, 55), Enum.Material.Metal)
     door:SetAttribute("OMW_Destructible", true)
     door:SetAttribute("OMW_Door", true)
+
+    local trimColor = palette.Accent:Lerp(Color3.fromRGB(28, 34, 32), 0.38)
+    for sideX = -1, 1, 2 do
+        for sideZ = -1, 1, 2 do
+            makePart(model, "FacadeCornerTrim", Vector3.new(1.1, height, 1.1),
+                CFrame.new(x + sideX * (width / 2 - 0.8), y, z + sideZ * (depth / 2 - 0.8)),
+                trimColor, Enum.Material.Metal, {CanCollide = false})
+        end
+    end
+    makePart(model, "FrontRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
+        CFrame.new(x, height - 0.2, z - depth / 2 - 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false})
+    makePart(model, "RearRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
+        CFrame.new(x, height - 0.2, z + depth / 2 + 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false})
+    local sign = makePart(model, "BuildingSectorSign", Vector3.new(10, 2.8, 0.35),
+        CFrame.new(x, height - 3.2, z - depth / 2 - 1.05), trimColor, Enum.Material.Metal, {CanCollide = false})
+    local signGui = Instance.new("SurfaceGui")
+    signGui.Name = "SectorSignSurface"
+    signGui.Face = Enum.NormalId.Front
+    signGui.LightInfluence = 0
+    signGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+    signGui.PixelsPerStud = 36
+    signGui.Parent = sign
+    local signText = Instance.new("TextLabel")
+    signText.Size = UDim2.fromScale(1, 1)
+    signText.BackgroundTransparency = 1
+    signText.Text = string.format("SECTOR %02d", index)
+    signText.TextColor3 = Color3.fromRGB(226, 231, 216)
+    signText.TextStrokeTransparency = 0.7
+    signText.Font = Enum.Font.GothamBold
+    signText.TextScaled = true
+    signText.Parent = signGui
+    local hvac = makePart(model, "RooftopHVAC", Vector3.new(8, 3.5, 6),
+        CFrame.new(x + width * 0.28, height + 3.7, z + depth * 0.2), Color3.fromRGB(74, 81, 81), Enum.Material.Metal)
+    hvac:SetAttribute("OMW_Destructible", true)
+    for ventIndex = 1, 3 do
+        makePart(model, "HVACVent", Vector3.new(0.22, 2.2, 4.6),
+            hvac.CFrame * CFrame.new(-2.3 + (ventIndex - 1) * 2.3, 0, 0), Color3.fromRGB(37, 43, 44), Enum.Material.Metal, {CanCollide = false})
+    end
+    for lightSide = -1, 1, 2 do
+        local lamp = makePart(model, "ExteriorSecurityLight", Vector3.new(1.2, 0.45, 0.45),
+            CFrame.new(x + lightSide * (width * 0.36), height * 0.62, z - depth / 2 - 0.6), Color3.fromRGB(190, 181, 128), Enum.Material.Neon, {CanCollide = false})
+        lamp:SetAttribute("OMW_LightFixture", true)
+    end
     return model
 end
 
@@ -131,6 +174,25 @@ local function buildBase(parent, palette, teamName, origin, color)
     makePart(base, "TeamFlag", Vector3.new(1, 22, 1), CFrame.new(x - 48, 11, z + 24), color, Enum.Material.Metal)
     local flag = makePart(base, "Flag", Vector3.new(12, 7, 0.4), CFrame.new(x - 42, 18, z + 24), color, Enum.Material.Fabric, {CanCollide = false})
     flag:SetAttribute("Team", teamName)
+    for barricadeIndex = 1, 3 do
+        local bag = makePart(base, "SandbagCover", Vector3.new(15, 2.4, 3),
+            CFrame.new(x - 38 + (barricadeIndex - 1) * 38, 2.2, z - 42), Color3.fromRGB(128, 119, 91), Enum.Material.Fabric)
+        bag:SetAttribute("OMW_Destructible", true)
+    end
+    for crateIndex = 1, 4 do
+        local crate = makePart(base, "SupplyCrate", Vector3.new(4, 4, 4),
+            CFrame.new(x + 43 + (crateIndex % 2) * 5, 3, z + (crateIndex - 1) * 5 - 8), Color3.fromRGB(89, 78, 57), Enum.Material.WoodPlanks)
+        crate:SetAttribute("OMW_Destructible", true)
+    end
+    for drumIndex = 1, 2 do
+        local drum = makePart(base, "FuelDrum", Vector3.new(3.2, 5, 3.2),
+            CFrame.new(x - 52, 3.5, z - 12 + drumIndex * 7), Color3.fromRGB(78, 87, 76), Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
+        drum:SetAttribute("OMW_Destructible", true)
+    end
+    local mast = makePart(base, "RadioMast", Vector3.new(0.55, 24, 0.55),
+        CFrame.new(x + 50, 13, z + 36), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
+    makePart(base, "RadioMastCrossbar", Vector3.new(8, 0.35, 0.35),
+        mast.CFrame * CFrame.new(0, 7, 0), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
     return base
 end
 
