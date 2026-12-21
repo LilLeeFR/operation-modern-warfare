@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
@@ -39,9 +40,25 @@ local function makeButton(parent, text, position, size, callback)
     button.Font = Enum.Font.GothamMedium
     button.AutoButtonColor = true
     button.Parent = parent
+    button.AutoButtonColor = false
+    button.Selectable = true
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 5)
     corner.Parent = button
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(119, 145, 128)
+    stroke.Transparency = 0.68
+    stroke.Parent = button
+    local function highlight(enabled)
+        TweenService:Create(button, TweenInfo.new(0.12), {
+            BackgroundColor3 = enabled and Color3.fromRGB(57, 79, 67) or Color3.fromRGB(35, 45, 52),
+        }):Play()
+        TweenService:Create(stroke, TweenInfo.new(0.12), {Transparency = enabled and 0.14 or 0.68}):Play()
+    end
+    button.MouseEnter:Connect(function() highlight(true) end)
+    button.MouseLeave:Connect(function() highlight(false) end)
+    button.SelectionGained:Connect(function() highlight(true) end)
+    button.SelectionLost:Connect(function() highlight(false) end)
     button.Activated:Connect(callback)
     return button
 end
@@ -66,6 +83,14 @@ local function buildGunsmith()
     menu.BackgroundTransparency = 0.04
     menu.Visible = false
     menu.Parent = gui
+    local menuScale = Instance.new("UIScale")
+    menuScale.Name = "ResponsiveScale"
+    menuScale.Parent = menu
+    local camera = workspace.CurrentCamera
+    if camera then
+        local viewport = camera.ViewportSize
+        menuScale.Scale = math.clamp(math.min((viewport.X * 0.92) / 440, (viewport.Y * 0.86) / 390), 0.55, 1)
+    end
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 10)
     corner.Parent = menu
