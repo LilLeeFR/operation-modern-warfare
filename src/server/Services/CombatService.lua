@@ -136,10 +136,11 @@ function CombatService.Initialize()
             local humanoid=character and character:FindFirstChildOfClass("Humanoid")
             local head=character and character:FindFirstChild("Head")
             local stats=WeaponService.GetEffectiveStats(player)
-            if humanoid and humanoid.Health>0 and head and stats and validVector(origin) and validVector(direction)
+            local weaponState=WeaponService.GetState(player)
+            if humanoid and humanoid.Health>0 and head and stats and weaponState
+                and PlayerSystemsService.CanEquipWeapon(player,weaponState.weaponId)
+                and validVector(origin) and validVector(direction)
                 and (origin-head.Position).Magnitude<=12 and WeaponService.CanFire(player,now) then
-                local weaponState=WeaponService.GetState(player)
-                if not PlayerSystemsService.CanEquipWeapon(player,weaponState.weaponId) then return end
                 PlayerSystemsService.RecordShot(player,weaponState.weaponId)
                 applyShot(player,origin,direction,stats)
                 sendState(player,stateRemote)
