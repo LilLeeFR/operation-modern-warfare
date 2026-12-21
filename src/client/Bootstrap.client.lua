@@ -9,6 +9,7 @@ local CharacterController = require(script.Parent.Controllers.CharacterControlle
 local AnimationController = require(script.Parent.Controllers.AnimationController)
 local WeaponController = require(script.Parent.Controllers.WeaponController)
 local PlayerSystemsController = require(script.Parent.Controllers.PlayerSystemsController)
+local MainMenuController = require(script.Parent.Controllers.MainMenuController)
 
 CameraController.Initialize()
 CursorController.Initialize()
@@ -18,5 +19,6 @@ AnimationController.Initialize()
 WeaponController.Initialize()
 PlayerSystemsController.Initialize()
 InputController.Initialize()
+MainMenuController.Initialize()
 
 Logger.Info("Client foundation, cursor controls, weapon controls, and player systems initialized.")
