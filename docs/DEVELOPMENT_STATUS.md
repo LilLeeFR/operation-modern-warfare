@@ -27,8 +27,8 @@
 
 - More detailed building interiors, usable containers, and furniture interactions.
 - Additional peaceful NPC roles, schedules, local routines, and population management.
-- Magic and non-weapon object manipulation.
-- Individual-piece building destruction and structural-collapse simulation.
+- Expanded non-combat sandbox interactions, inventory/storage behavior, and additional object manipulation tools.
+- Additional world-building systems and safe environmental interactions.
 - Player/world persistence, shared-world lifecycle, and robust multiplayer state handling.
 - Additional world regions, landmarks, polish, optimization, and original art/animation assets.
 - Complete Roblox Studio visual, physics, network, DataStore, and performance verification.
