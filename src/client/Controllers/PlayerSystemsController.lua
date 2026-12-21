@@ -312,7 +312,7 @@ function Controller.Initialize()
         local viewport=camera.ViewportSize
         local panelFit=math.min((viewport.X*0.92)/460,(viewport.Y*0.86)/620)
         panelScale.Scale=math.clamp(panelFit,0.5,1)
-        hotbarScale.Scale=math.clamp((viewport.X*0.94)/440,0.55,1)
+        if hotbarScale then hotbarScale.Scale=math.clamp((viewport.X*0.94)/440,0.55,1) end
     end
     updateResponsiveScale()
     if viewportConnection then viewportConnection:Disconnect() end
@@ -342,6 +342,7 @@ function Controller.Initialize()
     Instance.new("UICorner",noticeLabel).CornerRadius=UDim.new(0,7)
     gui.Parent=player:WaitForChild("PlayerGui")
     createHotbar()
+    updateResponsiveScale()
     stateRemote.OnClientEvent:Connect(function(kind,data)
         if kind=="Profile" and typeof(data)=="table" then
             profile=data
