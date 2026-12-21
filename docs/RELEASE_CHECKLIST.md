@@ -9,6 +9,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Confirm GitHub Actions passes on the exact branch head.
 - [ ] Confirm Rojo 7.x builds the project without mapping errors.
 - [ ] Confirm `StarterPlayer.CharacterRigType` is R6 and the place supports up to four players.
+- [ ] Confirm Workspace streaming is enabled with the configured minimum and target radii; inspect region transitions with multiple clients.
 - [ ] Publish a private test experience and enable Studio Access to API Services for DataStore tests.
 
 ## Roblox Studio runtime
