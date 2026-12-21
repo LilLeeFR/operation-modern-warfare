@@ -255,6 +255,7 @@ local function fireOnce()
         currentState.ammo -= 1
         updateHud()
         WeaponViewmodel.Kick()
+        WeaponViewmodel.Flash()
         drawTracer(camera.CFrame.Position, camera.CFrame.LookVector, config and config.Range or 700)
         request:FireServer("Fire", {origin=camera.CFrame.Position, direction=camera.CFrame.LookVector})
     end
