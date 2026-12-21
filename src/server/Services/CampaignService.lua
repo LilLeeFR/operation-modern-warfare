@@ -4,15 +4,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
 
 local CampaignService = {}
 local store = DataStoreService:GetDataStore("OMW_Campaign_v1")
 local profiles = {}
 local stateRemote
 local loaded = {}
+local loadSucceeded = {}
 
 local function newProfile()
     return {
+        Version = 2,
         CompletedOperations = 0,
         Wins = 0,
         Losses = 0,
@@ -28,6 +31,7 @@ end
 local function sanitize(data)
     local profile = newProfile()
     if typeof(data) ~= "table" then return profile end
+    profile.Version = 2
     profile.CompletedOperations = math.max(0, math.floor(tonumber(data.CompletedOperations) or 0))
     profile.Wins = math.max(0, math.floor(tonumber(data.Wins) or 0))
     profile.Losses = math.max(0, math.floor(tonumber(data.Losses) or 0))
@@ -38,7 +42,7 @@ local function sanitize(data)
     profile.UpdatedAt = math.max(0, math.floor(tonumber(data.UpdatedAt) or 0))
     if typeof(data.ConqueredCountries) == "table" then
         for _, country in data.ConqueredCountries do
-            if typeof(country) == "string" and #profile.ConqueredCountries < 12 and not table.find(profile.ConqueredCountries, country) then
+            if typeof(country) == "string" and CountryConfig.Countries[country] and #profile.ConqueredCountries < 20 and not table.find(profile.ConqueredCountries, country) then
                 table.insert(profile.ConqueredCountries, country)
             end
         end
@@ -76,6 +80,7 @@ local function load(player)
     local ok, data = pcall(function()
         return store:GetAsync(key)
     end)
+    loadSucceeded[player] = ok
     if ok then
         profiles[player] = sanitize(data)
     else
@@ -87,18 +92,28 @@ end
 
 local function save(player)
     local profile = profiles[player]
-    if not profile then return end
+    if not profile then return false end
+    if loadSucceeded[player] ~= true then
+        Logger.Warn("Campaign save skipped for " .. player.Name .. " because the campaign profile did not load; protecting existing campaign data.")
+        return false
+    end
     local key = "Player_" .. player.UserId
     local snapshot = table.clone(profile)
+    snapshot.Version = 2
     snapshot.ConqueredCountries = table.clone(profile.ConqueredCountries)
-    local ok, err = pcall(function()
-        store:UpdateAsync(key, function()
-            return snapshot
+    local lastError
+    for attempt = 1, 3 do
+        local ok, result = pcall(function()
+            return store:UpdateAsync(key, function()
+                return snapshot
+            end)
         end)
-    end)
-    if not ok then
-        Logger.Warn("Campaign save failed for " .. player.Name .. ": " .. tostring(err))
+        if ok then return true end
+        lastError = result
+        if attempt < 3 then task.wait(0.5 * (2 ^ (attempt - 1))) end
     end
+    Logger.Warn("Campaign save failed after retries for " .. player.Name .. ": " .. tostring(lastError))
+    return false
 end
 
 function CampaignService.RecordResult(player, winner)
@@ -141,6 +156,7 @@ function CampaignService.Initialize()
         save(player)
         profiles[player] = nil
         loaded[player] = nil
+        loadSucceeded[player] = nil
     end)
     for _, player in Players:GetPlayers() do
         task.spawn(load, player)
