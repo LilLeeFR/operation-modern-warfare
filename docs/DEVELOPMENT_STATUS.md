@@ -490,3 +490,6 @@ Performance counters are diagnostics, not proof of stable frame rates. Profile t
 
 ## Character visual quality update
 AI soldier generation now attempts proportioned R15 humanoid rigs, with welded combat helmets, plate carriers, backpacks, shoulder armor, team patches, and default R15 idle/walk/run animation tracks. A blockout fallback remains for rig-generation failures. This is a visual/animation foundation; bespoke uniforms, faces, weapons-in-hands, authored animations, and final asset polish remain outstanding.
+
+
+AI soldier R15 rigs now include a visible procedural service rifle with receiver, barrel, stock, magazine, and optic details, in addition to helmet, plate carrier, backpack, shoulder armor, and team patch.
