@@ -397,6 +397,9 @@ endMatch = function(winner, reason)
         FriendlyScore = current.Scores.Friendly,
         EnemyScore = current.Scores.Enemy,
         ModeName = GameModeConfig.Modes[current.ModeId].DisplayName,
+        FriendlyFactionName = workspace:GetAttribute("OMW_FriendlyFactionName") or "Friendly Forces",
+        EnemyFactionName = workspace:GetAttribute("OMW_EnemyFactionName") or "Enemy Forces",
+        MapId = workspace:GetAttribute("OMW_SelectedMap"),
     })
     Logger.Info(string.format("Match ended: %s won (%s).", winner, reason))
 end
@@ -565,6 +568,11 @@ function MatchService.StartMatch(player, modeId, teamName)
     end
     local objectiveCount = definition.ObjectiveCount or 0
     local objectivePositions = getObjectivePositions(current.BasePositions, objectiveCount)
+    if modeId == "Frontline" and teamName == "Enemy" then
+        local reversed = {}
+        for index = #objectivePositions, 1, -1 do table.insert(reversed, objectivePositions[index]) end
+        objectivePositions = reversed
+    end
     for index = 1, objectiveCount do
         local position = objectivePositions[index] or POSITIONS[index] or POSITIONS[1]
         local allZonesActive = modeId == "Conquest" or modeId == "Domination"
