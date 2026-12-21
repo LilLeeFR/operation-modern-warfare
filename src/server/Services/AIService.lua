@@ -203,7 +203,8 @@ local function createSoldier(team, index, spawnPosition)
     local color = TEAM_COLORS[team]
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "TeamMarker"
-    billboard.Size = team == "Friendly" and UDim2.fromOffset(26, 26) or UDim2.fromOffset(100, 22)
+    local isPlayerFriendly = team == workspace:GetAttribute("OMW_PlayerTeam")
+    billboard.Size = isPlayerFriendly and UDim2.fromOffset(26, 26) or UDim2.fromOffset(100, 22)
     billboard.StudsOffset = Vector3.new(0, 4.2, 0)
     billboard.AlwaysOnTop = true
     billboard.MaxDistance = 220
@@ -211,11 +212,11 @@ local function createSoldier(team, index, spawnPosition)
     local text = Instance.new("TextLabel")
     text.Size = UDim2.fromScale(1, 1)
     text.BackgroundTransparency = 1
-    text.Text = team == "Friendly" and "●" or "HOSTILE"
-    text.TextColor3 = color
+    text.Text = isPlayerFriendly and "●" or "HOSTILE"
+    text.TextColor3 = isPlayerFriendly and Color3.fromRGB(45, 145, 255) or Color3.fromRGB(205, 65, 55)
     text.TextStrokeTransparency = 0.25
     text.Font = Enum.Font.GothamBlack
-    text.TextSize = team == "Friendly" and 20 or 12
+    text.TextSize = isPlayerFriendly and 20 or 12
     text.Parent = billboard
 
     CollectionService:AddTag(model, "OMW_AI")
@@ -838,6 +839,7 @@ function AIService.StartMatch(player)
     table.clear(squads)
 
     local playerTeam = player:GetAttribute("Team")
+    workspace:SetAttribute("OMW_PlayerTeam", playerTeam)
     local friendlyCount = AIConfig.FriendlyCount
     workspace:SetAttribute("OMW_AIDifficulty", "Normal")
     navigationRefreshCount = 0
@@ -965,6 +967,7 @@ end
 
 function AIService.Stop()
     active = false
+    workspace:SetAttribute("OMW_PlayerTeam", nil)
     table.clear(agents)
     table.clear(squads)
     if npcFolder then npcFolder:Destroy() npcFolder = nil end
