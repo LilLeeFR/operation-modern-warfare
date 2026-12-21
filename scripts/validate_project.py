@@ -136,7 +136,7 @@ def main() -> None:
         if required not in remote_names or required not in remote_service or required not in player_systems or required not in player_controller:
             fail(f"AI command remote integration missing: {required}")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
-    for required in ("finishDeployment", "GetAttributeChangedSignal("InMatch")", "GENERATING BATTLEFIELD", "backButton.Visible = true"):
+    for required in ("finishDeployment", 'GetAttributeChangedSignal("InMatch")', "GENERATING BATTLEFIELD", "backButton.Visible = true"):
         if required not in main_menu:
             fail(f"deployment menu is missing integration: {required}")
     if (ROOT / "index.html").exists():
