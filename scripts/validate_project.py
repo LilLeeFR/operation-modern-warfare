@@ -151,7 +151,7 @@ def main() -> None:
     if not (ROOT / "docs/PLAYER_SYSTEMS.md").is_file():
         fail("player systems documentation is missing")
     ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
-    for required in ("PathfindingService", "StartMatch", "DetectionRange", "AttackInterval", "workspace:Raycast", "IssueCommand", "SquadLeader", "EnterVehicle", "ExitVehicle", "Protect", "Support", "Move", "MedicRange", "OMW_AIDifficulty", "CreateHumanoidModelFromDescription", "PlateCarrier", "CombatHelmet", "ServiceRifle", "RifleBarrel", "AnimationId", "VehicleService.FindDamagedVehicle", "VehicleService.RepairNearby", "VehicleService.ExitAIDrivers", "ReconDetectionMultiplier", "SupportDamageMultiplier"):
+    for required in ("PathfindingService", "StartMatch", "DetectionRange", "AttackInterval", "workspace:Raycast", "IssueCommand", "SquadLeader", "EnterVehicle", "ExitVehicle", "Protect", "Support", "Move", "MedicRange", "OMW_AIDifficulty", "CreateHumanoidModelFromDescription", "PlateCarrier", "CombatHelmet", "ServiceRifle", "RifleBarrel", "AnimationId", "VehicleService.FindDamagedVehicle", "VehicleService.RepairNearby", "VehicleService.ExitAIDrivers", "ReconDetectionMultiplier", "SupportDamageMultiplier", "Adaptive", "lastAdaptiveUpdate"):
         if required not in ai_service:
             fail(f"AI service missing integration: {required}")
     if not (ROOT / "docs/AI_SYSTEMS.md").is_file():
