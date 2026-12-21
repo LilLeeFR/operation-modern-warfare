@@ -80,6 +80,46 @@ local function createVehicle(typeId, team, spawnCFrame)
     addPart(model, root, "Cabin", Vector3.new(definition.BodySize.X * 0.78, definition.BodySize.Y * 0.8, definition.BodySize.Z * 0.4), Vector3.new(0, 1.18, definition.BodySize.Z * 0.12), Color3.fromRGB(44, 54, 56), Enum.Material.Metal)
     local windshield = addPart(model, root, "Windshield", Vector3.new(definition.BodySize.X * 0.72, definition.BodySize.Y * 0.38, 0.18), Vector3.new(0, 1.42, -definition.BodySize.Z * 0.08), Color3.fromRGB(80, 117, 132), Enum.Material.Glass)
     windshield.Transparency = 0.28
+    local function addVisual(name, size, offset, color, material, shape, orientation)
+        local part = addPart(model, root, name, size, offset, color, material, shape, orientation)
+        part.CanQuery = false
+        part.CanTouch = false
+        return part
+    end
+    local frontZ = -definition.BodySize.Z * 0.52
+    local rearZ = definition.BodySize.Z * 0.52
+    local grille = addVisual("FrontGrille", Vector3.new(definition.BodySize.X * 0.42, 0.62, 0.14),
+        Vector3.new(0, 0.22, frontZ), Color3.fromRGB(24, 30, 29), Enum.Material.Metal)
+    for grilleIndex = 1, 5 do
+        addVisual("GrilleSlat", Vector3.new(0.07, 0.48, 0.08),
+            Vector3.new((grilleIndex - 3) * 0.48, 0.22, frontZ - 0.08), Color3.fromRGB(91, 101, 93), Enum.Material.Metal)
+    end
+    for side = -1, 1, 2 do
+        local headlamp = addVisual("Headlamp", Vector3.new(0.85, 0.62, 0.18),
+            Vector3.new(side * definition.BodySize.X * 0.36, 0.58, frontZ - 0.08), Color3.fromRGB(236, 220, 166), Enum.Material.Neon)
+        local headGlow = Instance.new("PointLight")
+        headGlow.Name = "HeadlampGlow"
+        headGlow.Color = Color3.fromRGB(255, 231, 180)
+        headGlow.Range = 22
+        headGlow.Brightness = 0.7
+        headGlow.Shadows = false
+        headGlow.Parent = headlamp
+        local tailLamp = addVisual("TailLamp", Vector3.new(0.72, 0.5, 0.16),
+            Vector3.new(side * definition.BodySize.X * 0.36, 0.42, rearZ + 0.08), Color3.fromRGB(148, 38, 31), Enum.Material.Neon)
+        local sideWindow = addVisual("SideWindow", Vector3.new(0.12, 0.92, definition.BodySize.Z * 0.28),
+            Vector3.new(side * definition.BodySize.X * 0.405, 1.35, 0), Color3.fromRGB(71, 106, 119), Enum.Material.Glass)
+        sideWindow.Transparency = 0.38
+        addVisual("DoorHandle", Vector3.new(0.12, 0.1, 0.62),
+            Vector3.new(side * definition.BodySize.X * 0.43, 0.92, -0.15), Color3.fromRGB(25, 30, 29), Enum.Material.Metal)
+        addVisual("FactionDoorMark", Vector3.new(0.1, 0.52, 0.72),
+            Vector3.new(side * (definition.BodySize.X * 0.43 + 0.04), 0.22, 0.35), team == "Friendly" and Color3.fromRGB(66, 137, 194) or Color3.fromRGB(177, 74, 57), Enum.Material.SmoothPlastic)
+    end
+    addVisual("RoofAntenna", Vector3.new(0.07, 2.2, 0.07),
+        Vector3.new(definition.BodySize.X * 0.34, definition.BodySize.Y + 1.1, definition.BodySize.Z * 0.22), Color3.fromRGB(25, 31, 29), Enum.Material.Metal, Enum.PartType.Cylinder)
+    addVisual("WindshieldWiperL", Vector3.new(0.08, 0.08, definition.BodySize.X * 0.28),
+        Vector3.new(-definition.BodySize.X * 0.16, 1.12, -definition.BodySize.Z * 0.32), Color3.fromRGB(24, 28, 28), Enum.Material.Metal)
+    addVisual("WindshieldWiperR", Vector3.new(0.08, 0.08, definition.BodySize.X * 0.28),
+        Vector3.new(definition.BodySize.X * 0.16, 1.12, -definition.BodySize.Z * 0.32), Color3.fromRGB(24, 28, 28), Enum.Material.Metal)
     local turretMotor
     local rotorMotor
     if typeId == "Tank" then
@@ -105,6 +145,12 @@ local function createVehicle(typeId, team, spawnCFrame)
         end
         addPart(model, root, "FrontBumper", Vector3.new(definition.BodySize.X * 0.94, 0.55, 0.65), Vector3.new(0, -0.25, -definition.BodySize.Z * 0.52), Color3.fromRGB(38, 43, 40), Enum.Material.Metal)
     elseif typeId == "Helicopter" then
+        addVisual("LandingSkidL", Vector3.new(0.28, 0.28, 16), Vector3.new(-4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder)
+        addVisual("LandingSkidR", Vector3.new(0.28, 0.28, 16), Vector3.new(4.1, -2.15, 0.1), Color3.fromRGB(39, 46, 42), Enum.Material.Metal, Enum.PartType.Cylinder)
+        for _, side in {-1, 1} do
+            addVisual("SkidSupport", Vector3.new(0.22, 2.2, 0.22), Vector3.new(side * 3.7, -1.15, -4), Color3.fromRGB(39, 46, 42), Enum.Material.Metal)
+            addVisual("SkidSupport", Vector3.new(0.22, 2.2, 0.22), Vector3.new(side * 3.7, -1.15, 4), Color3.fromRGB(39, 46, 42), Enum.Material.Metal)
+        end
         addPart(model, root, "TailBoom", Vector3.new(1.1, 1.1, 13), Vector3.new(0, 0.5, definition.BodySize.Z * 0.68), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "TailFin", Vector3.new(0.45, 4, 2), Vector3.new(0, 2, definition.BodySize.Z * 1.18), Color3.fromRGB(54, 65, 55), Enum.Material.Metal)
         addPart(model, root, "RotorMast", Vector3.new(0.8, 2.2, 0.8), Vector3.new(0, 3.1, 0), Color3.fromRGB(45, 50, 48), Enum.Material.Metal)
@@ -144,6 +190,9 @@ local function createVehicle(typeId, team, spawnCFrame)
         for _, x in {-wheelX, wheelX} do
             for _, z in {-wheelZ, wheelZ} do
                 addPart(model, root, "Wheel", Vector3.new(2.2, 1.2, 2.2), Vector3.new(x, -0.72, z), Color3.fromRGB(27, 29, 28), Enum.Material.Rubber, Enum.PartType.Cylinder)
+                local side = x < 0 and -1 or 1
+                addVisual("WheelRim", Vector3.new(0.82, 0.22, 0.82), Vector3.new(x + side * 0.62, -0.72, z), Color3.fromRGB(88, 96, 91), Enum.Material.Metal, Enum.PartType.Cylinder)
+                addVisual("WheelHub", Vector3.new(0.42, 0.25, 0.42), Vector3.new(x + side * 0.76, -0.72, z), Color3.fromRGB(35, 42, 39), Enum.Material.Metal, Enum.PartType.Cylinder)
             end
         end
     end
