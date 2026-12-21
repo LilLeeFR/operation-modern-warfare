@@ -22,13 +22,5 @@ CharacterVisualService.Initialize()
 RagdollService.Initialize()
 CharacterQualityService.Initialize()
 
-Players.CharacterAutoLoads = true
-for _, player in Players:GetPlayers() do
-    if not player.Character then
-        task.spawn(function()
-            player:LoadCharacter()
-        end)
-    end
-end
 
 Logger.Info("SWORDMASTERS server foundation initialized.")
