@@ -484,21 +484,30 @@ local function generateVegetation()
             if regionName == "HighlandMarches" or regionName == "RuinedFrontier" then
                 local rockAmount = random:NextInteger(1, 2)
                 for _ = 1, rockAmount do
-                    local rock = Instance.new("Part")
-                    rock.Name = "WorldBoulder"
-                    rock.Shape = Enum.PartType.Ball
-                    local diameter = random:NextNumber(5, 12)
-                    rock.Size = Vector3.new(diameter, diameter * 0.72, diameter)
-                    rock.Position = Vector3.new(
-                        centerX + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4),
-                        surfaceY + diameter * 0.3,
-                        centerZ + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4)
-                    )
-                    rock.Material = Enum.Material.Slate
-                    rock.Color = Color3.fromRGB(91, 91, 86)
-                    rock.Anchored = true
-                    rock.Parent = environment
-                    rockCount += 1
+                    local rockX = centerX + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4)
+                    local rockZ = centerZ + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4)
+                    local rockPosition = Vector2.new(rockX, rockZ)
+                    local clearOfLandmarks = (not villageCenter or (rockPosition - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 125)
+                        and (not fortressCenter or (rockPosition - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 135)
+                    local clearOfWater = (rockPosition - Vector2.new(-900, -650)).Magnitude > 85
+                        and (rockPosition - Vector2.new(1050, 850)).Magnitude > 85
+                        and (rockPosition - Vector2.new(-1250, 1150)).Magnitude > 85
+                    if (rockPosition - spawnCenter).Magnitude > 72
+                        and math.abs(rockZ - roadCenterZ) > 28
+                        and clearOfLandmarks
+                        and clearOfWater then
+                        local rock = Instance.new("Part")
+                        rock.Name = "WorldBoulder"
+                        rock.Shape = Enum.PartType.Ball
+                        local diameter = random:NextNumber(5, 12)
+                        rock.Size = Vector3.new(diameter, diameter * 0.72, diameter)
+                        rock.Position = Vector3.new(rockX, surfaceY + diameter * 0.3, rockZ)
+                        rock.Material = Enum.Material.Slate
+                        rock.Color = Color3.fromRGB(91, 91, 86)
+                        rock.Anchored = true
+                        rock.Parent = environment
+                        rockCount += 1
+                    end
                 end
             end
         end
