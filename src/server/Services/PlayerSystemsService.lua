@@ -541,6 +541,7 @@ function PlayerSystemsService.Initialize()
     end)
     local function bindCharacter(player,character)
         task.wait(0.25)
+        character:SetAttribute("Team", player:GetAttribute("Team"))
         local weaponState=WeaponService.ResetForRespawn(player)
         local profile=profiles[player]
         if profile then
