@@ -193,7 +193,7 @@ local function buildBase(parent, palette, teamName, origin, color)
     end
     for drumIndex = 1, 2 do
         local drum = makePart(base, "FuelDrum", Vector3.new(3.2, 5, 3.2),
-            CFrame.new(x - 52, 3.5, z - 28 + (drumIndex - 1) * 8), Color3.fromRGB(78, 87, 76), Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
+            CFrame.new(x - 52, 3.5, z - 28 + (drumIndex - 1) * 8) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(78, 87, 76), Enum.Material.Metal, {Shape = Enum.PartType.Cylinder})
         drum:SetAttribute("OMW_Destructible", true)
     end
     local mast = makePart(base, "RadioMast", Vector3.new(0.55, 24, 0.55),
