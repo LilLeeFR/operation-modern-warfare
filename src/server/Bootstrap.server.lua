@@ -17,6 +17,9 @@ local RadioService = require(script.Parent.Services.RadioService)
 local CampaignService = require(script.Parent.Services.CampaignService)
 local PerformanceService = require(script.Parent.Services.PerformanceService)
 
+-- The player must remain in the deployment menu until a validated StartMatch request.
+Players.CharacterAutoLoads = false
+
 RemoteService.Initialize()
 
 local mapReady = MapService.Initialize()
@@ -26,7 +29,6 @@ end
 
 CampaignService.Initialize()
 PlayerSystemsService.Initialize()
-Players.CharacterAutoLoads = false
 PlayerService.Initialize()
 DestructionService.Initialize()
 VehicleService.Initialize()
