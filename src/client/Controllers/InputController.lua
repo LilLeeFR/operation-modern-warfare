@@ -32,12 +32,18 @@ local function reloadAction(_, state)
 end
 
 function InputController.Initialize()
-    ContextActionService:BindAction(ACTION_SPRINT, sprintAction, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
-    ContextActionService:BindAction(ACTION_CROUCH, crouchAction, false, Enum.KeyCode.C, Enum.KeyCode.ButtonB)
+    ContextActionService:BindAction(ACTION_SPRINT, sprintAction, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+    ContextActionService:SetTitle(ACTION_SPRINT, "SPRINT")
+    ContextActionService:SetPosition(ACTION_SPRINT, UDim2.new(1, -190, 1, -185))
+    ContextActionService:BindAction(ACTION_CROUCH, crouchAction, true, Enum.KeyCode.C, Enum.KeyCode.ButtonB)
+    ContextActionService:SetTitle(ACTION_CROUCH, "CROUCH")
+    ContextActionService:SetPosition(ACTION_CROUCH, UDim2.new(1, -105, 1, -185))
     ContextActionService:BindAction(ACTION_FIRE, fireAction, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
     ContextActionService:SetTitle(ACTION_FIRE, "FIRE")
     ContextActionService:BindAction(ACTION_RELOAD, reloadAction, true, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
     ContextActionService:SetTitle(ACTION_RELOAD, "RELOAD")
+    ContextActionService:SetPosition(ACTION_FIRE, UDim2.new(1, -100, 1, -285))
+    ContextActionService:SetPosition(ACTION_RELOAD, UDim2.new(1, -205, 1, -310))
 end
 
 function InputController.Destroy()
