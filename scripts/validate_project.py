@@ -275,6 +275,23 @@ def main() -> None:
             fail(f"deployment menu is missing integration: {required}")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
+    environment_service = (ROOT / "src/server/Services/EnvironmentService.lua").read_text(encoding="utf-8")
+    if "Lighting.Technology" in environment_service:
+        fail("environment service attempts to write the restricted Lighting.Technology property")
+    settings_controller = (ROOT / "src/client/Controllers/SettingsController.lua").read_text(encoding="utf-8")
+    for required in ("SoundGroup", "OMW_MasterVolume", "masterSoundGroup.Volume"):
+        if required not in settings_controller:
+            fail(f"master volume is not routed through a SoundGroup: {required}")
+    weapon_controller = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
+    for required in ("drawTracer", "OMW_LocalBulletTracer", "currentState.ammo -= 1"):
+        if required not in weapon_controller:
+            fail(f"weapon feedback missing: {required}")
+    if "sendState(player,stateRemote)" not in combat[combat.find('elseif action=="Fire"'):]:
+        fail("server does not reconcile weapon state after fire requests")
+    if "Vector3.new(-210, 5, -182)" not in player_systems or "Vector3.new(210, 5, 238)" not in player_systems:
+        fail("player deployment positions are not set to the open base helipads")
+    if "Vector3.new(-210, 2, -182)" not in map_builder or "Vector3.new(210, 2, 238)" not in map_builder:
+        fail("map spawn pads are not positioned on the open base helipads")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
     print("PASS: map pipeline, weapon definitions, and server-authoritative combat integration validated.")
     print("NOTE: Structural validation is not Luau analysis or Roblox Studio runtime testing.")
