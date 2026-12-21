@@ -435,6 +435,52 @@ def main() -> None:
         fail("final release checklist missing")
     if 'ProjectVersion = "0.6.0-alpha"' not in game_config or 'projectVersion="0.6.0-alpha"' not in remote_service:
         fail("final alpha version metadata is inconsistent")
+    # Visual quality and controller usability follow-through.
+    visual_ai = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
+    for required in ("HelmetGoggles", "MagazinePouch_", "MedicPatch", "EngineerToolRoll", "SupportAmmoPouch", "ReconWrap", "jumpTrack", "fallTrack", "weaponReadyTrack", "LastManeuverAt"):
+        if required not in visual_ai:
+            fail(f"AI soldier visual/animation upgrade missing: {required}")
+    visual_viewmodel = (ROOT / "src/client/Controllers/WeaponViewmodel.lua").read_text(encoding="utf-8")
+    for required in ("LeftSleeve", "RightSleeve", "SetAiming", "MuzzleFlash", "equipStartedAt", "reloadStartedAt", "aimAlpha"):
+        if required not in visual_viewmodel:
+            fail(f"first-person weapon presentation missing: {required}")
+    input_controller = (ROOT / "src/client/Controllers/InputController.lua").read_text(encoding="utf-8")
+    for required in ("ButtonL3", "ButtonB", "ButtonR2", "ButtonL2", "ButtonX", "ACTION_AIM"):
+        if required not in input_controller:
+            fail(f"core Xbox infantry controls missing: {required}")
+    vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
+    for required in ("VEHICLE_EXIT", "BindActionAtPriority", "ButtonB", "ButtonR1", "ButtonL1"):
+        if required not in vehicle_controller:
+            fail(f"Xbox vehicle controls missing: {required}")
+    soldier_ui = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
+    for required in ("CategoryTabs", '"PROFILE"', '"LOADOUT"', '"INVENTORY"', '"SQUAD"', '"TRAINING"', "ButtonR3", "ButtonDPadUp", "ResponsiveScale"):
+        if required not in soldier_ui:
+            fail(f"organized soldier menu/controller integration missing: {required}")
+    for required in ("GuiService.SelectedObject", "OMW_MenuBack", "UIStroke", "TweenService"):
+        if required not in main_menu:
+            fail(f"main menu presentation/gamepad navigation missing: {required}")
+    if main_menu.count('button(mainPanel, "') != 3:
+        fail("redesigned main menu must preserve exactly PLAY, LOADOUT, and ABOUT")
+    settings_ui = (ROOT / "src/client/Controllers/SettingsController.lua").read_text(encoding="utf-8")
+    for required in ("OMW_SettingsToggle", "OMW_SettingsBack", "ButtonStart", "GuiService.SelectedObject"):
+        if required not in settings_ui:
+            fail(f"settings gamepad navigation missing: {required}")
+    gunsmith_ui = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
+    for required in ("OMW_GunsmithBack", "GuiService.SelectedObject", "WeaponViewmodel.Flash", "WeaponViewmodel.Reload", "SetAiming"):
+        if required not in gunsmith_ui:
+            fail(f"gunsmith/controller presentation missing: {required}")
+    for required in ("FacadeCornerTrim", "BuildingSectorSign", "RooftopHVAC", "ExteriorSecurityLight", "SandbagCover", "SupplyCrate", "RadioMast"):
+        if required not in map_builder:
+            fail(f"battlefield visual detail missing: {required}")
+    for required in ("FrontGrille", "HeadlampGlow", "WheelRim", "LandingSkidL", "FactionDoorMark"):
+        if required not in vehicle_service:
+            fail(f"vehicle visual detail missing: {required}")
+    for required in ("OMW_CinematicBloom", "OMW_SunRays", "ShadowSoftness", "EnvironmentSpecularScale"):
+        if required not in environment_service:
+            fail(f"cinematic environment presentation missing: {required}")
+    player_movement = (ROOT / "src/client/Controllers/PlayerController.lua").read_text(encoding="utf-8")
+    if "HipHeight" not in player_movement or "CameraOffset" not in player_movement:
+        fail("player crouch stance presentation is missing")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
     print("PASS: map pipeline, weapon definitions, and server-authoritative combat integration validated.")
     print("NOTE: Structural validation is not Luau analysis or Roblox Studio runtime testing.")
