@@ -23,3 +23,10 @@ These durability numbers are gameplay tuning values, not physical engineering me
 - The generated battlefield ground is currently a BasePart slab, so Terrain crater operations do not deform that slab.
 - The current generated buildings are procedural blockout geometry, not modular fracture meshes.
 - Runtime behavior, visual readability, and performance still require Roblox Studio testing. Structural validation is not a substitute for a live combat test.
+
+
+## Stage 62 — Penetration and surface impacts
+Impact marks are oriented to the struck surface. Material profiles now carry penetration resistance, and weapon definitions supply a weapon-family penetration-energy budget. The server estimates thickness along the ray through the struck part, spends energy against that material, and continues the ray only when sufficient energy remains or the destructible part has been destroyed. The combat ray excludes passed-through parts and continues beyond their estimated thickness. This is a gameplay approximation; it is not a full physical ballistic simulation.
+
+## Stage 63 — Wood and glass destruction
+Glass destruction creates short-lived, non-colliding wedge shards; wood destruction creates elongated splinter debris. Debris remains bounded by the per-blast cap and is automatically cleaned up. Generated tree trunks, coastal pier boards/supports, and the desert watchtower are now explicitly marked destructible. Wood can also ignite briefly when damaged by explosions.
