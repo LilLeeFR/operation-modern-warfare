@@ -524,3 +524,10 @@ Friendly and enemy NPCs now emit short-lived replicated shot tracers and muzzle 
 The AI service now runs a server-side squad commander scheduler every 12 seconds. It assigns living friendly and enemy squads to active objectives, spreads squads across objectives to avoid every squad converging on one point, prioritizes neutral/enemy-held objectives for attacks, and assigns defensive positions when all active objectives are friendly-held. Squad members consume the assigned strategic position through their existing pathfinding movement. Friendly squad objective changes are surfaced through the tactical radio.
 
 This is a functional strategic-order foundation, not a complete commander simulation. Reinforcement allocation, dynamic threat scoring, multi-squad maneuver plans, and full Studio verification remain outstanding. Static source checks confirm the scheduler and objective-order integration are present; live 50-versus-50 behavior has not been tested in Roblox Studio.
+
+
+## Phase 6 — Squad command and tactical communication follow-through (Stage 58)
+
+Friendly squad commands now have distinct movement behavior: Follow, Regroup, Support, and Protect use spaced formation slots around the player; Attack advances toward the nearest active hostile/neutral objective when no enemy is engaged; Hold, Defend, and Move retain their assigned positions; Enter Vehicle and Exit Vehicle call the vehicle service. Accepted orders produce tactical radio acknowledgements. Player-issued orders take precedence over the automated commander objective assignment.
+
+The command and radio paths are integrated in source but have not been verified in a live Roblox Studio battle. In particular, vehicle boarding/dismount behavior and squad navigation under combat pressure still require runtime testing.
