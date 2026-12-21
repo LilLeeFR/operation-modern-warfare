@@ -368,6 +368,8 @@ function SandboxService.Initialize()
                 return
             end
             spawnObject(player, kind)
+        elseif action == "GetStatus" then
+            notify(player, true, "Sandbox ready.", #getOwnedObjects(player))
         elseif action == "ClearOwned" then
             if GameConfig.Sandbox.RequireResetConfirmation and (not payload or payload.Confirmed ~= true) then
                 notify(player, false, "Confirm the clear action in the sandbox menu.", #getOwnedObjects(player))
