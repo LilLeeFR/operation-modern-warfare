@@ -531,3 +531,10 @@ This is a functional strategic-order foundation, not a complete commander simula
 Friendly squad commands now have distinct movement behavior: Follow, Regroup, Support, and Protect use spaced formation slots around the player; Attack advances toward the nearest active hostile/neutral objective when no enemy is engaged; Hold, Defend, and Move retain their assigned positions; Enter Vehicle and Exit Vehicle call the vehicle service. Accepted orders produce tactical radio acknowledgements. Player-issued orders take precedence over the automated commander objective assignment.
 
 The command and radio paths are integrated in source but have not been verified in a live Roblox Studio battle. In particular, vehicle boarding/dismount behavior and squad navigation under combat pressure still require runtime testing.
+
+
+## Phase 6 — AI personalities and adaptive difficulty (Stage 59)
+
+AI soldiers now receive one of six personality profiles: Aggressive, Defensive, Cautious, Supportive, ObjectiveFocused, or Recon. Profiles vary detection distance, engagement range/cadence, cover preference, and low-health retreat thresholds. Aggressive soldiers may attempt a lateral approach when line of sight is blocked; cautious/defensive profiles favor cover and earlier fallback. These profiles do not grant accuracy bonuses.
+
+Adaptive difficulty now samples player health and team score differential, computes a bounded performance-pressure value, and smoothly adjusts AI damage/detection rather than switching abruptly between two fixed states. The adjustment is capped to conservative ranges and does not alter hit accuracy. Code integration is present; personality balance and adaptive fairness require Roblox Studio playtesting and have not been verified in a live 50-versus-50 match.
