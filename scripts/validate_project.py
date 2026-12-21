@@ -122,15 +122,8 @@ character_visual = read("src/server/Services/CharacterVisualService.lua")
 mesh_armor = read("src/server/Services/MeshArmorService.lua")
 visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
 quality_service = read("src/server/Services/CharacterQualityService.lua")
-if "MeshArmorService.Initialize()" not in character_visual or "MeshArmorService.Apply(character)" not in character_visual:
-    errors.append("Character appearance pipeline must initialize and apply the fitted mesh armor adapter")
-for token in ("AssetService", "LoadAssetAsync(ASSET_ID)", "440469579", "ServerStorage", "EXCLUDED_NAME_FRAGMENTS", "CanCollide = false", "CanTouch = false", "CanQuery = false", "WeldConstraint", "SwordmastersMeshArmorApplied"):
-    if token not in mesh_armor:
-        errors.append(f"Sanitized Creator Store mesh armor integration is missing: {token}")
-if "descendant:Clone()" not in mesh_armor or "loaded:Destroy()" not in mesh_armor:
-    errors.append("Mesh armor loader must copy only approved geometry and discard the untrusted source model")
-if "descendant:IsA(\"BasePart\")" not in mesh_armor or "ancestor:IsA(\"Tool\")" not in mesh_armor:
-    errors.append("Mesh armor loader must exclude tools and copy geometry only")
+if "MeshArmorService" in character_visual:
+    errors.append("The unverified Creator Store mesh adapter must not be used by the active character appearance pipeline")
 if 'DefaultProfile = "Knight"' not in visual_config:
     errors.append("The default player visual profile must use visible knight armor")
 ragdoll_service = read("src/server/Services/RagdollService.lua")
@@ -147,7 +140,7 @@ if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quali
     errors.append("Helmet shell must be head-sized and included in character quality checks")
 if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
     errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
-if "piece.Reflectance = piece.Material == Enum.Material.Metal and 0.08 or 0" not in character_visual or "piece.CastShadow = true" not in character_visual:
+if "piece.Reflectance = piece.Material == Enum.Material.Metal and 0.015 or 0" not in character_visual or "piece.CastShadow = true" not in character_visual:
     errors.append("Metal armor must use a consistent polished, smooth finish")
 if "local cloth = Color3.fromRGB(54, 38, 31)" not in character_visual or "part.Color = cloth" not in character_visual or "part.Color = trousers" not in character_visual:
     errors.append("Covered body segments must use dark cloth colors so skin cannot show through armor seams")
