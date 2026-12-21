@@ -9,7 +9,8 @@ local CursorController=require(script.Parent.CursorController)
 
 local Controller={}
 local player=Players.LocalPlayer
-local request,stateRemote,profile,gui,panel
+local request,stateRemote,profile,gui,panel,hotbar
+local hotbarButtons={}
 local initialized=false
 
 local function addLabel(text,height)
@@ -45,6 +46,7 @@ end
 
 local function render()
     if not profile or not panel then return end
+    renderHotbar()
     for _,child in panel:GetChildren() do
         if child:IsA("GuiObject") and not child:IsA("UIListLayout") then child:Destroy() end
     end
@@ -152,9 +154,11 @@ function Controller.Initialize()
         panel.CanvasSize=UDim2.fromOffset(0,layout.AbsoluteContentSize.Y+12)
     end)
     gui.Parent=player:WaitForChild("PlayerGui")
+    createHotbar()
     stateRemote.OnClientEvent:Connect(function(kind,data)
         if kind=="Profile" and typeof(data)=="table" then
             profile=data
+            renderHotbar()
             if panel.Visible then render() end
         end
     end)
