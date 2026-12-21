@@ -12,6 +12,7 @@ local NPC_DEFINITIONS = {
     {Name = "Mira", Role = "Herbalist", Skin = Color3.fromRGB(194, 145, 105), Cloth = Color3.fromRGB(91, 105, 67)},
     {Name = "Tomas", Role = "Carpenter", Skin = Color3.fromRGB(245, 214, 181), Cloth = Color3.fromRGB(91, 64, 52)},
     {Name = "Elowen", Role = "Baker", Skin = Color3.fromRGB(153, 105, 76), Cloth = Color3.fromRGB(125, 83, 74)},
+    {Name = "Tarin", Role = "Traveler", Behavior = "Skittish", Skin = Color3.fromRGB(105, 72, 55), Cloth = Color3.fromRGB(91, 91, 112)},
 }
 local GREETINGS = {
     "The road is quiet today.",
@@ -95,20 +96,53 @@ local function addConversation(npc: Model, definition, nameplate: TextLabel?)
     end)
 end
 
-local function wander(npc: Model, center: Vector3)
+local function wander(npc: Model, center: Vector3, behavior: string?)
     local humanoid = npc:FindFirstChildOfClass("Humanoid")
     local root = npc:FindFirstChild("HumanoidRootPart")
     if not humanoid or not root or not root:IsA("BasePart") then return end
 
     task.spawn(function()
         while npc.Parent and humanoid.Health > 0 do
-            local angle = random:NextNumber(0, math.pi * 2)
-            local radius = random:NextNumber(8, 28)
-            local target = Vector3.new(
-                center.X + math.cos(angle) * radius,
-                center.Y + 2,
-                center.Z + math.sin(angle) * radius
-            )
+            local fleeingFrom: BasePart? = nil
+            local nearestDistance = 24
+            if behavior == "Skittish" then
+                for _, player in ipairs(Players:GetPlayers()) do
+                    local character = player.Character
+                    local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
+                    if playerRoot and playerRoot:IsA("BasePart") then
+                        local distance = (Vector3.new(playerRoot.Position.X, root.Position.Y, playerRoot.Position.Z) - root.Position).Magnitude
+                        if distance < nearestDistance then
+                            nearestDistance = distance
+                            fleeingFrom = playerRoot
+                        end
+                    end
+                end
+            end
+
+            local target: Vector3
+            if fleeingFrom then
+                local away = Vector3.new(root.Position.X - fleeingFrom.Position.X, 0, root.Position.Z - fleeingFrom.Position.Z)
+                if away.Magnitude < 0.1 then
+                    local angle = random:NextNumber(0, math.pi * 2)
+                    away = Vector3.new(math.cos(angle), 0, math.sin(angle))
+                end
+                local fleeTarget = root.Position + away.Unit * 24
+                target = Vector3.new(
+                    math.clamp(fleeTarget.X, center.X - 34, center.X + 34),
+                    center.Y + 2,
+                    math.clamp(fleeTarget.Z, center.Z - 34, center.Z + 34)
+                )
+                humanoid.WalkSpeed = 10
+            else
+                local angle = random:NextNumber(0, math.pi * 2)
+                local radius = random:NextNumber(8, 28)
+                target = Vector3.new(
+                    center.X + math.cos(angle) * radius,
+                    center.Y + 2,
+                    center.Z + math.sin(angle) * radius
+                )
+                humanoid.WalkSpeed = 7
+            end
 
             local path = PathfindingService:CreatePath({
                 AgentRadius = 2,
@@ -206,6 +240,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     npc.Name = "VillageCivilian_" .. definition.Name
     npc:SetAttribute("SwordmastersNPCType", "Civilian")
     npc:SetAttribute("SwordmastersNPCJob", definition.Role)
+    npc:SetAttribute("SwordmastersNPCBehavior", definition.Behavior or "Wander")
     npc:SetAttribute("SwordmastersRigType", "R6")
 
     local humanoid = npc:FindFirstChildOfClass("Humanoid")
@@ -228,6 +263,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
         Vector3.new(12, 0, -10),
         Vector3.new(-12, 0, 10),
         Vector3.new(12, 0, 10),
+        Vector3.new(0, 0, 26),
     }
     local spawnPosition = center + offsets[index]
     npc:PivotTo(CFrame.new(spawnPosition.X, center.Y + 3, spawnPosition.Z))
@@ -237,7 +273,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
 
     local nameplate = addNameplate(npc, definition)
     addConversation(npc, definition, nameplate)
-    wander(npc, center)
+    wander(npc, center, definition.Behavior)
 
     humanoid.Died:Connect(function()
         task.delay(8, function()
