@@ -153,7 +153,8 @@ local function weldArmorPiece(character: Model, bodyPartName: string, pieceName:
     piece.Color = color
     piece.TopSurface = Enum.SurfaceType.Smooth
     piece.BottomSurface = Enum.SurfaceType.Smooth
-    piece.Reflectance = material == Enum.Material.Metal and 0.10 or 0
+    piece.Reflectance = piece.Material == Enum.Material.Metal and 0.08 or 0
+    piece.CastShadow = true
     piece.CanCollide = false
     piece.CanTouch = false
     piece.CanQuery = false
