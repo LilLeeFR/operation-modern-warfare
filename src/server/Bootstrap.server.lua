@@ -4,6 +4,7 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local RemoteService = require(script.Parent.Services.RemoteService)
 local MapService = require(script.Parent.Services.MapService)
 local PlayerService = require(script.Parent.Services.PlayerService)
+local PlayerSystemsService = require(script.Parent.Services.PlayerSystemsService)
 local CombatService = require(script.Parent.Services.CombatService)
 
 RemoteService.Initialize()
@@ -13,7 +14,8 @@ if not mapReady then
     Logger.Warn("Map generation did not complete; check the messages above for the cause.")
 end
 
+PlayerSystemsService.Initialize()
 PlayerService.Initialize()
 CombatService.Initialize()
 
-Logger.Info("Server foundation and combat systems initialized.")
+Logger.Info("Server foundation, player systems, and combat systems initialized.")
