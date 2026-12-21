@@ -9,7 +9,7 @@ Player and humanoid NPC presentation is based on Roblox R15 rigs. The runtime vi
 The current armor geometry is built from Roblox instances and standard R15 accessory attachment points. It is a functional silhouette and attachment foundation, not a claim that bespoke high-detail meshes, layered clothing, helmets, texture maps, or custom animation assets are complete. Those require authored and licensed assets and Studio visual review.
 
 ## Ragdoll API
-The server-side `RagdollService.SetRagdoll(character, true)` temporarily replaces non-root Motor6D articulation with constrained joints. Call with `false` to restore the original Motor6D enabled states and remove temporary attachments and constraints. The service is not exposed to clients and is not yet wired to combat/death events; those systems are scheduled for later roadmap phases.
+The server-side `RagdollService.SetRagdoll(character, true)` temporarily replaces non-root Motor6D articulation with constrained joints, enables collision on direct R15 body parts while ragdolled, and places the Humanoid in Physics/PlatformStand. Call with `false` to restore the original Motor6D enabled states, body-part collision flags, AutoRotate, and PlatformStand state, then remove temporary attachments and constraints. Repeated enable calls are idempotent. The service is not exposed to clients and is not yet wired to combat/death events; those systems are scheduled for later roadmap phases.
 
 ## Animation
 Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later stages.
