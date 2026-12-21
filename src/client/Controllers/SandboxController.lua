@@ -82,7 +82,7 @@ local function buildGui()
     panel.Name = "SandboxPanel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Position = UDim2.fromScale(0.5, 0.5)
-    panel.Size = UDim2.fromOffset(380, 365)
+    panel.Size = UDim2.fromOffset(380, 430)
     panel.BackgroundColor3 = COLORS.Panel
     panel.BorderSizePixel = 0
     panel.Visible = false
