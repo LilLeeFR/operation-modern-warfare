@@ -423,3 +423,12 @@ Artillery targeting, damage balance, effects, and performance require Roblox Stu
 
 
 Match combat characters now receive a replicated team attribute during character setup so artillery and other area effects can distinguish friendly and opposing casualties without incorrectly awarding a kill for self/friendly-fire deaths.
+
+
+## Phase 10 — Dynamic events (Stage 94 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 94 | Dynamic events and frontlines | Added timed supply drops that restore health and ammunition, opposing-team reinforcement waves with a per-team cap, and objective/frontline shifts. Events stop when the match ends or the player returns to the menu. |
+
+Dynamic event timing, supply-drop placement, reinforcement balance, and objective changes require Roblox Studio runtime testing.
