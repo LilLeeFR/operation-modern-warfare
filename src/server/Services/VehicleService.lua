@@ -127,7 +127,11 @@ local function createVehicle(typeId, team, spawnCFrame)
         prompt.MaxActivationDistance = 12
         prompt.Parent = seat
         prompt.Triggered:Connect(function(player)
-            if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= team then return end
+            if team == "Training" then
+                if player:GetAttribute("InTraining") ~= true then return end
+            elseif player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= team then
+                return
+            end
             local character = player.Character
             local humanoid = character and character:FindFirstChildOfClass("Humanoid")
             if humanoid and humanoid.Health > 0 and not seat.Occupant then
@@ -377,6 +381,60 @@ function VehicleService.AssignAIDrivers()
     workspace:SetAttribute("OMW_AIVehicleDrivers", assigned)
     Logger.Info(string.format("Assigned %d AI vehicle drivers.", assigned))
     return assigned
+end
+
+function VehicleService.SpawnTrainingVehicle(player)
+    if player:GetAttribute("InTraining") ~= true then return false end
+    if not vehicleFolder then VehicleService.Initialize() end
+    for _, state in vehicles do
+        if state.Team == "Training" and state.Model.Parent then return true end
+    end
+    local course = workspace:FindFirstChild("OMW_VehicleTrainingCourse")
+    if not course then
+        course = Instance.new("Folder")
+        course.Name = "OMW_VehicleTrainingCourse"
+        course.Parent = workspace
+        for index = 1, 8 do
+            local cone = Instance.new("Part")
+            cone.Name = "SlalomMarker_" .. index
+            cone.Shape = Enum.PartType.Cylinder
+            cone.Size = Vector3.new(2.2, 2.2, 3.2)
+            cone.CFrame = CFrame.new(index % 2 == 0 and 26 or -26, 3, 875 - index * 12)
+            cone.Anchored = true
+            cone.CanCollide = false
+            cone.Color = Color3.fromRGB(235, 126, 42)
+            cone.Material = Enum.Material.Neon
+            cone.Parent = course
+        end
+        for index = 1, 3 do
+            local gate = Instance.new("Part")
+            gate.Name = "DrivingCheckpoint_" .. index
+            gate.Size = Vector3.new(64, 0.5, 2)
+            gate.CFrame = CFrame.new(0, 1.2, 860 - index * 36)
+            gate.Anchored = true
+            gate.CanCollide = false
+            gate.Transparency = 0.55
+            gate.Color = Color3.fromRGB(45, 145, 255)
+            gate.Parent = course
+        end
+    end
+    local state = createVehicle("Jeep", "Training", CFrame.new(0, 5, 920))
+    if state then
+        state.Model:SetAttribute("TrainingVehicle", true)
+        Logger.Info("Training jeep spawned at the vehicle handling course for " .. player.Name .. ".")
+        return true
+    end
+    return false
+end
+
+function VehicleService.RemoveTrainingVehicle()
+    for index = #vehicles, 1, -1 do
+        local state = vehicles[index]
+        if state.Team == "Training" then
+            state.Model:Destroy()
+            table.remove(vehicles, index)
+        end
+    end
 end
 
 function VehicleService.SpawnForMatch()
