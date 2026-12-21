@@ -1,0 +1,67 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Controller = {}
+local player = Players.LocalPlayer
+local initialized = false
+local gui
+local status
+local seatedConnection
+local renderConnection
+
+local function setVisible(visible)
+    if status then status.Visible = visible end
+end
+
+function Controller.Initialize()
+    if initialized then return end
+    initialized = true
+    gui = Instance.new("ScreenGui")
+    gui.Name = "OMW_VehicleHUD"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    local frame = Instance.new("Frame")
+    frame.AnchorPoint = Vector2.new(0.5, 1)
+    frame.Position = UDim2.new(0.5, 0, 1, -100)
+    frame.Size = UDim2.fromOffset(330, 64)
+    frame.BackgroundColor3 = Color3.fromRGB(12, 19, 24)
+    frame.BackgroundTransparency = 0.12
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+    status = Instance.new("TextLabel")
+    status.BackgroundTransparency = 1
+    status.Size = UDim2.fromScale(1, 1)
+    status.Font = Enum.Font.GothamBold
+    status.TextColor3 = Color3.fromRGB(240, 245, 247)
+    status.TextSize = 14
+    status.TextWrapped = true
+    status.Text = "VEHICLE"
+    status.Parent = frame
+    setVisible(false)
+    gui.Parent = player:WaitForChild("PlayerGui")
+
+    local function bindCharacter(character)
+        if seatedConnection then seatedConnection:Disconnect() end
+        local humanoid = character:WaitForChild("Humanoid", 10)
+        if not humanoid then return end
+        seatedConnection = humanoid.Seated:Connect(function(active, seat)
+            setVisible(active and seat and seat:IsA("VehicleSeat") or false)
+        end)
+    end
+    player.CharacterAdded:Connect(bindCharacter)
+    if player.Character then task.spawn(bindCharacter, player.Character) end
+    renderConnection = RunService.RenderStepped:Connect(function()
+        if not status or not status.Visible then return end
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local seat = humanoid and humanoid.SeatPart
+        local vehicle = seat and seat:FindFirstAncestorOfClass("Model")
+        local root = vehicle and vehicle.PrimaryPart
+        local speed = root and root.AssemblyLinearVelocity.Magnitude or 0
+        local name = vehicle and vehicle:GetAttribute("VehicleType") or "VEHICLE"
+        status.Text = string.format("%s  |  %d STUDS/S\nWASD DRIVE  •  SPACE EXIT", string.upper(tostring(name)), math.floor(speed + 0.5))
+    end)
+end
+
+return Controller
