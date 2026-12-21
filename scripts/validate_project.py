@@ -404,7 +404,7 @@ def main() -> None:
     for required in ("Storm =", "DayLengthSeconds", "WeatherChangeInterval"):
         if required not in environment_config:
             fail(f"environment configuration missing: {required}")
-    for required in ("OMW_LocalLightningFlash", "Thunderstorm", 'kind == "Clock"', "WeatherParticles"):
+    for required in ("OMW_LocalLightningFlash", 'weatherId == "Storm"', 'kind == "Clock"', "WeatherParticles"):
         if required not in environment_controller:
             fail(f"client weather presentation missing: {required}")
     for required in ("overlap.MaxParts = 200", "rayParams", "workspace:Raycast(position +"):
