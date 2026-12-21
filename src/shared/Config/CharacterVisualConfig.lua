@@ -35,7 +35,7 @@ local CharacterVisualConfig = {
             Helmet = true,
         },
         Legendary = {
-            Height = 1.04, Width = 1.02, Depth = 1.02, Head = 0.98,
+            Height = 1.04, Width = 1.02, Depth = 1.02, Head = 1.0,
             BodyColor = Color3.fromRGB(74, 43, 35),
             HeadColor = Color3.fromRGB(210, 174, 132),
             LeftArmColor = Color3.fromRGB(74, 43, 35),
