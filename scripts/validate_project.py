@@ -71,6 +71,8 @@ if "MaximumPlayers = 4" not in game_config:
     errors.append("GameConfig must set the four-player maximum")
 if 'Platform = "PC"' not in game_config:
     errors.append("GameConfig must identify PC controls")
+if "ExpectedRigType = Enum.HumanoidRigType.R6" not in game_config:
+    errors.append("Shared character configuration must expect R6 rigs")
 
 server_bootstrap = read("src/server/Bootstrap.server.lua")
 for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "WorldQualityService", "CharacterVisualService", "RagdollService"):
