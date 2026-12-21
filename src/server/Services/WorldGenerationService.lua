@@ -154,7 +154,7 @@ local function generateVegetation()
             local centerX = startX + cellX * chunkSize + chunkSize / 2
             local centerZ = startZ + cellZ * chunkSize + chunkSize / 2
             local surfaceY = terrainHeight(centerX, centerZ, regionName)
-            local random = Random.new(MapConfig.Seed + cellX * 83492791 + cellZ * 297121507)
+            local random = Random.new((MapConfig.Seed + cellX * 83492791 + cellZ * 297121507) % 2000000000)
 
             local treeAmount = 0
             if regionName == "AncientForest" then
@@ -236,7 +236,6 @@ function WorldGenerationService.Initialize()
     if generated or Workspace:GetAttribute("SwordmastersWorldGenerated") == true then
         return
     end
-    generated = true
     Workspace:SetAttribute("SwordmastersWorldGenerated", false)
     removeTemplateBaseplate()
     generateTerrain()
@@ -260,6 +259,7 @@ function WorldGenerationService.Initialize()
 
     Workspace:SetAttribute("SwordmastersWorldSeed", MapConfig.Seed)
     Workspace:SetAttribute("SwordmastersWorldGenerated", true)
+    generated = true
 end
 
 return WorldGenerationService
