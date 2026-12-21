@@ -14,14 +14,14 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua", "src/server/Services/RadioService.lua", "src/server/Services/CampaignService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua", "src/server/Services/RadioService.lua", "src/server/Services/CampaignService.lua", "src/server/Services/PerformanceService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
     "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
-    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua", "src/client/Controllers/DeathController.lua", "src/client/Controllers/EnvironmentController.lua", "src/client/Controllers/SettingsController.lua",
+    "src/client/Controllers/PlayerSystemsController.lua", "src/client/Controllers/MainMenuController.lua", "src/client/Controllers/VehicleController.lua", "src/client/Controllers/MatchController.lua", "src/client/Controllers/DeathController.lua", "src/client/Controllers/EnvironmentController.lua", "src/client/Controllers/SettingsController.lua", "src/client/Controllers/PerformanceController.lua",
     "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
@@ -204,6 +204,17 @@ def main() -> None:
     player_systems_controller = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
     if "REQUEST ARTILLERY SUPPORT" not in player_systems_controller or "Notification" not in player_systems_controller:
         fail("artillery request UI or notification is missing")
+    performance_service = (ROOT / "src/server/Services/PerformanceService.lua").read_text(encoding="utf-8")
+    for required in ("OMW_ServerFPS", "OMW_ServerFrameTimeMs", "OMW_ActiveAICount", "OMW_ActiveVehicleCount", "OMW_DestructionDebrisCount"):
+        if required not in performance_service:
+            fail(f"performance diagnostics missing: {required}")
+    if "PerformanceService.Initialize()" not in player_bootstrap:
+        fail("performance service is not initialized")
+    performance_controller = (ROOT / "src/client/Controllers/PerformanceController.lua").read_text(encoding="utf-8")
+    if "OMW_ClientFPS" not in performance_controller or "RenderStepped" not in performance_controller:
+        fail("client performance diagnostics are missing")
+    if "PerformanceController.Initialize()" not in (ROOT / "src/client/Bootstrap.client.lua").read_text(encoding="utf-8"):
+        fail("performance controller is not initialized")
     settings_controller = (ROOT / "src/client/Controllers/SettingsController.lua").read_text(encoding="utf-8")
     for required in ("MasterVolume", "MouseSensitivity", "Crosshair", "Subtitles", "UpdateSettings"):
         if required not in settings_controller:
