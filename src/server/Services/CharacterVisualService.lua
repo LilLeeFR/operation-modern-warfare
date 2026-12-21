@@ -163,7 +163,7 @@ local function addArmor(character: Model, armorName: string)
         "SWORDMASTERS_" .. armorName .. "_WaistBelt",
         "SwordmastersWaistAttachment",
         Vector3.new(1.9, 0.24, 0.62),
-        isLeather and Enum.Material.Leather or Enum.Material.Metal,
+        isLeather and Enum.Material.Fabric or Enum.Material.Metal,
         isLeather and Color3.fromRGB(64, 39, 24) or Color3.fromRGB(74, 76, 82),
         Vector3.zero
     ))
