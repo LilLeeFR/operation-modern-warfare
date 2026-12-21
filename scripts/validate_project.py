@@ -145,9 +145,24 @@ def main() -> None:
     terrain_service = (ROOT / "src/server/Services/TerrainService.lua").read_text(encoding="utf-8")
     if "Terrain:FillBlock" not in terrain_service or "Terrain:FillBall" not in destruction:
         fail("terrain crater path is not connected to generated terrain")
+    for required in ("updateStructureAfterPartDestroyed", "OMW_SupportCount", "OMW_StructureCollapsed", "remainingSupports"):
+        if required not in destruction:
+            fail(f"building structural collapse logic missing: {required}")
+    for required in ("visibilityParams", "workspace:Raycast(position, offset", "OMW_ExplosionOccludedPartCount", "overlap.MaxParts = 200"):
+        if required not in destruction:
+            fail(f"explosion occlusion/budget logic missing: {required}")
+    for required in ("MAX_ACTIVE_FIRES", "MAX_FIRE_SPREAD_PARTS", "OMW_EnvironmentalSmoke", "OMW_DestructionActiveFires", "fireDamage", "spreadResult"):
+        if required not in destruction:
+            fail(f"environmental fire behavior missing: {required}")
     ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
     if "OMW_NavigationRevision" not in ai_service:
         fail("AI navigation does not respond to destruction revisions")
+    if "OMW_AINavigationRefreshCount" not in ai_service or "LastNavigationRevision" not in ai_service:
+        fail("AI navigation refresh diagnostics are missing")
+    performance_service = (ROOT / "src/server/Services/PerformanceService.lua").read_text(encoding="utf-8")
+    for required in ("OMW_ImpactMarks", "OMW_DestructionActiveFires", "OMW_DestructionExplosionCandidateCount", "impactMarkCount", "activeFires"):
+        if required not in performance_service:
+            fail(f"destruction performance diagnostics missing: {required}")
     weapon_controller = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
     for required in ("WeaponViewmodel.SetWeapon", "request:FireServer(\"Sync\")", "Gunsmith"):
         if required not in weapon_controller:
