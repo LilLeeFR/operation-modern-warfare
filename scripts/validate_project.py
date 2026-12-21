@@ -40,6 +40,10 @@ required = [
     "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerLifecycleService.lua",
     "src/server/Services/WorldFoundationService.lua",
+    "src/server/Services/CharacterVisualService.lua",
+    "src/server/Services/RagdollService.lua",
+    "src/shared/Config/CharacterVisualConfig.lua",
+    "docs/SWORDMASTERS_CHARACTERS.md",
     "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua",
     "src/client/Controllers/CameraController.lua",
@@ -63,7 +67,7 @@ if 'Platform = "PC"' not in game_config:
     errors.append("GameConfig must identify PC controls")
 
 server_bootstrap = read("src/server/Bootstrap.server.lua")
-for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService"):
+for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
 if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server_bootstrap):
@@ -91,3 +95,18 @@ if errors:
     sys.exit(1)
 
 print("SWORDMASTERS structural validation passed.")
+
+character_visual = read("src/server/Services/CharacterVisualService.lua")
+visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
+ragdoll_service = read("src/server/Services/RagdollService.lua")
+if "Enum.HumanoidRigType.R15" not in character_visual:
+    errors.append("Character visual service must validate R15 rigs")
+if "Humanoid:AddAccessory" not in character_visual and ":AddAccessory(" not in character_visual:
+    errors.append("Character visual service must attach armor through Humanoid:AddAccessory")
+for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
+    if profile not in visual_config:
+        errors.append(f"Missing character visual profile: {profile}")
+if "function RagdollService.SetRagdoll" not in ragdoll_service:
+    errors.append("Ragdoll service API is missing")
+if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
+    errors.append("Server scripts must not write the restricted Lighting.Technology property")
