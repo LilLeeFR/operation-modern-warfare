@@ -19,6 +19,7 @@ local store = DataStoreService:GetDataStore(Config.DataStoreName)
 local stateRemote
 local weaponStateRemote
 local requestRemote
+local aiCommandRemote
 
 local function defaultProfile()
     return {
@@ -467,6 +468,10 @@ function PlayerSystemsService.Initialize()
     stateRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsState)
     weaponStateRemote=remotes:WaitForChild(RemoteNames.WeaponState)
     requestRemote.OnServerEvent:Connect(handleAction)
+    aiCommandRemote=remotes:WaitForChild(RemoteNames.AICommandRequest)
+    aiCommandRemote.OnServerEvent:Connect(function(player, command)
+        if typeof(command) == "string" then AIService.IssueCommand(player, command) end
+    end)
     local function bindCharacter(player,character)
         task.wait(0.25)
         local weaponState=WeaponService.ResetForRespawn(player)
