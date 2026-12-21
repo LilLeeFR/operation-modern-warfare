@@ -239,7 +239,10 @@ function WeaponController.SetFiring(enabled)
 end
 
 function WeaponController.Reload()
-    if request then request:FireServer("Reload") end
+    if request then
+        WeaponViewmodel.Reload()
+        request:FireServer("Reload")
+    end
 end
 
 function WeaponController.OpenMenu()
