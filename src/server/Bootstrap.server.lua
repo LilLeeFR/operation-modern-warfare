@@ -10,7 +10,7 @@ local CharacterVisualService = require(script.Parent.Services.CharacterVisualSer
 local RagdollService = require(script.Parent.Services.RagdollService)
 local CharacterQualityService = require(script.Parent.Services.CharacterQualityService)
 
-Players.CharacterAutoLoads = true
+Players.CharacterAutoLoads = false
 
 RemoteService.Initialize()
 PlayerLifecycleService.Initialize()
@@ -19,5 +19,14 @@ WorldGenerationService.Initialize()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
 CharacterQualityService.Initialize()
+
+Players.CharacterAutoLoads = true
+for _, player in Players:GetPlayers() do
+    if not player.Character then
+        task.spawn(function()
+            player:LoadCharacter()
+        end)
+    end
+end
 
 Logger.Info("SWORDMASTERS server foundation initialized.")
