@@ -431,7 +431,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
 
     for _, child in ipairs(character:GetChildren()) do
         if (child:IsA("Accessory") and string.sub(child.Name, 1, 13) == "SWORDMASTERS_")
-            or string.sub(child.Name, 1, 17) == "SWORDMASTERS_Gear_" then
+            or string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_" then
             child:Destroy()
         end
     end
