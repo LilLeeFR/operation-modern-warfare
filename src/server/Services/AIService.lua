@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local AIConfig = require(ReplicatedStorage.Shared.Config.AIConfig)
 local MatchService = require(script.Parent.MatchService)
+local RadioService = require(script.Parent.RadioService)
 
 local AIService = {}
 local active = false
@@ -247,6 +248,10 @@ local function think(agent, player)
     local squad = squads[agent.SquadId]
     local target, distance = findTarget(agent)
     if target and squad then
+        if agent.Team == player:GetAttribute("Team") and os.clock() - (agent.LastRadioAt or 0) > 22 then
+            agent.LastRadioAt = os.clock()
+            RadioService.Send(player, "SQUAD", "Enemy contact reported by " .. tostring(agent.Model.Name) .. ".")
+        end
         squad.Target = target
         squad.TargetExpires = os.clock() + AIConfig.SharedTargetDuration
     elseif squad and squad.TargetExpires > os.clock() and squad.Target and squad.Target.Health > 0 then
