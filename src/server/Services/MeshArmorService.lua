@@ -171,7 +171,7 @@ function MeshArmorService.Apply(character: Model): (boolean, string?)
                 relative.Position.Y * scale.Y,
                 relative.Position.Z * scale.Z
             )
-            local fittedCFrame = targetCFrame * CFrame.new(scaledPosition) * (relative - relative.Position)
+            local fittedCFrame = targetCFrame * CFrame.new(scaledPosition) * relative.Rotation
             local bodyPart = nearestBodyPart(character, fittedCFrame.Position)
             if bodyPart then
                 local piece = sourcePart:Clone()
