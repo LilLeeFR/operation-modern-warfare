@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
@@ -12,6 +13,8 @@ local status
 local seatedConnection
 local renderConnection
 local vehicleRequest
+local FLIGHT_UP = "OMW_HelicopterUp"
+local FLIGHT_DOWN = "OMW_HelicopterDown"
 
 local function setVisible(visible)
     if status then status.Visible = visible end
@@ -77,7 +80,34 @@ function Controller.Initialize()
         if not humanoid then return end
         seatedConnection = humanoid.Seated:Connect(function(active, seat)
             setVisible(active and seat and (seat:IsA("VehicleSeat") or seat:IsA("Seat")) or false)
+            local vehicle = seat and seat:FindFirstAncestorOfClass("Model")
+            bindFlightControls(active and vehicle and vehicle:GetAttribute("VehicleType") == "Helicopter")
         end)
+    end
+    local function verticalAction(value)
+        if vehicleRequest then vehicleRequest:FireServer("Vertical", value) end
+    end
+    local function bindFlightControls(enabled)
+        if enabled then
+            ContextActionService:BindAction(FLIGHT_UP, function(_, state)
+                if state == Enum.UserInputState.Begin then verticalAction(1)
+                elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then verticalAction(0) end
+                return Enum.ContextActionResult.Sink
+            end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonR1)
+            ContextActionService:SetTitle(FLIGHT_UP, "UP")
+            ContextActionService:SetPosition(FLIGHT_UP, UDim2.new(1, -205, 1, -380))
+            ContextActionService:BindAction(FLIGHT_DOWN, function(_, state)
+                if state == Enum.UserInputState.Begin then verticalAction(-1)
+                elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then verticalAction(0) end
+                return Enum.ContextActionResult.Sink
+            end, true, Enum.KeyCode.Z, Enum.KeyCode.ButtonL1)
+            ContextActionService:SetTitle(FLIGHT_DOWN, "DOWN")
+            ContextActionService:SetPosition(FLIGHT_DOWN, UDim2.new(1, -105, 1, -380))
+        else
+            ContextActionService:UnbindAction(FLIGHT_UP)
+            ContextActionService:UnbindAction(FLIGHT_DOWN)
+            verticalAction(0)
+        end
     end
     player.CharacterAdded:Connect(bindCharacter)
     if player.Character then task.spawn(bindCharacter, player.Character) end
