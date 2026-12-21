@@ -88,11 +88,25 @@ local function createR15Rig(team, index, spawnPosition)
     description.DepthScale = 0.94
     description.HeadScale = 0.95
     description.HeadColor = Color3.fromRGB(190, 153, 125)
-    description.TorsoColor = Color3.fromRGB(73, 84, 69)
-    description.LeftArmColor = Color3.fromRGB(82, 91, 76)
-    description.RightArmColor = Color3.fromRGB(82, 91, 76)
-    description.LeftLegColor = Color3.fromRGB(48, 55, 49)
-    description.RightLegColor = Color3.fromRGB(48, 55, 49)
+    local friendlyUniforms = {
+        {Torso=Color3.fromRGB(69, 82, 64), Arms=Color3.fromRGB(82, 94, 72), Legs=Color3.fromRGB(45, 54, 43)},
+        {Torso=Color3.fromRGB(77, 87, 68), Arms=Color3.fromRGB(91, 99, 76), Legs=Color3.fromRGB(51, 59, 47)},
+        {Torso=Color3.fromRGB(61, 75, 61), Arms=Color3.fromRGB(76, 88, 72), Legs=Color3.fromRGB(40, 49, 43)},
+        {Torso=Color3.fromRGB(86, 91, 70), Arms=Color3.fromRGB(101, 102, 78), Legs=Color3.fromRGB(56, 60, 49)},
+    }
+    local enemyUniforms = {
+        {Torso=Color3.fromRGB(111, 99, 75), Arms=Color3.fromRGB(123, 109, 81), Legs=Color3.fromRGB(75, 70, 57)},
+        {Torso=Color3.fromRGB(91, 91, 83), Arms=Color3.fromRGB(105, 103, 91), Legs=Color3.fromRGB(57, 60, 56)},
+        {Torso=Color3.fromRGB(103, 91, 70), Arms=Color3.fromRGB(116, 101, 76), Legs=Color3.fromRGB(68, 62, 50)},
+        {Torso=Color3.fromRGB(78, 86, 78), Arms=Color3.fromRGB(93, 100, 88), Legs=Color3.fromRGB(49, 55, 49)},
+    }
+    local uniformSet = team == "Friendly" and friendlyUniforms or enemyUniforms
+    local uniform = uniformSet[((index - 1) % #uniformSet) + 1]
+    description.TorsoColor = uniform.Torso
+    description.LeftArmColor = uniform.Arms
+    description.RightArmColor = uniform.Arms
+    description.LeftLegColor = uniform.Legs
+    description.RightLegColor = uniform.Legs
     local ok, model = pcall(function()
         return Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
     end)
