@@ -467,7 +467,7 @@ Explosive damage to humanoids now also checks blast line of sight, preventing th
 
 This is a follow-through visual/usability pass after the 100-stage roadmap. It preserves the existing game architecture and connects improvements to current systems rather than replacing them.
 
-- AI soldiers: varied friendly/hostile uniform palettes; added layered helmets, goggles, comms, plate/pouch details, gloves, knee pads, boots, and class-role equipment. Added jump/fall animation states, speed-aware locomotion, weapon-ready pose, smoother target-facing, and occasional combat strafing.
+- AI and player soldiers: varied friendly/hostile AI uniform palettes; layered helmets, goggles, comms, plate/pouch details, gloves, knee pads, boots, class-role equipment, and a procedural slung service rifle on the player R15 character. Added jump/fall animation states, speed-aware locomotion, weapon-ready pose, smoother target-facing, and occasional combat strafing.
 - First-person weapons: added sleeves/gloves and receiver/rail details, equip transitions, camera sway and movement bob, sprint lowering, crouch offset, aim-down-sights blend, aim FOV, reload/magazine movement, and muzzle flash/light.
 - Environments and vehicles: generated building facade/rooftop details, sector signs, security lights, base sandbags/crates/drums/radio mast, vehicle grilles/lights/windows/faction markings/wheel details, helicopter landing skids, and restrained bloom/sun rays.
 - Menus: redesigned main-menu visual hierarchy and button focus/hover feedback; reorganized soldier command center into Profile, Loadout, Inventory, Squad, and Training tabs; improved settings, gunsmith, and match-result button feedback.
