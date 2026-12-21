@@ -18,7 +18,8 @@ REQUIRED_FILES = [
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
     "src/server/Services/TerrainService.lua", "src/client/Bootstrap.client.lua",
     "src/client/Controllers/InputController.lua", "src/client/Controllers/PlayerController.lua",
-    "src/client/Controllers/WeaponController.lua", "src/client/Controllers/CameraController.lua",
+    "src/client/Controllers/WeaponController.lua", "src/client/Controllers/WeaponViewmodel.lua",
+    "src/client/Controllers/CameraController.lua",
     "src/client/Controllers/CharacterController.lua", "src/client/Controllers/AnimationController.lua",
 ]
 
@@ -72,9 +73,15 @@ def main() -> None:
         if weapon not in weapon_config:
             fail(f"weapon definition missing: {weapon}")
     combat = (ROOT / "src/server/Services/CombatService.lua").read_text(encoding="utf-8")
-    for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire"):
+    for required in ("OnServerEvent", "workspace:Raycast", "TakeDamage", "WeaponService.CanFire", "GetPartBoundsInRadius"):
         if required not in combat:
             fail(f"server-authoritative combat check missing: {required}")
+    weapon_controller = (ROOT / "src/client/Controllers/WeaponController.lua").read_text(encoding="utf-8")
+    for required in ("WeaponViewmodel.SetWeapon", "request:FireServer(\"Sync\")", "Gunsmith"):
+        if required not in weapon_controller:
+            fail(f"weapon client integration missing: {required}")
+    if not (ROOT / "docs/WEAPONS_AND_COMBAT.md").is_file():
+        fail("weapon and combat documentation is missing")
     if (ROOT / "index.html").exists():
         fail("legacy browser entrypoint remains in repository root")
     print(f"PASS: Rojo JSON and {len(REQUIRED_FILES)} required source files validated.")
