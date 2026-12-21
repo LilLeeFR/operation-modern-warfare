@@ -47,6 +47,14 @@ local function buildPayload()
         EnemyScore = current.Scores.Enemy,
         TimeRemaining = current.TimeRemaining,
         Objectives = objectives,
+        Flags = current.Flags and {
+            Friendly = current.Flags.Friendly and current.Flags.Friendly.Carrier ~= nil or false,
+            Enemy = current.Flags.Enemy and current.Flags.Enemy.Carrier ~= nil or false,
+        } or nil,
+        BombPlanted = current.BombPlanted,
+        BombTimer = current.BombTimer,
+        Round = current.Round,
+        RoundTime = current.RoundTime,
     }
 end
 
@@ -136,6 +144,199 @@ local function updateObjective(zone)
     end
 end
 
+local function getBasePositions()
+    local positions = {
+        Friendly = Vector3.new(-220, 4, -220),
+        Enemy = Vector3.new(220, 4, 220),
+    }
+    local map = workspace:FindFirstChild("OMW_ActiveMap")
+    local bases = map and map:FindFirstChild("MilitaryBases")
+    if bases then
+        for _, team in {"Friendly", "Enemy"} do
+            local base = bases:FindFirstChild(team .. "MilitaryBase")
+            local apron = base and base:FindFirstChild("BaseApron")
+            if apron then positions[team] = apron.Position + Vector3.new(0, 4, 0) end
+        end
+    end
+    return positions
+end
+
+local function resetFlag(flagTeam, carrier)
+    if not current or not current.Flags or not current.Flags[flagTeam] then return end
+    local flag = current.Flags[flagTeam]
+    flag.Carrier = nil
+    flag.Prompt.Enabled = true
+    for _, part in flag.Model:GetDescendants() do
+        if part:IsA("BasePart") then part.Transparency = 0 end
+    end
+    if carrier then
+        current.FlagCarriers[carrier] = nil
+        local visual = current.CarrierVisuals[carrier]
+        if visual then visual:Destroy() end
+        current.CarrierVisuals[carrier] = nil
+        carrier:SetAttribute("CarryingFlag", nil)
+    end
+end
+
+local function createFlag(team, position)
+    local model = Instance.new("Model")
+    model.Name = team .. "Flag"
+    model:SetAttribute("FlagTeam", team)
+    local pole = Instance.new("Part")
+    pole.Name = "FlagPole"
+    pole.Size = Vector3.new(0.35, 7, 0.35)
+    pole.CFrame = CFrame.new(position + Vector3.new(0, 3.5, 0))
+    pole.Anchored = true
+    pole.CanCollide = false
+    pole.Material = Enum.Material.Metal
+    pole.Color = Color3.fromRGB(165, 170, 175)
+    pole.Parent = model
+    local banner = Instance.new("Part")
+    banner.Name = "FlagBanner"
+    banner.Size = Vector3.new(2.6, 1.6, 0.2)
+    banner.CFrame = pole.CFrame * CFrame.new(1.35, 2.1, 0)
+    banner.Anchored = true
+    banner.CanCollide = false
+    banner.Material = Enum.Material.Fabric
+    banner.Color = colorFor(team)
+    banner.Parent = model
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Take Enemy Flag"
+    prompt.ObjectText = team .. " Flag"
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0.8
+    prompt.MaxActivationDistance = 11
+    prompt.Parent = banner
+    model.PrimaryPart = pole
+    model.Parent = objectiveFolder
+    local flag = {Team = team, Model = model, Prompt = prompt, Carrier = nil, Position = position}
+    prompt.Triggered:Connect(function(player)
+        if not current or not current.Active or player:GetAttribute("InMatch") ~= true then return end
+        if player:GetAttribute("Team") == team or current.FlagCarriers[player] or flag.Carrier then return end
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        flag.Carrier = player
+        current.FlagCarriers[player] = team
+        player:SetAttribute("CarryingFlag", team)
+        prompt.Enabled = false
+        pole.Transparency = 1
+        banner.Transparency = 1
+        local carried = Instance.new("Part")
+        carried.Name = "FlagCarryVisual"
+        carried.Size = Vector3.new(1.8, 1.1, 0.18)
+        carried.Color = colorFor(team)
+        carried.Material = Enum.Material.Fabric
+        carried.CanCollide = false
+        carried.CanTouch = false
+        carried.CanQuery = false
+        carried.Massless = true
+        carried.CFrame = root.CFrame * CFrame.new(0.8, 1.8, 0.5)
+        carried.Parent = player.Character
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = root
+        weld.Part1 = carried
+        weld.Parent = carried
+        current.CarrierVisuals[player] = carried
+        send("Update", buildPayload())
+    end)
+    return flag
+end
+
+local function tickFlags()
+    for player, flagTeam in current.FlagCarriers do
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local playerTeam = player:GetAttribute("Team")
+        if not root or not humanoid or humanoid.Health <= 0 or player:GetAttribute("InMatch") ~= true then
+            resetFlag(flagTeam, player)
+        else
+            local ownBase = current.BasePositions[playerTeam]
+            if ownBase and (root.Position - ownBase).Magnitude <= 28 then
+                current.Scores[playerTeam] += 1
+                resetFlag(flagTeam, player)
+                send("Update", buildPayload())
+            end
+        end
+    end
+end
+
+local function plantBomb()
+    if not current or current.BombPlanted then return end
+    current.BombPlanted = true
+    current.BombTimer = 60
+    current.BombSite.Prompt.ActionText = "Defuse Bomb"
+    current.BombSite.Prompt.ObjectText = "Armed Device"
+    current.BombSite.Part.Color = Color3.fromRGB(220, 55, 45)
+    send("Update", buildPayload())
+end
+
+local function finishBombRound(winnerTeam)
+    if not current or not current.Active then return end
+    current.Scores[winnerTeam] += 1
+    if current.Scores[winnerTeam] >= current.ScoreLimit then
+        endMatch(winnerTeam, "Search & Destroy rounds won")
+        return
+    end
+    current.Round += 1
+    current.AttackerTeam = current.Round % 2 == 1 and current.PlayerTeam
+        or (current.PlayerTeam == "Friendly" and "Enemy" or "Friendly")
+    current.DefenderTeam = current.AttackerTeam == "Friendly" and "Enemy" or "Friendly"
+    current.BombPlanted = false
+    current.BombTimer = 0
+    current.RoundTime = 90
+    current.BombSite.Prompt.ActionText = "Plant Bomb"
+    current.BombSite.Prompt.ObjectText = "Bomb Site"
+    current.BombSite.Part.Color = Color3.fromRGB(60, 65, 70)
+    current.BombSite.Part.Position = current.BasePositions[current.DefenderTeam] + Vector3.new(0, 1, 0)
+    send("Update", buildPayload())
+end
+
+local function createBombSite()
+    local part = Instance.new("Part")
+    part.Name = "BombSite"
+    part.Size = Vector3.new(6, 1.5, 6)
+    part.CFrame = CFrame.new(current.BasePositions[current.DefenderTeam] + Vector3.new(0, 1, 0))
+    part.Anchored = true
+    part.CanCollide = true
+    part.Material = Enum.Material.Metal
+    part.Color = Color3.fromRGB(60, 65, 70)
+    part.Parent = objectiveFolder
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Plant Bomb"
+    prompt.ObjectText = "Bomb Site"
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 2
+    prompt.MaxActivationDistance = 12
+    prompt.Parent = part
+    prompt.Triggered:Connect(function(player)
+        if not current or not current.Active or player:GetAttribute("InMatch") ~= true then return end
+        local team = player:GetAttribute("Team")
+        if team == current.AttackerTeam and not current.BombPlanted then
+            plantBomb()
+        elseif team == current.DefenderTeam and current.BombPlanted then
+            finishBombRound(current.DefenderTeam)
+        end
+    end)
+    current.BombSite = {Part = part, Prompt = prompt}
+end
+
+local function tickBomb()
+    if not current.BombPlanted then
+        current.RoundTime -= 1
+        if current.PlayerTeam ~= current.AttackerTeam and current.RoundTime <= 70 then
+            plantBomb()
+        elseif current.RoundTime <= 0 then
+            finishBombRound(current.DefenderTeam)
+        end
+    else
+        current.BombTimer -= 1
+        if current.BombTimer <= 0 then
+            finishBombRound(current.AttackerTeam)
+        end
+    end
+end
+
 local function endMatch(winner, reason)
     if not current or not current.Active then return end
     current.Active = false
@@ -171,7 +372,11 @@ end
 
 local function tickMatch()
     local mode = current.ModeId
-    if mode ~= "TeamDeathmatch" then
+    if mode == "CaptureTheFlag" then
+        tickFlags()
+    elseif mode == "SearchAndDestroy" then
+        tickBomb()
+    elseif mode ~= "TeamDeathmatch" then
         if mode == "Hardpoint" and os.clock() - current.LastRotation >= 45 and #current.Objectives > 0 then
             current.ActiveObjectiveIndex = current.ActiveObjectiveIndex % #current.Objectives + 1
             current.LastRotation = os.clock()
@@ -266,7 +471,23 @@ function MatchService.StartMatch(player, modeId, teamName)
         Active = true,
         ActiveObjectiveIndex = 1,
         LastRotation = os.clock(),
+        BasePositions = getBasePositions(),
+        Flags = {},
+        FlagCarriers = {},
+        CarrierVisuals = {},
+        Round = 1,
+        RoundTime = 90,
+        BombPlanted = false,
+        BombTimer = 0,
     }
+    if modeId == "CaptureTheFlag" then
+        current.Flags.Friendly = createFlag("Friendly", current.BasePositions.Friendly)
+        current.Flags.Enemy = createFlag("Enemy", current.BasePositions.Enemy)
+    elseif modeId == "SearchAndDestroy" then
+        current.AttackerTeam = teamName
+        current.DefenderTeam = teamName == "Friendly" and "Enemy" or "Friendly"
+        createBombSite()
+    end
     local objectiveCount = definition.ObjectiveCount or 0
     for index = 1, objectiveCount do
         local position = POSITIONS[index] or POSITIONS[1]
@@ -295,7 +516,12 @@ function MatchService.StartMatch(player, modeId, teamName)
 end
 
 function MatchService.ReturnToMenu()
-    if current then current.Active = false end
+    if current then
+        current.Active = false
+        for player, flagTeam in current.FlagCarriers or {} do
+            resetFlag(flagTeam, player)
+        end
+    end
     current = nil
     if objectiveFolder then objectiveFolder:Destroy() objectiveFolder = nil end
     workspace:SetAttribute("OMW_MatchActive", false)
