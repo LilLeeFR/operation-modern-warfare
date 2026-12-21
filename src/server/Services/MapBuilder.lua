@@ -91,7 +91,7 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     makePart(model, "FrontRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
         CFrame.new(x, height - 0.2, z - depth / 2 - 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     makePart(model, "RearRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
-        CFrame.new(x, height - 0.2, z + depth / 2 + 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false})
+        CFrame.new(x, height - 0.2, z + depth / 2 + 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     local sign = makePart(model, "BuildingSectorSign", Vector3.new(10, 2.8, 0.35),
         CFrame.new(x, height - 3.2, z - depth / 2 - 1.05), trimColor, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     local signGui = Instance.new("SurfaceGui")
