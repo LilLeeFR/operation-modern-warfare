@@ -173,8 +173,12 @@ def main() -> None:
     for required in ("StartMatch", "RecordKill", "ReturnToMenu", "ValidateConfiguration", "GetSnapshot", "createFlag", "tickFlags", "plantBomb", "tickBomb", "finishBombRound", "OMW_MatchConfigValid", "Objective_", "TimeRemaining", "ScoreLimit", "MatchEnded", "Frontline", "Hardpoint"):
         if required not in match_service:
             fail(f"match system missing integration: {required}")
-    if "Enabled = true" not in (ROOT / "src/shared/Config/GameModeConfig.lua").read_text(encoding="utf-8"):
-        fail("game mode enablement configuration is missing")
+    game_modes = (ROOT / "src/shared/Config/GameModeConfig.lua").read_text(encoding="utf-8")
+    for mode in ("Conquest", "TeamDeathmatch", "CaptureTheFlag", "Domination", "SearchAndDestroy", "Headquarters", "Frontline", "Hardpoint"):
+        if mode not in game_modes:
+            fail(f"game mode configuration missing: {mode}")
+    if "CaptureTheFlag = {Enabled = true" not in game_modes or "SearchAndDestroy = {Enabled = true" not in game_modes:
+        fail("CTF and Search & Destroy mechanics are not enabled")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
     campaign_service = (ROOT / "src/server/Services/CampaignService.lua").read_text(encoding="utf-8")
