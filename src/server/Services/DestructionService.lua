@@ -47,15 +47,8 @@ local function createImpactMark(position, normal, material)
 end
 
 local function spawnDebris(source, direction, count)
-    if not debrisFolder then
-        destroyedPartCount = 0
-    impactCount = 0
-    explosionCount = 0
-    workspace:SetAttribute("OMW_DestroyedPartCount", 0)
-    workspace:SetAttribute("OMW_DestructionImpactCount", 0)
-    workspace:SetAttribute("OMW_DestructionExplosionCount", 0)
-    workspace:SetAttribute("OMW_NavigationRevision", 0)
-    debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
+    if not debrisFolder or not debrisFolder.Parent then
+        debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
         if not debrisFolder then
             debrisFolder = Instance.new("Folder")
             debrisFolder.Name = "OMW_DestructionDebris"
@@ -177,6 +170,13 @@ function DestructionService.ApplyExplosion(position, radius, damage)
 end
 
 function DestructionService.Initialize()
+    destroyedPartCount = 0
+    impactCount = 0
+    explosionCount = 0
+    workspace:SetAttribute("OMW_DestroyedPartCount", 0)
+    workspace:SetAttribute("OMW_DestructionImpactCount", 0)
+    workspace:SetAttribute("OMW_DestructionExplosionCount", 0)
+    workspace:SetAttribute("OMW_NavigationRevision", 0)
     debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
     if not debrisFolder then
         debrisFolder = Instance.new("Folder")
