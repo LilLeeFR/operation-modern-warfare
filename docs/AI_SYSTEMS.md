@@ -12,7 +12,7 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 - Friendly soldiers regroup toward the player when no target is visible.
 - Defeated NPCs are replaced after a delay.
 - Staggered thinking reduces synchronized decision spikes. The server records each AI think-cycle duration as `workspace` attribute `OMW_AIThinkCycleSeconds`.
-- Deployment diagnostics verify the configured friendly/enemy counts, model roots, Humanoids, and squad membership, then publish `OMW_AIDiagnosticPassed`, `OMW_AIFriendlyCount`, and `OMW_AIEnemyCount` workspace attributes.
+- Deployment diagnostics verify the configured 49/50 team counts, total NPC count, live model roots and Humanoids, valid role/personality assignments, squad membership/team consistency, and exactly one leader per squad. Results are published through `OMW_AIDiagnosticPassed`, count/leader attributes, and a structured Output line.
 
 ### Squad coordination and roles
 - Soldiers are grouped into seven-person squads and assigned a squad ID, leader flag, and role.
