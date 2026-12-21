@@ -50,20 +50,24 @@ end
 
 function PlayerController.SetMenuLocked(locked: boolean)
     menuLocked = locked
+    if locked then
+        sprinting = false
+        crouching = false
+    end
     applyMovement()
 end
 
 function PlayerController.SetSprinting(enabled: boolean)
-    sprinting = enabled
-    if enabled then
+    sprinting = enabled and not menuLocked
+    if sprinting then
         crouching = false
     end
     applyMovement()
 end
 
 function PlayerController.SetCrouching(enabled: boolean)
-    crouching = enabled
-    if enabled then
+    crouching = enabled and not menuLocked
+    if crouching then
         sprinting = false
     end
     applyMovement()
