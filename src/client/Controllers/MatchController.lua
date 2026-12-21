@@ -27,6 +27,13 @@ local function render(payload)
     for _, objective in payload.Objectives or {} do
         objectiveText ..= objective.Id .. ":" .. string.upper(objective.Owner) .. " " .. tostring(objective.Progress) .. "%   "
     end
+    if payload.Mode == "CaptureTheFlag" and payload.Flags then
+        objectiveText = "FRIENDLY FLAG: " .. (payload.Flags.Friendly and "CARRIED" or "HOME")
+            .. "   ENEMY FLAG: " .. (payload.Flags.Enemy and "CARRIED" or "HOME")
+    elseif payload.Mode == "SearchAndDestroy" then
+        objectiveText = "ROUND " .. tostring(payload.Round or 1) .. "   "
+            .. (payload.BombPlanted and ("BOMB ARMED: " .. tostring(payload.BombTimer) .. "s") or ("ROUND TIME: " .. tostring(payload.RoundTime) .. "s"))
+    end
     hudText.Text = string.format("%s  |  %s\nBLUE %d  -  %d RED\n%s",
         string.upper(payload.ModeName or payload.Mode or "MATCH"),
         formatTime(payload.TimeRemaining),
