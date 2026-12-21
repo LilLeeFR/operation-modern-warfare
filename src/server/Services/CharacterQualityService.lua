@@ -10,7 +10,22 @@ local REQUIRED_R15_PARTS = {
 }
 
 local REQUIRED_ARMOR_PARTS = {
-    "SWORDMASTERS_Gear_Mesh_1",
+    "SWORDMASTERS_Gear_Breastplate",
+    "SWORDMASTERS_Gear_BreastplateRidge",
+    "SWORDMASTERS_Gear_GorgetFront",
+    "SWORDMASTERS_Gear_GorgetBack",
+    "SWORDMASTERS_Gear_Backplate",
+    "SWORDMASTERS_Gear_LPauldronTop",
+    "SWORDMASTERS_Gear_RPauldronTop",
+    "SWORDMASTERS_Gear_LVambraceFront",
+    "SWORDMASTERS_Gear_RVambraceFront",
+    "SWORDMASTERS_Gear_LCuissFront",
+    "SWORDMASTERS_Gear_RCuissFront",
+    "SWORDMASTERS_Gear_LGreaveFront",
+    "SWORDMASTERS_Gear_RGreaveFront",
+    "SWORDMASTERS_Gear_HelmetCrownShell",
+    "SWORDMASTERS_Gear_HelmetVisor",
+    "SWORDMASTERS_Gear_HelmetEyeSlit",
     "SWORDMASTERS_Gear_Underlayer_GambesonTorso",
     "SWORDMASTERS_Gear_Underlayer_GambesonWaist",
     "SWORDMASTERS_Gear_Underlayer_LeftGambesonSleeve",
@@ -25,6 +40,14 @@ local REQUIRED_ARMOR_PARTS = {
     "SWORDMASTERS_Gear_Underlayer_RightTrousersLower",
     "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot",
     "SWORDMASTERS_Gear_Underlayer_RightLeatherBoot",
+    "SWORDMASTERS_Gear_LUpperArmArmorShell",
+    "SWORDMASTERS_Gear_RUpperArmArmorShell",
+    "SWORDMASTERS_Gear_LForearmArmorShell",
+    "SWORDMASTERS_Gear_RForearmArmorShell",
+    "SWORDMASTERS_Gear_LThighArmorShell",
+    "SWORDMASTERS_Gear_RThighArmorShell",
+    "SWORDMASTERS_Gear_LShinArmorShell",
+    "SWORDMASTERS_Gear_RShinArmorShell",
 }
 
 function CharacterQualityService.Validate(character: Model)
@@ -68,11 +91,6 @@ function CharacterQualityService.Validate(character: Model)
                 table.insert(missing, child.Name .. " missing body weld")
             end
         end
-    end
-
-    local meshCount = character:GetAttribute("SwordmastersMeshArmorPieceCount") or 0
-    if character:GetAttribute("SwordmastersMeshArmorApplied") ~= true or meshCount < 5 then
-        table.insert(missing, "fitted mesh armor set")
     end
 
     local head = character:FindFirstChild("Head")
