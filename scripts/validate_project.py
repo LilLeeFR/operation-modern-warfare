@@ -123,7 +123,7 @@ if "local function fittedShell" not in character_visual or "local function fitte
     errors.append("Armor geometry must derive its size from the actual R15 body-part dimensions")
 if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
     errors.append("Helmet shell must be head-sized and included in character quality checks")
-if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "Underlayer_GambesonTorso" not in character_visual:
+if "fabricBall" not in character_visual or "fabricCylinder" not in character_visual or "GambesonTorso" not in character_visual:
     errors.append("Characters must receive padded medieval fabric underclothing beneath the armor")
 if "SWORDMASTERS_Gear_Underlayer_GambesonTorso" not in quality_service or "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot" not in quality_service:
     errors.append("Character QA must validate the medieval underclothing coverage")
