@@ -395,7 +395,8 @@ function AIService.SpawnReinforcements(team, requestedCount)
     for _, agent in agents do
         if agent.Team == team and agent.Humanoid.Health > 0 then existing += 1 end
     end
-    count = math.min(count, AIConfig.FriendlyCount + AIConfig.EnemyCount + AIConfig.MaxReinforcements - existing)
+    local teamLimit = (team == "Friendly" and AIConfig.FriendlyCount or AIConfig.EnemyCount) + AIConfig.MaxReinforcements
+    count = math.min(count, math.max(0, teamLimit - existing))
     local spawn = getSpawn(team)
     local created = 0
     for index = 1, count do
