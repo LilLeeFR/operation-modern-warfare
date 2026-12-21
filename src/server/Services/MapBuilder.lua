@@ -85,15 +85,15 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
         for sideZ = -1, 1, 2 do
             makePart(model, "FacadeCornerTrim", Vector3.new(1.1, height, 1.1),
                 CFrame.new(x + sideX * (width / 2 - 0.8), y, z + sideZ * (depth / 2 - 0.8)),
-                trimColor, Enum.Material.Metal, {CanCollide = false})
+                trimColor, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
         end
     end
     makePart(model, "FrontRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
-        CFrame.new(x, height - 0.2, z - depth / 2 - 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false})
+        CFrame.new(x, height - 0.2, z - depth / 2 - 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     makePart(model, "RearRoofEdge", Vector3.new(width + 1, 1.2, 0.8),
         CFrame.new(x, height - 0.2, z + depth / 2 + 0.35), palette.Roof, Enum.Material.Metal, {CanCollide = false})
     local sign = makePart(model, "BuildingSectorSign", Vector3.new(10, 2.8, 0.35),
-        CFrame.new(x, height - 3.2, z - depth / 2 - 1.05), trimColor, Enum.Material.Metal, {CanCollide = false})
+        CFrame.new(x, height - 3.2, z - depth / 2 - 1.05), trimColor, Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     local signGui = Instance.new("SurfaceGui")
     signGui.Name = "SectorSignSurface"
     signGui.Face = Enum.NormalId.Front
@@ -115,11 +115,11 @@ local function building(parent, palette, x, z, width, depth, height, index, rng)
     hvac:SetAttribute("OMW_Destructible", true)
     for ventIndex = 1, 3 do
         makePart(model, "HVACVent", Vector3.new(0.22, 2.2, 4.6),
-            hvac.CFrame * CFrame.new(-2.3 + (ventIndex - 1) * 2.3, 0, 0), Color3.fromRGB(37, 43, 44), Enum.Material.Metal, {CanCollide = false})
+            hvac.CFrame * CFrame.new(-2.3 + (ventIndex - 1) * 2.3, 0, 0), Color3.fromRGB(37, 43, 44), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     end
     for lightSide = -1, 1, 2 do
         local lamp = makePart(model, "ExteriorSecurityLight", Vector3.new(1.2, 0.45, 0.45),
-            CFrame.new(x + lightSide * (width * 0.36), height * 0.62, z - depth / 2 - 0.6), Color3.fromRGB(190, 181, 128), Enum.Material.Neon, {CanCollide = false})
+            CFrame.new(x + lightSide * (width * 0.36), height * 0.62, z - depth / 2 - 0.6), Color3.fromRGB(190, 181, 128), Enum.Material.Neon, {CanCollide = false, CanQuery = false})
         lamp:SetAttribute("OMW_LightFixture", true)
         local glow = Instance.new("PointLight")
         glow.Name = "SecurityLampGlow"
@@ -197,7 +197,7 @@ local function buildBase(parent, palette, teamName, origin, color)
         drum:SetAttribute("OMW_Destructible", true)
     end
     local mast = makePart(base, "RadioMast", Vector3.new(0.55, 24, 0.55),
-        CFrame.new(x + 52, 13, z - 38), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
+        CFrame.new(x + 52, 13, z - 38), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
     makePart(base, "RadioMastCrossbar", Vector3.new(8, 0.35, 0.35),
         mast.CFrame * CFrame.new(0, 7, 0), Color3.fromRGB(55, 62, 61), Enum.Material.Metal, {CanCollide = false})
     return base
