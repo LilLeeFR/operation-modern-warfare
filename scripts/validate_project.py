@@ -245,6 +245,7 @@ def main() -> None:
     for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap"):
         if required not in main_menu:
             fail(f"map ballot/deployment summary UI missing: {required}")
+    match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
     for required in ("TacticalMap", "mapPoint", "renderTacticalMap", "ButtonSelect", "FriendlyFactionName"):
         if required not in match_controller:
             fail(f"tactical map or faction-aware HUD integration missing: {required}")
