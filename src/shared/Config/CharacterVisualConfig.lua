@@ -42,8 +42,13 @@ local CharacterVisualConfig = {
             Armor = "Legendary",
         },
     },
+    WeaponAttachments = {
+        RightHandGrip = { Part = "RightHand", Name = "SwordmastersWeaponGrip", Position = Vector3.new(0, -0.35, 0) },
+        BackCarry = { Part = "UpperTorso", Name = "SwordmastersBackWeapon", Position = Vector3.new(0, 0.1, 0.55) },
+        HipCarry = { Part = "LowerTorso", Name = "SwordmastersHipWeapon", Position = Vector3.new(0.65, -0.1, 0) },
+    },
     ArmorMaterials = {
-        Leather = { Material = Enum.Material.Leather, Color = Color3.fromRGB(105, 67, 40) },
+        Leather = { Material = Enum.Material.Fabric, Color = Color3.fromRGB(105, 67, 40) },
         Steel = { Material = Enum.Material.Metal, Color = Color3.fromRGB(125, 137, 151) },
         Knight = { Material = Enum.Material.Metal, Color = Color3.fromRGB(167, 176, 187) },
         Legendary = { Material = Enum.Material.Metal, Color = Color3.fromRGB(167, 111, 54) },
