@@ -400,7 +400,6 @@ function SandboxService.Initialize()
         spawnedByPlayer[player.UserId] = nil
         lastRequestAt[player.UserId] = nil
         loading[player.UserId] = nil
-        leaving[player.UserId] = nil
     end)
 
     task.spawn(function()
