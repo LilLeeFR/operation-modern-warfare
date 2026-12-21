@@ -20,9 +20,30 @@ local sensitivityLabel
 local crosshairButton
 local subtitlesButton
 local settings = table.clone(SettingsConfig.Defaults)
+local masterSoundGroup
+
+local function initializeMasterSoundGroup()
+    masterSoundGroup = SoundService:FindFirstChild("OMW_MasterVolume")
+    if not masterSoundGroup or not masterSoundGroup:IsA("SoundGroup") then
+        if masterSoundGroup then masterSoundGroup:Destroy() end
+        masterSoundGroup = Instance.new("SoundGroup")
+        masterSoundGroup.Name = "OMW_MasterVolume"
+        masterSoundGroup.Parent = SoundService
+    end
+    for _, descendant in game:GetDescendants() do
+        if descendant:IsA("Sound") then
+            descendant.SoundGroup = masterSoundGroup
+        end
+    end
+    game.DescendantAdded:Connect(function(descendant)
+        if descendant:IsA("Sound") then
+            descendant.SoundGroup = masterSoundGroup
+        end
+    end)
+end
 
 local function apply()
-    SoundService.Volume = settings.MasterVolume
+    if masterSoundGroup then masterSoundGroup.Volume = settings.MasterVolume end
     UserInputService.MouseDeltaSensitivity = settings.MouseSensitivity
     player:SetAttribute("ShowCrosshair", settings.Crosshair)
     player:SetAttribute("ShowSubtitles", settings.Subtitles)
@@ -67,6 +88,7 @@ end
 function Controller.Initialize()
     if initialized then return end
     initialized = true
+    initializeMasterSoundGroup()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     request = remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
     stateRemote = remotes:WaitForChild(RemoteNames.PlayerSystemsState)
