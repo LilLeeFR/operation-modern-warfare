@@ -441,3 +441,12 @@ Dynamic event timing, supply-drop placement, reinforcement balance, and objectiv
 | 95 | Audio and communications | Added server-validated tactical radio callouts for enemy spotted, medic/ammo requests, regroup and defend, plus friendly AI contact reports. A timed radio HUD presents messages. Licensed/original weapon, vehicle, ambience, and radio voice audio assets are still required; no unlicensed audio has been added. |
 
 Radio message delivery and UI require Studio verification. Audio asset integration remains incomplete pending licensed/original assets.
+
+
+## Phase 10 — Campaign progression (Stage 96 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 96 | Campaign system | Added a persistent DataStore campaign profile tracking operations completed, wins/losses, campaign points, conquered countries, and latest country/mode/result. Winning an operation records the opposing country as conquered; the main menu displays operation/win/country progress. |
+
+Campaign persistence requires Studio API Services access and must be runtime-tested for save/load, retries, and server shutdown behavior.
