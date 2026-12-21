@@ -1,21 +1,27 @@
 # AI Systems
 
-## Initial battlefield AI implementation
+## Battlefield AI
 
-The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a player deploys. The human player is additional, giving a 100-combatant match when all configured NPCs are alive.
+The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a player deploys. The human player is additional, giving 100 combatants when all configured NPCs are alive.
 
-### Implemented foundations
+### Implemented AI foundation
 - Server-created NPC soldier models with team attributes, health, team-colored helmets, and overhead identification.
-- Friendly and enemy teams identify nearby opposing AI soldiers and the opposing human player.
-- Detection uses a configurable range.
-- NPCs use Roblox PathfindingService to move toward targets and fall back to Humanoid:MoveTo when path computation fails.
-- Combat requires a raycast line of sight and applies server-side damage on a configurable fire interval.
-- Friendly soldiers regroup toward the player when they have no visible opponent.
-- Defeated AI soldiers are replaced after a delay.
-- AI thinking is staggered to avoid launching all agent decisions simultaneously.
+- Friendly and enemy NPCs detect opposing AI soldiers and the opposing human player within a configurable range.
+- Raycast line-of-sight checks gate attacks.
+- PathfindingService movement with Humanoid:MoveTo fallback.
+- Friendly soldiers regroup toward the player when no target is visible.
+- Defeated NPCs are replaced after a delay.
+- Staggered thinking reduces synchronized decision spikes.
 
-### Current limitations
-This is the first functional AI layer, not the finished squad system. NPCs currently use welded blockout bodies, not final soldier rigs or authored animations. Weapon-specific ballistics, cover selection, suppression, medic/engineer roles, squad leaders, tactical commands, communication, adaptive difficulty, and full battle balancing remain to be implemented. Pathfinding and 99-NPC performance must be tested in Roblox Studio before treating this system as production-ready.
+### Squad coordination and roles
+- Soldiers are grouped into seven-person squads and assigned a squad ID, leader flag, and role.
+- Squad members share recently detected targets for a limited time, allowing a sighting to spread beyond the first observer.
+- Friendly AI can be ordered to Follow, Hold, Defend, Attack, or Regroup through the in-match soldier panel. The server validates match/team state and command names.
+- Medic-role AI searches for nearby injured friendly NPCs, moves toward them, and restores a configured amount of health when close enough.
+- Squad leader metadata is established for later commander-level behaviors. The current commander layer is a coordination foundation, not a full strategic command simulation.
 
-### Configuration
-Tune counts, detection, movement, health, attack cadence, and spawn radius in `src/shared/Config/AIConfig.lua`.
+### Difficulty
+The server supports Easy, Normal, Hard, and Expert profiles using configurable damage and detection multipliers. Normal is the match default. These profiles are available through the AI service API; a player-facing difficulty selector and a fully tuned adaptive difficulty loop are not yet complete.
+
+### Remaining limitations
+NPCs still use welded blockout bodies rather than final articulated soldier rigs and authored animations. Tactical cover selection, engineer vehicle repair, support resupply, full commander strategy, enemy squad orders, personality-driven tactics, weapon-specific ballistics, and complete friendly-fire awareness remain incomplete. Pathfinding quality, 99-NPC performance, and all command/role behaviors require Roblox Studio runtime testing.
