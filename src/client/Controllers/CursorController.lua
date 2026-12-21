@@ -27,13 +27,16 @@ function CursorController.Initialize()
     if initialized then return end
     initialized = true
 
-    UserInputService.InputBegan:Connect(function(input, gameProcessed)
-        if gameProcessed then return end
+    -- Do not ignore processed input: Roblox's default controls may mark Ctrl
+    -- as processed before this controller receives the input event.
+    UserInputService.InputBegan:Connect(function(input)
         if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then
             manuallyUnlocked = not manuallyUnlocked
             apply()
         end
     end)
+
+    apply()
 end
 
 function CursorController.SetMenuOpen(menuName: string, isOpen: boolean)
