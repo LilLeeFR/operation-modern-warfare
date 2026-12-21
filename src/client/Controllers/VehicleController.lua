@@ -1,5 +1,8 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
 local Controller = {}
 local player = Players.LocalPlayer
@@ -8,6 +11,7 @@ local gui
 local status
 local seatedConnection
 local renderConnection
+local vehicleRequest
 
 local function setVisible(visible)
     if status then status.Visible = visible end
@@ -40,6 +44,32 @@ function Controller.Initialize()
     status.Parent = frame
     setVisible(false)
     gui.Parent = player:WaitForChild("PlayerGui")
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    vehicleRequest = remotes:WaitForChild(RemoteNames.VehicleRequest)
+    UserInputService.InputBegan:Connect(function(input, processed)
+        if processed then return end
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local seat = humanoid and humanoid.SeatPart
+        local vehicle = seat and seat:FindFirstAncestorOfClass("Model")
+        if not vehicle then return end
+        if input.KeyCode == Enum.KeyCode.E then
+            humanoid.Sit = false
+        elseif vehicle:GetAttribute("VehicleType") == "Helicopter" then
+            if input.KeyCode == Enum.KeyCode.Q then vehicleRequest:FireServer("Vertical", 1) end
+            if input.KeyCode == Enum.KeyCode.Z then vehicleRequest:FireServer("Vertical", -1) end
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local seat = humanoid and humanoid.SeatPart
+        local vehicle = seat and seat:FindFirstAncestorOfClass("Model")
+        if vehicle and vehicle:GetAttribute("VehicleType") == "Helicopter"
+            and (input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.Z) then
+            vehicleRequest:FireServer("Vertical", 0)
+        end
+    end)
 
     local function bindCharacter(character)
         if seatedConnection then seatedConnection:Disconnect() end
