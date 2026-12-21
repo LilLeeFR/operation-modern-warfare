@@ -78,8 +78,10 @@ if "Players.CharacterAutoLoads = false" not in server_bootstrap:
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
     errors.append("Players must load randomized human descriptions instead of personal avatars")
-if "description.BodyTypeScale" not in player_lifecycle or "description.ProportionScale" not in player_lifecycle:
-    errors.append("Random human characters must use human-like R15 body proportions")
+if "description.BodyTypeScale = 1" not in player_lifecycle or "description.ProportionScale = 1" not in player_lifecycle:
+    errors.append("Random human characters must use consistent human-like R15 body proportions")
+if "description.HeadScale = 0.96" not in player_lifecycle:
+    errors.append("Random human characters must use a proportionate head size for helmet fitting")
 if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
     errors.append("Random human characters must respawn through the custom appearance pipeline")
 if "spawningEnabled" not in player_lifecycle or "PlayerLifecycleService.EnableSpawning()" not in server_bootstrap:
@@ -116,6 +118,12 @@ if "Enum.HumanoidRigType.R15" not in character_visual:
     errors.append("Character visual service must validate R15 rigs")
 if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in character_visual:
     errors.append("Character visuals must build welded, articulated armor geometry")
+if "local function fittedShell" not in character_visual or "local function fittedPlate" not in character_visual or "local function bodySize" not in character_visual:
+    errors.append("Armor geometry must derive its size from the actual R15 body-part dimensions")
+if "HelmetCrownShell" not in character_visual or "HelmetCrownShell" not in quality_service:
+    errors.append("Helmet shell must be head-sized and included in character quality checks")
+if 'string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_"' not in character_visual:
+    errors.append("Changing visual profiles must remove old welded armor pieces before rebuilding them")
 for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "Sabatons", "HelmetVisor", "HelmetEyeSlit"):
     if armor_piece not in character_visual:
         errors.append(f"Detailed armor component is missing: {armor_piece}")
@@ -133,6 +141,8 @@ if "SwordmastersWeaponGrip" not in character_visual and "WeaponAttachments" not 
     errors.append("Character weapon attachment points are not configured")
 if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
+if not (server_bootstrap.find("CharacterVisualService.Initialize()") < server_bootstrap.find("PlayerLifecycleService.EnableSpawning()")):
+    errors.append("Character visual handlers must be connected before randomized spawning is enabled")
 quality_service = read("src/server/Services/CharacterQualityService.lua")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
