@@ -19,7 +19,7 @@
 - Configurable 30-minute day-night cycle with changing clock time, brightness, and ambient lighting.
 - Server-configured hinged cottage doors with E-key proximity prompts and distance/cooldown checks.
 - Four peaceful R6 village civilians with role labels, tunic/sleeve/trouser overlays, simple pathfinding wander behavior, and proximity conversations.
-- M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, and owner-only cleanup.
+- M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, owner-only cleanup, and E-key pickup/drop for the owner.
 - Left Shift sprint and C crouch routed through the player controller with R6 Motor6D pose handling.
 - Structural checks for project configuration, service wiring, R6 characters, world generation, furnished cottages, peaceful civilians, sandbox limits, door interactions, and movement input.
 
