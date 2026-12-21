@@ -1,28 +1,24 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local Logger = require(ReplicatedStorage.Shared.Util.Logger)
-
 local CharacterController = {}
-local player = Players.LocalPlayer
 
-local function onCharacterAdded(character: Model)
+local function setupCharacter(character: Model)
     local humanoid = character:WaitForChild("Humanoid", 10)
     if not humanoid or not humanoid:IsA("Humanoid") then
-        Logger.Warn("Local character did not provide a Humanoid.")
         return
     end
-
-    if humanoid.RigType ~= GameConfig.Character.ExpectedRigType then
-        Logger.Warn("Set the experience avatar type to R15 in Roblox Studio Game Settings.")
-    end
+    humanoid.WalkSpeed = GameConfig.Character.WalkSpeed
+    humanoid.UseJumpPower = GameConfig.Character.UseJumpPower
+    humanoid.JumpPower = GameConfig.Character.JumpPower
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 end
 
 function CharacterController.Initialize()
-    player.CharacterAdded:Connect(onCharacterAdded)
+    local player = Players.LocalPlayer
+    player.CharacterAdded:Connect(setupCharacter)
     if player.Character then
-        task.spawn(onCharacterAdded, player.Character)
+        task.spawn(setupCharacter, player.Character)
     end
 end
 
