@@ -440,6 +440,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     setScale(humanoid, "BodyWidthScale", profile.Width)
     setScale(humanoid, "BodyDepthScale", profile.Depth)
     setScale(humanoid, "HeadScale", profile.Head)
+    task.wait()
     ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
