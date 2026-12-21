@@ -53,9 +53,9 @@ local CharacterVisualConfig = {
     },
     ArmorMaterials = {
         Leather = { Material = Enum.Material.Fabric, Color = Color3.fromRGB(105, 67, 40) },
-        Steel = { Material = Enum.Material.Metal, Color = Color3.fromRGB(125, 137, 151) },
-        Knight = { Material = Enum.Material.Metal, Color = Color3.fromRGB(167, 176, 187) },
-        Legendary = { Material = Enum.Material.Metal, Color = Color3.fromRGB(167, 111, 54) },
+        Steel = { Material = Enum.Material.Metal, Color = Color3.fromRGB(91, 105, 123) },
+        Knight = { Material = Enum.Material.Metal, Color = Color3.fromRGB(105, 119, 137) },
+        Legendary = { Material = Enum.Material.Metal, Color = Color3.fromRGB(133, 91, 43) },
     },
 }
 
