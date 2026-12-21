@@ -486,3 +486,7 @@ Performance counters are diagnostics, not proof of stable frame rates. Profile t
 | 100 | Final QA, GitHub sync, and release preparation | Updated project version metadata, README, current system documentation, and a detailed Roblox Studio release checklist. The source repository is synchronized on main. Public release is intentionally blocked until Studio runtime, persistence, performance, device, asset-license, and complete gameplay tests pass. |
 
 **Roadmap implementation is at release-preparation stage, not release-ready.** All eight match modes are enabled, but several visual/audio assets and advanced AI/vehicle behaviors remain incomplete. Full Studio testing and publishing have not been completed.
+
+
+## Character visual quality update
+AI soldier generation now attempts proportioned R15 humanoid rigs, with welded combat helmets, plate carriers, backpacks, shoulder armor, team patches, and default R15 idle/walk/run animation tracks. A blockout fallback remains for rig-generation failures. This is a visual/animation foundation; bespoke uniforms, faces, weapons-in-hands, authored animations, and final asset polish remain outstanding.
