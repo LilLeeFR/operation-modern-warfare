@@ -1,0 +1,206 @@
+local Players = game:GetService("Players")
+local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+
+local NPCService = {}
+local random = Random.new(MapConfig.Seed + 731)
+local NPC_DEFINITIONS = {
+    {Name = "Alden", Role = "Miller", Skin = Color3.fromRGB(224, 184, 143), Cloth = Color3.fromRGB(108, 75, 49)},
+    {Name = "Mira", Role = "Herbalist", Skin = Color3.fromRGB(194, 145, 105), Cloth = Color3.fromRGB(91, 105, 67)},
+    {Name = "Tomas", Role = "Carpenter", Skin = Color3.fromRGB(245, 214, 181), Cloth = Color3.fromRGB(91, 64, 52)},
+    {Name = "Elowen", Role = "Baker", Skin = Color3.fromRGB(153, 105, 76), Cloth = Color3.fromRGB(125, 83, 74)},
+}
+local GREETINGS = {
+    "The road is quiet today.",
+    "The village square is the heart of our home.",
+    "Take care near the river path.",
+    "A warm hearth makes a good evening.",
+    "The old stones have stories to tell.",
+}
+
+local function createDescription(definition): HumanoidDescription
+    local description = Instance.new("HumanoidDescription")
+    description.UseAvatarSettings = false
+    description.HeadColor = definition.Skin
+    description.TorsoColor = definition.Cloth
+    description.LeftArmColor = definition.Cloth
+    description.RightArmColor = definition.Cloth
+    description.LeftLegColor = Color3.fromRGB(58, 55, 49)
+    description.RightLegColor = Color3.fromRGB(58, 55, 49)
+    description.Shirt = 0
+    description.Pants = 0
+    description.GraphicTShirt = 0
+    return description
+end
+
+local function addNameplate(npc: Model, definition)
+    local head = npc:FindFirstChild("Head")
+    if not head or not head:IsA("BasePart") then return nil end
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "VillageNameplate"
+    billboard.Adornee = head
+    billboard.Size = UDim2.fromOffset(190, 42)
+    billboard.StudsOffset = Vector3.new(0, 2.6, 0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 65
+    billboard.Parent = head
+
+    local label = Instance.new("TextLabel")
+    label.Name = "NameAndRole"
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = definition.Name .. "  •  " .. definition.Role
+    label.TextColor3 = Color3.fromRGB(245, 232, 205)
+    label.TextStrokeColor3 = Color3.fromRGB(35, 29, 22)
+    label.TextStrokeTransparency = 0.25
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamSemibold
+    label.Parent = billboard
+    return label
+end
+
+local function addConversation(npc: Model, definition, nameplate: TextLabel?)
+    local root = npc:FindFirstChild("HumanoidRootPart")
+    if not root or not root:IsA("BasePart") then return end
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = "TalkToVillager"
+    prompt.ActionText = "Talk"
+    prompt.ObjectText = definition.Name
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 9
+    prompt.RequiresLineOfSight = true
+    prompt.Parent = root
+
+    local talking = false
+    prompt.Triggered:Connect(function(player: Player)
+        local character = player.Character
+        local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
+        if not playerRoot or not playerRoot:IsA("BasePart") then return end
+        if (playerRoot.Position - root.Position).Magnitude > 11 then return end
+        if talking or not nameplate or not nameplate.Parent then return end
+        talking = true
+        nameplate.Text = GREETINGS[random:NextInteger(1, #GREETINGS)]
+        task.delay(3.5, function()
+            if nameplate and nameplate.Parent then
+                nameplate.Text = definition.Name .. "  •  " .. definition.Role
+            end
+            talking = false
+        end)
+    end)
+end
+
+local function wander(npc: Model, center: Vector3)
+    local humanoid = npc:FindFirstChildOfClass("Humanoid")
+    local root = npc:FindFirstChild("HumanoidRootPart")
+    if not humanoid or not root or not root:IsA("BasePart") then return end
+
+    task.spawn(function()
+        while npc.Parent and humanoid.Health > 0 do
+            local angle = random:NextNumber(0, math.pi * 2)
+            local radius = random:NextNumber(8, 28)
+            local target = Vector3.new(
+                center.X + math.cos(angle) * radius,
+                center.Y + 2,
+                center.Z + math.sin(angle) * radius
+            )
+
+            local path = PathfindingService:CreatePath({
+                AgentRadius = 2,
+                AgentHeight = 5,
+                AgentCanJump = true,
+                WaypointSpacing = 7,
+            })
+            local computed = pcall(function()
+                path:ComputeAsync(root.Position, target)
+            end)
+
+            if computed and path.Status == Enum.PathStatus.Success then
+                for _, waypoint in ipairs(path:GetWaypoints()) do
+                    if not npc.Parent or humanoid.Health <= 0 then break end
+                    if waypoint.Action == Enum.PathWaypointAction.Jump then
+                        humanoid.Jump = true
+                    end
+                    humanoid:MoveTo(waypoint.Position)
+                    local reached = humanoid.MoveToFinished:Wait()
+                    if not reached then break end
+                end
+            else
+                humanoid:MoveTo(target)
+                task.wait(2.5)
+            end
+            task.wait(random:NextNumber(2.5, 5))
+        end
+    end)
+end
+
+local function spawnCivilian(folder: Folder, definition, center: Vector3, index: number)
+    local description = createDescription(definition)
+    local success, npcOrError = pcall(function()
+        return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R6)
+    end)
+    description:Destroy()
+    if not success or not npcOrError or not npcOrError:IsA("Model") then
+        warn("[SWORDMASTERS] Could not create R6 village civilian " .. definition.Name .. ": " .. tostring(npcOrError))
+        return nil
+    end
+
+    local npc = npcOrError
+    npc.Name = "VillageCivilian_" .. definition.Name
+    npc:SetAttribute("SwordmastersNPCType", "Civilian")
+    npc:SetAttribute("SwordmastersNPCJob", definition.Role)
+    npc:SetAttribute("SwordmastersRigType", "R6")
+
+    local humanoid = npc:FindFirstChildOfClass("Humanoid")
+    local root = npc:FindFirstChild("HumanoidRootPart")
+    if not humanoid or not root or not root:IsA("BasePart") then
+        npc:Destroy()
+        warn("[SWORDMASTERS] Generated civilian did not contain the required R6 rig.")
+        return nil
+    end
+
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    humanoid.WalkSpeed = 7
+    humanoid.UseJumpPower = true
+    humanoid.JumpPower = 32
+    humanoid.AutoRotate = true
+    humanoid.BreakJointsOnDeath = false
+
+    local offsets = {
+        Vector3.new(-12, 0, -10),
+        Vector3.new(12, 0, -10),
+        Vector3.new(-12, 0, 10),
+        Vector3.new(12, 0, 10),
+    }
+    local spawnPosition = center + offsets[index]
+    npc:PivotTo(CFrame.new(spawnPosition.X, center.Y + 3, spawnPosition.Z))
+    npc.Parent = folder
+    root:SetNetworkOwner(nil)
+
+    local nameplate = addNameplate(npc, definition)
+    addConversation(npc, definition, nameplate)
+    wander(npc, center)
+    return npc
+end
+
+function NPCService.Initialize()
+    local world = Workspace:WaitForChild("SWORDMASTERS_World")
+    local folder = world:WaitForChild("NPCs")
+    local center = Workspace:GetAttribute("SwordmastersVillageCenter")
+    if typeof(center) ~= "Vector3" then
+        warn("[SWORDMASTERS] Village center is unavailable; civilian NPCs were not spawned.")
+        return
+    end
+
+    for index, definition in ipairs(NPC_DEFINITIONS) do
+        spawnCivilian(folder, definition, center, index)
+    end
+    Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
+end
+
+return NPCService
