@@ -42,12 +42,65 @@ end
 
 local ROLES = {"Assault", "Medic", "Engineer", "Support", "Recon", "Assault", "Support"}
 
-local function createSoldier(team, index, spawnPosition)
+local function addGear(model, hostName, name, size, color, offset, shape)
+    local host = model:FindFirstChild(hostName)
+    if not host or not host:IsA("BasePart") then return nil end
+    local gear = Instance.new("Part")
+    gear.Name = name
+    gear.Size = size
+    gear.Color = color
+    gear.Material = Enum.Material.SmoothPlastic
+    gear.Shape = shape or Enum.PartType.Block
+    gear.Anchored = false
+    gear.CanCollide = false
+    gear.CanTouch = false
+    gear.CanQuery = false
+    gear.Massless = true
+    gear.CFrame = host.CFrame * CFrame.new(offset)
+    gear.Parent = model
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = host
+    weld.Part1 = gear
+    weld.Parent = gear
+    return gear
+end
+
+local function createR15Rig(team, index, spawnPosition)
+    local description = Instance.new("HumanoidDescription")
+    description.BodyTypeScale = 0.55
+    description.ProportionScale = 0.5
+    description.HeightScale = 1.02
+    description.WidthScale = 0.92
+    description.DepthScale = 0.94
+    description.HeadScale = 0.95
+    description.HeadColor = Color3.fromRGB(190, 153, 125)
+    description.TorsoColor = Color3.fromRGB(73, 84, 69)
+    description.LeftArmColor = Color3.fromRGB(82, 91, 76)
+    description.RightArmColor = Color3.fromRGB(82, 91, 76)
+    description.LeftLegColor = Color3.fromRGB(48, 55, 49)
+    description.RightLegColor = Color3.fromRGB(48, 55, 49)
+    local ok, model = pcall(function()
+        return Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
+    end)
+    description:Destroy()
+    if not ok or not model then return nil end
+    model.Name = string.format("%s_Soldier_%02d", team, index)
+    model:PivotTo(CFrame.new(spawnPosition + Vector3.new(0, 4, 0)))
+    local color = TEAM_COLORS[team]
+    addGear(model, "Head", "CombatHelmet", Vector3.new(2, 0.65, 2), color, Vector3.new(0, 0.45, 0), Enum.PartType.Ball)
+    addGear(model, "Head", "HelmetVisor", Vector3.new(1.45, 0.12, 1.25), Color3.fromRGB(38, 45, 48), Vector3.new(0, 0.08, -0.72))
+    addGear(model, "UpperTorso", "PlateCarrier", Vector3.new(2.15, 1.35, 1.12), Color3.fromRGB(57, 67, 56), Vector3.new(0, 0, -0.04))
+    addGear(model, "UpperTorso", "RadioPack", Vector3.new(1.25, 1.55, 0.55), Color3.fromRGB(44, 52, 45), Vector3.new(0, 0.08, 0.62))
+    addGear(model, "LowerTorso", "UtilityBelt", Vector3.new(1.9, 0.3, 1.05), Color3.fromRGB(43, 48, 42), Vector3.new(0, -0.35, 0))
+    addGear(model, "LeftUpperArm", "ShoulderArmorL", Vector3.new(0.85, 0.55, 0.9), Color3.fromRGB(61, 71, 58), Vector3.new(0, 0.32, 0))
+    addGear(model, "RightUpperArm", "ShoulderArmorR", Vector3.new(0.85, 0.55, 0.9), Color3.fromRGB(61, 71, 58), Vector3.new(0, 0.32, 0))
+    addGear(model, "LeftUpperArm", "TeamPatch", Vector3.new(0.12, 0.38, 0.42), color, Vector3.new(-0.42, 0.05, 0))
+    return model
+end
+
+local function createBlockoutRig(team, index, spawnPosition)
     local model = Instance.new("Model")
     model.Name = string.format("%s_Soldier_%02d", team, index)
-    model:SetAttribute("Team", team)
-    model:SetAttribute("IsAI", true)
-
     local root = Instance.new("Part")
     root.Name = "HumanoidRootPart"
     root.Size = Vector3.new(2, 2, 1)
@@ -56,30 +109,75 @@ local function createSoldier(team, index, spawnPosition)
     root.Anchored = false
     root.CFrame = CFrame.new(spawnPosition + Vector3.new(0, 4, 0))
     root.Parent = model
-
     local color = TEAM_COLORS[team]
-    local torso = makePart(model, "Torso", Vector3.new(2, 2.4, 1), Color3.fromRGB(75, 83, 73), Vector3.new(0, 0, 0))
+    makePart(model, "Torso", Vector3.new(2, 2.4, 1), Color3.fromRGB(75, 83, 73), Vector3.new(0, 0, 0))
     makePart(model, "Head", Vector3.new(1.25, 1.25, 1.25), Color3.fromRGB(202, 169, 139), Vector3.new(0, 1.9, 0))
     makePart(model, "Helmet", Vector3.new(1.45, 0.55, 1.4), color, Vector3.new(0, 2.55, 0))
     makePart(model, "LeftArm", Vector3.new(0.75, 2.1, 0.8), Color3.fromRGB(91, 101, 83), Vector3.new(-1.35, 0, 0))
     makePart(model, "RightArm", Vector3.new(0.75, 2.1, 0.8), Color3.fromRGB(91, 101, 83), Vector3.new(1.35, 0, 0))
     makePart(model, "LeftLeg", Vector3.new(0.85, 2, 0.9), Color3.fromRGB(55, 61, 55), Vector3.new(-0.52, -2, 0))
     makePart(model, "RightLeg", Vector3.new(0.85, 2, 0.9), Color3.fromRGB(55, 61, 55), Vector3.new(0.52, -2, 0))
-
     local humanoid = Instance.new("Humanoid")
+    humanoid.Parent = model
+    model.PrimaryPart = root
+    return model, humanoid, root
+end
+
+local function createSoldier(team, index, spawnPosition)
+    local model = createR15Rig(team, index, spawnPosition)
+    local humanoid
+    local root
+    if model then
+        humanoid = model:FindFirstChildOfClass("Humanoid")
+        root = model:FindFirstChild("HumanoidRootPart")
+        if not humanoid or not root then
+            model:Destroy()
+            model, humanoid, root = createBlockoutRig(team, index, spawnPosition)
+        end
+    else
+        model, humanoid, root = createBlockoutRig(team, index, spawnPosition)
+    end
+    model:SetAttribute("Team", team)
+    model:SetAttribute("IsAI", true)
     humanoid.MaxHealth = AIConfig.Health
     humanoid.Health = AIConfig.Health
     humanoid.WalkSpeed = AIConfig.WalkSpeed
     humanoid.DisplayName = team .. " " .. index
-    humanoid.Parent = model
     model.PrimaryPart = root
     model.Parent = npcFolder
     pcall(function() root:SetNetworkOwner(nil) end)
 
+    local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+    animator.Parent = humanoid
+    local function loadTrack(assetId, priority)
+        local animation = Instance.new("Animation")
+        animation.AnimationId = "rbxassetid://" .. assetId
+        local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
+        animation:Destroy()
+        if ok and track then
+            track.Priority = priority
+            track.Looped = true
+            return track
+        end
+        return nil
+    end
+    local idleTrack = loadTrack("507766388", Enum.AnimationPriority.Idle)
+    local walkTrack = loadTrack("507777826", Enum.AnimationPriority.Movement)
+    local runTrack = loadTrack("507767714", Enum.AnimationPriority.Movement)
+    if idleTrack then idleTrack:Play(0.2) end
+    humanoid.Running:Connect(function(speed)
+        local desired = speed > 15 and runTrack or (speed > 0.5 and walkTrack or idleTrack)
+        for _, track in {idleTrack, walkTrack, runTrack} do
+            if track and track ~= desired and track.IsPlaying then track:Stop(0.18) end
+        end
+        if desired and not desired.IsPlaying then desired:Play(0.18) end
+    end)
+
+    local color = TEAM_COLORS[team]
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "TeamMarker"
     billboard.Size = UDim2.fromOffset(100, 22)
-    billboard.StudsOffset = Vector3.new(0, 3.5, 0)
+    billboard.StudsOffset = Vector3.new(0, 4.2, 0)
     billboard.AlwaysOnTop = true
     billboard.MaxDistance = 120
     billboard.Parent = root
@@ -104,15 +202,18 @@ local function createSoldier(team, index, spawnPosition)
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
     humanoid.Died:Connect(function()
+        if idleTrack then idleTrack:Stop(0.1) end
+        if walkTrack then walkTrack:Stop(0.1) end
+        if runTrack then runTrack:Stop(0.1) end
         local squad = squads[squadId]
         if squad then
             local memberIndex = table.find(squad.Members, agent)
             if memberIndex then table.remove(squad.Members, memberIndex) end
             if squad.Target == humanoid then squad.Target = nil squad.TargetExpires = 0 end
         end
-        for index, entry in agents do
+        for agentIndex, entry in agents do
             if entry == agent then
-                table.remove(agents, index)
+                table.remove(agents, agentIndex)
                 break
             end
         end
@@ -120,8 +221,7 @@ local function createSoldier(team, index, spawnPosition)
             if active and model.Parent then
                 local position = spawnPosition
                 model:Destroy()
-                local replacement = createSoldier(team, index, position)
-                if replacement then return end
+                createSoldier(team, index, position)
             end
         end)
     end)
