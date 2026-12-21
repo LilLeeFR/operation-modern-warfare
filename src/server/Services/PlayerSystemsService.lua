@@ -12,6 +12,7 @@ local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
 local MatchService = require(script.Parent.MatchService)
 local SupportService = require(script.Parent.SupportService)
 local DynamicEventService = require(script.Parent.DynamicEventService)
+local RadioService = require(script.Parent.RadioService)
 local AIService = require(script.Parent.AIService)
 local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -495,6 +496,9 @@ local function handleAction(player,action,payload)
                 end
             end)
         end
+    elseif action=="RadioCallout" then
+        local ok, message = RadioService.SendPlayerCallout(player, payload)
+        if not ok and stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
     elseif action=="RequestArtillery" then
         local ok, message = SupportService.RequestArtillery(player)
         if stateRemote then stateRemote:FireClient(player, "Notification", {Message = message}) end
