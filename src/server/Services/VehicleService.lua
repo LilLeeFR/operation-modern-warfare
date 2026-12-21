@@ -18,11 +18,11 @@ local function addWeld(root, part)
     weld.Parent = root
 end
 
-local function addPart(model, root, name, size, offset, color, material, shape)
+local function addPart(model, root, name, size, offset, color, material, shape, orientation)
     local part = Instance.new("Part")
     part.Name = name
     part.Size = size
-    part.CFrame = root.CFrame * CFrame.new(offset)
+    part.CFrame = root.CFrame * CFrame.new(offset) * (orientation or CFrame.new())
     part.Color = color
     part.Material = material or Enum.Material.Metal
     part.Anchored = false
@@ -69,6 +69,22 @@ local function createVehicle(typeId, team, spawnCFrame)
     addPart(model, root, "Cabin", Vector3.new(definition.BodySize.X * 0.78, definition.BodySize.Y * 0.8, definition.BodySize.Z * 0.4), Vector3.new(0, 1.18, definition.BodySize.Z * 0.12), Color3.fromRGB(44, 54, 56), Enum.Material.Metal)
     local windshield = addPart(model, root, "Windshield", Vector3.new(definition.BodySize.X * 0.72, definition.BodySize.Y * 0.38, 0.18), Vector3.new(0, 1.42, -definition.BodySize.Z * 0.08), Color3.fromRGB(80, 117, 132), Enum.Material.Glass)
     windshield.Transparency = 0.28
+    if typeId == "Tank" then
+        addPart(model, root, "TankTurret", Vector3.new(7, 3, 8), Vector3.new(0, 2.9, 0.5), Color3.fromRGB(59, 70, 52), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, 0, math.pi / 2))
+        addPart(model, root, "MainCannon", Vector3.new(1.2, 1.2, 9), Vector3.new(0, 3.2, -7.5), Color3.fromRGB(48, 55, 45), Enum.Material.Metal, Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0))
+    elseif typeId == "APC" then
+        addPart(model, root, "ArmoredRoof", Vector3.new(definition.BodySize.X * 0.9, 1.1, definition.BodySize.Z * 0.7), Vector3.new(0, 2.1, 0.6), Color3.fromRGB(57, 68, 55), Enum.Material.Metal)
+        addPart(model, root, "RearRamp", Vector3.new(definition.BodySize.X * 0.72, 2.7, 0.3), Vector3.new(0, 0.1, definition.BodySize.Z * 0.48), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
+    elseif typeId == "Truck" then
+        for _, side in {-1, 1} do
+            addPart(model, root, "CargoRail", Vector3.new(0.35, 1.5, definition.BodySize.Z * 0.42), Vector3.new(side * definition.BodySize.X * 0.47, 1.8, definition.BodySize.Z * 0.25), Color3.fromRGB(54, 65, 52), Enum.Material.Metal)
+        end
+    elseif typeId == "Jeep" then
+        for _, side in {-1, 1} do
+            addPart(model, root, "RollBar", Vector3.new(0.35, 2.5, 0.35), Vector3.new(side * definition.BodySize.X * 0.4, 2, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
+        end
+        addPart(model, root, "RollBarCross", Vector3.new(definition.BodySize.X * 0.85, 0.35, 0.35), Vector3.new(0, 3.1, definition.BodySize.Z * 0.12), Color3.fromRGB(48, 57, 48), Enum.Material.Metal)
+    end
 
     local wheelX = definition.BodySize.X * 0.54
     local wheelZ = definition.BodySize.Z * 0.32
@@ -78,37 +94,78 @@ local function createVehicle(typeId, team, spawnCFrame)
         end
     end
 
-    local seat = Instance.new("VehicleSeat")
-    seat.Name = "DriverSeat"
-    seat.Size = Vector3.new(2, 1, 2)
-    seat.CFrame = root.CFrame * CFrame.new(0, 1.25, definition.BodySize.Z * 0.08)
-    seat.Anchored = false
-    seat.CanCollide = false
-    seat.CanTouch = true
-    seat.CanQuery = true
-    seat.Massless = true
-    seat.MaxSpeed = definition.MaxSpeed
-    seat.Torque = 0
-    seat.TurnSpeed = 0
-    seat.Parent = model
-    addWeld(root, seat)
-
-    local prompt = Instance.new("ProximityPrompt")
-    prompt.Name = "EnterVehicle"
-    prompt.ActionText = "Drive"
-    prompt.ObjectText = definition.DisplayName
-    prompt.KeyboardKeyCode = Enum.KeyCode.E
-    prompt.HoldDuration = 0
-    prompt.MaxActivationDistance = 12
-    prompt.Parent = root
-    prompt.Triggered:Connect(function(player)
-        if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= team then return end
-        local character = player.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if humanoid and humanoid.Health > 0 and not seat.Occupant then
-            seat:Sit(humanoid)
+    local function createSeat(name, className, offset, actionText)
+        local seat = Instance.new(className)
+        seat.Name = name
+        seat.Size = Vector3.new(2, 1, 2)
+        seat.CFrame = root.CFrame * CFrame.new(offset)
+        seat.Anchored = false
+        seat.CanCollide = false
+        seat.CanTouch = true
+        seat.CanQuery = true
+        seat.Massless = true
+        if seat:IsA("VehicleSeat") then
+            seat.MaxSpeed = definition.MaxSpeed
+            seat.Torque = 0
+            seat.TurnSpeed = 0
         end
-    end)
+        seat.Parent = model
+        addWeld(root, seat)
+        local prompt = Instance.new("ProximityPrompt")
+        prompt.Name = "EnterVehicle"
+        prompt.ActionText = actionText
+        prompt.ObjectText = definition.DisplayName
+        prompt.KeyboardKeyCode = Enum.KeyCode.E
+        prompt.HoldDuration = 0
+        prompt.MaxActivationDistance = 12
+        prompt.Parent = seat
+        prompt.Triggered:Connect(function(player)
+            if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= team then return end
+            local character = player.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            if humanoid and humanoid.Health > 0 and not seat.Occupant then
+                seat:Sit(humanoid)
+            end
+        end)
+        seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+            local occupant = seat.Occupant
+            local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+            if driver then
+                driver:SetAttribute("InVehicle", true)
+                driver:SetAttribute("VehicleId", model:GetAttribute("VehicleId"))
+            elseif occupant == nil then
+                for _, candidate in Players:GetPlayers() do
+                    if candidate:GetAttribute("VehicleId") == model:GetAttribute("VehicleId") then
+                        local stillSeated = false
+                        for _, otherSeat in model:GetChildren() do
+                            if otherSeat:IsA("Seat") or otherSeat:IsA("VehicleSeat") then
+                                if otherSeat.Occupant and Players:GetPlayerFromCharacter(otherSeat.Occupant.Parent) == candidate then
+                                    stillSeated = true
+                                    break
+                                end
+                            end
+                        end
+                        if not stillSeated then
+                            candidate:SetAttribute("InVehicle", false)
+                            candidate:SetAttribute("VehicleId", nil)
+                        end
+                    end
+                end
+            end
+        end)
+        return seat
+    end
+
+    local seat = createSeat("DriverSeat", "VehicleSeat", Vector3.new(0, 1.25, definition.BodySize.Z * 0.08), "Drive")
+    local passengerOffsets = {
+        Vector3.new(-2, 1.25, 2.8), Vector3.new(2, 1.25, 2.8),
+        Vector3.new(-2, 1.25, definition.BodySize.Z * 0.34), Vector3.new(2, 1.25, definition.BodySize.Z * 0.34),
+        Vector3.new(0, 1.25, definition.BodySize.Z * 0.4),
+    }
+    for seatIndex = 2, definition.Seats do
+        local offset = passengerOffsets[seatIndex - 1]
+        if offset then createSeat("PassengerSeat_" .. seatIndex, "Seat", offset, "Ride") end
+    end
 
     local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, LastOccupant = nil}
     table.insert(vehicles, state)
