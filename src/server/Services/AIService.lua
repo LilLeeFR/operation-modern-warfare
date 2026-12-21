@@ -206,7 +206,7 @@ local function createSoldier(team, index, spawnPosition)
     model:SetAttribute("SquadId", squadId)
     model:SetAttribute("Role", role)
     model:SetAttribute("SquadLeader", index % AIConfig.SquadSize == 1)
-    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, SquadId = squadId, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
+    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, SquadId = squadId, Index = index, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
     squads[squadId] = squads[squadId] or {Team = team, Members = {}, Target = nil, TargetExpires = 0}
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
@@ -582,6 +582,34 @@ local function think(agent, player)
             moveToward(agent, agent.CommandPosition)
         else
             agent.Command = "Hold"
+        end
+        if not target then return end
+    elseif agent.Command == "Attack" then
+        if not target then
+            local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
+            local nearestPosition, nearestDistance
+            if objectiveFolder then
+                for _, zone in objectiveFolder:GetChildren() do
+                    if zone:IsA("BasePart") and zone:GetAttribute("Active") == true and zone:GetAttribute("Owner") ~= agent.Team then
+                        local objectiveDistance = (zone.Position - model.PrimaryPart.Position).Magnitude
+                        if not nearestDistance or objectiveDistance < nearestDistance then
+                            nearestPosition, nearestDistance = zone.Position, objectiveDistance
+                        end
+                    end
+                end
+            end
+            if nearestPosition then moveToward(agent, nearestPosition) end
+            return
+        end
+    elseif agent.Command == "Follow" or agent.Command == "Regroup" or agent.Command == "Support" or agent.Command == "Protect" then
+        local playerRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if playerRoot then
+            local angle = (agent.Index or 1) * 2.399963
+            local radius = agent.Command == "Regroup" and 5 or (agent.Command == "Protect" and 9 or 13)
+            local slot = playerRoot.Position + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+            if (model.PrimaryPart.Position - slot).Magnitude > 7 then
+                moveToward(agent, slot)
+            end
         end
         if not target then return end
     end
