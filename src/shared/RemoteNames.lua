@@ -4,4 +4,6 @@ return table.freeze({
     GetBootstrap = "GetBootstrap",
     WeaponRequest = "WeaponRequest",
     WeaponState = "WeaponState",
+    PlayerSystemsRequest = "PlayerSystemsRequest",
+    PlayerSystemsState = "PlayerSystemsState",
 })
