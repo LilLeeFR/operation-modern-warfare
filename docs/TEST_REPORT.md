@@ -8,7 +8,7 @@
 
 ## Result
 
-<badge>Structural validation passed</badge>
+**Result: Structural validation passed.**
 
 The automated workflow passed on the exact development branch head. The validation covers project configuration, required source files, bootstrap wiring, R6 project settings, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
 
