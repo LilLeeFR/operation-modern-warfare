@@ -1,4 +1,6 @@
+local Players = game:GetService("Players")
 local CharacterQualityService = {}
+
 local REQUIRED_R15_PARTS = {
     "Head", "UpperTorso", "LowerTorso",
     "LeftUpperArm", "LeftLowerArm", "LeftHand",
@@ -7,27 +9,60 @@ local REQUIRED_R15_PARTS = {
     "RightUpperLeg", "RightLowerLeg", "RightFoot",
 }
 
-function CharacterQualityService.Validate(character: Model): (boolean, {string})
-    local issues = {}
+function CharacterQualityService.Validate(character: Model)
     local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local missing = {}
     if not humanoid then
-        table.insert(issues, "Humanoid missing")
+        table.insert(missing, "Humanoid")
     elseif humanoid.RigType ~= Enum.HumanoidRigType.R15 then
-        table.insert(issues, "Character is not R15")
+        table.insert(missing, "R15 rig")
     end
-    for _, partName in REQUIRED_R15_PARTS do
-        local part = character:FindFirstChild(partName)
-        if not part or not part:IsA("BasePart") then
-            table.insert(issues, "Missing R15 body part: " .. partName)
+
+    for _, partName in ipairs(REQUIRED_R15_PARTS) do
+        if not character:FindFirstChild(partName) then
+            table.insert(missing, partName)
         end
     end
-    if not character:FindFirstChild("OMW_CharacterGear") then
-        table.insert(issues, "Character gear folder missing")
+
+    if not character:FindFirstChildOfClass("BodyColors") then
+        table.insert(missing, "BodyColors")
     end
-    local upperTorso = character:FindFirstChild("UpperTorso")
-    if upperTorso and not upperTorso:FindFirstChild("WeaponBack") then
-        table.insert(issues, "WeaponBack attachment missing")
+    if humanoid and not humanoid:FindFirstChildOfClass("Animator") then
+        table.insert(missing, "Animator")
     end
-    return #issues == 0, issues
+
+    if #missing > 0 then
+        character:SetAttribute("SwordmastersCharacterQuality", "NeedsReview")
+        warn("[SWORDMASTERS] Character validation failed: " .. table.concat(missing, ", "))
+        return false, missing
+    end
+
+    character:SetAttribute("SwordmastersCharacterQuality", "Passed")
+    return true, {}
 end
+
+function CharacterQualityService.Initialize()
+    local function bindPlayer(player: Player)
+        player.CharacterAdded:Connect(function(character)
+            task.delay(2, function()
+                if character.Parent then
+                    CharacterQualityService.Validate(character)
+                end
+            end)
+        end)
+        if player.Character then
+            task.delay(2, function()
+                if player.Character then
+                    CharacterQualityService.Validate(player.Character)
+                end
+            end)
+        end
+    end
+
+    Players.PlayerAdded:Connect(bindPlayer)
+    for _, player in Players:GetPlayers() do
+        bindPlayer(player)
+    end
+end
+
 return CharacterQualityService
