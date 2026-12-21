@@ -316,3 +316,14 @@ Vehicle code is repository-integrated but has not been run in Roblox Studio. Sea
 | 76 | Vehicle damage and destruction | Server-authoritative bullet and explosive damage now reduce vehicle health. Damaged vehicles emit smoke; destroyed vehicles disable their driver seat and entry prompt and remain as wrecks with fire effects. |
 
 Vehicle damage has code-level integration only. Damage thresholds, seat ejection, wreck collision, and explosive balance require Studio testing.
+
+
+## Phase 8 — Vehicles and bases (Stages 73–74 and 78 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 73 | Tanks | Tank chassis profile, turret and main-cannon visual geometry added; tanks spawn at both bases. Weapon/turret operation remains incomplete. |
+| 74 | Armored personnel carriers | APC hull and rear-ramp visual geometry added; APCs spawn at both bases. |
+| 78 | Transport and passengers | Jeep, truck, tank, and APC passenger seat positions and team-validated ride prompts added. Driver and passenger seats share vehicle identity attributes; transport capacity still needs Studio verification. |
+
+The helicopter and fighter-jet entries remain configuration profiles only. They are not yet spawned or flyable.
