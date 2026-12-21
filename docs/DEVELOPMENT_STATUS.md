@@ -327,3 +327,12 @@ Vehicle damage has code-level integration only. Damage thresholds, seat ejection
 | 78 | Transport and passengers | Jeep, truck, tank, and APC passenger seat positions and team-validated ride prompts added. Driver and passenger seats share vehicle identity attributes; transport capacity still needs Studio verification. |
 
 The helicopter and fighter-jet entries remain configuration profiles only. They are not yet spawned or flyable.
+
+
+## Phase 8 — Vehicles and bases (Stage 75 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 75 | Helicopters | Utility helicopters now spawn at both team bases with a server-driven lift force, forward movement, yaw steering, and Q/Z altitude controls. The helicopter includes a tail boom, fin, mast, and rotor blade geometry. |
+
+Helicopter flight and collision behavior are not yet runtime-verified. Fighter aircraft, advanced flight dynamics, weapons, and AI pilots remain outstanding.
