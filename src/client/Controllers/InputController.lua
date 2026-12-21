@@ -7,6 +7,7 @@ local ACTION_SPRINT = "OMW_HoldSprint"
 local ACTION_CROUCH = "OMW_HoldCrouch"
 local ACTION_FIRE = "OMW_FireWeapon"
 local ACTION_RELOAD = "OMW_ReloadWeapon"
+local ACTION_AIM = "OMW_AimWeapon"
 
 local function sprintAction(_, state)
     if state == Enum.UserInputState.Begin then PlayerController.SetSprinting(true)
@@ -31,6 +32,11 @@ local function reloadAction(_, state)
     return Enum.ContextActionResult.Sink
 end
 
+local function aimAction(_, state)
+    WeaponController.SetAiming(state == Enum.UserInputState.Begin)
+    return Enum.ContextActionResult.Sink
+end
+
 function InputController.Initialize()
     ContextActionService:BindAction(ACTION_SPRINT, sprintAction, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
     ContextActionService:SetTitle(ACTION_SPRINT, "SPRINT")
@@ -44,6 +50,9 @@ function InputController.Initialize()
     ContextActionService:SetTitle(ACTION_RELOAD, "RELOAD")
     ContextActionService:SetPosition(ACTION_FIRE, UDim2.new(1, -100, 1, -285))
     ContextActionService:SetPosition(ACTION_RELOAD, UDim2.new(1, -205, 1, -310))
+    ContextActionService:BindAction(ACTION_AIM, aimAction, true, Enum.UserInputType.MouseButton2, Enum.KeyCode.ButtonL2)
+    ContextActionService:SetTitle(ACTION_AIM, "AIM")
+    ContextActionService:SetPosition(ACTION_AIM, UDim2.new(1, -205, 1, -260))
 end
 
 function InputController.Destroy()
@@ -51,6 +60,8 @@ function InputController.Destroy()
     ContextActionService:UnbindAction(ACTION_CROUCH)
     ContextActionService:UnbindAction(ACTION_FIRE)
     ContextActionService:UnbindAction(ACTION_RELOAD)
+    ContextActionService:UnbindAction(ACTION_AIM)
+    WeaponController.SetAiming(false)
 end
 
 return InputController
