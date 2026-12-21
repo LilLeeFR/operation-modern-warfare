@@ -101,7 +101,8 @@ local function createR15Rig(team, index, spawnPosition)
     model.Name = string.format("%s_Soldier_%02d", team, index)
     model:PivotTo(CFrame.new(spawnPosition + Vector3.new(0, 4, 0)))
     local color = TEAM_COLORS[team]
-    addGear(model, "Head", "CombatHelmet", Vector3.new(2, 0.65, 2), color, Vector3.new(0, 0.45, 0), Enum.PartType.Ball)
+    local helmetColor = team == "Friendly" and Color3.fromRGB(62, 77, 59) or Color3.fromRGB(105, 91, 69)
+    addGear(model, "Head", "CombatHelmet", Vector3.new(2, 0.65, 2), helmetColor, Vector3.new(0, 0.45, 0), Enum.PartType.Ball)
     addGear(model, "Head", "HelmetVisor", Vector3.new(1.45, 0.12, 1.25), Color3.fromRGB(38, 45, 48), Vector3.new(0, 0.08, -0.72))
     addGear(model, "UpperTorso", "PlateCarrier", Vector3.new(2.15, 1.35, 1.12), Color3.fromRGB(57, 67, 56), Vector3.new(0, 0, -0.04))
     addGear(model, "UpperTorso", "RadioPack", Vector3.new(1.25, 1.55, 0.55), Color3.fromRGB(44, 52, 45), Vector3.new(0, 0.08, 0.62))
@@ -114,6 +115,25 @@ local function createR15Rig(team, index, spawnPosition)
     addGear(model, "RightHand", "RifleStock", Vector3.new(0.3, 0.3, 0.7), Color3.fromRGB(47, 53, 54), Vector3.new(0, -0.08, 0.68))
     addGear(model, "RightHand", "RifleMagazine", Vector3.new(0.25, 0.62, 0.42), Color3.fromRGB(35, 41, 43), Vector3.new(0, -0.46, -0.55))
     addGear(model, "RightHand", "RifleOptic", Vector3.new(0.3, 0.2, 0.42), Color3.fromRGB(18, 22, 24), Vector3.new(0, 0.22, -0.75))
+    local lens = addGear(model, "Head", "HelmetGoggles", Vector3.new(1.15, 0.24, 0.18), Color3.fromRGB(27, 37, 39), Vector3.new(0, 0.02, -0.67))
+    if lens then lens.Material = Enum.Material.Glass lens.Transparency = 0.12 end
+    addGear(model, "Head", "HelmetNVGMount", Vector3.new(0.28, 0.2, 0.28), Color3.fromRGB(31, 36, 35), Vector3.new(0, 0.24, -0.72), Enum.PartType.Cylinder)
+    addGear(model, "Head", "CommsEarCup", Vector3.new(0.22, 0.48, 0.42), Color3.fromRGB(35, 43, 38), Vector3.new(0.82, -0.08, 0))
+    addGear(model, "Head", "CommsMicrophone", Vector3.new(0.08, 0.08, 0.48), Color3.fromRGB(28, 33, 31), Vector3.new(0.36, -0.38, -0.25))
+    addGear(model, "UpperTorso", "FrontPlate", Vector3.new(1.55, 0.88, 0.16), Color3.fromRGB(46, 56, 47), Vector3.new(0, -0.02, -0.62))
+    addGear(model, "UpperTorso", "LeftShoulderStrap", Vector3.new(0.22, 1.12, 0.9), Color3.fromRGB(40, 49, 41), Vector3.new(-0.7, 0.18, -0.12))
+    addGear(model, "UpperTorso", "RightShoulderStrap", Vector3.new(0.22, 1.12, 0.9), Color3.fromRGB(40, 49, 41), Vector3.new(0.7, 0.18, -0.12))
+    for pouchIndex = 1, 3 do
+        addGear(model, "UpperTorso", "MagazinePouch_" .. pouchIndex, Vector3.new(0.42, 0.48, 0.28), Color3.fromRGB(77, 83, 65), Vector3.new(-0.5 + (pouchIndex - 1) * 0.5, -0.48, -0.65))
+    end
+    addGear(model, "LowerTorso", "UtilityPouchL", Vector3.new(0.42, 0.38, 0.38), Color3.fromRGB(70, 78, 61), Vector3.new(-0.72, -0.18, -0.52))
+    addGear(model, "LowerTorso", "UtilityPouchR", Vector3.new(0.42, 0.38, 0.38), Color3.fromRGB(70, 78, 61), Vector3.new(0.72, -0.18, -0.52))
+    addGear(model, "LeftLowerLeg", "KneePadL", Vector3.new(0.48, 0.5, 0.2), Color3.fromRGB(43, 50, 43), Vector3.new(0, 0.15, -0.35))
+    addGear(model, "RightLowerLeg", "KneePadR", Vector3.new(0.48, 0.5, 0.2), Color3.fromRGB(43, 50, 43), Vector3.new(0, 0.15, -0.35))
+    addGear(model, "LeftFoot", "CombatBootL", Vector3.new(0.48, 0.28, 0.68), Color3.fromRGB(37, 43, 37), Vector3.new(0, -0.08, -0.12))
+    addGear(model, "RightFoot", "CombatBootR", Vector3.new(0.48, 0.28, 0.68), Color3.fromRGB(37, 43, 37), Vector3.new(0, -0.08, -0.12))
+    addGear(model, "LeftHand", "TacticalGloveL", Vector3.new(0.24, 0.16, 0.28), Color3.fromRGB(40, 47, 40), Vector3.new(0, 0, -0.04))
+    addGear(model, "RightHand", "TacticalGloveR", Vector3.new(0.24, 0.16, 0.28), Color3.fromRGB(40, 47, 40), Vector3.new(0, 0, -0.04))
     return model
 end
 
@@ -191,14 +211,47 @@ local function createSoldier(team, index, spawnPosition)
     local idleTrack = loadTrack("507766388", Enum.AnimationPriority.Idle)
     local walkTrack = loadTrack("507777826", Enum.AnimationPriority.Movement)
     local runTrack = loadTrack("507767714", Enum.AnimationPriority.Movement)
-    if idleTrack then idleTrack:Play(0.2) end
-    humanoid.Running:Connect(function(speed)
-        local desired = speed > 15 and runTrack or (speed > 0.5 and walkTrack or idleTrack)
+    local jumpTrack = loadTrack("507765000", Enum.AnimationPriority.Movement)
+    local fallTrack = loadTrack("507767968", Enum.AnimationPriority.Movement)
+    local weaponReadyTrack = loadTrack("507768375", Enum.AnimationPriority.Action)
+    local airborne = false
+    local function setLocomotion(speed)
+        if airborne then return end
+        local desired = speed > 8 and runTrack or (speed > 0.5 and walkTrack or idleTrack)
         for _, track in {idleTrack, walkTrack, runTrack} do
-            if track and track ~= desired and track.IsPlaying then track:Stop(0.18) end
+            if track and track ~= desired and track.IsPlaying then track:Stop(0.22) end
         end
-        if desired and not desired.IsPlaying then desired:Play(0.18) end
+        if desired and not desired.IsPlaying then desired:Play(0.22) end
+        if desired then desired:AdjustSpeed(math.clamp(speed / (desired == runTrack and 13 or 8), 0.75, 1.35)) end
+    end
+    if idleTrack then idleTrack:Play(0.2) end
+    humanoid.Running:Connect(setLocomotion)
+    humanoid.StateChanged:Connect(function(_, newState)
+        if newState == Enum.HumanoidStateType.Jumping then
+            airborne = true
+            if idleTrack then idleTrack:Stop(0.12) end
+            if walkTrack then walkTrack:Stop(0.12) end
+            if runTrack then runTrack:Stop(0.12) end
+            if jumpTrack then jumpTrack:Play(0.08) end
+        elseif newState == Enum.HumanoidStateType.Freefall then
+            airborne = true
+            if jumpTrack and jumpTrack.IsPlaying then jumpTrack:Stop(0.12) end
+            if fallTrack then fallTrack:Play(0.12) end
+        elseif newState == Enum.HumanoidStateType.Landed or newState == Enum.HumanoidStateType.Running then
+            airborne = false
+            if jumpTrack and jumpTrack.IsPlaying then jumpTrack:Stop(0.12) end
+            if fallTrack and fallTrack.IsPlaying then fallTrack:Stop(0.12) end
+            setLocomotion(humanoid.MoveDirection.Magnitude * humanoid.WalkSpeed)
+        end
     end)
+    local function setWeaponReady(ready)
+        if not weaponReadyTrack then return end
+        if ready and not weaponReadyTrack.IsPlaying then
+            weaponReadyTrack:Play(0.18, 0.65, 1)
+        elseif not ready and weaponReadyTrack.IsPlaying then
+            weaponReadyTrack:Stop(0.2)
+        end
+    end
 
     local color = TEAM_COLORS[team]
     local billboard = Instance.new("BillboardGui")
@@ -227,7 +280,7 @@ local function createSoldier(team, index, spawnPosition)
     model:SetAttribute("Role", role)
     model:SetAttribute("AIPersonality", personality.Name)
     model:SetAttribute("SquadLeader", index % AIConfig.SquadSize == 1)
-    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, Personality = personality, SquadId = squadId, Index = index, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
+    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, Personality = personality, SquadId = squadId, Index = index, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil, SetWeaponReady = setWeaponReady}
     squads[squadId] = squads[squadId] or {Team = team, Members = {}, Target = nil, TargetExpires = 0}
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
@@ -237,6 +290,9 @@ local function createSoldier(team, index, spawnPosition)
         if idleTrack then idleTrack:Stop(0.1) end
         if walkTrack then walkTrack:Stop(0.1) end
         if runTrack then runTrack:Stop(0.1) end
+        if jumpTrack then jumpTrack:Stop(0.1) end
+        if fallTrack then fallTrack:Stop(0.1) end
+        if weaponReadyTrack then weaponReadyTrack:Stop(0.1) end
         local squad = squads[squadId]
         if squad then
             local memberIndex = table.find(squad.Members, agent)
@@ -700,6 +756,11 @@ local function think(agent, player)
                 local now = os.clock()
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 local attackInterval = AIConfig.AttackInterval * (personality.AttackIntervalMultiplier or 1)
+                if hasLineOfSight then
+                    setWeaponReady(true)
+                else
+                    setWeaponReady(false)
+                end
                 if hasLineOfSight and now - agent.LastAttack >= attackInterval then
                     agent.LastAttack = now
                     spawnAIFireEffects(agent, targetRoot.Position)
