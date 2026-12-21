@@ -7,6 +7,8 @@ local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local WeaponService = require(script.Parent.WeaponService)
 local MapService = require(script.Parent.MapService)
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
+local CountryConfig = require(ReplicatedStorage.Shared.Config.CountryConfig)
+local GameModeConfig = require(ReplicatedStorage.Shared.Config.GameModeConfig)
 local AIService = require(script.Parent.AIService)
 local VehicleService = require(script.Parent.VehicleService)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
@@ -368,8 +370,11 @@ local function handleAction(player,action,payload)
         sync(player)
     elseif action=="StartMatch" and typeof(payload)=="table" then
         local mapId, teamName = payload.MapId, payload.Team
+        local modeId = typeof(payload.Mode) == "string" and payload.Mode or GameModeConfig.DefaultMode
+        local countryId = typeof(payload.Country) == "string" and payload.Country or CountryConfig.DefaultCountry
         if typeof(mapId) ~= "string" or not MapConfig.Maps[mapId] then return end
         if teamName ~= "Friendly" and teamName ~= "Enemy" then return end
+        if not GameModeConfig.Modes[modeId] or not CountryConfig.Countries[countryId] then return end
         if player:GetAttribute("InMatch") == true then return end
         workspace:SetAttribute("OMW_SelectedMap", mapId)
         if not MapService.Initialize() then
@@ -380,6 +385,10 @@ local function handleAction(player,action,payload)
         player:SetAttribute("InTraining", false)
         VehicleService.SpawnForMatch()
         player:SetAttribute("SelectedMap", mapId)
+        player:SetAttribute("SelectedMode", modeId)
+        player:SetAttribute("Country", countryId)
+        player:SetAttribute("FactionName", CountryConfig.Countries[countryId].FactionName)
+        player:SetAttribute("FactionCallsign", CountryConfig.Countries[countryId].Callsign)
         player:SetAttribute("Team", teamName)
         player:SetAttribute("InMatch", true)
         player:LoadCharacter()
@@ -393,7 +402,7 @@ local function handleAction(player,action,payload)
                 character:PivotTo(CFrame.new(coordinate, 6, coordinate))
             end
         end)
-        Logger.Info(player.Name.." deployed to "..mapId.." as "..teamName.."; loadout changes are now locked.")
+        Logger.Info(player.Name.." deployed to "..mapId.." as "..teamName.." / "..CountryConfig.Countries[countryId].FactionName.." in "..GameModeConfig.Modes[modeId].DisplayName.."; loadout changes are now locked.")
     elseif player:GetAttribute("InMatch") == true and (
         action=="SelectClass" or action=="SelectUniform" or action=="Equip"
         or action=="SaveLoadout" or action=="LoadLoadout"
