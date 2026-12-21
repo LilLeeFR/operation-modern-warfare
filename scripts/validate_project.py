@@ -73,8 +73,14 @@ server_bootstrap = read("src/server/Bootstrap.server.lua")
 for name in ("RemoteService", "PlayerLifecycleService", "WorldFoundationService", "WorldGenerationService", "WorldQualityService", "CharacterVisualService", "RagdollService"):
     if f"{name}.Initialize()" not in server_bootstrap:
         errors.append(f"Server bootstrap does not initialize {name}")
-if "Players.CharacterAutoLoads = false" not in server_bootstrap or "player:LoadCharacter()" not in server_bootstrap:
-    errors.append("Players must spawn only after world generation completes")
+if "Players.CharacterAutoLoads = false" not in server_bootstrap:
+    errors.append("Automatic Roblox avatar spawning must remain disabled")
+if "LoadCharacterWithHumanoidDescriptionAsync" not in player_lifecycle:
+    errors.append("Players must load randomized human descriptions instead of personal avatars")
+if "description.BodyTypeScale" not in player_lifecycle or "description.ProportionScale" not in player_lifecycle:
+    errors.append("Random human characters must use human-like R15 body proportions")
+if "humanoid.Died" not in player_lifecycle or "LoadRandomCharacter" not in player_lifecycle:
+    errors.append("Random human characters must respawn through the custom appearance pipeline")
 player_lifecycle = read("src/server/Services/PlayerLifecycleService.lua")
 if "Players.CharacterAutoLoads = true" in player_lifecycle:
     errors.append("PlayerLifecycleService must not re-enable auto-spawn during world generation")
@@ -106,8 +112,11 @@ if 'DefaultProfile = "Knight"' not in visual_config:
 ragdoll_service = read("src/server/Services/RagdollService.lua")
 if "Enum.HumanoidRigType.R15" not in character_visual:
     errors.append("Character visual service must validate R15 rigs")
-if "Humanoid:AddAccessory" not in character_visual and ":AddAccessory(" not in character_visual:
-    errors.append("Character visual service must attach armor through Humanoid:AddAccessory")
+if "function addLayeredArmor" not in character_visual or "WeldConstraint" not in character_visual:
+    errors.append("Character visuals must build welded, articulated armor geometry")
+for armor_piece in ("BreastplateRidge", "Gorget", "Backplate", "PauldronTop", "Vambrace", "Gauntlet", "CuissFront", "KneeCop", "Greave", "Sabatons", "HelmetVisor", "HelmetEyeSlit"):
+    if armor_piece not in character_visual:
+        errors.append(f"Detailed armor component is missing: {armor_piece}")
 for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
     if profile not in visual_config:
         errors.append(f"Missing character visual profile: {profile}")
@@ -125,17 +134,12 @@ if "CharacterQualityService.Initialize()" not in server_bootstrap:
 quality_service = read("src/server/Services/CharacterQualityService.lua")
 if "SwordmastersVisualProfile" not in quality_service or "os.clock() + 12" not in quality_service:
     errors.append("Character QA must wait for visual profile setup before validation")
-if "profile.Helmet" not in character_visual or "HatAttachment" not in character_visual:
-    errors.append("Profile-driven helmet accessory support is missing")
-if "SwordmastersHelmetEnabled" not in quality_service or '"_Helmet"' not in quality_service:
-    errors.append("Character QA must validate enabled helmet accessories")
+if "HelmetVisor" not in quality_service or "HelmetCrown" not in quality_service:
+    errors.append("Character QA must validate the detailed helmet geometry")
 if "selectedProfileName" not in character_visual or "appliedCharacters[character]" not in character_visual:
     errors.append("Character visual profile switching/idempotency safeguards are missing")
-if "SwordmastersWaistAttachment" not in character_visual or "SwordmastersLeftBracerAttachment" not in character_visual or "SwordmastersRightBracerAttachment" not in character_visual:
-    errors.append("Character armor belt and bracer attachment points are missing")
-for armor_piece in ("_WaistBelt", "_LeftBracer", "_RightBracer"):
-    if armor_piece not in character_visual or armor_piece not in quality_service:
-        errors.append(f"Character armor piece is not created and quality-checked: {armor_piece}")
+if "SWORDMASTERS_Gear_" not in character_visual or "REQUIRED_ARMOR_PARTS" not in quality_service:
+    errors.append("Layered armor must use a consistent gear namespace and runtime quality checks")
 if "Enum.Material.Leather" in character_visual or "Enum.Material.Leather" in visual_config:
     errors.append("Character visuals use an unsupported Leather material enum")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
