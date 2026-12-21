@@ -14,7 +14,7 @@ REQUIRED_FILES = [
     "src/shared/RemoteNames.lua", "src/shared/Util/Logger.lua",
     "src/server/Bootstrap.server.lua", "src/server/Services/RemoteService.lua",
     "src/server/Services/PlayerService.lua", "src/server/Services/WeaponService.lua",
-    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua", "src/server/Services/RadioService.lua",
+    "src/server/Services/CombatService.lua", "src/server/Services/DestructionService.lua", "src/server/Services/PlayerSystemsService.lua", "src/server/Services/AIService.lua", "src/server/Services/VehicleService.lua", "src/server/Services/MatchService.lua", "src/server/Services/EnvironmentService.lua", "src/server/Services/SupportService.lua", "src/server/Services/DynamicEventService.lua", "src/server/Services/RadioService.lua", "src/server/Services/CampaignService.lua",
     "src/server/Services/CharacterAppearanceService.lua",
     "src/server/Services/RagdollService.lua", "src/server/Services/CharacterQualityService.lua",
     "src/server/Services/MapService.lua", "src/server/Services/MapBuilder.lua",
@@ -88,6 +88,8 @@ def main() -> None:
         if mode not in mode_config:
             fail(f"game mode missing: {mode}")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
+    if "CAMPAIGN OPERATION" not in main_menu or "CampaignSync" not in main_menu:
+        fail("campaign progress is not displayed in the main menu")
     for required in ("ModeSelection", "CountrySelection", "selectedMode", "selectedCountry", "GameModeConfig", "CountryConfig"):
         if required not in main_menu:
             fail(f"deployment selection UI missing: {required}")
@@ -173,6 +175,14 @@ def main() -> None:
             fail(f"match system missing integration: {required}")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
+    campaign_service = (ROOT / "src/server/Services/CampaignService.lua").read_text(encoding="utf-8")
+    for required in ("GetDataStore", "GetAsync", "UpdateAsync", "RecordResult", "ConqueredCountries", "CompletedOperations", "CampaignPoints"):
+        if required not in campaign_service:
+            fail(f"campaign persistence missing integration: {required}")
+    if "CampaignService.RecordResult(player, winner)" not in match_service or "CampaignService.Initialize()" not in player_bootstrap or "CampaignService.SendProgress(player)" not in player_systems:
+        fail("campaign service is not connected to match and menu flow")
+    if "EnemyCountry" not in player_systems or "CampaignOrder" not in (ROOT / "src/shared/Config/CountryConfig.lua").read_text(encoding="utf-8"):
+        fail("campaign country progression is missing")
     radio_service = (ROOT / "src/server/Services/RadioService.lua").read_text(encoding="utf-8")
     for required in ("SendPlayerCallout", "PLAYER_CALLOUTS", "MatchState", "InMatch"):
         if required not in radio_service:
