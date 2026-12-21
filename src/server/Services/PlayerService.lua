@@ -6,6 +6,7 @@ local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local CharacterAppearanceService = require(script.Parent.CharacterAppearanceService)
 local RagdollService = require(script.Parent.RagdollService)
 local CharacterQualityService = require(script.Parent.CharacterQualityService)
+local PlayerSystemsService = require(script.Parent.PlayerSystemsService)
 
 local PlayerService = {}
 local characterConnections: {[Player]: RBXScriptConnection} = {}
@@ -31,6 +32,8 @@ local function configureCharacter(player: Player, character: Model)
         Logger.Warn("Character appearance failed for " .. player.Name .. ": " .. tostring(appearanceError))
     end
     RagdollService.Bind(character)
+
+    PlayerSystemsService.ApplyCharacter(player)
 
     local valid, issues = CharacterQualityService.Validate(character)
     if not valid then
