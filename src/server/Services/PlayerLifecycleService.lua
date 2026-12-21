@@ -90,7 +90,7 @@ function PlayerLifecycleService.LoadRandomCharacter(player: Player)
         end
         loadingPlayers[player] = nil
         if not success then
-            warn("[SWORDMASTERS] Robloxian 2.0 character load failed: " .. tostring(message))
+            warn("[SWORDMASTERS] R6 character load failed: " .. tostring(message))
             if player.Parent == Players and spawningEnabled then
                 task.delay(2, function()
                     if player.Parent == Players and not player.Character and not loadingPlayers[player] then
