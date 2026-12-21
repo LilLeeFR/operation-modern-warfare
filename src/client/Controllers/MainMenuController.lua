@@ -82,8 +82,9 @@ local function showMaps()
     backButton.Visible = true
 end
 
-local function deploy(team)
-    request:FireServer("StartMatch", {MapId = selectedMap, Team = team})
+local function finishDeployment()
+    if not deployPending then return end
+    deployPending = false
     mainPanel.Visible = false
     mapPanel.Visible = false
     teamPanel.Visible = false
@@ -91,6 +92,21 @@ local function deploy(team)
     CursorController.SetMenuOpen("MainMenu", false)
     CursorController.CloseAll()
     PlayerController.SetMenuLocked(false)
+end
+
+local function deploy(team)
+    if deployPending then return end
+    deployPending = true
+    deployAttempt += 1
+    local thisAttempt = deployAttempt
+    teamStatus.Text = "GENERATING BATTLEFIELD... PLEASE WAIT"
+    request:FireServer("StartMatch", {MapId = selectedMap, Team = team})
+    task.delay(15, function()
+        if deployPending and deployAttempt == thisAttempt and player:GetAttribute("InMatch") ~= true then
+            deployPending = false
+            teamStatus.Text = "DEPLOYMENT FAILED. CHECK SERVER OUTPUT AND TRY AGAIN."
+        end
+    end)
 end
 
 function Controller.Initialize()
