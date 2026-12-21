@@ -242,7 +242,7 @@ def main() -> None:
             fail(f"server respawn or national base integration missing: {required}")
     if "NationalInsignia" not in ai_service or "FactionCountry" not in ai_service:
         fail("AI soldiers are not assigned selected national faction identity")
-    for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap"):
+    for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap", "aboutPanel", 'button(mainPanel, "ABOUT"', "CHOOSE GAME MODE"):
         if required not in main_menu:
             fail(f"map ballot/deployment summary UI missing: {required}")
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
