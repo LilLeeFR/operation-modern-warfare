@@ -185,7 +185,7 @@ def main() -> None:
     for required in ("GetDataStore", "GetAsync", "UpdateAsync", "RecordResult", "ConqueredCountries", "CompletedOperations", "CampaignPoints"):
         if required not in campaign_service:
             fail(f"campaign persistence missing integration: {required}")
-    if "CampaignService.RecordResult(player, winner)" not in match_service or "CampaignService.Initialize()" not in bootstrap or "CampaignService.SendProgress(player)" not in player_systems:
+    if "task.spawn(CampaignService.RecordResult, player, winner)" not in match_service or "CampaignService.Initialize()" not in bootstrap or "CampaignService.SendProgress(player)" not in player_systems:
         fail("campaign service is not connected to match and menu flow")
     if "EnemyCountry" not in player_systems or "CampaignOrder" not in (ROOT / "src/shared/Config/CountryConfig.lua").read_text(encoding="utf-8"):
         fail("campaign country progression is missing")
