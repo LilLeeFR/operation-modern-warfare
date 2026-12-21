@@ -167,6 +167,7 @@ local function render()
                 if commandRemote then commandRemote:FireServer(command) end
             end)
         end
+        addButton("REQUEST ARTILLERY SUPPORT",function() request:FireServer("RequestArtillery") end)
         addLabel("AI DIFFICULTY",22)
         for _,difficulty in {"Easy","Normal","Hard","Expert"} do
             addButton("SET DIFFICULTY: "..string.upper(difficulty),function()
@@ -228,6 +229,21 @@ function Controller.Initialize()
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         panel.CanvasSize=UDim2.fromOffset(0,layout.AbsoluteContentSize.Y+12)
     end)
+    noticeLabel=Instance.new("TextLabel")
+    noticeLabel.Name="SystemNotification"
+    noticeLabel.AnchorPoint=Vector2.new(0.5,0)
+    noticeLabel.Position=UDim2.new(0.5,0,0,116)
+    noticeLabel.Size=UDim2.fromOffset(390,42)
+    noticeLabel.BackgroundColor3=Color3.fromRGB(12,19,25)
+    noticeLabel.BackgroundTransparency=0.12
+    noticeLabel.BorderSizePixel=0
+    noticeLabel.Font=Enum.Font.GothamBold
+    noticeLabel.TextColor3=Color3.fromRGB(245,247,249)
+    noticeLabel.TextSize=14
+    noticeLabel.TextWrapped=true
+    noticeLabel.Visible=false
+    noticeLabel.Parent=gui
+    Instance.new("UICorner",noticeLabel).CornerRadius=UDim.new(0,7)
     gui.Parent=player:WaitForChild("PlayerGui")
     createHotbar()
     stateRemote.OnClientEvent:Connect(function(kind,data)
@@ -235,6 +251,14 @@ function Controller.Initialize()
             profile=data
             renderHotbar()
             if panel.Visible then render() end
+        elseif kind=="Notification" and typeof(data)=="table" then
+            noticeToken+=1
+            local token=noticeToken
+            noticeLabel.Text=tostring(data.Message or "")
+            noticeLabel.Visible=true
+            task.delay(4,function()
+                if token==noticeToken and noticeLabel then noticeLabel.Visible=false end
+            end)
         end
     end)
     request:FireServer("Sync")
