@@ -89,13 +89,6 @@ for name in ("ClientRequest", "ServerNotice", "GetBootstrap", "SandboxRequest", 
     if name not in remote_service:
         errors.append(f"RemoteService does not create or configure {name}")
 
-if errors:
-    print("SWORDMASTERS validation failed:")
-    for error in errors:
-        print(f" - {error}")
-    sys.exit(1)
-
-print("SWORDMASTERS structural validation passed.")
 
 character_visual = read("src/server/Services/CharacterVisualService.lua")
 visual_config = read("src/shared/Config/CharacterVisualConfig.lua")
@@ -117,3 +110,11 @@ if "CharacterQualityService.Initialize()" not in server_bootstrap:
     errors.append("Character quality assurance service is not initialized")
 if "Lighting.Technology =" in read("src/server/Services/WorldFoundationService.lua"):
     errors.append("Server scripts must not write the restricted Lighting.Technology property")
+
+if errors:
+    print("SWORDMASTERS validation failed:")
+    for error in errors:
+        print(f" - {error}")
+    sys.exit(1)
+
+print("SWORDMASTERS structural validation passed.")
