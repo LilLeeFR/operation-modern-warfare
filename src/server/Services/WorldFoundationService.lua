@@ -20,7 +20,6 @@ local function ensureFolder(parent: Instance, name: string): Folder
 end
 
 local function configureLighting()
-    Lighting.Technology = EnvironmentConfig.Lighting.Technology
     Lighting.ClockTime = EnvironmentConfig.StartingClockTime
     Lighting.Brightness = EnvironmentConfig.Lighting.Brightness
     Lighting.Ambient = EnvironmentConfig.Lighting.Ambient
