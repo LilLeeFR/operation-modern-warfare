@@ -245,6 +245,8 @@ def main() -> None:
     for required in ("mapSelectionLabel", "deploymentSummary", "MAP BALLOT", "selectedMap", "aboutPanel", 'button(mainPanel, "ABOUT"', "CHOOSE GAME MODE"):
         if required not in main_menu:
             fail(f"map ballot/deployment summary UI missing: {required}")
+    if main_menu.count('button(mainPanel, "') != 3:
+        fail("main menu must contain exactly PLAY, LOADOUT, and ABOUT buttons")
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
     for required in ("TacticalMap", "mapPoint", "renderTacticalMap", "ButtonSelect", "FriendlyFactionName"):
         if required not in match_controller:
