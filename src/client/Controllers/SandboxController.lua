@@ -63,6 +63,7 @@ local function setOpen(open: boolean)
     PlayerController.SetMenuLocked(open)
     CursorController.SetMenuOpen("Sandbox", open)
     if open then
+        if requestRemote then requestRemote:FireServer("GetStatus", {}) end
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
         if statusLabel then statusLabel.Text = "Choose a prop to place in front of you." end
