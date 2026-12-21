@@ -379,3 +379,9 @@ The enabled objective modes share the server-controlled capture-zone engine. The
 
 ### Phase 9 — Match lifecycle
 Match timer expiry and score limits now end the active match, set a winner/draw result, and show the client result panel. Returning to the main menu clears AI, vehicles, objective markers, and match attributes. Objective status in the HUD includes capture progress percentages.
+
+
+## Match modes and lifecycle
+The server match service tracks capture progress and zone ownership, awards Conquest/Domination/Headquarters/Frontline/Hardpoint objective points, and awards Team Deathmatch kill points. Match timers and score limits trigger a result state. The client shows live scores, timer, objective ownership/progress, and the result panel. Return-to-menu clears the active match AI, vehicles, and objective markers.
+
+Capture the Flag and Search & Destroy remain visibly marked "Coming Soon" and are rejected by the server until their separate flag/bomb mechanics are complete.
