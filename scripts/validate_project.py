@@ -84,11 +84,11 @@ def main() -> None:
         if vehicle not in vehicle_config:
             fail(f"vehicle configuration missing: {vehicle}")
     vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
-    for required in ("SpawnForMatch", "AssignAIDrivers", "AIDriver", "AITarget", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed", "PassengerSeat_", "VehicleRequest", "VerticalInput", "VectorForce"):
+    for required in ("SpawnForMatch", "SpawnTrainingVehicle", "RemoveTrainingVehicle", "AssignAIDrivers", "AIDriver", "AITarget", "VehicleSeat", "ThrottleFloat", "SteerFloat", "ProximityPrompt", "OMW_Vehicle", "ApplyDamage", "ApplyExplosion", "VehicleDestroyed", "PassengerSeat_", "VehicleRequest", "VerticalInput", "VectorForce"):
         if required not in vehicle_service:
             fail(f"vehicle service missing integration: {required}")
     player_systems = (ROOT / "src/server/Services/PlayerSystemsService.lua").read_text(encoding="utf-8")
-    if "VehicleService.SpawnForMatch()" not in player_systems or "VehicleService.AssignAIDrivers()" not in player_systems:
+    if "VehicleService.SpawnForMatch()" not in player_systems or "VehicleService.AssignAIDrivers()" not in player_systems or "VehicleService.SpawnTrainingVehicle(player)" not in player_systems:
         fail("vehicle spawning is not connected to deployment")
     vehicle_controller = (ROOT / "src/client/Controllers/VehicleController.lua").read_text(encoding="utf-8")
     if "humanoid.Seated" not in vehicle_controller or 'vehicleRequest:FireServer("Vertical"' not in vehicle_controller:
