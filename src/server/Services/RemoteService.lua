@@ -27,6 +27,7 @@ function RemoteService.Initialize()
     getOrCreate("RemoteEvent", RemoteNames.AICommandRequest)
     getOrCreate("RemoteEvent", RemoteNames.VehicleRequest)
     getOrCreate("RemoteEvent", RemoteNames.MatchState)
+    getOrCreate("RemoteEvent", RemoteNames.EnvironmentState)
     getBootstrap.OnServerInvoke = function(_player: Player)
         return {projectVersion="0.4.0-player-systems", protocolVersion=3}
     end
