@@ -89,9 +89,22 @@ local function render()
     end
     addLabel("WEAPON UNLOCKS / MASTERY",22)
     addLabel("Unlocked: "..table.concat(profile.UnlockedWeapons,", "),52)
-    addLabel("Mastery: shots fired with each weapon are tracked in your profile.",36)
+    if next(profile.WeaponMastery) then
+        for weaponId,shots in profile.WeaponMastery do
+            addLabel(weaponId.." — "..tostring(shots).." shots",20)
+        end
+    else
+        addLabel("No weapon mastery recorded yet.",24)
+    end
     addLabel("ACHIEVEMENTS",22)
-    addLabel(#profile.Achievements>0 and table.concat(profile.Achievements,"  •  ") or "No achievements earned yet.",36)
+    if #profile.Achievements>0 then
+        for _,id in profile.Achievements do
+            local achievement=Config.Achievements[id]
+            addLabel(achievement and (achievement.Name.." — "..achievement.Description) or id,32)
+        end
+    else
+        addLabel("No achievements earned yet.",28)
+    end
     addButton("ENTER TRAINING RANGE",function() request:FireServer("Training") end)
     addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
 end
