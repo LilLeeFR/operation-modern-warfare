@@ -14,6 +14,10 @@ end
 function MapService.Initialize()
     local mapId = chooseMap()
     local definition = MapConfig.Maps[mapId]
+    if not definition then
+        Logger.Warn("Selected map definition is missing.")
+        return false
+    end
     local ok, result = pcall(function()
         TerrainService.Prepare(MapConfig.MapSize, definition.Theme)
         return MapBuilder.Build(mapId, definition, MapConfig)
@@ -22,7 +26,7 @@ function MapService.Initialize()
         Logger.Warn("Map generation failed: " .. tostring(result))
         return false
     end
-    Logger.Info("Generated battlefield: " .. definition.DisplayName)
+    Logger.Info("Generated battlefield: " .. definition.DisplayName .. " (" .. tostring(result:GetAttribute("GeneratedPartBudget")) .. " instances)")
     return true
 end
 
