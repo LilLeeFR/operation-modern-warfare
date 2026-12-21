@@ -1,0 +1,206 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
+local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+
+local VehicleService = {}
+local vehicles = {}
+local vehicleFolder
+local heartbeatConnection
+local nextVehicleId = 0
+
+local function addWeld(root, part)
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = root
+    weld.Part1 = part
+    weld.Parent = root
+end
+
+local function addPart(model, root, name, size, offset, color, material, shape)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.CFrame = root.CFrame * CFrame.new(offset)
+    part.Color = color
+    part.Material = material or Enum.Material.Metal
+    part.Anchored = false
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = true
+    part.Massless = true
+    if shape then part.Shape = shape end
+    part.Parent = model
+    addWeld(root, part)
+    return part
+end
+
+local function createVehicle(typeId, team, spawnCFrame)
+    local definition = VehicleConfig.Types[typeId]
+    if not definition then return nil end
+    nextVehicleId += 1
+
+    local model = Instance.new("Model")
+    model.Name = string.format("%s_%s_%03d", team, typeId, nextVehicleId)
+    model:SetAttribute("OMW_Vehicle", true)
+    model:SetAttribute("VehicleId", "OMW_Vehicle_" .. nextVehicleId)
+    model:SetAttribute("VehicleType", typeId)
+    model:SetAttribute("Team", team)
+    model:SetAttribute("VehicleHealth", definition.Health)
+    model:SetAttribute("VehicleMaxHealth", definition.Health)
+    model:SetAttribute("VehicleDestroyed", false)
+
+    local root = Instance.new("Part")
+    root.Name = "VehicleRoot"
+    root.Size = definition.BodySize
+    root.CFrame = spawnCFrame
+    root.Color = definition.Color
+    root.Material = Enum.Material.Metal
+    root.Anchored = false
+    root.CanCollide = true
+    root.CanTouch = true
+    root.CanQuery = true
+    root.Parent = model
+    model.PrimaryPart = root
+
+    addPart(model, root, "LowerHull", definition.BodySize * Vector3.new(0.96, 0.48, 0.92), Vector3.new(0, -0.42, 0), definition.Color, Enum.Material.Metal)
+    addPart(model, root, "EngineHood", Vector3.new(definition.BodySize.X * 0.9, definition.BodySize.Y * 0.42, definition.BodySize.Z * 0.34), Vector3.new(0, 0.82, -definition.BodySize.Z * 0.29), definition.Color, Enum.Material.Metal)
+    addPart(model, root, "Cabin", Vector3.new(definition.BodySize.X * 0.78, definition.BodySize.Y * 0.8, definition.BodySize.Z * 0.4), Vector3.new(0, 1.18, definition.BodySize.Z * 0.12), Color3.fromRGB(44, 54, 56), Enum.Material.Metal)
+    local windshield = addPart(model, root, "Windshield", Vector3.new(definition.BodySize.X * 0.72, definition.BodySize.Y * 0.38, 0.18), Vector3.new(0, 1.42, -definition.BodySize.Z * 0.08), Color3.fromRGB(80, 117, 132), Enum.Material.Glass)
+    windshield.Transparency = 0.28
+
+    local wheelX = definition.BodySize.X * 0.54
+    local wheelZ = definition.BodySize.Z * 0.32
+    for _, x in {-wheelX, wheelX} do
+        for _, z in {-wheelZ, wheelZ} do
+            addPart(model, root, "Wheel", Vector3.new(2.2, 1.2, 2.2), Vector3.new(x, -0.72, z), Color3.fromRGB(27, 29, 28), Enum.Material.Rubber, Enum.PartType.Cylinder)
+        end
+    end
+
+    local seat = Instance.new("VehicleSeat")
+    seat.Name = "DriverSeat"
+    seat.Size = Vector3.new(2, 1, 2)
+    seat.CFrame = root.CFrame * CFrame.new(0, 1.25, definition.BodySize.Z * 0.08)
+    seat.Anchored = false
+    seat.CanCollide = false
+    seat.CanTouch = true
+    seat.CanQuery = true
+    seat.Massless = true
+    seat.MaxSpeed = definition.MaxSpeed
+    seat.Torque = 0
+    seat.TurnSpeed = 0
+    seat.Parent = model
+    addWeld(root, seat)
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = "EnterVehicle"
+    prompt.ActionText = "Drive"
+    prompt.ObjectText = definition.DisplayName
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 12
+    prompt.Parent = root
+    prompt.Triggered:Connect(function(player)
+        if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= team then return end
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid and humanoid.Health > 0 and not seat.Occupant then
+            seat:Sit(humanoid)
+        end
+    end)
+
+    local state = {Model = model, Root = root, Seat = seat, Config = definition, Team = team, LastOccupant = nil}
+    table.insert(vehicles, state)
+    model.Parent = vehicleFolder
+    pcall(function() root:SetNetworkOwner(nil) end)
+
+    seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+        local occupant = seat.Occupant
+        local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+        if state.LastOccupant and state.LastOccupant.Parent then
+            state.LastOccupant:SetAttribute("InVehicle", false)
+            state.LastOccupant:SetAttribute("VehicleId", nil)
+        end
+        state.LastOccupant = driver
+        if driver then
+            driver:SetAttribute("InVehicle", true)
+            driver:SetAttribute("VehicleId", model:GetAttribute("VehicleId"))
+        end
+    end)
+    return state
+end
+
+local function updateVehicle(state, deltaTime)
+    local model, root, seat, definition = state.Model, state.Root, state.Seat, state.Config
+    if not model.Parent or model:GetAttribute("VehicleDestroyed") then return end
+    local occupant = seat.Occupant
+    if not occupant or occupant.Health <= 0 then
+        local velocity = root.AssemblyLinearVelocity
+        root.AssemblyLinearVelocity = Vector3.new(velocity.X * 0.96, velocity.Y, velocity.Z * 0.96)
+        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+        return
+    end
+    local throttle = seat.ThrottleFloat
+    local steer = seat.SteerFloat
+    local forward = root.CFrame.LookVector
+    local velocity = root.AssemblyLinearVelocity
+    local desired = Vector3.new(forward.X, 0, forward.Z) * throttle * definition.MaxSpeed
+    local alpha = math.clamp(definition.Acceleration * deltaTime, 0, 1)
+    local horizontal = Vector3.new(velocity.X, 0, velocity.Z):Lerp(desired, alpha)
+    root.AssemblyLinearVelocity = Vector3.new(horizontal.X, velocity.Y, horizontal.Z)
+    local speedFactor = math.clamp(horizontal.Magnitude / math.max(1, definition.MaxSpeed), 0.15, 1)
+    root.AssemblyAngularVelocity = Vector3.new(0, -steer * definition.TurnRate * speedFactor, 0)
+end
+
+function VehicleService.Initialize()
+    if heartbeatConnection then return end
+    vehicleFolder = workspace:FindFirstChild("OMW_Vehicles")
+    if not vehicleFolder then
+        vehicleFolder = Instance.new("Folder")
+        vehicleFolder.Name = "OMW_Vehicles"
+        vehicleFolder.Parent = workspace
+    end
+    heartbeatConnection = RunService.Heartbeat:Connect(function(deltaTime)
+        for _, state in vehicles do updateVehicle(state, math.min(deltaTime, 0.1)) end
+    end)
+    Players.PlayerRemoving:Connect(function(player)
+        if player:GetAttribute("InVehicle") then
+            player:SetAttribute("InVehicle", false)
+            player:SetAttribute("VehicleId", nil)
+        end
+    end)
+end
+
+function VehicleService.SpawnForMatch()
+    if not vehicleFolder then VehicleService.Initialize() end
+    table.clear(vehicles)
+    local old = workspace:FindFirstChild("OMW_Vehicles")
+    if old then old:Destroy() end
+    vehicleFolder = Instance.new("Folder")
+    vehicleFolder.Name = "OMW_Vehicles"
+    vehicleFolder.Parent = workspace
+
+    local map = workspace:FindFirstChild("OMW_ActiveMap")
+    local bases = map and map:FindFirstChild("MilitaryBases")
+    if not bases then
+        Logger.Warn("Vehicle spawning skipped: active map has no military bases.")
+        return false
+    end
+    local spawned = 0
+    for _, team in {"Friendly", "Enemy"} do
+        local base = bases:FindFirstChild(team .. "MilitaryBase")
+        local apron = base and base:FindFirstChild("BaseApron")
+        if apron then
+            for _, entry in VehicleConfig.SpawnPerTeam do
+                local position = apron.CFrame * CFrame.new(entry.Offset)
+                if createVehicle(entry.Type, team, position) then spawned += 1 end
+            end
+        end
+    end
+    workspace:SetAttribute("OMW_VehicleCount", spawned)
+    Logger.Info(string.format("Spawned %d battlefield vehicles.", spawned))
+    return spawned > 0
+end
+
+return VehicleService
