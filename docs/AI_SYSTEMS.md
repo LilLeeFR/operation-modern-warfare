@@ -6,7 +6,7 @@ The server creates 49 friendly AI soldiers and 50 enemy AI soldiers when a playe
 
 ### Implemented AI foundation
 - Server-created NPC soldier models with team attributes, health, team-colored helmets, and overhead identification.
-- Friendly and enemy NPCs detect opposing AI soldiers and the opposing human player within a configurable range.
+- Friendly and enemy NPCs detect opposing AI soldiers and the opposing human player within a configurable range, using a 150-degree forward field of view and raycast line-of-sight checks. Squad-shared sightings can still be acted on for a limited time after another member reports contact.
 - Raycast line-of-sight checks gate attacks.
 - PathfindingService movement follows the full waypoint sequence, detects blocked paths, and recalculates after destruction revisions; Humanoid:MoveTo remains the fallback when path computation fails.
 - Friendly soldiers regroup toward the player when no target is visible.
