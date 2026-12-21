@@ -1,25 +1,33 @@
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local PlayerController = require(script.Parent.PlayerController)
+
 local InputController = {}
 
 local function sprintAction(_actionName: string, inputState: Enum.UserInputState)
-    local character = Players.LocalPlayer.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not humanoid then
-        return Enum.ContextActionResult.Pass
-    end
     if inputState == Enum.UserInputState.Begin then
-        humanoid.WalkSpeed = GameConfig.Character.SprintSpeed
+        PlayerController.SetSprinting(true)
     elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
-        humanoid.WalkSpeed = GameConfig.Character.WalkSpeed
+        PlayerController.SetSprinting(false)
+    end
+    return Enum.ContextActionResult.Sink
+end
+
+local function crouchAction(_actionName: string, inputState: Enum.UserInputState)
+    if inputState == Enum.UserInputState.Begin then
+        PlayerController.SetCrouching(true)
+    elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
+        PlayerController.SetCrouching(false)
     end
     return Enum.ContextActionResult.Sink
 end
 
 function InputController.Initialize()
     ContextActionService:BindAction("SwordmastersSprint", sprintAction, false, GameConfig.Input.Sprint)
+    ContextActionService:BindAction("SwordmastersCrouch", crouchAction, false, GameConfig.Input.Crouch)
 end
 
 return InputController
