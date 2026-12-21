@@ -307,7 +307,13 @@ local function updateVehicle(state, deltaTime)
             if state.LastAIPosition and (root.Position - state.LastAIPosition).Magnitude < 0.08 then state.AIStuckTime += deltaTime else state.AIStuckTime = 0 end
             state.LastAIPosition = root.Position
             if state.AIStuckTime > 2.5 then throttle = -0.45; steer = (state.AIStuckTime % 2) > 1 and 0.8 or -0.8 end
-            if state.AIStuckTime > 5 then state.AIWaypoints = nil; state.AIWaypointIndex = 1; state.AIStuckTime = 0 end
+            if state.AIStuckTime > 5 then
+                local path = PathfindingService:CreatePath({AgentRadius = 5, AgentHeight = 7, AgentCanJump = false, WaypointSpacing = 24})
+                local ok = pcall(function() path:ComputeAsync(root.Position, state.AITarget) end)
+                state.AIWaypoints = ok and path.Status == Enum.PathStatus.Success and path:GetWaypoints() or nil
+                state.AIWaypointIndex = 1
+                state.AIStuckTime = 0
+            end
         end
     end
     local velocity = root.AssemblyLinearVelocity
@@ -350,7 +356,10 @@ function VehicleService.Initialize()
                 state.VerticalInput = math.clamp(value, -1, 1)
                 return
             elseif action == "TurretAim" and state.TurretMotor and typeof(value) == "Vector3" then
+                local now = os.clock()
+                if now - (state.LastTurretRequest or 0) < 0.08 then return end
                 if (value - state.Root.Position).Magnitude < 2 then return end
+                state.LastTurretRequest = now
                 local localDirection = state.Root.CFrame:VectorToObjectSpace((value - state.Root.Position).Unit)
                 state.TurretYaw = math.atan2(-localDirection.X, -localDirection.Z)
                 state.TurretMotor.C0 = CFrame.new(0, 2.9, 0.5) * CFrame.Angles(0, 0, math.pi / 2) * CFrame.Angles(0, state.TurretYaw, 0)
