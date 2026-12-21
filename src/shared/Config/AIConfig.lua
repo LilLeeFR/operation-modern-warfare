@@ -2,6 +2,7 @@ local AIConfig = {
     Enabled = true,
     FriendlyCount = 49,
     EnemyCount = 50,
+    SquadSize = 7,
     ThinkInterval = 0.8,
     DetectionRange = 190,
     AttackRange = 105,
@@ -13,5 +14,14 @@ local AIConfig = {
     RepathDistance = 12,
     SpawnRadiusMin = 24,
     SpawnRadiusMax = 82,
+    SharedTargetDuration = 4,
+    MedicRange = 34,
+    MedicHealAmount = 10,
+    DifficultyProfiles = {
+        Easy = {DamageScale = 0.65, DetectionScale = 0.8},
+        Normal = {DamageScale = 1, DetectionScale = 1},
+        Hard = {DamageScale = 1.15, DetectionScale = 1.12},
+        Expert = {DamageScale = 1.3, DetectionScale = 1.2},
+    },
 }
 return table.freeze(AIConfig)
