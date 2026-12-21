@@ -280,3 +280,13 @@ Repository integration was updated across AI service/config, remotes, player sys
 
 ### Phase 7 verification boundaries
 Code-level destruction integration has been added to the server combat raycast and explosion path. Roblox Studio tests are still required for material thresholds, penetration, building stability after wall removal, terrain crater appearance, debris physics, and performance. AI pathfinding adaptation and destruction stress testing remain outstanding (Stages 69–70).
+
+
+### Phase 7 — Destruction (Stages 69–70 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 69 | AI navigation through damaged environments | Destruction increments a shared navigation revision; AI agents invalidate their cached destination when geometry changes so the next path request can recalculate around removed obstacles. |
+| 70 | Destruction performance testing | Per-session counters now track impacts, explosions, and destroyed parts; debris generation is capped per blast. These are diagnostics and safeguards, not a completed Roblox Studio stress test. |
+
+Stage 70 remains runtime-unverified. Studio testing is required to measure frame time, physics load, debris cleanup, and pathfinding behavior during sustained combat.
