@@ -13,7 +13,6 @@ local currentAttachmentKey
 local renderBound = false
 local recoil = 0
 local sway = Vector2.zero
-local lastCameraCFrame
 local reloadStartedAt = 0
 local reloadDuration = 1.65
 local bobClock = 0
@@ -175,6 +174,9 @@ function WeaponViewmodel.SetAiming(enabled)
 end
 
 function WeaponViewmodel.Destroy()
+    aiming = false
+    aimAlpha = 0
+    if camera then camera.FieldOfView = 70 end
     if renderBound then
         RunService:UnbindFromRenderStep("OMW_WeaponViewmodel")
         renderBound = false
