@@ -5,6 +5,7 @@ local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local WorldGenerationService = {}
 local generated = false
 local villageCenter: Vector3? = nil
+local fortressCenter: Vector3? = nil
 
 local REGION_ORDER = {
     "VillageHeartland",
@@ -220,6 +221,7 @@ local function generateRuinedFortress()
     local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
     local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    fortressCenter = Vector3.new(selectedX, surfaceY, selectedZ)
     local fortress = Instance.new("Model")
     fortress.Name = "RuinedStoneFortress"
     fortress.Parent = buildings
@@ -405,6 +407,7 @@ local function generateVegetation()
                 local z = centerZ + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 if (math.abs(x) > 150 or math.abs(z) > 150)
                     and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
+                    and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
