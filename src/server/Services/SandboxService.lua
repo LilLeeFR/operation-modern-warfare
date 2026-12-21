@@ -18,6 +18,7 @@ local spawnedByPlayer: {[number]: {Model}} = {}
 local lastRequestAt: {[number]: number} = {}
 local saving: {[number]: boolean} = {}
 local loading: {[number]: boolean} = {}
+local leaving: {[number]: boolean} = {}
 
 local OBJECTS = {
     WoodenCrate = {
@@ -261,7 +262,7 @@ end
 
 local function savePlayer(player: Player): boolean
     local userId = player.UserId
-    while saving[userId] do task.wait(0.1) end
+    while loading[userId] or saving[userId] do task.wait(0.1) end
     saving[userId] = true
     releaseHeldObjects(player)
 
@@ -269,7 +270,8 @@ local function savePlayer(player: Player): boolean
     for _, model in ipairs(getOwnedObjects(player)) do
         local part = model.PrimaryPart
         local kind = model:GetAttribute("ObjectKind")
-        if model.Parent and part and part:IsA("BasePart") and OBJECTS[kind] then
+        local definition = type(kind) == "string" and OBJECTS[kind] or nil
+        if model.Parent and part and part:IsA("BasePart") and definition then
             local position = part.Position
             if isFinite(position.X) and isFinite(position.Y) and isFinite(position.Z)
                 and math.abs(position.X) <= MAX_SAVED_COORDINATE
@@ -328,7 +330,7 @@ local function loadPlayerObjects(player: Player)
     if type(data) == "table" and data.Version == 1 and type(data.Props) == "table" then
         local restored = 0
         for index = 1, math.min(#data.Props, MAX_OBJECTS_PER_PLAYER) do
-            if player.Parent ~= Players then break end
+            if leaving[userId] or player.Parent ~= Players then break end
             local entry = data.Props[index]
             if type(entry) == "table" and type(entry.Kind) == "string"
                 and OBJECTS[entry.Kind] and isFinite(entry.X) and isFinite(entry.Y) and isFinite(entry.Z)
@@ -378,6 +380,7 @@ function SandboxService.Initialize()
     end)
 
     local function bindPlayer(player: Player)
+        leaving[player.UserId] = nil
         player.CharacterRemoving:Connect(function()
             releaseHeldObjects(player)
         end)
@@ -387,6 +390,7 @@ function SandboxService.Initialize()
     for _, player in ipairs(Players:GetPlayers()) do bindPlayer(player) end
 
     Players.PlayerRemoving:Connect(function(player)
+        leaving[player.UserId] = true
         releaseHeldObjects(player)
         savePlayer(player)
         local owned = getOwnedObjects(player)
@@ -396,6 +400,7 @@ function SandboxService.Initialize()
         spawnedByPlayer[player.UserId] = nil
         lastRequestAt[player.UserId] = nil
         loading[player.UserId] = nil
+        leaving[player.UserId] = nil
     end)
 
     task.spawn(function()
