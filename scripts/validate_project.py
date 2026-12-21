@@ -133,6 +133,11 @@ def main() -> None:
             fail(f"weapon penetration value missing: {weapon_id}")
     if "stats.Penetration" not in combat or "penetrationEnergy" not in combat or "energySpent" not in combat:
         fail("server combat raycasts are not integrated with material penetration")
+    for required in ("blastVisibility", "workspace:Raycast(impactPosition,offset", "overlap.MaxParts=200"):
+        if required not in combat:
+            fail(f"explosive humanoid damage occlusion missing: {required}")
+    if "DestructionService.Initialize()" in combat:
+        fail("destruction service should initialize once through server bootstrap")
     map_builder = (ROOT / "src/server/Services/MapBuilder.lua").read_text(encoding="utf-8")
     for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
         if required not in map_builder:
@@ -310,6 +315,8 @@ def main() -> None:
     server_bootstrap = (ROOT / "src/server/Bootstrap.server.lua").read_text(encoding="utf-8")
     if "VehicleService.Initialize()" not in server_bootstrap:
         fail("vehicle service is not initialized by the server bootstrap")
+    if "DestructionService.Initialize()" not in server_bootstrap or server_bootstrap.index("DestructionService.Initialize()") > server_bootstrap.index("CombatService.Initialize()"):
+        fail("destruction service must initialize before combat in the server bootstrap")
     if not (ROOT / "docs/VEHICLES.md").is_file():
         fail("vehicle system documentation is missing")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
