@@ -1,4 +1,5 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local RemoteService = require(script.Parent.Services.RemoteService)
@@ -15,6 +16,7 @@ if not mapReady then
 end
 
 PlayerSystemsService.Initialize()
+Players.CharacterAutoLoads = false
 PlayerService.Initialize()
 CombatService.Initialize()
 
