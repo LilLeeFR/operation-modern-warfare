@@ -778,11 +778,8 @@ local function think(agent, player)
                 end
             end
         end
-    else
-        if agent.SetWeaponReady then agent.SetWeaponReady(false) end
-    end
-    if not target and agent.SetWeaponReady then agent.SetWeaponReady(false) end
-    if workspace:GetAttribute("OMW_MatchActive") == true then
+    elseif workspace:GetAttribute("OMW_MatchActive") == true then
+        if not target and agent.SetWeaponReady then agent.SetWeaponReady(false) end
         local objectivePosition = squad and squad.StrategicPosition
         if typeof(objectivePosition) ~= "Vector3" then
             local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
