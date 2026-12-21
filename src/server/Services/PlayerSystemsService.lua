@@ -1,0 +1,367 @@
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.PlayerSystemsConfig)
+local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
+local WeaponService = require(script.Parent.WeaponService)
+local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local Logger = require(ReplicatedStorage.Shared.Util.Logger)
+
+local PlayerSystemsService = {}
+local profiles = {}
+local returnPositions = {}
+local store = DataStoreService:GetDataStore(Config.DataStoreName)
+local stateRemote
+local requestRemote
+
+local function defaultProfile()
+    return {
+        Version=1, XP=0, Level=1, Kills=0, Deaths=0, ShotsFired=0,
+        Inventory=table.clone(Config.StartingInventory),
+        Class="Assault",
+        Equipment={Helmet="CombatHelmet",Vest="StandardVest",Backpack="FieldPack"},
+        Uniform="Olive",
+        UnlockedWeapons={M4A1=true,M9=true},
+        WeaponMastery={}, Achievements={}, Loadouts={},
+    }
+end
+
+local function sanitizeProfile(data)
+    local profile = defaultProfile()
+    if typeof(data) ~= "table" then return profile end
+    for _, key in {"XP","Level","Kills","Deaths","ShotsFired"} do
+        if typeof(data[key]) == "number" then profile[key] = math.max(0, math.floor(data[key])) end
+    end
+    if typeof(data.Inventory) == "table" then
+        for item, count in data.Inventory do
+            if profile.Inventory[item] ~= nil and typeof(count) == "number" then
+                profile.Inventory[item] = math.clamp(math.floor(count), 0, 99)
+            end
+        end
+    end
+    if Config.Classes[data.Class] then profile.Class = data.Class end
+    if typeof(data.Equipment) == "table" then
+        for slot, item in data.Equipment do
+            if profile.Equipment[slot] and typeof(item) == "string" then profile.Equipment[slot] = item end
+        end
+    end
+    if typeof(data.Uniform) == "string" and (data.Uniform == "Olive" or data.Uniform == "Desert" or data.Uniform == "Urban") then profile.Uniform = data.Uniform end
+    if typeof(data.UnlockedWeapons) == "table" then
+        for weaponId, unlocked in data.UnlockedWeapons do
+            if WeaponConfig.Weapons[weaponId] and unlocked == true then profile.UnlockedWeapons[weaponId] = true end
+        end
+    end
+    if typeof(data.WeaponMastery) == "table" then
+        for weaponId, xp in data.WeaponMastery do
+            if WeaponConfig.Weapons[weaponId] and typeof(xp) == "number" then profile.WeaponMastery[weaponId] = math.clamp(math.floor(xp), 0, 1000000) end
+        end
+    end
+    if typeof(data.Achievements) == "table" then
+        for id, unlocked in data.Achievements do
+            if Config.Achievements[id] and unlocked == true then profile.Achievements[id] = true end
+        end
+    end
+    if typeof(data.Loadouts) == "table" then
+        for index = 1, Config.MaxLoadoutSlots do
+            local slot = data.Loadouts[index]
+            if typeof(slot) == "table" and typeof(slot.WeaponId) == "string" and WeaponConfig.Weapons[slot.WeaponId] and Config.Classes[slot.Class] then
+                profile.Loadouts[index] = {WeaponId=slot.WeaponId,Class=slot.Class,Uniform=slot.Uniform}
+            end
+        end
+    end
+    profile.Level = math.max(1, math.floor(profile.XP / Config.XPPerLevel) + 1)
+    for weaponId, level in Config.WeaponUnlockLevels do
+        if profile.Level >= level then profile.UnlockedWeapons[weaponId] = true end
+    end
+    return profile
+end
+
+local function publicProfile(player)
+    local p = profiles[player]
+    if not p then return nil end
+    local unlocked, achievements = {}, {}
+    for id in p.UnlockedWeapons do table.insert(unlocked, id) end
+    for id in p.Achievements do table.insert(achievements, id) end
+    table.sort(unlocked)
+    table.sort(achievements)
+    return {
+        Level=p.Level,XP=p.XP,XPToNextLevel=p.Level*Config.XPPerLevel,
+        Kills=p.Kills,Deaths=p.Deaths,ShotsFired=p.ShotsFired,
+        Inventory=table.clone(p.Inventory),Class=p.Class,Equipment=table.clone(p.Equipment),
+        Uniform=p.Uniform,UnlockedWeapons=unlocked,WeaponMastery=table.clone(p.WeaponMastery),
+        Achievements=achievements,Loadouts=table.clone(p.Loadouts),
+    }
+end
+
+local function sync(player)
+    if stateRemote and profiles[player] then stateRemote:FireClient(player,"Profile",publicProfile(player)) end
+end
+
+local function save(player)
+    local profile = profiles[player]
+    if not profile then return end
+    local snapshot = table.clone(profile)
+    local ok, err = pcall(function() store:SetAsync("Player_" .. player.UserId,snapshot) end)
+    if not ok then Logger.Warn("Profile save failed for " .. player.Name .. ": " .. tostring(err)) end
+end
+
+local function applyCharacterProfile(player)
+    local p, character = profiles[player], player.Character
+    if not p or not character then return end
+    local class = Config.Classes[p.Class]
+    player:SetAttribute("PlayerClass",p.Class)
+    player:SetAttribute("ArmorRating",class.Armor)
+    character:SetAttribute("HelmetStyle",p.Equipment.Helmet)
+    character:SetAttribute("VestStyle",p.Equipment.Vest)
+    character:SetAttribute("BackpackStyle",p.Equipment.Backpack)
+    character:SetAttribute("UniformStyle",p.Uniform)
+    character:SetAttribute("ClassDamageMultiplier",class.DamageMultiplier)
+    local bodyColors = character:FindFirstChildOfClass("BodyColors")
+    if bodyColors then
+        local palette = {Olive=Color3.fromRGB(76,91,65),Desert=Color3.fromRGB(145,126,91),Urban=Color3.fromRGB(70,76,82)}
+        local color = palette[p.Uniform]
+        bodyColors.TorsoColor3=color
+        bodyColors.LeftArmColor3=color
+        bodyColors.RightArmColor3=color
+        bodyColors.LeftLegColor3=color
+        bodyColors.RightLegColor3=color
+    end
+end
+
+local function load(player)
+    local ok, data = pcall(function() return store:GetAsync("Player_" .. player.UserId) end)
+    if not ok then Logger.Warn("Profile load failed for " .. player.Name .. "; using session defaults.") end
+    profiles[player] = sanitizeProfile(ok and data or nil)
+    player:SetAttribute("PlayerLevel",profiles[player].Level)
+    WeaponService.InitializePlayer(player)
+    applyCharacterProfile(player)
+    sync(player)
+end
+
+local function addXP(player, amount)
+    local p = profiles[player]
+    if not p then return end
+    local oldLevel = p.Level
+    p.XP += amount
+    p.Level = math.floor(p.XP / Config.XPPerLevel) + 1
+    for weaponId, level in Config.WeaponUnlockLevels do
+        if p.Level >= level then p.UnlockedWeapons[weaponId] = true end
+    end
+    if p.Level > oldLevel then
+        player:SetAttribute("PlayerLevel",p.Level)
+        Logger.Info(string.format("%s reached player level %d",player.Name,p.Level))
+    end
+end
+
+local function checkAchievements(player)
+    local p = profiles[player]
+    if not p then return end
+    for id, achievement in Config.Achievements do
+        if not p.Achievements[id] and p.Kills >= achievement.Kills then
+            p.Achievements[id] = true
+            addXP(player,achievement.XP)
+        end
+    end
+end
+
+local function allowedWeapon(profile, weaponId)
+    local weapon = WeaponConfig.Weapons[weaponId]
+    if not weapon or not profile.UnlockedWeapons[weaponId] then return false end
+    return table.find(Config.Classes[profile.Class].AllowedCategories,weapon.Category) ~= nil
+end
+
+local function saveLoadout(player, index)
+    local p = profiles[player]
+    if not p or index < 1 or index > Config.MaxLoadoutSlots then return end
+    local state = WeaponService.GetState(player)
+    p.Loadouts[index] = {WeaponId=state.weaponId,Class=p.Class,Uniform=p.Uniform}
+    sync(player)
+end
+
+local function loadLoadout(player, index)
+    local p = profiles[player]
+    local slot = p and p.Loadouts[index]
+    if not slot or not Config.Classes[slot.Class] then return false end
+    local previousClass = p.Class
+    p.Class = slot.Class
+    if not allowedWeapon(p,slot.WeaponId) then p.Class=previousClass return false end
+    WeaponService.Equip(player,slot.WeaponId)
+    p.Uniform = slot.Uniform or p.Uniform
+    applyCharacterProfile(player)
+    return true
+end
+
+local function ensureTrainingFacility()
+    local existing = workspace:FindFirstChild("OMW_TrainingFacility")
+    if existing then return existing end
+    local folder = Instance.new("Folder")
+    folder.Name = "OMW_TrainingFacility"
+    folder.Parent = workspace
+    local ground = Instance.new("Part")
+    ground.Name = "TrainingGround"
+    ground.Size = Vector3.new(180,2,150)
+    ground.CFrame = CFrame.new(0,2,900)
+    ground.Anchored = true
+    ground.Color = Color3.fromRGB(72,76,72)
+    ground.Material = Enum.Material.Asphalt
+    ground.Parent = folder
+    local backstop = Instance.new("Part")
+    backstop.Name = "RangeBackstop"
+    backstop.Size = Vector3.new(150,30,3)
+    backstop.CFrame = CFrame.new(0,17,970)
+    backstop.Anchored = true
+    backstop.Color = Color3.fromRGB(53,59,57)
+    backstop.Parent = folder
+    for i = 1,6 do
+        local x = (i-3.5)*18
+        local model = Instance.new("Model")
+        model.Name = "TrainingTarget_" .. i
+        model:SetAttribute("TrainingTarget",true)
+        local root = Instance.new("Part")
+        root.Name = "HumanoidRootPart"
+        root.Size = Vector3.new(3,5,1.5)
+        root.CFrame = CFrame.new(x,5.5,955)
+        root.Anchored = true
+        root.Color = Color3.fromRGB(78,82,76)
+        root.Parent = model
+        local head = Instance.new("Part")
+        head.Name = "Head"
+        head.Size = Vector3.new(2,2,2)
+        head.CFrame = CFrame.new(x,9,955)
+        head.Anchored = true
+        head.Color = Color3.fromRGB(190,155,125)
+        head.Parent = model
+        local humanoid = Instance.new("Humanoid")
+        humanoid.MaxHealth=100
+        humanoid.Health=100
+        humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+        humanoid.Parent=model
+        model.PrimaryPart=root
+        model.Parent=folder
+        humanoid.Died:Connect(function()
+            task.delay(4,function()
+                if model.Parent then humanoid.Health=humanoid.MaxHealth end
+            end)
+        end)
+    end
+    return folder
+end
+
+function PlayerSystemsService.CanEquipWeapon(player,weaponId)
+    local p=profiles[player]
+    return p~=nil and allowedWeapon(p,weaponId)
+end
+
+function PlayerSystemsService.GetDamageMultiplier(player)
+    local p=profiles[player]
+    return p and Config.Classes[p.Class].DamageMultiplier or 1
+end
+
+function PlayerSystemsService.RecordShot(player,weaponId)
+    local p=profiles[player]
+    if not p then return end
+    p.ShotsFired+=1
+    p.WeaponMastery[weaponId]=(p.WeaponMastery[weaponId] or 0)+1
+end
+
+function PlayerSystemsService.AwardKill(player,target)
+    local p=profiles[player]
+    if not p then return end
+    p.Kills+=1
+    addXP(player,Config.XPPerKill)
+    checkAchievements(player)
+    if target and target:GetAttribute("TrainingTarget") then
+        p.Inventory.AmmoCrate=math.min(99,(p.Inventory.AmmoCrate or 0)+1)
+    end
+    sync(player)
+end
+
+function PlayerSystemsService.RecordDeath(player)
+    local p=profiles[player]
+    if p then p.Deaths+=1 sync(player) end
+end
+
+local function handleAction(player,action,payload)
+    local p=profiles[player]
+    if not p or typeof(action)~="string" then return end
+    if action=="Sync" then
+        sync(player)
+    elseif action=="SelectClass" and typeof(payload)=="string" and Config.Classes[payload] then
+        p.Class=payload applyCharacterProfile(player) sync(player)
+    elseif action=="SelectUniform" and typeof(payload)=="string" and (payload=="Olive" or payload=="Desert" or payload=="Urban") then
+        p.Uniform=payload applyCharacterProfile(player) sync(player)
+    elseif action=="Equip" and typeof(payload)=="table" and typeof(payload.Slot)=="string" and typeof(payload.Item)=="string" then
+        local allowed={Helmet={CombatHelmet=true,LightHelmet=true},Vest={StandardVest=true,HeavyVest=true,ReconVest=true},Backpack={FieldPack=true,AssaultPack=true,MedicalPack=true}}
+        if allowed[payload.Slot] and allowed[payload.Slot][payload.Item] then
+            p.Equipment[payload.Slot]=payload.Item applyCharacterProfile(player) sync(player)
+        end
+    elseif action=="SaveLoadout" and typeof(payload)=="number" then
+        saveLoadout(player,math.floor(payload))
+    elseif action=="LoadLoadout" and typeof(payload)=="number" then
+        if loadLoadout(player,math.floor(payload)) then sync(player) end
+    elseif action=="UseItem" and typeof(payload)=="string" then
+        local count=p.Inventory[payload]
+        local character=player.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if count and count>0 then
+            if payload=="Medkit" and humanoid and humanoid.Health>0 then
+                if humanoid.Health>=humanoid.MaxHealth then return end
+                humanoid.Health=math.min(humanoid.MaxHealth,humanoid.Health+40)
+            elseif payload=="ArmorPlate" then
+                player:SetAttribute("ArmorRating",math.min(Config.MaxArmor,(player:GetAttribute("ArmorRating") or 0)+25))
+            elseif payload=="AmmoCrate" then
+                WeaponService.AddReserveAmmo(player,60)
+            elseif payload=="SmokeGrenade" then
+                local root=character and character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local smoke=Instance.new("Smoke")
+                    smoke.Opacity=0.45 smoke.RiseVelocity=5 smoke.Size=12 smoke.Parent=root
+                    task.delay(12,function() if smoke.Parent then smoke:Destroy() end end)
+                else return end
+            else return end
+            p.Inventory[payload]-=1
+            sync(player)
+        end
+    elseif action=="Training" then
+        ensureTrainingFacility()
+        local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if root then returnPositions[player]=root.CFrame root.CFrame=CFrame.new(0,7,915) end
+    elseif action=="ReturnFromTraining" then
+        local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if root and returnPositions[player] then root.CFrame=returnPositions[player] returnPositions[player]=nil end
+    end
+end
+
+function PlayerSystemsService.Initialize()
+    local remotes=ReplicatedStorage:WaitForChild("Remotes")
+    requestRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsRequest)
+    stateRemote=remotes:WaitForChild(RemoteNames.PlayerSystemsState)
+    requestRemote.OnServerEvent:Connect(handleAction)
+    Players.PlayerAdded:Connect(function(player)
+        load(player)
+        player.CharacterAdded:Connect(function()
+            task.wait(0.25)
+            applyCharacterProfile(player)
+        end)
+    end)
+    Players.PlayerRemoving:Connect(function(player)
+        save(player)
+        profiles[player]=nil
+        returnPositions[player]=nil
+    end)
+    for _,player in Players:GetPlayers() do
+        load(player)
+        player.CharacterAdded:Connect(function()
+            task.wait(0.25)
+            applyCharacterProfile(player)
+        end)
+    end
+    ensureTrainingFacility()
+    game:BindToClose(function()
+        for _,player in Players:GetPlayers() do save(player) end
+    end)
+    Logger.Info("Player inventory, customization, progression, and training services initialized.")
+end
+
+return PlayerSystemsService
