@@ -462,7 +462,7 @@ def main() -> None:
         if required not in vehicle_controller:
             fail(f"Xbox vehicle controls missing: {required}")
     soldier_ui = (ROOT / "src/client/Controllers/PlayerSystemsController.lua").read_text(encoding="utf-8")
-    for required in ("CategoryTabs", '"PROFILE"', '"LOADOUT"', '"INVENTORY"', '"SQUAD"', '"TRAINING"', "ButtonR3", "ButtonDPadUp", "ResponsiveScale"):
+    for required in ("CategoryTabs", '"PROFILE"', '"LOADOUT"', '"INVENTORY"', '"SQUAD"', '"TRAINING"', "ButtonR3", "DPadUp", "ResponsiveScale"):
         if required not in soldier_ui:
             fail(f"organized soldier menu/controller integration missing: {required}")
     for required in ("GuiService.SelectedObject", "OMW_MenuBack", "UIStroke", "TweenService"):
