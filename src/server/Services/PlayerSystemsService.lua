@@ -383,6 +383,24 @@ function PlayerSystemsService.RecordDeath(player)
     if p then p.Deaths+=1 sync(player) end
 end
 
+local function applyBaseFactionVisual(teamName, countryId)
+    local faction = CountryConfig.Countries[countryId]
+    if not faction then return end
+    local map = workspace:FindFirstChild("OMW_ActiveMap")
+    local bases = map and map:FindFirstChild("MilitaryBases")
+    local base = bases and bases:FindFirstChild(teamName .. "MilitaryBase")
+    if not base then return end
+    base:SetAttribute("FactionCountry", countryId)
+    base:SetAttribute("FactionName", faction.FactionName)
+    for _, partName in {"TeamFlag", "Flag"} do
+        local part = base:FindFirstChild(partName)
+        if part and part:IsA("BasePart") then
+            part.Color = faction.Color
+            part:SetAttribute("FactionCountry", countryId)
+        end
+    end
+end
+
 local function handleAction(player,action,payload)
     local p=profiles[player]
     if not p or typeof(action)~="string" then return end
@@ -422,6 +440,8 @@ local function handleAction(player,action,payload)
         workspace:SetAttribute("OMW_EnemyCountry", teamName == "Friendly" and enemyCountryId or countryId)
         workspace:SetAttribute("OMW_FriendlyFactionName", teamName == "Friendly" and CountryConfig.Countries[countryId].FactionName or CountryConfig.Countries[enemyCountryId].FactionName)
         workspace:SetAttribute("OMW_EnemyFactionName", teamName == "Friendly" and CountryConfig.Countries[enemyCountryId].FactionName or CountryConfig.Countries[countryId].FactionName)
+        applyBaseFactionVisual("Friendly", teamName == "Friendly" and countryId or enemyCountryId)
+        applyBaseFactionVisual("Enemy", teamName == "Friendly" and enemyCountryId or countryId)
         player:SetAttribute("Team", teamName)
         player:SetAttribute("MatchEnded", false)
         player:SetAttribute("InMatch", true)
