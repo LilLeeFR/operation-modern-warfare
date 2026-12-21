@@ -4,6 +4,7 @@ local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 
 local WorldGenerationService = {}
 local generated = false
+local villageCenter: Vector3? = nil
 
 local REGION_ORDER = {
     "VillageHeartland",
@@ -126,6 +127,134 @@ local function generateWaterFeatures()
     Workspace:SetAttribute("SwordmastersLakeCount", #lakeSites)
 end
 
+local function addBuildingPart(model: Model, name: string, size: Vector3, cframe: CFrame, material: Enum.Material, color: Color3, canCollide: boolean?)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.CFrame = cframe
+    part.Material = material
+    part.Color = color
+    part.Anchored = true
+    part.CanCollide = canCollide ~= false
+    part.Parent = model
+    return part
+end
+
+local function createCottage(parent: Instance, x: number, groundY: number, z: number, variation: number)
+    local cottage = Instance.new("Model")
+    cottage.Name = "MedievalCottage"
+    cottage.Parent = parent
+
+    local woodColors = {
+        Color3.fromRGB(112, 79, 51),
+        Color3.fromRGB(126, 91, 58),
+        Color3.fromRGB(98, 73, 53),
+    }
+    local wallColor = woodColors[variation]
+    local stoneColor = Color3.fromRGB(105, 101, 91)
+    local roofColor = Color3.fromRGB(65, 58, 49)
+
+    addBuildingPart(cottage, "StoneFoundation", Vector3.new(26, 2, 22), CFrame.new(x, groundY + 1, z), Enum.Material.Cobblestone, stoneColor)
+    addBuildingPart(cottage, "RearWall", Vector3.new(26, 16, 1), CFrame.new(x, groundY + 10, z + 10.5), Enum.Material.WoodPlanks, wallColor)
+    addBuildingPart(cottage, "LeftWall", Vector3.new(1, 16, 22), CFrame.new(x - 12.5, groundY + 10, z), Enum.Material.WoodPlanks, wallColor)
+    addBuildingPart(cottage, "RightWall", Vector3.new(1, 16, 22), CFrame.new(x + 12.5, groundY + 10, z), Enum.Material.WoodPlanks, wallColor)
+    addBuildingPart(cottage, "FrontLeftWall", Vector3.new(9, 16, 1), CFrame.new(x - 8.5, groundY + 10, z - 10.5), Enum.Material.WoodPlanks, wallColor)
+    addBuildingPart(cottage, "FrontRightWall", Vector3.new(9, 16, 1), CFrame.new(x + 8.5, groundY + 10, z - 10.5), Enum.Material.WoodPlanks, wallColor)
+    addBuildingPart(cottage, "DoorHeader", Vector3.new(8, 3, 1), CFrame.new(x, groundY + 16.5, z - 10.5), Enum.Material.Wood, wallColor)
+    addBuildingPart(cottage, "Door", Vector3.new(5, 11, 0.6), CFrame.new(x, groundY + 6.5, z - 10.1), Enum.Material.Wood, Color3.fromRGB(76, 48, 30))
+    addBuildingPart(cottage, "DoorHandle", Vector3.new(0.35, 0.6, 0.25), CFrame.new(x + 1.6, groundY + 6.5, z - 9.7), Enum.Material.Metal, Color3.fromRGB(180, 157, 105), false)
+
+    for _, side in ipairs({-1, 1}) do
+        addBuildingPart(
+            cottage,
+            "RoofSlope",
+            Vector3.new(15, 1.2, 24),
+            CFrame.new(x + side * 5.2, groundY + 20, z) * CFrame.Angles(0, 0, math.rad(side * -35)),
+            Enum.Material.Slate,
+            roofColor
+        )
+        addBuildingPart(
+            cottage,
+            "FrontWindow",
+            Vector3.new(3.2, 3.6, 0.35),
+            CFrame.new(x + side * 8.5, groundY + 11, z - 11.1),
+            Enum.Material.Glass,
+            Color3.fromRGB(119, 159, 173),
+            false
+        )
+    end
+
+    addBuildingPart(cottage, "Chimney", Vector3.new(3, 9, 3), CFrame.new(x - 8, groundY + 24, z + 5), Enum.Material.Cobblestone, stoneColor)
+    return cottage
+end
+
+local function generateVillage()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then
+        return
+    end
+
+    local size = MapConfig.WorldSize
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local selectedX, selectedZ
+    local bestDistance = math.huge
+    for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
+        for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
+            if chooseRegion(cellX, cellZ) == "VillageHeartland" then
+                local centerX = -size.X / 2 + cellX * chunkSize + chunkSize / 2
+                local centerZ = -size.Y / 2 + cellZ * chunkSize + chunkSize / 2
+                local distance = Vector2.new(centerX, centerZ).Magnitude
+                if distance > 350 and distance < bestDistance then
+                    selectedX, selectedZ = centerX, centerZ
+                    bestDistance = distance
+                end
+            end
+        end
+    end
+
+    if not selectedX or not selectedZ then
+        selectedX, selectedZ = 640, 128
+    end
+    local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
+    local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
+    local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    villageCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+
+    local village = Instance.new("Model")
+    village.Name = "HeartlandVillage"
+    village.Parent = buildings
+    village:SetAttribute("Region", "VillageHeartland")
+
+    addBuildingPart(
+        village,
+        "VillageSquare",
+        Vector3.new(28, 0.5, 28),
+        CFrame.new(selectedX, surfaceY + 0.3, selectedZ),
+        Enum.Material.Cobblestone,
+        Color3.fromRGB(120, 113, 98)
+    )
+
+    local offsets = {
+        Vector2.new(-42, -42),
+        Vector2.new(42, -42),
+        Vector2.new(-42, 42),
+        Vector2.new(42, 42),
+    }
+    for index, offset in ipairs(offsets) do
+        createCottage(
+            village,
+            selectedX + offset.X,
+            surfaceY,
+            selectedZ + offset.Y,
+            ((index - 1) % 3) + 1
+        )
+    end
+
+    Workspace:SetAttribute("SwordmastersVillageCount", 1)
+    Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets)
+end
+
 local function createTree(parent: Instance, x: number, surfaceY: number, z: number, random: Random)
     local tree = Instance.new("Model")
     tree.Name = "ProceduralTree"
@@ -195,6 +324,7 @@ local function generateVegetation()
                 local x = centerX + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 local z = centerZ + random:NextNumber(-chunkSize * 0.42, chunkSize * 0.42)
                 if (math.abs(x) > 150 or math.abs(z) > 150)
+                    and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
@@ -272,6 +402,7 @@ function WorldGenerationService.Initialize()
     generateTerrain()
     generateWaterFeatures()
     generateMainRoad()
+    generateVillage()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
