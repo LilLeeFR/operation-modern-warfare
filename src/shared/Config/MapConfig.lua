@@ -1,24 +1,39 @@
 local MapConfig = {
-    DefaultMap = "UrbanFront",
-    MapSize = 512,
+    WorldName = "The Shattered Kingdom",
+    Seed = 18473,
+    WorldSize = Vector2.new(4096, 4096),
     GroundY = 0,
-    Maps = {
-        UrbanFront = {DisplayName = "Urban Front", Theme = "Urban", Seed = 1101, Description = "Dense streets, close-range lanes, and contested command blocks."},
-        RedDunes = {DisplayName = "Red Dunes", Theme = "Desert", Seed = 2202, Description = "Open desert approaches, rocky cover, and long sightlines."},
-        PineRidge = {DisplayName = "Pine Ridge", Theme = "Forest", Seed = 3303, Description = "Pine woodland, field bunkers, and broken forest trails."},
-        Frostline = {DisplayName = "Frostline", Theme = "Mountain", Seed = 4404, Description = "Cold high ground, exposed ridges, and rocky outposts."},
-        Breakwater = {DisplayName = "Breakwater", Theme = "Coastal", Seed = 5505, Description = "Coastal defenses, piers, and industrial shoreline routes."},
-        Ironworks = {DisplayName = "Ironworks", Theme = "Industrial", Seed = 6606, Description = "Factories, storage tanks, metal cover, and tight service roads."},
+
+    Regions = {
+        VillageHeartland = {
+            DisplayName = "Village Heartland",
+            Theme = "Temperate",
+            Weight = 45,
+        },
+        AncientForest = {
+            DisplayName = "Ancient Forest",
+            Theme = "Forest",
+            Weight = 25,
+        },
+        HighlandMarches = {
+            DisplayName = "Highland Marches",
+            Theme = "Highland",
+            Weight = 20,
+        },
+        RuinedFrontier = {
+            DisplayName = "Ruined Frontier",
+            Theme = "Ruins",
+            Weight = 10,
+        },
     },
+
     Build = {
-        GroundThickness = 12,
-        RoadWidth = 34,
-        BuildingMinHeight = 22,
-        BuildingMaxHeight = 54,
-        PropCount = 42,
-        TreeCount = 56,
-        MaxMapParts = 900,
-        SpawnOffset = 210,
+        TerrainChunkSize = 256,
+        VillageSpacing = 700,
+        MaxActiveNPCsPerPlayer = 24,
+        MaxActiveDebris = 180,
+        SpawnHeight = 8,
     },
 }
+
 return table.freeze(MapConfig)
