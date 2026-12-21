@@ -226,6 +226,7 @@ local function createSoldier(team, index, spawnPosition)
     local walkTrack = loadTrack("507777826", Enum.AnimationPriority.Movement)
     local runTrack = loadTrack("507767714", Enum.AnimationPriority.Movement)
     local jumpTrack = loadTrack("507765000", Enum.AnimationPriority.Movement)
+    if jumpTrack then jumpTrack.Looped = false end
     local fallTrack = loadTrack("507767968", Enum.AnimationPriority.Movement)
     local weaponReadyTrack = loadTrack("507768375", Enum.AnimationPriority.Action)
     local airborne = false
