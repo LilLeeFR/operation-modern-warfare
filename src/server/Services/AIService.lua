@@ -95,6 +95,11 @@ local function createR15Rig(team, index, spawnPosition)
     addGear(model, "LeftUpperArm", "ShoulderArmorL", Vector3.new(0.85, 0.55, 0.9), Color3.fromRGB(61, 71, 58), Vector3.new(0, 0.32, 0))
     addGear(model, "RightUpperArm", "ShoulderArmorR", Vector3.new(0.85, 0.55, 0.9), Color3.fromRGB(61, 71, 58), Vector3.new(0, 0.32, 0))
     addGear(model, "LeftUpperArm", "TeamPatch", Vector3.new(0.12, 0.38, 0.42), color, Vector3.new(-0.42, 0.05, 0))
+    addGear(model, "RightHand", "ServiceRifle", Vector3.new(0.34, 0.34, 2.1), Color3.fromRGB(32, 38, 42), Vector3.new(0, -0.08, -0.65))
+    addGear(model, "RightHand", "RifleBarrel", Vector3.new(0.16, 0.16, 1.1), Color3.fromRGB(22, 26, 29), Vector3.new(0, -0.08, -1.85))
+    addGear(model, "RightHand", "RifleStock", Vector3.new(0.3, 0.3, 0.7), Color3.fromRGB(47, 53, 54), Vector3.new(0, -0.08, 0.68))
+    addGear(model, "RightHand", "RifleMagazine", Vector3.new(0.25, 0.62, 0.42), Color3.fromRGB(35, 41, 43), Vector3.new(0, -0.46, -0.55))
+    addGear(model, "RightHand", "RifleOptic", Vector3.new(0.3, 0.2, 0.42), Color3.fromRGB(18, 22, 24), Vector3.new(0, 0.22, -0.75))
     return model
 end
 
