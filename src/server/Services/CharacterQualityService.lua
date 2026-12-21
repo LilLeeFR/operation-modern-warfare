@@ -68,8 +68,28 @@ function CharacterQualityService.Validate(character: Model)
         local armorPart = character:FindFirstChild(armorPartName)
         if not armorPart or not armorPart:IsA("BasePart") then
             table.insert(missing, armorPartName)
-        elseif armorPart.CanCollide or not armorPart.Massless then
+        elseif armorPart.CanCollide or armorPart.CanTouch or armorPart.CanQuery
+            or not armorPart.Massless or armorPart.Anchored then
             table.insert(missing, armorPartName .. " physics flags")
+        else
+            local weld = armorPart:FindFirstChildOfClass("WeldConstraint")
+            if not weld or weld.Part1 ~= armorPart or not weld.Part0 or not weld.Part0:IsA("BasePart") then
+                table.insert(missing, armorPartName .. " body weld")
+            end
+        end
+    end
+
+    -- Check every generated armor/underlayer piece, not only the named essentials.
+    -- This catches an accidentally collidable or unwelded decorative detail too.
+    for _, child in ipairs(character:GetChildren()) do
+        if string.sub(child.Name, 1, 18) == "SWORDMASTERS_Gear_" and child:IsA("BasePart") then
+            local weld = child:FindFirstChildOfClass("WeldConstraint")
+            if child.CanCollide or child.CanTouch or child.CanQuery or not child.Massless or child.Anchored then
+                table.insert(missing, child.Name .. " unsafe physics")
+            end
+            if not weld or weld.Part1 ~= child or not weld.Part0 or not weld.Part0:IsA("BasePart") then
+                table.insert(missing, child.Name .. " missing body weld")
+            end
         end
     end
 
