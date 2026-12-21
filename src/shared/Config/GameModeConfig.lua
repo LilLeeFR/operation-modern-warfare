@@ -5,7 +5,7 @@ local GameModeConfig = {
         TeamDeathmatch = {Enabled = true, DisplayName = "Team Deathmatch", Description = "Eliminate the opposing force.", Duration = 1200, ScoreLimit = 100},
         CaptureTheFlag = {Enabled = true, DisplayName = "Capture the Flag", Description = "Take the enemy flag and return it to base.", Duration = 1800, ScoreLimit = 5},
         Domination = {Enabled = true, DisplayName = "Domination", Description = "Control three zones to earn points.", Duration = 1500, ScoreLimit = 500, ObjectiveCount = 3},
-        SearchAndDestroy = {Enabled = true, DisplayName = "Search & Destroy", Description = "Attack or defend the bomb site.", Duration = 900, ScoreLimit = 6, ObjectiveCount = 2},
+        SearchAndDestroy = {Enabled = true, DisplayName = "Search & Destroy", Description = "Attack or defend the bomb site.", Duration = 900, ScoreLimit = 6},
         Headquarters = {Enabled = true, DisplayName = "Headquarters", Description = "Capture and hold the active headquarters.", Duration = 1500, ScoreLimit = 500, ObjectiveCount = 3},
         Frontline = {Enabled = true, DisplayName = "Frontline", Description = "Push the frontline through enemy territory.", Duration = 1800, ScoreLimit = 5, ObjectiveCount = 3},
         Hardpoint = {Enabled = true, DisplayName = "Hardpoint", Description = "Control the rotating hardpoint.", Duration = 1200, ScoreLimit = 250, ObjectiveCount = 3},
