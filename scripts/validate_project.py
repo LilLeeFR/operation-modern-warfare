@@ -319,6 +319,26 @@ def main() -> None:
         fail("destruction service must initialize before combat in the server bootstrap")
     if not (ROOT / "docs/VEHICLES.md").is_file():
         fail("vehicle system documentation is missing")
+    vehicle_service = (ROOT / "src/server/Services/VehicleService.lua").read_text(encoding="utf-8")
+    for required in ("ValidateFleet", "OMW_VehicleFleetValidationPassed", "VehicleDamageMultiplier", "MainRotorMotor", "TankTurretMotor", "TurretAim", "PathfindingService", "AIStuckTime", "VehicleTrainingCheckpoint", "OccupiedSeats"):
+        if required not in vehicle_service:
+            fail(f"Phase 8 vehicle service missing integration: {required}")
+    if "VehicleService.ValidateFleet()" not in vehicle_service or "VehicleService.ValidateFleet()" not in vehicle_service[vehicle_service.find("function VehicleService.SpawnForMatch()"):]:
+        fail("vehicle fleet validation is not run after match vehicle spawning")
+    vehicle_config = (ROOT / "src/shared/Config/VehicleConfig.lua").read_text(encoding="utf-8")
+    for required in ("ReverseSpeed", "BrakeDeceleration", "RotorRPM", "TrackWidth"):
+        if required not in vehicle_config:
+            fail(f"vehicle handling profile missing: {required}")
+    if "VehicleSpawnPads" not in map_builder or "OMW_VehicleFacility" not in map_builder:
+        fail("base vehicle spawn pads or maintenance facility markers are missing")
+    if "VehicleSpawn_" not in vehicle_service:
+        fail("vehicle service does not use named base spawn pads")
+    if "TurretAim" not in vehicle_controller or "OccupiedSeats" not in vehicle_controller or "VehicleHealth" not in vehicle_controller:
+        fail("vehicle HUD/tank turret controller integration is missing")
+    vehicle_docs = (ROOT / "docs/VEHICLES.md").read_text(encoding="utf-8")
+    for required in ("VehicleSpawnPads", "Tank turret rotation", "VehicleTrainingCheckpoint", "Verification status"):
+        if required not in vehicle_docs:
+            fail(f"vehicle documentation missing: {required}")
     main_menu = (ROOT / "src/client/Controllers/MainMenuController.lua").read_text(encoding="utf-8")
     for required in ("finishDeployment", 'GetAttributeChangedSignal("InMatch")', "GENERATING BATTLEFIELD", "backButton.Visible = true"):
         if required not in main_menu:
