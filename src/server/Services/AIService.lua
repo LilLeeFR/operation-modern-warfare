@@ -439,6 +439,75 @@ local function findCoverPosition(agent, targetRoot)
     return bestPosition
 end
 
+local function updateCommanderOrders()
+    local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
+    if not objectiveFolder then return end
+
+    local objectives = {}
+    for _, zone in objectiveFolder:GetChildren() do
+        if zone:IsA("BasePart") and zone:GetAttribute("Active") == true then
+            table.insert(objectives, {
+                Part = zone,
+                Position = zone.Position,
+                Owner = zone:GetAttribute("Owner") or "Neutral",
+                Name = zone.Name,
+            })
+        end
+    end
+    if #objectives == 0 then return end
+
+    for _, team in {"Friendly", "Enemy"} do
+        local assignedCounts = {}
+        local teamSquads = {}
+        for squadId, squad in squads do
+            if squad.Team == team then
+                table.insert(teamSquads, {Id = squadId, Squad = squad})
+            end
+        end
+        table.sort(teamSquads, function(a, b) return a.Id < b.Id end)
+
+        for _, entry in teamSquads do
+            local squad = entry.Squad
+            local center = Vector3.zero
+            local aliveCount = 0
+            for _, member in squad.Members do
+                if member.Humanoid.Health > 0 and member.Model.Parent and member.Model.PrimaryPart then
+                    center += member.Model.PrimaryPart.Position
+                    aliveCount += 1
+                end
+            end
+            if aliveCount > 0 then
+                center /= aliveCount
+                local chosen, chosenScore
+                for _, objective in objectives do
+                    local assigned = assignedCounts[objective.Name] or 0
+                    local ownershipPenalty = objective.Owner == team and 115 or 0
+                    local score = (objective.Position - center).Magnitude + assigned * 95 + ownershipPenalty
+                    if not chosenScore or score < chosenScore then
+                        chosen, chosenScore = objective, score
+                    end
+                end
+                if chosen then
+                    local previousObjective = squad.StrategicObjective
+                    squad.StrategicObjective = chosen.Name
+                    squad.StrategicPosition = chosen.Position
+                    squad.StrategicOrder = chosen.Owner == team and "Defend" or "Attack"
+                    assignedCounts[chosen.Name] = (assignedCounts[chosen.Name] or 0) + 1
+
+                    if team == "Friendly" and previousObjective ~= chosen.Name then
+                        local player = Players:GetPlayers()[1]
+                        if player and player:GetAttribute("InMatch") == true then
+                            RadioService.Send(player, "COMMAND",
+                                "Squad " .. tostring(entry.Id) .. " ordered to " ..
+                                string.lower(squad.StrategicOrder) .. " " .. string.gsub(chosen.Name, "^Objective_", "") .. ".")
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function spawnAIFireEffects(agent, targetPosition)
     local model = agent.Model
     local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
@@ -547,16 +616,18 @@ local function think(agent, player)
             end
         end
     elseif workspace:GetAttribute("OMW_MatchActive") == true then
-        local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
-        local objectivePosition
-        local nearestDistance
-        if objectiveFolder then
-            for _, zone in objectiveFolder:GetChildren() do
-                if zone:IsA("BasePart") and zone:GetAttribute("Active") == true and zone:GetAttribute("Owner") ~= agent.Team then
-                    local distanceToZone = (zone.Position - model.PrimaryPart.Position).Magnitude
-                    if not nearestDistance or distanceToZone < nearestDistance then
-                        objectivePosition = zone.Position
-                        nearestDistance = distanceToZone
+        local objectivePosition = squad and squad.StrategicPosition
+        if typeof(objectivePosition) ~= "Vector3" then
+            local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
+            local nearestDistance
+            if objectiveFolder then
+                for _, zone in objectiveFolder:GetChildren() do
+                    if zone:IsA("BasePart") and zone:GetAttribute("Active") == true and zone:GetAttribute("Owner") ~= agent.Team then
+                        local distanceToZone = (zone.Position - model.PrimaryPart.Position).Magnitude
+                        if not nearestDistance or distanceToZone < nearestDistance then
+                            objectivePosition = zone.Position
+                            nearestDistance = distanceToZone
+                        end
                     end
                 end
             end
@@ -627,8 +698,13 @@ function AIService.StartMatch(player)
     runDiagnostics()
 
     local lastAdaptiveUpdate = 0
+    lastCommanderUpdate = 0
     task.spawn(function()
         while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
+            if os.clock() - lastCommanderUpdate >= 12 then
+                updateCommanderOrders()
+                lastCommanderUpdate = os.clock()
+            end
             local cycleStarted = os.clock()
             for index, agent in agents do
                 think(agent, player)
