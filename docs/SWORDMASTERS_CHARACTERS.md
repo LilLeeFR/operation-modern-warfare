@@ -1,21 +1,28 @@
 # SWORDMASTERS character pipeline
 
-## R15 rig standard
-Player and humanoid NPC presentation is based on Roblox R15 rigs. The runtime visual service checks the rig type and waits for UpperTorso before applying attachment-based armor. It refuses to silently apply R15 offsets to an incompatible rig.
+## Random human player characters
+Players do not spawn with their personal Roblox avatar. Automatic default spawning is disabled, and the server creates a fresh HumanoidDescription for each spawn using R15, randomized natural skin tones, and modest randomized height, width, depth, body-type, and proportion scales. The custom description loader is also used after death, so the next life receives a newly randomized human character. The world spawn remains controlled by PlayerLifecycleService after world generation.
+
+The body proportions are randomized within a deliberately narrow range so the armor remains wearable and consistent. The system does not copy a player's real-world identity or personal avatar accessories. It uses Roblox's R15 humanoid generation and the experience's avatar body rules.
+
+## Armor construction
+The default Knight profile now builds a full set of welded armor geometry directly onto R15 body segments. The set includes:
+- Sculpted-looking chest and back plates, raised breastplate ridge, gorget, and overlapping front/back faulds.
+- Layered pauldrons with upper rims, upper-arm straps, vambraces, raised vambrace ridges, wrist rims, and gauntlet plates.
+- Separate thigh cuisses, raised greave ridges, knee cops, greave straps, and sabatons.
+- A helmet shell, brow, face visor, narrow eye slit, chin plate, cheek guards, neck guard, and crest.
+- Steel, shadowed steel, bright edge highlights, and leather-colored fabric straps.
+
+Every armor piece is massless, non-collidable, non-touchable, non-queryable, and welded to its corresponding R15 body part. This avoids armor pieces interfering with character movement or physics. The geometry is procedurally assembled from Roblox Parts; it is substantially more detailed than the earlier single-piece accessories, but it is not a custom sculpted mesh or PBR-textured asset pack. Exact visual fit, clipping, and silhouette still require Roblox Studio inspection and adjustment.
 
 ## Visual profiles
-`CharacterVisualConfig` defines body proportions, body colors, armor families, and material palettes for Wanderer, Guard, Knight, and Legendary profiles. The server applies the Knight profile on player character spawn by default, with the Guard, Wanderer, and Legendary profiles available for later character/NPC configuration. NPC systems can call `CharacterVisualService.ApplyProfile(model, "Guard")`, `"Knight"`, or `"Legendary"` when those NPCs are introduced.
-
-The current armor geometry is built from Roblox instances and standard/custom R15 accessory attachment points. Each profile now receives a chest piece, paired shoulder plates, a waist belt, and paired forearm bracers. Guard, Knight, and Legendary profiles also receive a simple metallic helmet accessory. Profile changes remove and replace SWORDMASTERS-generated accessories while preserving unrelated player accessories. These additions create a more complete armor silhouette, but remain procedural block-based geometry—not bespoke high-detail meshes, layered clothing, texture maps, or custom animation assets. They require Studio visual review and likely proportion/offset tuning before they can be called finished.
+CharacterVisualConfig retains Wanderer, Guard, Knight, and Legendary armor palettes and body-shape profiles. The player default remains Knight armor. Randomized skin colors from the HumanoidDescription are preserved instead of being overwritten by a fixed character skin color. Weapon grip, back-carry, and hip-carry attachment points remain available.
 
 ## Ragdoll API
-The server-side `RagdollService.SetRagdoll(character, true)` temporarily replaces non-root Motor6D articulation with constrained joints, enables collision on direct R15 body parts while ragdolled, and places the Humanoid in Physics/PlatformStand. Call with `false` to restore the original Motor6D enabled states, body-part collision flags, AutoRotate, and PlatformStand state, then remove temporary attachments and constraints. Repeated enable calls are idempotent. The service is not exposed to clients and is not yet wired to combat/death events; those systems are scheduled for later roadmap phases.
+The server-side RagdollService.SetRagdoll(character, true) temporarily replaces non-root Motor6D articulation with constrained joints, enables collision on direct R15 body parts while ragdolled, and places the Humanoid in Physics/PlatformStand. Call with false to restore the original Motor6D enabled states, body-part collision flags, AutoRotate, and PlatformStand state, then remove temporary attachments and constraints. Repeated enable calls are idempotent. The service is not exposed to clients and is not yet wired to combat/death events; those systems are scheduled for later roadmap phases.
 
 ## Animation
-Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later stages.
-
-## Spawn and rig safeguards
-Set the experience avatar type to R15 in Roblox Studio's Avatar settings; the runtime character pipeline checks the resulting rig and refuses to apply R15-only armor offsets to an incompatible rig. The world foundation removes competing template SpawnLocations so Roblox cannot select an old baseplate spawn. The player lifecycle also places each newly loaded character above the dedicated SWORDMASTERS world spawn. These are runtime safeguards and still require a fresh Roblox Studio Play test.
+Roblox's R15 animation system and default character animation script remain the baseline. The client AnimationController ensures an Animator exists for the local character. Custom animation tracks and asset IDs are not fabricated; combat and NPC-specific animation integration remains in later roadmap stages.
 
 ## Studio QA
-Verify all four profiles on R15 rigs, check accessory alignment while walking and jumping, verify no accessory collision or mass issues, and test ragdoll/restore on a disposable test rig. Ragdoll physics and attachment alignment must be visually checked in Roblox Studio before production use.
+Verify multiple respawns produce different human-like R15 appearances, verify the personal avatar is not loaded, and inspect armor alignment from front, side, and back. Check that shoulder, elbow, wrist, hip, knee, and ankle joints remain clear during movement and jumping. Verify the helmet eye slit is visible and the armor does not clip through the head or body. Test ragdoll/restore on a disposable test rig. Source-level validation cannot replace these Studio runtime and visual checks.
