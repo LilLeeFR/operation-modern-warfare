@@ -743,6 +743,7 @@ local function think(agent, player)
         if targetRoot then
             local attackRange = AIConfig.AttackRange * (personality.AttackRangeMultiplier or 1)
             if distance > attackRange then
+                if agent.SetWeaponReady then agent.SetWeaponReady(false) end
                 moveToward(agent, targetRoot.Position)
             else
                 local origin = model.PrimaryPart.Position + Vector3.new(0, 1.4, 0)
@@ -756,11 +757,7 @@ local function think(agent, player)
                 local now = os.clock()
                 local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 local attackInterval = AIConfig.AttackInterval * (personality.AttackIntervalMultiplier or 1)
-                if hasLineOfSight then
-                    setWeaponReady(true)
-                else
-                    setWeaponReady(false)
-                end
+                if agent.SetWeaponReady then agent.SetWeaponReady(hasLineOfSight) end
                 if hasLineOfSight and now - agent.LastAttack >= attackInterval then
                     agent.LastAttack = now
                     spawnAIFireEffects(agent, targetRoot.Position)
@@ -781,7 +778,11 @@ local function think(agent, player)
                 end
             end
         end
-    elseif workspace:GetAttribute("OMW_MatchActive") == true then
+    else
+        if agent.SetWeaponReady then agent.SetWeaponReady(false) end
+    end
+    if not target and agent.SetWeaponReady then agent.SetWeaponReady(false) end
+    if workspace:GetAttribute("OMW_MatchActive") == true then
         local objectivePosition = squad and squad.StrategicPosition
         if typeof(objectivePosition) ~= "Vector3" then
             local objectiveFolder = workspace:FindFirstChild("OMW_MatchObjectives")
