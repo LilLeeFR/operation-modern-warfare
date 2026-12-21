@@ -138,7 +138,7 @@ function Controller.Initialize()
     mapToggleButton.Activated:Connect(function() setMapVisible(not mapVisible) end)
     hudText = Instance.new("TextLabel")
     hudText.BackgroundTransparency = 1
-    hudText.Size = UDim2.new(1, -20, 1, -10)
+    hudText.Size = UDim2.new(1, -122, 1, -10)
     hudText.Position = UDim2.fromOffset(10, 5)
     hudText.Font = Enum.Font.GothamBold
     hudText.TextColor3 = Color3.fromRGB(240, 245, 247)
@@ -290,7 +290,13 @@ function Controller.Initialize()
         elseif kind == "Ended" then
             hud.Visible = false
             setMapVisible(false)
-            resultText.Text = (payload.Winner == "Draw" and "MATCH DRAW" or string.upper(payload.Winner or "TEAM") .. " VICTORY") .. "\n" .. tostring(payload.ModeName or "MATCH") .. "\n" .. tostring(payload.FriendlyScore or 0) .. " - " .. tostring(payload.EnemyScore or 0) .. "\n" .. tostring(payload.Reason or "")
+            local winningFaction = payload.Winner == "Friendly" and payload.FriendlyFactionName
+                or (payload.Winner == "Enemy" and payload.EnemyFactionName or "NO WINNER")
+            resultText.Text = (payload.Winner == "Draw" and "MATCH DRAW" or string.upper(tostring(winningFaction or payload.Winner or "TEAM")) .. " VICTORY")
+                .. "\n" .. tostring(payload.ModeName or "MATCH") .. "  •  " .. tostring(payload.MapId or "BATTLEFIELD")
+                .. "\n" .. tostring(payload.FriendlyFactionName or "FRIENDLY") .. " " .. tostring(payload.FriendlyScore or 0)
+                .. "  -  " .. tostring(payload.EnemyScore or 0) .. " " .. tostring(payload.EnemyFactionName or "ENEMY")
+                .. "\n" .. tostring(payload.Reason or "")
             resultPanel.Visible = true
         end
     end)
