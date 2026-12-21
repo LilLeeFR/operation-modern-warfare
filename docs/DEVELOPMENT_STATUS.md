@@ -234,4 +234,19 @@ The client has a weapon/ammo HUD, a selectable loadout and attachment panel, fir
 
 Repository implementation and structural checks are in place. This does not establish that the Luau scripts compile or that every weapon behaves correctly in Studio. The user must verify firing, reload completion, weapon switching, attachments, damage, respawn, touch controls, and controller controls in Roblox Studio. Weapon visuals are procedural blockout geometry and still need authored models, textures, animations, sounds, muzzle effects, and impact effects. Launcher/explosive flight is currently impact-based rather than ballistic.
 
-**Do not begin Batch 5 until the user has tested the Batch 4 combat foundation in Studio and confirmed the result.**
+The user has authorized continuous development through the full roadmap. Studio runtime verification remains required before release claims.
+
+
+## Phase 6 — AI (Stages 51–55 initial implementation)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 51 | AI architecture | Server-side AI service and shared AI configuration created and integrated with match deployment. |
+| 52 | Friendly AI | Friendly NPCs spawn with team identity, regroup toward the player, and engage opposing AI/player targets. |
+| 53 | Enemy AI | Enemy NPCs spawn and engage nearby opposing soldiers and the opposing human player. |
+| 54 | Perception and detection | Configurable detection range and raycast line-of-sight checks gate attacks. |
+| 55 | Cover and navigation | PathfindingService movement and MoveTo fallback are implemented; tactical cover selection is not yet complete. |
+
+### Phase 6 verification boundaries
+
+The first AI implementation creates 49 friendly and 50 enemy NPCs, uses server-side health/damage, staggers AI thinking, and replaces defeated NPCs after a delay. Structural validation checks the AI module and match integration. Roblox Studio runtime, NPC rig behavior, pathfinding quality, combat balance, and performance with 99 NPCs have not yet been independently verified. Squad leaders, medic/engineer roles, squad commands, tactical communications, adaptive difficulty, and full 50-versus-50 testing remain in progress.
