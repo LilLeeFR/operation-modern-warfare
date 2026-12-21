@@ -22,6 +22,9 @@ local AIConfig = {
     EngineerRepairAmount = 5,
     ReconDetectionMultiplier = 1.35,
     SupportDamageMultiplier = 1.12,
+    SupportRange = 32,
+    SupportResupplyFraction = 0.55,
+    SupportResupplyCooldown = 45,
     DifficultyProfiles = {
         Easy = {DamageScale = 0.65, DetectionScale = 0.8},
         Normal = {DamageScale = 1, DetectionScale = 1},
