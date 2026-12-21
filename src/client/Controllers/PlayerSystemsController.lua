@@ -99,7 +99,10 @@ end
 local function toggle()
     if panel then
         panel.Visible=not panel.Visible
-        if panel.Visible then render() end
+        if panel.Visible then
+            request:FireServer("Sync")
+            render()
+        end
     end
 end
 
