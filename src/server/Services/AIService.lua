@@ -300,7 +300,7 @@ local function createSoldier(team, index, spawnPosition)
         addGear(model, "UpperTorso", "EngineerUtilityTool", Vector3.new(0.12, 0.5, 0.12), Color3.fromRGB(35, 40, 37), Vector3.new(0.83, -0.35, -0.4))
     elseif role == "Support" then
         addGear(model, "UpperTorso", "SupportAmmoPouch", Vector3.new(0.55, 0.52, 0.4), Color3.fromRGB(79, 85, 66), Vector3.new(0.82, -0.28, -0.48))
-        addGear(model, "UpperTorso", "RadioAntenna", Vector3.new(0.055, 1.25, 0.055), Color3.fromRGB(27, 33, 30), Vector3.new(0.66, 0.68, 0.35), Enum.PartType.Cylinder)
+        addGear(model, "UpperTorso", "RadioAntenna", Vector3.new(0.055, 1.25, 0.055), Color3.fromRGB(27, 33, 30), Vector3.new(0.66, 0.68, 0.35))
     elseif role == "Recon" then
         addGear(model, "Head", "ReconWrap", Vector3.new(1.8, 0.18, 1.8), Color3.fromRGB(75, 88, 67), Vector3.new(0, 0.4, 0), Enum.PartType.Ball)
         addGear(model, "UpperTorso", "ReconOpticsPouch", Vector3.new(0.48, 0.42, 0.32), Color3.fromRGB(58, 68, 54), Vector3.new(0.78, 0.12, -0.45))
