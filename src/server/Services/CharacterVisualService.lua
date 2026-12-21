@@ -218,8 +218,8 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
         cover(side .. "LowerArm", side .. "SleeveCuff", cloth, Enum.Material.Fabric, Enum.PartType.Cylinder)
         cover(side .. "UpperLeg", side .. "TrousersUpper", trousers, Enum.Material.Fabric, Enum.PartType.Cylinder)
         cover(side .. "LowerLeg", side .. "TrousersLower", trousers, Enum.Material.Fabric, Enum.PartType.Cylinder)
-        cover(side .. "Hand", side .. "LeatherGlove", leather, Enum.Material.Leather, Enum.PartType.Ball)
-        cover(side .. "Foot", side .. "LeatherBoot", leather, Enum.Material.Leather, Enum.PartType.Ball)
+        cover(side .. "Hand", side .. "LeatherGlove", leather, Enum.Material.Fabric, Enum.PartType.Ball)
+        cover(side .. "Foot", side .. "LeatherBoot", leather, Enum.Material.Fabric, Enum.PartType.Ball)
     end
 
     local applied, message = MeshArmorService.Apply(character)
