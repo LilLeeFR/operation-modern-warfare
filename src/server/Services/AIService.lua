@@ -9,6 +9,7 @@ local AIService = {}
 local active = false
 local npcFolder
 local agents = {}
+local squads = {}
 local random = Random.new()
 
 local TEAM_COLORS = {
@@ -36,6 +37,8 @@ local function makePart(model, name, size, color, offset, root)
     end
     return part
 end
+
+local ROLES = {"Assault", "Medic", "Engineer", "Support", "Recon", "Assault", "Support"}
 
 local function createSoldier(team, index, spawnPosition)
     local model = Instance.new("Model")
@@ -89,7 +92,14 @@ local function createSoldier(team, index, spawnPosition)
     text.Parent = billboard
 
     CollectionService:AddTag(model, "OMW_AI")
-    local agent = {Model = model, Humanoid = humanoid, Team = team, LastAttack = 0, LastGoal = nil}
+    local squadId = team .. "_Squad_" .. math.ceil(index / AIConfig.SquadSize)
+    local role = ROLES[((index - 1) % #ROLES) + 1]
+    model:SetAttribute("SquadId", squadId)
+    model:SetAttribute("Role", role)
+    model:SetAttribute("SquadLeader", index % AIConfig.SquadSize == 1)
+    local agent = {Model = model, Humanoid = humanoid, Team = team, Role = role, SquadId = squadId, LastAttack = 0, LastGoal = nil, Command = "Default", CommandPosition = nil}
+    squads[squadId] = squads[squadId] or {Team = team, Members = {}, Target = nil, TargetExpires = 0}
+    table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
     humanoid.Died:Connect(function()
         for index, entry in agents do
@@ -127,7 +137,7 @@ local function findTarget(agent)
     for _, other in agents do
         if other.Team ~= agent.Team and other.Humanoid.Health > 0 and other.Model.Parent and other.Model.PrimaryPart then
             local distance = (other.Model.PrimaryPart.Position - origin).Magnitude
-            if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+            if distance <= AIConfig.DetectionRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1) and (not bestDistance or distance < bestDistance) then
                 best, bestDistance = other.Humanoid, distance
             end
         end
@@ -139,7 +149,7 @@ local function findTarget(agent)
             local root = character and character:FindFirstChild("HumanoidRootPart")
             if humanoid and humanoid.Health > 0 and root then
                 local distance = (root.Position - origin).Magnitude
-                if distance <= AIConfig.DetectionRange and (not bestDistance or distance < bestDistance) then
+                if distance <= AIConfig.DetectionRange * (workspace:GetAttribute("OMW_AIDetectionScale") or 1) and (not bestDistance or distance < bestDistance) then
                     best, bestDistance = humanoid, distance
                 end
             end
@@ -172,10 +182,50 @@ local function moveToward(agent, destination)
     agent.Humanoid:MoveTo(destination)
 end
 
+local function supportNearby(agent)
+    if agent.Role ~= "Medic" then return end
+    local root = agent.Model.PrimaryPart
+    if not root then return end
+    local best, bestDistance
+    for _, ally in agents do
+        if ally.Team == agent.Team and ally ~= agent and ally.Humanoid.Health > 0 and ally.Model.Parent and ally.Model.PrimaryPart then
+            local distance = (ally.Model.PrimaryPart.Position - root.Position).Magnitude
+            if distance <= AIConfig.MedicRange and ally.Humanoid.Health < ally.Humanoid.MaxHealth and (not bestDistance or distance < bestDistance) then
+                best, bestDistance = ally, distance
+            end
+        end
+    end
+    if best then
+        if bestDistance > 6 then
+            moveToward(agent, best.Model.PrimaryPart.Position)
+        else
+            best.Humanoid.Health = math.min(best.Humanoid.MaxHealth, best.Humanoid.Health + AIConfig.MedicHealAmount)
+        end
+    end
+end
+
 local function think(agent, player)
     local model, humanoid = agent.Model, agent.Humanoid
     if not model.Parent or humanoid.Health <= 0 or not model.PrimaryPart then return end
+    local squad = squads[agent.SquadId]
     local target, distance = findTarget(agent)
+    if target and squad then
+        squad.Target = target
+        squad.TargetExpires = os.clock() + AIConfig.SharedTargetDuration
+    elseif squad and squad.TargetExpires > os.clock() and squad.Target and squad.Target.Health > 0 then
+        target = squad.Target
+        local targetRoot = target.Parent and target.Parent:FindFirstChild("HumanoidRootPart")
+        distance = targetRoot and (targetRoot.Position - model.PrimaryPart.Position).Magnitude or nil
+    end
+    supportNearby(agent)
+    if agent.Role == "Medic" and not target then return end
+    if agent.Command == "Hold" and agent.CommandPosition then
+        if (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 7 then moveToward(agent, agent.CommandPosition) end
+        if not target then return end
+    elseif agent.Command == "Defend" and agent.CommandPosition and (model.PrimaryPart.Position - agent.CommandPosition).Magnitude > 14 then
+        moveToward(agent, agent.CommandPosition)
+        if not target then return end
+    end
     if target and distance then
         local targetModel = target.Parent
         local targetRoot = targetModel and targetModel:FindFirstChild("HumanoidRootPart")
@@ -192,13 +242,14 @@ local function think(agent, player)
                 local hasLineOfSight = hit ~= nil and hit.Instance:IsDescendantOf(targetModel)
                 model:PivotTo(CFrame.lookAt(model:GetPivot().Position, Vector3.new(targetRoot.Position.X, model:GetPivot().Position.Y, targetRoot.Position.Z)))
                 local now = os.clock()
+                local damageScale = workspace:GetAttribute("OMW_AIDamageScale") or 1
                 if hasLineOfSight and now - agent.LastAttack >= AIConfig.AttackInterval then
                     agent.LastAttack = now
-                    target:TakeDamage(AIConfig.AttackDamage)
+                    target:TakeDamage(AIConfig.AttackDamage * damageScale)
                 end
             end
         end
-    elseif agent.Team == "Friendly" and player.Character then
+    elseif agent.Team == "Friendly" and player.Character and (agent.Command == "Default" or agent.Command == "Follow" or agent.Command == "Regroup") then
         local root = player.Character:FindFirstChild("HumanoidRootPart")
         if root then
             local offset = Vector3.new(random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance), 0, random:NextNumber(-AIConfig.FollowDistance, AIConfig.FollowDistance))
@@ -221,9 +272,11 @@ function AIService.StartMatch(player)
     npcFolder.Name = "OMW_AI"
     npcFolder.Parent = workspace
     table.clear(agents)
+    table.clear(squads)
 
     local playerTeam = player:GetAttribute("Team")
     local friendlyCount = AIConfig.FriendlyCount
+    workspace:SetAttribute("OMW_AIDifficulty", "Normal")
     local enemyCount = AIConfig.EnemyCount
     for index = 1, friendlyCount do createSoldier("Friendly", index, getSpawn("Friendly")) end
     for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
@@ -242,9 +295,38 @@ function AIService.StartMatch(player)
     end)
 end
 
+function AIService.IssueCommand(player, command)
+    if not active or player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= "Friendly" then return false end
+    local valid = {Follow = true, Hold = true, Defend = true, Attack = true, Regroup = true}
+    if not valid[command] then return false end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    local position = root.Position
+    if command == "Defend" then position = position + root.CFrame.LookVector * 35 end
+    for _, agent in agents do
+        if agent.Team == "Friendly" and agent.Humanoid.Health > 0 then
+            agent.Command = command
+            agent.CommandPosition = position
+            agent.LastGoal = nil
+        end
+    end
+    return true
+end
+
+function AIService.SetDifficulty(player, difficulty)
+    if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= "Friendly" then return false end
+    local allowed = AIConfig.DifficultyProfiles[difficulty]
+    if not allowed then return false end
+    workspace:SetAttribute("OMW_AIDifficulty", difficulty)
+    workspace:SetAttribute("OMW_AIDamageScale", allowed.DamageScale)
+    workspace:SetAttribute("OMW_AIDetectionScale", allowed.DetectionScale)
+    return true
+end
+
 function AIService.Stop()
     active = false
     table.clear(agents)
+    table.clear(squads)
     if npcFolder then npcFolder:Destroy() npcFolder = nil end
 end
 
