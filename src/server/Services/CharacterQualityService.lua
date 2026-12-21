@@ -43,7 +43,8 @@ function CharacterQualityService.Validate(character: Model)
     if lowerTorso and not lowerTorso:FindFirstChild("SwordmastersHipWeapon") then
         table.insert(missing, "hip weapon attachment")
     end
-    if not character:FindFirstChild("SWORDMASTERS_Wanderer_Chest") then
+    local armorProfile = character:GetAttribute("SwordmastersArmorProfile")
+    if type(armorProfile) ~= "string" or not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. "_Chest") then
         table.insert(missing, "chest armor accessory")
     end
 
