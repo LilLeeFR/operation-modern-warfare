@@ -309,6 +309,40 @@ function MapBuilder.Build(mapId, mapDefinition, config)
     makePart(root, "MainRoad", Vector3.new(config.MapSize, 0.5, config.Build.RoadWidth), CFrame.new(0, 0.25, 0), palette.Road, Enum.Material.Asphalt)
     makePart(root, "CrossRoad", Vector3.new(config.Build.RoadWidth, 0.55, config.MapSize), CFrame.new(0, 0.28, 0), palette.Road, Enum.Material.Asphalt)
 
+    local roadShoulders = Instance.new("Folder")
+    roadShoulders.Name = "RoadShouldersAndLighting"
+    roadShoulders.Parent = root
+    local shoulderColor = palette.Road:Lerp(Color3.fromRGB(145, 140, 122), 0.28)
+    for _, offset in ipairs({-1, 1}) do
+        makePart(roadShoulders, "MainRoadShoulder", Vector3.new(config.MapSize, 0.28, 2.2),
+            CFrame.new(0, 0.18, offset * (config.Build.RoadWidth / 2 + 1.1)),
+            shoulderColor, Enum.Material.Concrete, {CanCollide = false, CanQuery = false})
+        makePart(roadShoulders, "CrossRoadShoulder", Vector3.new(2.2, 0.28, config.MapSize),
+            CFrame.new(offset * (config.Build.RoadWidth / 2 + 1.1), 0.18, 0),
+            shoulderColor, Enum.Material.Concrete, {CanCollide = false, CanQuery = false})
+    end
+    for index = -5, 5 do
+        local x = index * 42
+        if math.abs(x) > 55 then
+            local lampBase = makePart(roadShoulders, "RoadLightPole", Vector3.new(0.55, 13, 0.55),
+                CFrame.new(x, 6.5, config.Build.RoadWidth / 2 + 8),
+                Color3.fromRGB(48, 54, 54), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
+            makePart(roadShoulders, "RoadLightArm", Vector3.new(3.2, 0.35, 0.35),
+                lampBase.CFrame * CFrame.new(1.35, 5.8, 0),
+                Color3.fromRGB(48, 54, 54), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
+            local fixture = makePart(roadShoulders, "RoadLightFixture", Vector3.new(1.15, 0.28, 0.72),
+                lampBase.CFrame * CFrame.new(2.55, 5.55, 0),
+                Color3.fromRGB(190, 177, 137), Enum.Material.Metal, {CanCollide = false, CanQuery = false})
+            local glow = Instance.new("PointLight")
+            glow.Name = "RoadLightGlow"
+            glow.Color = Color3.fromRGB(255, 224, 174)
+            glow.Range = 17
+            glow.Brightness = 0.45
+            glow.Shadows = false
+            glow.Parent = fixture
+        end
+    end
+
     local roadMarkings = Instance.new("Folder")
     roadMarkings.Name = "RoadMarkings"
     roadMarkings.Parent = root
