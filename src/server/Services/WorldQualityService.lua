@@ -16,7 +16,7 @@ function WorldQualityService.Validate()
         local buildings = world:FindFirstChild("Buildings")
         local cottageCount = 0
         if buildings then
-            for _, building in ipairs(buildings:GetChildren()) do
+            for _, building in ipairs(buildings:GetDescendants()) do
                 if building:IsA("Model") and building.Name == "MedievalCottage" then
                     cottageCount += 1
                     for _, requiredPart in ipairs({"Door", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase"}) do
