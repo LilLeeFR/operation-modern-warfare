@@ -167,6 +167,12 @@ local function render()
                 if commandRemote then commandRemote:FireServer(command) end
             end)
         end
+        addLabel("AI DIFFICULTY",22)
+        for _,difficulty in {"Easy","Normal","Hard","Expert"} do
+            addButton("SET DIFFICULTY: "..string.upper(difficulty),function()
+                if commandRemote then commandRemote:FireServer("Difficulty:"..difficulty) end
+            end)
+        end
     end
     addButton("ENTER TRAINING RANGE",function() request:FireServer("Training") end)
     addButton("RETURN FROM TRAINING",function() request:FireServer("ReturnFromTraining") end)
