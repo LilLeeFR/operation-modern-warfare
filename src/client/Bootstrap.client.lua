@@ -12,6 +12,7 @@ local PlayerSystemsController = require(script.Parent.Controllers.PlayerSystemsC
 local MainMenuController = require(script.Parent.Controllers.MainMenuController)
 local VehicleController = require(script.Parent.Controllers.VehicleController)
 local MatchController = require(script.Parent.Controllers.MatchController)
+local DeathController = require(script.Parent.Controllers.DeathController)
 
 CameraController.Initialize()
 CursorController.Initialize()
@@ -24,5 +25,6 @@ InputController.Initialize()
 MainMenuController.Initialize()
 VehicleController.Initialize()
 MatchController.Initialize()
+DeathController.Initialize()
 
 Logger.Info("Client foundation, cursor controls, weapon controls, and player systems initialized.")
