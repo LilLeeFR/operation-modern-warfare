@@ -459,3 +459,12 @@ Campaign persistence requires Studio API Services access and must be runtime-tes
 | 97 | Saving and settings | Added persistent player settings for master volume, mouse sensitivity, crosshair visibility, and radio subtitles. Settings are sanitized, saved in the player profile DataStore, and applied by a client settings panel. Campaign progression uses its own persistent DataStore. |
 
 Settings persistence and input/audio behavior require Studio verification across keyboard, mouse, and controller devices.
+
+
+## Phase 10 — Device compatibility (Stage 98 implementation update)
+
+| Stage | Scope | Current status |
+|---:|---|---|
+| 98 | Controller and device compatibility | Added on-screen touch buttons for sprint/crouch/fire/reload, Xbox sprint/crouch/fire/reload bindings, helicopter ascend/descend touch/gamepad bindings, and persistent sensitivity/volume/crosshair/subtitle settings. |
+
+Roblox Studio device-emulation and physical Xbox/mobile testing remain required. Vehicle driving and camera behavior may still need per-device tuning.
