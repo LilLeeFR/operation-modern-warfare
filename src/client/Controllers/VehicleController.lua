@@ -46,7 +46,7 @@ function Controller.Initialize()
         local humanoid = character:WaitForChild("Humanoid", 10)
         if not humanoid then return end
         seatedConnection = humanoid.Seated:Connect(function(active, seat)
-            setVisible(active and seat and seat:IsA("VehicleSeat") or false)
+            setVisible(active and seat and (seat:IsA("VehicleSeat") or seat:IsA("Seat")) or false)
         end)
     end
     player.CharacterAdded:Connect(bindCharacter)
