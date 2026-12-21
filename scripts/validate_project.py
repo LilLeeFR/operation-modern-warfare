@@ -122,6 +122,9 @@ def main() -> None:
     for required in ("GlassShard", "WoodSplinter", "Instance.new(\"WedgePart\")", "CanCollide = not isGlass"):
         if required not in destruction:
             fail(f"wood/glass destruction effects missing: {required}")
+    for required in ("MAX_PERSISTENT_DEBRIS", "MAX_PERSISTENT_IMPACT_MARKS", "OMW_ImpactMarks", "OMW_ImpactMarkCount", "OMW_DestructionDebrisCount", "task.delay(2"):
+        if required not in destruction:
+            fail(f"persistent destruction limits missing: {required}")
     for required in ("trunk:SetAttribute(\"OMW_Destructible\", true)", "pier:SetAttribute(\"OMW_Destructible\", true)", "watchtower:SetAttribute(\"OMW_Destructible\", true)"):
         if required not in map_builder:
             fail(f"wooden environment destructibility missing: {required}")
@@ -134,6 +137,14 @@ def main() -> None:
     for required in ("northWall:SetAttribute", "southWall:SetAttribute", "westWall:SetAttribute", "eastWall:SetAttribute"):
         if required not in map_builder:
             fail(f"map destructible wall marking missing: {required}")
+    for required in ("OMW_Structure", "OMW_SupportCount", "OMW_StructuralRole", "OMW_StructureCollapsed"):
+        if required not in map_builder and required not in destruction:
+            fail(f"building structural integrity integration missing: {required}")
+    if 'makePart(root, "BattlefieldGround"' in map_builder:
+        fail("solid ground slab still covers deformable terrain")
+    terrain_service = (ROOT / "src/server/Services/TerrainService.lua").read_text(encoding="utf-8")
+    if "Terrain:FillBlock" not in terrain_service or "Terrain:FillBall" not in destruction:
+        fail("terrain crater path is not connected to generated terrain")
     ai_service = (ROOT / "src/server/Services/AIService.lua").read_text(encoding="utf-8")
     if "OMW_NavigationRevision" not in ai_service:
         fail("AI navigation does not respond to destruction revisions")
