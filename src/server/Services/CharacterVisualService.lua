@@ -71,6 +71,42 @@ local function ensureWeaponAttachmentPoints(character: Model)
     end
 end
 
+local function addHelmet(character: Model, humanoid: Humanoid, armorName: string)
+    local head = character:FindFirstChild("Head")
+    local armor = Config.ArmorMaterials[armorName]
+    if not head or not head:IsA("BasePart") or not armor then
+        return
+    end
+
+    local helmet = Instance.new("Accessory")
+    helmet.Name = "SWORDMASTERS_" .. armorName .. "_Helmet"
+
+    local handle = Instance.new("Part")
+    handle.Name = "Handle"
+    handle.Size = Vector3.new(1.35, 0.72, 1.35)
+    handle.Shape = Enum.PartType.Ball
+    handle.Material = armor.Material
+    handle.Color = armor.Color
+    handle.CanCollide = false
+    handle.CanTouch = false
+    handle.CanQuery = false
+    handle.Massless = true
+    handle.Anchored = false
+    handle.Parent = helmet
+
+    local mesh = Instance.new("SpecialMesh")
+    mesh.MeshType = Enum.MeshType.Sphere
+    mesh.Scale = Vector3.new(1, 0.72, 1)
+    mesh.Parent = handle
+
+    local attachment = Instance.new("Attachment")
+    attachment.Name = "HatAttachment"
+    attachment.Position = Vector3.new(0, 0.22, 0)
+    attachment.Parent = handle
+
+    humanoid:AddAccessory(helmet)
+end
+
 local function addArmor(character: Model, armorName: string)
     local armor = Config.ArmorMaterials[armorName]
     if not armor then
@@ -158,6 +194,9 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     addArmor(character, profile.Armor)
+    if profile.Helmet then
+        addHelmet(character, humanoid, profile.Armor)
+    end
     appliedCharacters[character] = true
     return true
 end
