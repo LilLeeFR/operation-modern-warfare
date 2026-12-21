@@ -32,6 +32,21 @@ local function makeJointConstraint(motor: Motor6D, folder: Folder, attachments: 
     socket.Parent = folder
 end
 
+local function setRagdollCollision(character: Model, enabled: boolean, saved: { [BasePart]: boolean }?)
+    local collisions = saved or {}
+    for _, child in ipairs(character:GetChildren()) do
+        if child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
+            if enabled then
+                collisions[child] = child.CanCollide
+                child.CanCollide = true
+            elseif saved and saved[child] ~= nil then
+                child.CanCollide = saved[child]
+            end
+        end
+    end
+    return collisions
+end
+
 function RagdollService.SetRagdoll(character: Model, enabled: boolean)
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     if not humanoid then
@@ -42,13 +57,14 @@ function RagdollService.SetRagdoll(character: Model, enabled: boolean)
         if active[character] then
             return true
         end
+
         local folder = Instance.new("Folder")
         folder.Name = "SWORDMASTERS_RagdollConstraints"
         folder.Parent = character
         local motors = {}
         local attachments = {}
 
-        for _, descendant in character:GetDescendants() do
+        for _, descendant in ipairs(character:GetDescendants()) do
             if descendant:IsA("Motor6D")
                 and descendant.Name ~= "Root"
                 and descendant.Name ~= "RootJoint"
@@ -60,13 +76,19 @@ function RagdollService.SetRagdoll(character: Model, enabled: boolean)
             end
         end
 
-        active[character] = {
+        local state = {
             Folder = folder,
             Motors = motors,
             Attachments = attachments,
             AutoRotate = humanoid.AutoRotate,
+            PlatformStand = humanoid.PlatformStand,
+            Collisions = {},
         }
+        state.Collisions = setRagdollCollision(character, true, state.Collisions)
+        active[character] = state
+
         humanoid.AutoRotate = false
+        humanoid.PlatformStand = true
         humanoid:ChangeState(Enum.HumanoidStateType.Physics)
         character:SetAttribute("SwordmastersRagdolled", true)
         return true
@@ -82,6 +104,11 @@ function RagdollService.SetRagdoll(character: Model, enabled: boolean)
             motor.Enabled = wasEnabled
         end
     end
+    for part, wasCollidable in pairs(state.Collisions) do
+        if part.Parent then
+            part.CanCollide = wasCollidable
+        end
+    end
     for _, attachment in ipairs(state.Attachments) do
         if attachment.Parent then
             attachment:Destroy()
@@ -90,7 +117,9 @@ function RagdollService.SetRagdoll(character: Model, enabled: boolean)
     if state.Folder.Parent then
         state.Folder:Destroy()
     end
+
     humanoid.AutoRotate = state.AutoRotate
+    humanoid.PlatformStand = state.PlatformStand
     if humanoid.Health > 0 then
         humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
     end
