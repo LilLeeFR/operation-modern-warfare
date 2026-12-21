@@ -376,6 +376,8 @@ local function handleAction(player,action,payload)
             Logger.Warn("Deployment cancelled: selected map failed to generate.")
             return
         end
+        VehicleService.RemoveTrainingVehicle()
+        player:SetAttribute("InTraining", false)
         VehicleService.SpawnForMatch()
         player:SetAttribute("SelectedMap", mapId)
         player:SetAttribute("Team", teamName)
@@ -456,12 +458,23 @@ local function handleAction(player,action,payload)
             sync(player)
         end
     elseif action=="Training" then
+        if player:GetAttribute("InMatch") == true then return end
         ensureTrainingFacility()
         local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-        if root then returnPositions[player]=root.CFrame root.CFrame=CFrame.new(0,7,915) end
+        if root then
+            returnPositions[player]=root.CFrame
+            player:SetAttribute("InTraining", true)
+            root.CFrame=CFrame.new(0,7,905)
+            VehicleService.SpawnTrainingVehicle(player)
+        end
     elseif action=="ReturnFromTraining" then
         local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-        if root and returnPositions[player] then root.CFrame=returnPositions[player] returnPositions[player]=nil end
+        if root and returnPositions[player] then
+            VehicleService.RemoveTrainingVehicle()
+            player:SetAttribute("InTraining", false)
+            root.CFrame=returnPositions[player]
+            returnPositions[player]=nil
+        end
     end
 end
 
@@ -509,6 +522,8 @@ function PlayerSystemsService.Initialize()
     end)
     Players.PlayerRemoving:Connect(function(player)
         save(player)
+        VehicleService.RemoveTrainingVehicle()
+        player:SetAttribute("InTraining", false)
         profiles[player]=nil
         returnPositions[player]=nil
     end)
