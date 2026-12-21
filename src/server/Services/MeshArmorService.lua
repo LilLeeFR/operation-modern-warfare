@@ -36,6 +36,12 @@ local function isExcluded(part: BasePart): boolean
         if ancestor:IsA("Tool") then
             return true
         end
+        local ancestorName = string.lower(ancestor.Name)
+        for _, fragment in ipairs(EXCLUDED_NAME_FRAGMENTS) do
+            if string.find(ancestorName, fragment, 1, true) then
+                return true
+            end
+        end
         ancestor = ancestor.Parent
     end
     return false
