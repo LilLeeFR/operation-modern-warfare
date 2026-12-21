@@ -323,7 +323,6 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     setScale(humanoid, "BodyWidthScale", profile.Width)
     setScale(humanoid, "BodyDepthScale", profile.Depth)
     setScale(humanoid, "HeadScale", profile.Head)
-    setBodyColors(character, profile)
     ensureWeaponAttachmentPoints(character)
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
@@ -335,11 +334,7 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
         animator.Parent = humanoid
     end
 
-    addArmor(character, profile.Armor)
     addLayeredArmor(character, profile.Armor)
-    if profile.Helmet then
-        addHelmet(character, humanoid, profile.Armor)
-    end
     appliedCharacters[character] = true
     return true
 end
