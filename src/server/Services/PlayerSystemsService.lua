@@ -53,6 +53,7 @@ local function sanitizeProfile(data)
     if typeof(data.Settings) == "table" then
         local saved = data.Settings
         if typeof(saved.MasterVolume) == "number" then profile.Settings.MasterVolume = math.clamp(saved.MasterVolume, 0, 1) end
+        if typeof(saved.RadioVolume) == "number" then profile.Settings.RadioVolume = math.clamp(saved.RadioVolume, 0, 1) end
         if typeof(saved.MouseSensitivity) == "number" then profile.Settings.MouseSensitivity = math.clamp(saved.MouseSensitivity, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity) end
         if typeof(saved.Crosshair) == "boolean" then profile.Settings.Crosshair = saved.Crosshair end
         if typeof(saved.Subtitles) == "boolean" then profile.Settings.Subtitles = saved.Subtitles end
@@ -548,6 +549,8 @@ local function handleAction(player,action,payload)
         local key, value = payload.Key, payload.Value
         if key == "MasterVolume" and typeof(value) == "number" then
             p.Settings.MasterVolume = math.clamp(value, 0, 1)
+        elseif key == "RadioVolume" and typeof(value) == "number" then
+            p.Settings.RadioVolume = math.clamp(value, 0, 1)
         elseif key == "MouseSensitivity" and typeof(value) == "number" then
             p.Settings.MouseSensitivity = math.clamp(value, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity)
         elseif key == "Crosshair" and typeof(value) == "boolean" then
