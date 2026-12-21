@@ -27,6 +27,7 @@ local AIConfig = {
         Normal = {DamageScale = 1, DetectionScale = 1},
         Hard = {DamageScale = 1.15, DetectionScale = 1.12},
         Expert = {DamageScale = 1.3, DetectionScale = 1.2},
+        Adaptive = {DamageScale = 1, DetectionScale = 1},
     },
 }
 return table.freeze(AIConfig)
