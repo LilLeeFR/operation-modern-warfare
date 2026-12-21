@@ -176,6 +176,24 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
         )
     end
 
+    local function fittedCylinderShell(partName: string, pieceName: string, scale: number)
+        local size = bodySize(partName)
+        if not size then
+            return nil
+        end
+        local cylinderSize = Vector3.new(size.Y * scale, size.X * scale, size.Z * scale)
+        return weldArmorPiece(
+            character,
+            partName,
+            pieceName,
+            cylinderSize,
+            CFrame.Angles(0, 0, math.rad(90)),
+            steel,
+            Enum.Material.Metal,
+            Enum.PartType.Cylinder
+        )
+    end
+
     local function fittedPlate(partName: string, pieceName: string, sizeScale: Vector3, offset: CFrame, color: Color3, material: Enum.Material?)
         local size = bodySize(partName)
         if not size then
@@ -244,10 +262,10 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
         local lowerLeg = key == "L" and "LeftLowerLeg" or "RightLowerLeg"
         local foot = key == "L" and "LeftFoot" or "RightFoot"
 
-        fittedShell(upperArm, key .. "UpperArmArmorShell", Vector3.new(1.12, 1.10, 1.14))
-        fittedShell(lowerArm, key .. "ForearmArmorShell", Vector3.new(1.12, 1.10, 1.14))
-        fittedShell(upperLeg, key .. "ThighArmorShell", Vector3.new(1.10, 1.08, 1.12))
-        fittedShell(lowerLeg, key .. "ShinArmorShell", Vector3.new(1.12, 1.10, 1.14))
+        fittedCylinderShell(upperArm, key .. "UpperArmArmorShell", 1.10)
+        fittedCylinderShell(lowerArm, key .. "ForearmArmorShell", 1.10)
+        fittedCylinderShell(upperLeg, key .. "ThighArmorShell", 1.08)
+        fittedCylinderShell(lowerLeg, key .. "ShinArmorShell", 1.10)
         fittedShell(hand, key .. "GauntletShell", Vector3.new(1.16, 1.16, 1.16))
         fittedShell(foot, key .. "SabatonShell", Vector3.new(1.12, 1.18, 1.12))
 
