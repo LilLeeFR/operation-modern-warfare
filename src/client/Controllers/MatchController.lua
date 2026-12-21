@@ -126,6 +126,7 @@ function Controller.Initialize()
         if kind == "Started" or kind == "Update" then
             render(payload)
         elseif kind == "Radio" then
+            if player:GetAttribute("ShowSubtitles") == false then return end
             radioToken += 1
             local token = radioToken
             radioText.Text = "  [" .. string.upper(tostring(payload.Channel or "RADIO")) .. "]  " .. tostring(payload.Message or "")
