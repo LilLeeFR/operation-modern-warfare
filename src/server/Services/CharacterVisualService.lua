@@ -24,19 +24,30 @@ local function ensureBodyColors(character: Model)
     if not colors then
         colors = Instance.new("BodyColors")
         colors.Name = "Body Colors"
-        local head = character:FindFirstChild("Head")
-        local torso = character:FindFirstChild("UpperTorso")
-        local leftArm = character:FindFirstChild("LeftUpperArm")
-        local rightArm = character:FindFirstChild("RightUpperArm")
-        local leftLeg = character:FindFirstChild("LeftUpperLeg")
-        local rightLeg = character:FindFirstChild("RightUpperLeg")
-        if head and head:IsA("BasePart") then colors.HeadColor3 = head.Color end
-        if torso and torso:IsA("BasePart") then colors.TorsoColor3 = torso.Color end
-        if leftArm and leftArm:IsA("BasePart") then colors.LeftArmColor3 = leftArm.Color end
-        if rightArm and rightArm:IsA("BasePart") then colors.RightArmColor3 = rightArm.Color end
-        if leftLeg and leftLeg:IsA("BasePart") then colors.LeftLegColor3 = leftLeg.Color end
-        if rightLeg and rightLeg:IsA("BasePart") then colors.RightLegColor3 = rightLeg.Color end
         colors.Parent = character
+    end
+
+    -- Keep the randomized face/skin tone, but never leave bright skin exposed
+    -- through armor joints: all covered body segments use the gambeson palette.
+    local cloth = Color3.fromRGB(54, 38, 31)
+    local trousers = Color3.fromRGB(35, 38, 45)
+    colors.TorsoColor3 = cloth
+    colors.LeftArmColor3 = cloth
+    colors.RightArmColor3 = cloth
+    colors.LeftLegColor3 = trousers
+    colors.RightLegColor3 = trousers
+
+    for _, partName in ipairs({"UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"}) do
+        local part = character:FindFirstChild(partName)
+        if part and part:IsA("BasePart") then
+            part.Color = cloth
+        end
+    end
+    for _, partName in ipairs({"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"}) do
+        local part = character:FindFirstChild(partName)
+        if part and part:IsA("BasePart") then
+            part.Color = trousers
+        end
     end
 end
 
@@ -142,6 +153,7 @@ local function weldArmorPiece(character: Model, bodyPartName: string, pieceName:
     piece.Color = color
     piece.TopSurface = Enum.SurfaceType.Smooth
     piece.BottomSurface = Enum.SurfaceType.Smooth
+    piece.Reflectance = material == Enum.Material.Metal and 0.10 or 0
     piece.CanCollide = false
     piece.CanTouch = false
     piece.CanQuery = false
@@ -276,20 +288,20 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
             CFrame.Angles(0, 0, math.rad(90)), color, Enum.Material.Fabric, Enum.PartType.Cylinder)
     end
 
-    fabricBall("UpperTorso", "GambesonTorso", 1.045, cloth)
-    fabricBall("LowerTorso", "GambesonWaist", 1.055, cloth)
-    fabricCylinder("LeftUpperArm", "LeftGambesonSleeve", 1.055, cloth)
-    fabricCylinder("RightUpperArm", "RightGambesonSleeve", 1.055, cloth)
-    fabricCylinder("LeftLowerArm", "LeftSleeveCuff", 1.055, cloth)
-    fabricCylinder("RightLowerArm", "RightSleeveCuff", 1.055, cloth)
-    fabricCylinder("LeftUpperLeg", "LeftTrousersUpper", 1.045, trousers)
-    fabricCylinder("RightUpperLeg", "RightTrousersUpper", 1.045, trousers)
-    fabricCylinder("LeftLowerLeg", "LeftTrousersLower", 1.05, trousers)
-    fabricCylinder("RightLowerLeg", "RightTrousersLower", 1.05, trousers)
-    fabricBall("LeftHand", "LeftLeatherGlove", 1.10, gloveLeather)
-    fabricBall("RightHand", "RightLeatherGlove", 1.10, gloveLeather)
-    fabricBall("LeftFoot", "LeftLeatherBoot", 1.08, gloveLeather)
-    fabricBall("RightFoot", "RightLeatherBoot", 1.08, gloveLeather)
+    fabricBall("UpperTorso", "GambesonTorso", 1.075, cloth)
+    fabricBall("LowerTorso", "GambesonWaist", 1.085, cloth)
+    fabricCylinder("LeftUpperArm", "LeftGambesonSleeve", 1.09, cloth)
+    fabricCylinder("RightUpperArm", "RightGambesonSleeve", 1.09, cloth)
+    fabricCylinder("LeftLowerArm", "LeftSleeveCuff", 1.09, cloth)
+    fabricCylinder("RightLowerArm", "RightSleeveCuff", 1.09, cloth)
+    fabricCylinder("LeftUpperLeg", "LeftTrousersUpper", 1.085, trousers)
+    fabricCylinder("RightUpperLeg", "RightTrousersUpper", 1.085, trousers)
+    fabricCylinder("LeftLowerLeg", "LeftTrousersLower", 1.09, trousers)
+    fabricCylinder("RightLowerLeg", "RightTrousersLower", 1.09, trousers)
+    fabricBall("LeftHand", "LeftLeatherGlove", 1.14, gloveLeather)
+    fabricBall("RightHand", "RightLeatherGlove", 1.14, gloveLeather)
+    fabricBall("LeftFoot", "LeftLeatherBoot", 1.12, gloveLeather)
+    fabricBall("RightFoot", "RightLeatherBoot", 1.12, gloveLeather)
 
     -- Torso cuirass: front, back, wrapped side lames, raised edges and rivets.
     local upper = bodySize("UpperTorso")
