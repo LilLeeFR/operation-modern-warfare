@@ -72,16 +72,23 @@ local function buildPayload()
         BombTimer = current.BombTimer,
         Round = current.Round,
         RoundTime = current.RoundTime,
+        BombRole = current.AttackerTeam and (current.PlayerTeam == current.AttackerTeam and "ATTACKER" or "DEFENDER") or nil,
     }
+end
+
+local function objectiveColorFor(team)
+    if team == "Neutral" then return Color3.fromRGB(160, 165, 165) end
+    if current and team == current.PlayerTeam then return Color3.fromRGB(45, 145, 255) end
+    return Color3.fromRGB(205, 65, 55)
 end
 
 local function updateZoneVisual(zone)
     zone.Part:SetAttribute("Owner", zone.Owner)
     zone.Part:SetAttribute("Active", zone.Active)
     zone.Part:SetAttribute("Progress", zone.Progress)
-    zone.Part.Color = colorFor(zone.Owner)
-    zone.Label.Text = zone.Id .. "  |  " .. string.upper(zone.Owner)
-    zone.Label.TextColor3 = colorFor(zone.Owner)
+    zone.Part.Color = objectiveColorFor(zone.Owner)
+    zone.Label.Text = zone.Id .. "  |  " .. string.upper(zone.Owner == current.PlayerTeam and "OURS" or (zone.Owner == "Neutral" and "NEUTRAL" or "ENEMY"))
+    zone.Label.TextColor3 = objectiveColorFor(zone.Owner)
     zone.Part.Transparency = zone.Active and 0.18 or 0.62
 end
 
