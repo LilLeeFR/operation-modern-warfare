@@ -361,6 +361,14 @@ local function handleAction(player,action,payload)
     if not p or typeof(action)~="string" then return end
     if action=="Sync" then
         sync(player)
+    elseif action=="StartMatch" then
+        player:SetAttribute("InMatch",true)
+        Logger.Info(player.Name.." entered the match; loadout changes are now locked.")
+    elseif player:GetAttribute("InMatch") == true and (
+        action=="SelectClass" or action=="SelectUniform" or action=="Equip"
+        or action=="SaveLoadout" or action=="LoadLoadout"
+    ) then
+        return
     elseif action=="SelectClass" and typeof(payload)=="string" and Config.Classes[payload] then
         p.Class=payload
         local currentWeapon=WeaponService.GetState(player)
@@ -437,6 +445,10 @@ function PlayerSystemsService.Initialize()
     requestRemote.OnServerEvent:Connect(handleAction)
     local function bindCharacter(player,character)
         task.wait(0.25)
+        local weaponState=WeaponService.ResetForRespawn(player)
+        if weaponState and weaponStateRemote then
+            weaponStateRemote:FireClient(player,"State",weaponState)
+        end
         applyCharacterProfile(player)
         local humanoid=character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid",10)
         if humanoid and humanoid:IsA("Humanoid") then
