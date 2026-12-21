@@ -31,9 +31,18 @@ local weaponStateRemote
 local requestRemote
 local aiCommandRemote
 
+local function cloneProfileValue(value)
+    if typeof(value) ~= "table" then return value end
+    local copy = {}
+    for key, child in value do
+        copy[key] = cloneProfileValue(child)
+    end
+    return copy
+end
+
 local function defaultProfile()
     return {
-        Version=1, XP=0, Level=1, Kills=0, Deaths=0, ShotsFired=0,
+        Version=2, XP=0, Level=1, Kills=0, Deaths=0, ShotsFired=0,
         Inventory=table.clone(Config.StartingInventory),
         Class="Assault",
         Equipment={Helmet="CombatHelmet",Vest="StandardVest",Backpack="FieldPack"},
@@ -47,12 +56,14 @@ end
 local function sanitizeProfile(data)
     local profile = defaultProfile()
     if typeof(data) ~= "table" then return profile end
+    profile.Version = 2
     for _, key in {"XP","Level","Kills","Deaths","ShotsFired"} do
         if typeof(data[key]) == "number" then profile[key] = math.max(0, math.floor(data[key])) end
     end
     if typeof(data.Settings) == "table" then
         local saved = data.Settings
         if typeof(saved.MasterVolume) == "number" then profile.Settings.MasterVolume = math.clamp(saved.MasterVolume, 0, 1) end
+        if typeof(saved.RadioVolume) == "number" then profile.Settings.RadioVolume = math.clamp(saved.RadioVolume, 0, 1) end
         if typeof(saved.RadioVolume) == "number" then profile.Settings.RadioVolume = math.clamp(saved.RadioVolume, 0, 1) end
         if typeof(saved.MouseSensitivity) == "number" then profile.Settings.MouseSensitivity = math.clamp(saved.MouseSensitivity, SettingsConfig.MinimumSensitivity, SettingsConfig.MaximumSensitivity) end
         if typeof(saved.Crosshair) == "boolean" then profile.Settings.Crosshair = saved.Crosshair end
@@ -145,20 +156,24 @@ local function save(player)
         Logger.Warn("Profile save skipped for " .. player.Name .. " because the profile did not load successfully; protecting existing saved data.")
         return false
     end
-    local snapshot = table.clone(profile)
-    snapshot.Settings = table.clone(profile.Settings)
-    snapshot.Inventory = table.clone(profile.Inventory)
-    local ok, result = pcall(function()
-        return store:UpdateAsync("Player_" .. player.UserId,function()
-            return snapshot
+    local snapshot = cloneProfileValue(profile)
+    snapshot.Version = 2
+    local lastError
+    for attempt = 1, 3 do
+        local ok, result = pcall(function()
+            return store:UpdateAsync("Player_" .. player.UserId, function()
+                return snapshot
+            end)
         end)
-    end)
-    if not ok then
-        Logger.Warn("Profile save failed for " .. player.Name .. ": " .. tostring(result))
-        return false
+        if ok then
+            Logger.Info("Profile saved successfully for " .. player.Name .. ".")
+            return true
+        end
+        lastError = result
+        if attempt < 3 then task.wait(0.5 * (2 ^ (attempt - 1))) end
     end
-    Logger.Info("Profile saved successfully for " .. player.Name .. ".")
-    return true
+    Logger.Warn("Profile save failed after retries for " .. player.Name .. ": " .. tostring(lastError))
+    return false
 end
 
 local function applyCharacterProfile(player)
