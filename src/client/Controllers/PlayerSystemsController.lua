@@ -161,7 +161,7 @@ local function render()
         addLabel("No achievements earned yet.",28)
     end
     if player:GetAttribute("InMatch") == true then
-        addLabel("SQUAD COMMANDS — orders apply to all friendly AI",30)
+        addLabel("SQUAD COMMANDS — orders apply to your team AI",30)
         for _,command in {"Follow","Hold","Defend","Attack","Regroup"} do
             addButton("ORDER: "..string.upper(command),function()
                 if commandRemote then commandRemote:FireServer(command) end
