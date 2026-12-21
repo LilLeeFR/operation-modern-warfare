@@ -274,6 +274,10 @@ local function ensureTrainingFacility()
     return folder
 end
 
+function PlayerSystemsService.ApplyCharacter(player)
+    applyCharacterProfile(player)
+end
+
 function PlayerSystemsService.CanEquipWeapon(player,weaponId)
     local p=profiles[player]
     return p~=nil and allowedWeapon(p,weaponId)
