@@ -260,6 +260,26 @@ local function getSpawn(team)
     return origin + Vector3.new(math.cos(angle) * radius, 3, math.sin(angle) * radius)
 end
 
+local function canPerceiveTarget(agent, targetModel, targetRoot)
+    local root = agent.Model.PrimaryPart
+    if not root or not targetModel or not targetRoot then return false end
+    local origin = root.Position + Vector3.new(0, 1.4, 0)
+    local destination = targetRoot.Position + Vector3.new(0, 1.1, 0)
+    local offset = destination - origin
+    if offset.Magnitude <= 0.1 then return true end
+
+    local direction = offset.Unit
+    local facing = root.CFrame.LookVector
+    local minimumDot = math.cos(math.rad(150))
+    if facing:Dot(direction) < minimumDot then return false end
+
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {agent.Model}
+    local hit = workspace:Raycast(origin, offset, params)
+    return hit ~= nil and hit.Instance:IsDescendantOf(targetModel)
+end
+
 local function findTarget(agent)
     local best, bestDistance
     local origin = agent.Model.PrimaryPart.Position
@@ -269,7 +289,8 @@ local function findTarget(agent)
     for _, other in agents do
         if other.Team ~= agent.Team and other.Humanoid.Health > 0 and other.Model.Parent and other.Model.PrimaryPart then
             local distance = (other.Model.PrimaryPart.Position - origin).Magnitude
-            if distance <= detectionRange and (not bestDistance or distance < bestDistance) then
+            if distance <= detectionRange and (not bestDistance or distance < bestDistance)
+                and canPerceiveTarget(agent, other.Model, other.Model.PrimaryPart) then
                 best, bestDistance = other.Humanoid, distance
             end
         end
@@ -281,7 +302,8 @@ local function findTarget(agent)
             local root = character and character:FindFirstChild("HumanoidRootPart")
             if humanoid and humanoid.Health > 0 and root then
                 local distance = (root.Position - origin).Magnitude
-                if distance <= detectionRange and (not bestDistance or distance < bestDistance) then
+                if distance <= detectionRange and (not bestDistance or distance < bestDistance)
+                    and canPerceiveTarget(agent, character, root) then
                     best, bestDistance = humanoid, distance
                 end
             end
