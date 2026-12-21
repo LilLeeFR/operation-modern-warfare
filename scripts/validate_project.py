@@ -234,7 +234,7 @@ def main() -> None:
         fail("CTF and Search & Destroy mechanics are not enabled")
     if "MatchService.StartMatch(player, modeId, teamName)" not in player_systems or "MatchService.RecordKill(agent.Team)" not in ai_service or 'MatchService.RecordKill(player:GetAttribute("Team"))' not in player_systems or "MatchService.ReturnToMenu()" not in player_systems:
         fail("match scoring or lifecycle is not connected")
-    for required in ("getObjectivePositions", "allZonesActive", "dominationOwned", "frontlineCapture", "ownFlagIsHome", "FriendlyFactionName", "Position = zone.Position", "HoldDuration = 5"):
+    for required in ("getObjectivePositions", "objectiveColorFor", "allZonesActive", "dominationOwned", "frontlineCapture", "ownFlagIsHome", "FriendlyFactionName", "Position = zone.Position", "HoldDuration = 5", "BombRole"):
         if required not in match_service:
             fail(f"Phase 9 match objective integration missing: {required}")
     for required in ("respawnTokens", "task.delay(5", "player:LoadCharacter()", "applyBaseFactionVisual"):
@@ -250,7 +250,7 @@ def main() -> None:
     if main_menu.count('button(mainPanel, "') != 3:
         fail("main menu must contain exactly PLAY, LOADOUT, and ABOUT buttons")
     match_controller = (ROOT / "src/client/Controllers/MatchController.lua").read_text(encoding="utf-8")
-    for required in ("TacticalMap", "mapPoint", "renderTacticalMap", "ButtonSelect", "FriendlyFactionName"):
+    for required in ("TacticalMap", "mapPoint", "renderTacticalMap", "ButtonSelect", "FriendlyFactionName", "ownFlagTeam", "ownerLabel", "playerTeam"):
         if required not in match_controller:
             fail(f"tactical map or faction-aware HUD integration missing: {required}")
     campaign_service = (ROOT / "src/server/Services/CampaignService.lua").read_text(encoding="utf-8")
