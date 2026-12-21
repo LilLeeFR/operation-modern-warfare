@@ -31,6 +31,7 @@ local function applyLighting()
     end
     workspace:SetAttribute("OMW_ClockTime", clockTime)
     workspace:SetAttribute("OMW_Daylight", daylight)
+end
 
 local function applyWeather(weatherId)
     local profile = EnvironmentConfig.Weather[weatherId]
