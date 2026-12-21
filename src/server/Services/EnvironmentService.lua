@@ -10,6 +10,7 @@ local EnvironmentService = {}
 local stateRemote
 local atmosphere
 local clouds
+local colorCorrection
 local currentWeather = "Clear"
 local clockTime = EnvironmentConfig.StartingClockTime
 local random = Random.new()
@@ -22,7 +23,14 @@ local function applyLighting()
     Lighting.OutdoorAmbient = Color3.fromRGB(35, 40, 50):Lerp(Color3.fromRGB(145, 145, 135), daylight)
     Lighting.Ambient = Color3.fromRGB(22, 25, 34):Lerp(Color3.fromRGB(105, 105, 100), daylight)
     Lighting.GlobalShadows = true
-end
+    if colorCorrection then
+        colorCorrection.Brightness = -0.08 + daylight * 0.06
+        colorCorrection.Contrast = 0.12 - daylight * 0.05
+        colorCorrection.Saturation = -0.12 + daylight * 0.08
+        colorCorrection.TintColor = Color3.fromRGB(178, 190, 215):Lerp(Color3.fromRGB(255, 248, 232), daylight)
+    end
+    workspace:SetAttribute("OMW_ClockTime", clockTime)
+    workspace:SetAttribute("OMW_Daylight", daylight)
 
 local function applyWeather(weatherId)
     local profile = EnvironmentConfig.Weather[weatherId]
@@ -69,6 +77,12 @@ function EnvironmentService.Initialize()
         clouds = Instance.new("Clouds")
         clouds.Parent = workspace.Terrain
     end
+    colorCorrection = Lighting:FindFirstChild("OMW_EnvironmentColor")
+    if not colorCorrection then
+        colorCorrection = Instance.new("ColorCorrectionEffect")
+        colorCorrection.Name = "OMW_EnvironmentColor"
+        colorCorrection.Parent = Lighting
+    end
     applyLighting()
     applyWeather("Clear")
     Players.PlayerAdded:Connect(function(player)
@@ -80,10 +94,16 @@ function EnvironmentService.Initialize()
     end)
     task.spawn(function()
         local elapsed = 0
+        local clockSyncElapsed = 0
         while true do
             task.wait(5)
             clockTime = (clockTime + (5 / EnvironmentConfig.DayLengthSeconds) * 24) % 24
             applyLighting()
+            clockSyncElapsed += 5
+            if clockSyncElapsed >= 30 and stateRemote then
+                clockSyncElapsed = 0
+                stateRemote:FireAllClients("Clock", {Time = clockTime, Daylight = workspace:GetAttribute("OMW_Daylight")})
+            end
             elapsed += 5
             if elapsed >= EnvironmentConfig.WeatherChangeInterval then
                 elapsed = 0
