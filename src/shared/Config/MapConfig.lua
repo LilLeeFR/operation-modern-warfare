@@ -15,8 +15,10 @@ local MapConfig = {
         RoadWidth = 34,
         BuildingMinHeight = 22,
         BuildingMaxHeight = 54,
-        PropCount = 36,
-        TreeCount = 48,
+        PropCount = 42,
+        TreeCount = 56,
+        MaxMapParts = 900,
+        SpawnOffset = 210,
     },
 }
 return table.freeze(MapConfig)
