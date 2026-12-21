@@ -28,11 +28,11 @@ local MapConfig = {
     },
 
     Build = {
-        TerrainChunkSize = 256,
+        TerrainChunkSize = 128,
         VillageSpacing = 700,
         MaxActiveNPCsPerPlayer = 24,
         MaxActiveDebris = 180,
-        SpawnHeight = 1.5,
+        SpawnHeight = 2.5,
     },
 }
 
