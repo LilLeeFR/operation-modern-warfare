@@ -250,12 +250,13 @@ function MatchService.StartMatch(player, modeId, teamName)
     workspace:SetAttribute("OMW_ObjectivePosition", current.Objectives[1] and current.Objectives[1].Position or nil)
     send("Started", buildPayload())
 
+    local thisMatch = current
     task.spawn(function()
-        while current and current.Active and player.Parent == Players and player:GetAttribute("InMatch") == true do
+        while current == thisMatch and thisMatch.Active and player.Parent == Players and player:GetAttribute("InMatch") == true do
             task.wait(1)
-            if current and current.Active then
-                if current.Objectives[current.ActiveObjectiveIndex] then
-                    workspace:SetAttribute("OMW_ObjectivePosition", current.Objectives[current.ActiveObjectiveIndex].Position)
+            if current == thisMatch and thisMatch.Active then
+                if thisMatch.Objectives[thisMatch.ActiveObjectiveIndex] then
+                    workspace:SetAttribute("OMW_ObjectivePosition", thisMatch.Objectives[thisMatch.ActiveObjectiveIndex].Position)
                 end
                 tickMatch()
             end
