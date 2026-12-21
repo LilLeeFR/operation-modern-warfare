@@ -88,6 +88,20 @@ function WeaponService.CanFire(player,now)
     return true
 end
 
+function WeaponService.Resupply(player)
+    local state = states[player]
+    if not state then
+        WeaponService.InitializePlayer(player)
+        state = states[player]
+    end
+    local config = WeaponService.GetEffectiveStats(player)
+    if not config then return false end
+    state.ammo = config.Magazine
+    state.reserve = config.Reserve
+    state.reloading = false
+    return WeaponService.GetState(player)
+end
+
 function WeaponService.AddReserveAmmo(player,amount)
     local state=states[player]
     if not state or typeof(amount)~="number" then return false end
