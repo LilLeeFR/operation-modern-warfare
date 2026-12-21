@@ -3,6 +3,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 local Debris = game:GetService("Debris")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
@@ -22,6 +23,17 @@ local menu
 local function setMenuVisible(visible)
     if not menu then return end
     menu.Visible = visible
+    if visible then
+        task.defer(function()
+            if not menu or not menu.Visible then return end
+            for _, descendant in menu:GetDescendants() do
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                    GuiService.SelectedObject = descendant
+                    break
+                end
+            end
+        end)
+    end
     CursorController.SetMenuOpen("Gunsmith", visible)
     if visible then
         WeaponController.SetFiring(false)
@@ -315,6 +327,13 @@ function WeaponController.Initialize()
         return Enum.ContextActionResult.Sink
     end, true, Enum.KeyCode.ButtonY)
     ContextActionService:SetTitle("OMW_GunsmithMenu", "LOADOUT")
+    ContextActionService:BindActionAtPriority("OMW_GunsmithBack", function(_, state)
+        if state == Enum.UserInputState.Begin and menu.Visible then
+            setMenuVisible(false)
+            return Enum.ContextActionResult.Sink
+        end
+        return Enum.ContextActionResult.Pass
+    end, false, 3600, Enum.KeyCode.ButtonB)
 end
 
 return WeaponController
