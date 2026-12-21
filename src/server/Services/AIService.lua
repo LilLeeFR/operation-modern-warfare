@@ -502,6 +502,7 @@ function AIService.StartMatch(player)
     for index = 1, enemyCount do createSoldier("Enemy", index, getSpawn("Enemy")) end
     runDiagnostics()
 
+    local lastAdaptiveUpdate = 0
     task.spawn(function()
         while active and player.Parent == Players and player:GetAttribute("InMatch") == true do
             local cycleStarted = os.clock()
@@ -510,6 +511,29 @@ function AIService.StartMatch(player)
                 if index % 10 == 0 then task.wait(0.01) end
             end
             workspace:SetAttribute("OMW_AIThinkCycleSeconds", os.clock() - cycleStarted)
+            if workspace:GetAttribute("OMW_AIDifficulty") == "Adaptive" and os.clock() - lastAdaptiveUpdate >= 20 then
+                lastAdaptiveUpdate = os.clock()
+                local character = player.Character
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                local healthRatio = humanoid and humanoid.MaxHealth > 0 and humanoid.Health / humanoid.MaxHealth or 1
+                local snapshot = MatchService.GetSnapshot()
+                local ownScore, opposingScore = 0, 0
+                if snapshot then
+                    if playerTeam == "Friendly" then
+                        ownScore, opposingScore = snapshot.FriendlyScore, snapshot.EnemyScore
+                    else
+                        ownScore, opposingScore = snapshot.EnemyScore, snapshot.FriendlyScore
+                    end
+                end
+                local damageScale, detectionScale = 1, 1
+                if healthRatio < 0.3 then
+                    damageScale, detectionScale = 0.75, 0.85
+                elseif healthRatio > 0.8 and ownScore - opposingScore >= 20 then
+                    damageScale, detectionScale = 1.15, 1.1
+                end
+                workspace:SetAttribute("OMW_AIDamageScale", damageScale)
+                workspace:SetAttribute("OMW_AIDetectionScale", detectionScale)
+            end
             task.wait(AIConfig.ThinkInterval)
         end
         if player.Parent ~= Players then
