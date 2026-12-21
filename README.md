@@ -4,6 +4,8 @@ A single-player Roblox military FPS built in Luau for Roblox Studio and synchron
 
 ## Current development status
 
+**Current source version: `0.6.0-alpha` — final roadmap implementation is committed, but public release remains blocked on Roblox Studio runtime, device, persistence, performance, and asset-license verification.**
+
 The project now contains integrated systems for:
 - Battlefield map generation, team deployment, country/faction selection, and eight enabled match modes.
 - Server-authoritative weapons, ammunition, combat damage, progression, loadouts, and player settings.
