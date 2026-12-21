@@ -52,6 +52,17 @@ function CharacterQualityService.Validate(character: Model)
         table.insert(missing, "helmet accessory")
     end
 
+    if type(armorProfile) == "string" then
+        for _, accessorySuffix in ipairs({
+            "_WaistBelt", "_LeftBracer", "_RightBracer",
+            "_LeftPauldron", "_RightPauldron",
+        }) do
+            if not character:FindFirstChild("SWORDMASTERS_" .. armorProfile .. accessorySuffix) then
+                table.insert(missing, accessorySuffix .. " armor accessory")
+            end
+        end
+    end
+
     if #missing > 0 then
         character:SetAttribute("SwordmastersCharacterQuality", "NeedsReview")
         warn("[SWORDMASTERS] Character validation failed: " .. table.concat(missing, ", "))
