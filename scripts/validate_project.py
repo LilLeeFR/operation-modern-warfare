@@ -102,6 +102,9 @@ for profile in ("Wanderer", "Guard", "Knight", "Legendary"):
         errors.append(f"Missing character visual profile: {profile}")
 if "function RagdollService.SetRagdoll" not in ragdoll_service:
     errors.append("Ragdoll service API is missing")
+for token in ("setRagdollCollision", "PlatformStand", "state.Collisions", "Enum.HumanoidStateType.GettingUp"):
+    if token not in ragdoll_service:
+        errors.append(f"Ragdoll recovery is missing required behavior: {token}")
 if "Enum.Material.Leather" in visual_config:
     errors.append("Character visual config uses an unsupported Leather material enum")
 if "SwordmastersWeaponGrip" not in character_visual and "WeaponAttachments" not in visual_config:
