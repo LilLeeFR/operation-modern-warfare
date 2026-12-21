@@ -1,67 +1,82 @@
 # OPERATION: MODERN WARFARE
 
-A single-player, Roblox-engine military FPS project. The game is developed in Luau for Roblox Studio and synchronized from this repository with Rojo.
+A single-player Roblox military FPS built in Luau for Roblox Studio and synchronized from this repository with Rojo.
 
-## Repository status
+## Current development status
 
-This repository has been reset to a Roblox project while retaining Git history. The current foundation establishes the project tree, shared configuration, server/client bootstrap, secure remote scaffolding, first-person camera defaults, R15 character lifecycle handling, and baseline movement input.
+The project now contains integrated systems for:
+- Battlefield map generation, team deployment, country/faction selection, and six enabled match modes.
+- Server-authoritative weapons, ammunition, combat damage, progression, loadouts, and player settings.
+- 49 friendly and 50 enemy AI soldiers, squad roles/commands, basic cover seeking, medic behavior, and AI jeep drivers.
+- Jeeps, trucks, APCs, tanks, utility helicopters, passenger seats, vehicle damage, and a vehicle training course.
+- Conquest/objective scoring, Team Deathmatch kill scoring, match timers, match results, and return-to-menu flow.
+- Dynamic day/night, weather, artillery support, supply drops, reinforcement waves, frontline shifts, and tactical radio callouts.
+- Persistent player profiles and campaign progression, plus server/client performance diagnostics.
 
-**Important:** This source foundation is not yet a complete playable FPS. Weapons, maps, AI, vehicles, match modes, art assets, and production persistence are developed in later roadmap stages.
+**This is still a development build, not a released or fully verified game.** Capture the Flag and Search & Destroy are visibly marked Coming Soon and rejected by the server until their distinct mechanics are implemented. Character/weapon/vehicle visuals still need authored high-quality meshes, textures, animations, effects, and licensed/original audio. Several AI and vehicle behaviors are foundational implementations. Full Roblox Studio runtime, performance, controller, and mobile verification remains outstanding.
+
+See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) for the 100-stage status, [docs/MATCH_MODES.md](docs/MATCH_MODES.md) for mode rules, and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for release gates.
 
 ## Requirements
 
-- Roblox Studio (Windows or macOS): https://www.roblox.com/create
-- Rojo 7.x command-line tool and the Rojo Studio plugin: https://rojo.space/
+- Roblox Studio: https://www.roblox.com/create
+- Rojo 7.x CLI and Rojo Studio plugin: https://rojo.space/
 - Git
 
 ## Open and synchronize
 
 1. Clone this repository:
    `git clone https://github.com/LilLeeFR/operation-modern-warfare.git`
-2. Open the cloned folder in a terminal.
-3. Install Rojo 7.x and ensure the `rojo` command is on your PATH.
-4. In Roblox Studio, create or open a **Baseplate** place.
-5. Start the Rojo server from the repository root:
+2. Open the cloned repository folder in a terminal.
+3. Start Rojo from the repository root:
    `rojo serve default.project.json`
-6. In Studio, open the Rojo plugin and connect to the local Rojo server.
-7. Confirm the Explorer contains ReplicatedStorage/Shared, ReplicatedStorage/Remotes, ServerScriptService/Server, and StarterPlayer/StarterPlayerScripts/Client.
-8. Press **Play** and inspect the Output window for the startup message.
+4. In Roblox Studio, create or open a Baseplate place and connect the Rojo plugin to the local server.
+5. Confirm the Rojo project tree is mounted in Explorer.
+6. Press **Play** and inspect Output for startup errors.
 
-To create a place file for manual inspection:
+To build a place file for manual inspection:
 `rojo build default.project.json --output build/OperationModernWarfare.rbxlx`
 
 The `build` directory is generated locally and is not committed.
 
-## Character setup
+## Studio setup
 
-The foundation expects Roblox's standard **R15** character. In Studio, open Game Settings / Avatar and set the experience avatar type to R15. Custom military character meshes, clothing, rigs, and animation assets are added in the character and graphics phases.
+- Use an R15 avatar rig.
+- Enable **Studio Access to API Services** for DataStore testing.
+- Keep the experience private while testing.
+- Do not publish a public release until the release checklist is complete.
 
-## Controls in the foundation
+## Controls
 
-- WASD / left stick: Roblox default character movement.
-- Mouse / right stick: Roblox default camera look (first-person locked).
-- Left Shift / gamepad L3: hold to sprint.
-- C / gamepad B: hold to crouch.
-- Roblox default jump input remains enabled.
+- WASD / left stick: move; mouse / right stick: look.
+- Left Shift / gamepad L3 / touch button: sprint.
+- C / gamepad B / touch button: crouch.
+- Mouse button / gamepad trigger / touch button: fire.
+- R / gamepad X / touch button: reload.
+- K / gamepad menu: player systems panel.
+- E: interact or exit a vehicle; Space also exits vehicle seats.
+- Q / Z: helicopter up/down; gamepad shoulder buttons and touch buttons are available while piloting.
+- P: open settings; Escape closes the settings panel.
+- 1–4: use numbered consumable hotbar slots.
 
-Reload, interaction, squad commands, and tactical-map actions are reserved for later gameplay stages and are not advertised as implemented here.
+Some controls and vehicle behaviors may need Studio/device-specific tuning.
 
 ## Validation
 
 Run:
 `python3 scripts/validate_project.py`
 
-This validates project JSON, mapped source paths, required foundation files, and basic repository invariants. GitHub Actions runs the same check on pushes and pull requests. It is a structural check, not a substitute for Luau analysis or Roblox Studio runtime testing.
+GitHub Actions runs the structural validator on pushes. This checks project JSON, required files, system wiring, configuration, and documentation. It is not Luau static analysis and does not replace Roblox Studio runtime testing.
 
-## Development rules
+## Development and asset rules
 
-- Server authority for damage, ammunition, scoring, progression, and persistence.
-- Treat every client remote request as untrusted and validate it on the server.
-- Keep modules small and systems separated.
-- Never commit secrets or private credentials.
-- Record external asset source and license before adding third-party assets.
-- Do not mark Studio-only tests as passed until they are performed in Studio.
+- Server authority for damage, ammunition, scoring, progression, campaign, and persistence.
+- Treat client remote requests as untrusted and validate them on the server.
+- Do not commit secrets or private credentials.
+- Record the source and license for every third-party asset.
+- Use only original or properly licensed audio.
+- Do not claim Studio tests or publishing were completed unless they actually were.
 
 ## Roadmap
 
-The authoritative roadmap contains exactly 100 stages in ten batches. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md). Development proceeds continuously through the remaining roadmap phases; the user can request changes or pause at any time.
+The authoritative roadmap contains exactly 100 stages in ten phases. Development is continuing through the remaining work; see [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
