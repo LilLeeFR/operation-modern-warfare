@@ -31,17 +31,24 @@ function PerformanceService.Initialize()
             local aiCount = countModels("OMW_AI")
             local vehicleCount = countModels("OMW_Vehicles")
             local debrisFolder = workspace:FindFirstChild("OMW_DestructionDebris")
+            local impactFolder = workspace:FindFirstChild("OMW_ImpactMarks")
             local debrisCount = debrisFolder and #debrisFolder:GetChildren() or 0
+            local impactMarkCount = impactFolder and #impactFolder:GetChildren() or 0
+            local activeFires = workspace:GetAttribute("OMW_DestructionActiveFires") or 0
+            local explosionCandidates = workspace:GetAttribute("OMW_DestructionExplosionCandidateCount") or 0
             workspace:SetAttribute("OMW_ServerFPS", math.floor(serverFps + 0.5))
             workspace:SetAttribute("OMW_ServerFrameTimeMs", math.floor(average * 1000 * 10 + 0.5) / 10)
             workspace:SetAttribute("OMW_ActiveAICount", aiCount)
             workspace:SetAttribute("OMW_ActiveVehicleCount", vehicleCount)
             workspace:SetAttribute("OMW_DestructionDebrisCount", debrisCount)
-            local warning = serverFps < 28 or debrisCount > 100
+            workspace:SetAttribute("OMW_ImpactMarkCount", impactMarkCount)
+            workspace:SetAttribute("OMW_DestructionActiveFires", activeFires)
+            local warning = serverFps < 28 or debrisCount > 150 or impactMarkCount > 220
+                or activeFires >= 12 or explosionCandidates >= 200
             workspace:SetAttribute("OMW_PerformanceWarning", warning)
             if warning and os.clock() - lastWarning > 30 then
                 lastWarning = os.clock()
-                Logger.Warn(string.format("Performance warning: server %.1f FPS, %d AI models, %d vehicles, %d debris parts.", serverFps, aiCount, vehicleCount, debrisCount))
+                Logger.Warn(string.format("Performance warning: server %.1f FPS, %d AI models, %d vehicles, %d debris, %d impact marks, %d fires, %d blast candidates.", serverFps, aiCount, vehicleCount, debrisCount, impactMarkCount, activeFires, explosionCandidates))
             end
         end
     end)
