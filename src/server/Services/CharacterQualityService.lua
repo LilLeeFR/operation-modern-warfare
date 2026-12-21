@@ -31,6 +31,22 @@ function CharacterQualityService.Validate(character: Model)
         table.insert(missing, "Animator")
     end
 
+    local rightHand = character:FindFirstChild("RightHand")
+    local upperTorso = character:FindFirstChild("UpperTorso")
+    local lowerTorso = character:FindFirstChild("LowerTorso")
+    if rightHand and not rightHand:FindFirstChild("SwordmastersWeaponGrip") then
+        table.insert(missing, "weapon grip attachment")
+    end
+    if upperTorso and not upperTorso:FindFirstChild("SwordmastersBackWeapon") then
+        table.insert(missing, "back weapon attachment")
+    end
+    if lowerTorso and not lowerTorso:FindFirstChild("SwordmastersHipWeapon") then
+        table.insert(missing, "hip weapon attachment")
+    end
+    if not character:FindFirstChild("SWORDMASTERS_Wanderer_Chest") then
+        table.insert(missing, "chest armor accessory")
+    end
+
     if #missing > 0 then
         character:SetAttribute("SwordmastersCharacterQuality", "NeedsReview")
         warn("[SWORDMASTERS] Character validation failed: " .. table.concat(missing, ", "))
