@@ -48,3 +48,16 @@ This is an early world-generation foundation. It now also carves three lake basi
 ## World quality checks
 
 `WorldQualityService` runs after the initial world build and checks that the world folders, spawn point, generated-state flag, vegetation, lakes, village buildings, and fortress landmark exist. It reports a `SwordmastersWorldQuality` attribute of `Passed` or `NeedsReview`. This is a structural runtime check; it does not replace visual inspection, collision testing, or performance profiling in Roblox Studio.
+
+
+## Implemented sandbox interactions — current branch
+
+The M-key sandbox menu is initialized by the client bootstrap. It offers three server-approved physical props: wooden crate, stone block, and barrel. The server computes placement from the character position and a downward world raycast; clients cannot submit arbitrary CFrames, sizes, materials, or owner IDs. Requests are rate-limited, the server caps each player at 20 spawned props and the world at 80, and the clear action only deletes that player's objects after a second confirmation click. Props are unanchored physical assemblies and remain server-owned for simulation.
+
+Generated cottage doors are configured after world generation. Each receives a server-created hinge constraint and an E-key proximity prompt. The server checks the character, health, distance, and a per-player interaction cooldown before changing the hinge target. These doors are basic open/close interactions, not a full building-interior or inventory system.
+
+Sprint and crouch input are routed through the shared player controller. R6 crouch/sprint posing uses R6 Motor6D names; R15 pose handling remains as a compatibility path. The configured experience rig is R6.
+
+## Remaining completion boundary
+
+This branch is not the finished 100-stage game. Full enterable interiors, civilian/NPC simulation, magic, advanced object manipulation, structural destruction, persistence, shared-world lifecycle, and complete multiplayer testing remain unfinished. Weapon-use and combat development is outside the work that can be completed here. Structural checks do not prove that Roblox physics, prompts, animation, or multiplayer behave correctly in Studio.
