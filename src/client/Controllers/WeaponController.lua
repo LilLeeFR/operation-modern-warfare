@@ -210,6 +210,7 @@ function WeaponController.Initialize()
             updateHud()
         end
     end)
+    request:FireServer("Sync")
     UserInputService.InputBegan:Connect(function(input, processed)
         if processed then return end
         if input.KeyCode == Enum.KeyCode.G then menu.Visible = not menu.Visible end
