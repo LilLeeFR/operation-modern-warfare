@@ -1,6 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig)
 local MapBuilder = require(script.Parent.MapBuilder)
+local TerrainService = require(script.Parent.TerrainService)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 
 local MapService = {}
@@ -13,7 +14,10 @@ end
 function MapService.Initialize()
     local mapId = chooseMap()
     local definition = MapConfig.Maps[mapId]
-    local ok, result = pcall(MapBuilder.Build, mapId, definition, MapConfig)
+    local ok, result = pcall(function()
+        TerrainService.Prepare(MapConfig.MapSize, definition.Theme)
+        return MapBuilder.Build(mapId, definition, MapConfig)
+    end)
     if not ok then
         Logger.Warn("Map generation failed: " .. tostring(result))
         return false
