@@ -277,7 +277,7 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
     if upper then
         local frontZ = -(upper.Z * 0.5 + 0.075)
         local backZ = upper.Z * 0.5 + 0.075
-        fittedPlate("UpperTorso", "Breastplate", Vector3.new(1.08, 0.94, 0.18), CFrame.new(0, 0, frontZ), steel)
+        weldArmorPiece(character, "UpperTorso", "Breastplate", Vector3.new(upper.X * 1.08, upper.Y * 0.94, upper.Z * 0.24), CFrame.new(0, 0, frontZ - 0.025), steel, Enum.Material.Metal, Enum.PartType.Ball)
         fittedPlate("UpperTorso", "BreastplateUpperContour", Vector3.new(0.84, 0.24, 0.22), CFrame.new(0, upper.Y * 0.31, frontZ - 0.025), brightSteel)
         fittedPlate("UpperTorso", "BreastplateLowerContour", Vector3.new(0.94, 0.16, 0.22), CFrame.new(0, -upper.Y * 0.34, frontZ - 0.025), darkSteel)
         fittedPlate("UpperTorso", "BreastplateRidge", Vector3.new(0.075, 0.78, 0.25), CFrame.new(0, 0, frontZ - 0.045), brightSteel)
@@ -333,8 +333,9 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
 
         local armUpperSize = bodySize(upperArm)
         if armUpperSize then
-            fittedPlate(upperArm, key .. "PauldronTop", Vector3.new(1.22, 0.40, 1.22),
-                CFrame.new(0, armUpperSize.Y * 0.40, 0), brightSteel)
+            weldArmorPiece(character, upperArm, key .. "PauldronTop",
+                Vector3.new(armUpperSize.X * 1.30, armUpperSize.Y * 0.62, armUpperSize.Z * 1.30),
+                CFrame.new(0, armUpperSize.Y * 0.36, 0), brightSteel, Enum.Material.Metal, Enum.PartType.Ball)
             fittedPlate(upperArm, key .. "PauldronRim", Vector3.new(1.28, 0.13, 1.28),
                 CFrame.new(0, armUpperSize.Y * 0.18, 0), darkSteel)
             fittedPlate(upperArm, key .. "UpperArmStrap", Vector3.new(1.08, 0.11, 1.10),
@@ -365,8 +366,10 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
                 CFrame.new(0, 0, -(shinSize.Z * 0.5 + 0.07)), steel)
             fittedPlate(lowerLeg, key .. "GreaveRidge", Vector3.new(0.10, 0.82, 0.28),
                 CFrame.new(0, 0, -(shinSize.Z * 0.5 + 0.10)), brightSteel)
-            fittedPlate(lowerLeg, key .. "KneeCop", Vector3.new(1.12, 0.30, 0.30),
-                CFrame.new(0, shinSize.Y * 0.43, -(shinSize.Z * 0.5 + 0.10)), brightSteel)
+            weldArmorPiece(character, lowerLeg, key .. "KneeCop",
+                Vector3.new(shinSize.X * 1.24, shinSize.Y * 0.36, shinSize.Z * 1.34),
+                CFrame.new(0, shinSize.Y * 0.43, -(shinSize.Z * 0.5 + 0.08)),
+                brightSteel, Enum.Material.Metal, Enum.PartType.Ball)
             fittedPlate(lowerLeg, key .. "GreaveStrap", Vector3.new(1.10, 0.10, 1.12),
                 CFrame.new(0, -shinSize.Y * 0.30, 0), leather, Enum.Material.Fabric)
         end
@@ -379,8 +382,10 @@ local function addLayeredArmor(character: Model, armorName: string, helmetEnable
             fittedShell("Head", "HelmetCrownShell", Vector3.new(1.12, 1.22, 1.18), CFrame.new(0, 0.035, 0))
             fittedPlate("Head", "HelmetBrow", Vector3.new(0.94, 0.16, 0.20),
                 CFrame.new(0, head.Y * 0.19, -(head.Z * 0.5 + 0.11)), brightSteel)
-            fittedPlate("Head", "HelmetVisor", Vector3.new(0.88, 0.34, 0.22),
-                CFrame.new(0, -head.Y * 0.015, -(head.Z * 0.5 + 0.12)), darkSteel)
+            weldArmorPiece(character, "Head", "HelmetVisor",
+                Vector3.new(head.X * 0.94, head.Y * 0.36, head.Z * 0.34),
+                CFrame.new(0, -head.Y * 0.015, -(head.Z * 0.5 + 0.12)),
+                darkSteel, Enum.Material.Metal, Enum.PartType.Ball)
             fittedPlate("Head", "HelmetEyeSlit", Vector3.new(0.56, 0.045, 0.24),
                 CFrame.new(0, head.Y * 0.035, -(head.Z * 0.5 + 0.17)), Color3.fromRGB(12, 15, 20), Enum.Material.SmoothPlastic)
             fittedPlate("Head", "HelmetChin", Vector3.new(0.76, 0.20, 0.22),
