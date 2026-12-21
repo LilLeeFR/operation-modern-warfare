@@ -222,7 +222,8 @@ function WeaponController.Initialize()
     ContextActionService:BindAction("OMW_GunsmithMenu", function(_, state)
         if state == Enum.UserInputState.Begin then menu.Visible = not menu.Visible end
         return Enum.ContextActionResult.Sink
-    end, false, Enum.KeyCode.ButtonY)
+    end, true, Enum.KeyCode.ButtonY)
+    ContextActionService:SetTitle("OMW_GunsmithMenu", "LOADOUT")
 end
 
 return WeaponController
