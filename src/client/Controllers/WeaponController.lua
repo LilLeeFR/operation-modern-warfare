@@ -330,6 +330,7 @@ function WeaponController.Initialize()
         if input.KeyCode == Enum.KeyCode.G then setMenuVisible(not menu.Visible) end
     end)
     ContextActionService:BindAction("OMW_GunsmithMenu", function(_, state)
+        if player:GetAttribute("InVehicle") == true then return Enum.ContextActionResult.Pass end
         if state == Enum.UserInputState.Begin then setMenuVisible(not menu.Visible) end
         return Enum.ContextActionResult.Sink
     end, true, Enum.KeyCode.ButtonY)
