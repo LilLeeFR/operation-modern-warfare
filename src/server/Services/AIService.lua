@@ -102,6 +102,12 @@ local function createSoldier(team, index, spawnPosition)
     table.insert(squads[squadId].Members, agent)
     table.insert(agents, agent)
     humanoid.Died:Connect(function()
+        local squad = squads[squadId]
+        if squad then
+            local memberIndex = table.find(squad.Members, agent)
+            if memberIndex then table.remove(squad.Members, memberIndex) end
+            if squad.Target == humanoid then squad.Target = nil squad.TargetExpires = 0 end
+        end
         for index, entry in agents do
             if entry == agent then
                 table.remove(agents, index)
@@ -296,7 +302,7 @@ function AIService.StartMatch(player)
 end
 
 function AIService.IssueCommand(player, command)
-    if not active or player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= "Friendly" then return false end
+    if not active or player:GetAttribute("InMatch") ~= true then return false end
     local valid = {Follow = true, Hold = true, Defend = true, Attack = true, Regroup = true}
     if not valid[command] then return false end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -304,7 +310,7 @@ function AIService.IssueCommand(player, command)
     local position = root.Position
     if command == "Defend" then position = position + root.CFrame.LookVector * 35 end
     for _, agent in agents do
-        if agent.Team == "Friendly" and agent.Humanoid.Health > 0 then
+        if agent.Team == player:GetAttribute("Team") and agent.Humanoid.Health > 0 then
             agent.Command = command
             agent.CommandPosition = position
             agent.LastGoal = nil
@@ -314,7 +320,7 @@ function AIService.IssueCommand(player, command)
 end
 
 function AIService.SetDifficulty(player, difficulty)
-    if player:GetAttribute("InMatch") ~= true or player:GetAttribute("Team") ~= "Friendly" then return false end
+    if player:GetAttribute("InMatch") ~= true then return false end
     local allowed = AIConfig.DifficultyProfiles[difficulty]
     if not allowed then return false end
     workspace:SetAttribute("OMW_AIDifficulty", difficulty)
