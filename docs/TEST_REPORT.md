@@ -134,3 +134,21 @@ Added four cobblestone branch spurs from the main road toward the heartland vill
 ## World-generation performance metrics follow-up
 
 WorldGenerationService now records total generation duration and generated BasePart count as Workspace attributes and prints both values. It warns when generation exceeds 120 seconds or the generated world exceeds 12,000 BaseParts. WorldQualityService verifies that both metrics were recorded. GitHub Actions run 50934587129 passed structural validation, Rojo place build, and artifact upload on source head 56f5617449ea3071d6ecdc0c586161974bb62cce. Actual generation time, terrain quality, memory, and frame performance must still be measured in Roblox Studio on representative hardware.
+
+
+## Stage 21–30 source implementation status
+
+The current development branch now contains source implementations for all ten Stage 21–30 world categories:
+
+- **21 — World generation and terrain architecture:** deterministic terrain generation, four region types, generated world folders, spawn platform, and measured generation duration/BasePart count.
+- **22 — Large medieval landscape:** two settlements, a farmstead, a ruined fortress, Stonehill Castle, lakes, river, forests, and highland terrain.
+- **23 — Medieval village construction:** central square, cottages, enterable inn, smithy workshop, market stalls, public benches, and a second hamlet.
+- **24 — Castle and fortress construction:** curtain walls, towers, gates, courtyards, keeps, and usable throne seats.
+- **25 — Forests, mountains, rivers, and roads:** procedural vegetation and boulders, river bridge, main road, and four settlement road spurs.
+- **26 — Enterable buildings and interiors:** cottage, inn, smithy, fortress keep, and castle keep spaces with server-configured doors.
+- **27 — Furniture and environmental props:** beds, tables, benches, chests, hearths, crates, hay bales, wheat crops, and windmill.
+- **28 — Building construction architecture:** shared procedural building-part construction and landmark assembly helpers.
+- **29 — World streaming and environment optimization:** Workspace streaming configuration, generation yielding, part-count/time metrics, and performance warnings.
+- **30 — World quality assurance:** runtime checks for required structures, prompts, hinges, seats, NPC setup, road branches, and generation metrics.
+
+**These stages are not yet marked fully complete.** Roblox Studio runtime testing is still required for terrain/structure placement, door and seat physics, NPC animation and pathfinding, windmill rotation, streaming transitions, and performance on representative devices. Automated structural validation and Rojo serialization/build are not substitutes for those tests.
