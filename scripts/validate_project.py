@@ -122,7 +122,7 @@ if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server
 
 client_bootstrap = read("src/client/Bootstrap.client.lua")
 world_entry_controller = read("src/client/Controllers/WorldEntryController.lua")
-for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CONTROLS & HELP", "PlayerController.SetMenuLocked(true)", "CursorController.SetMenuOpen(\"WorldEntry\", true)", "Touch, Keyboard"):
+for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CONTROLS & HELP", "PlayerController.SetMenuLocked(true)", "CursorController.SetMenuOpen(\"WorldEntry\", true)", "TOUCH, KEYBOARD", "CONTROLLER SUPPORT"):
     if token not in world_entry_controller:
         errors.append(f"Medieval world entry menu is missing required behavior: {token}")
 if "WorldEntryController.Initialize()" not in client_bootstrap:
