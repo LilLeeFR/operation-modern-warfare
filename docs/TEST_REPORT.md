@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `2b349b7ae9956b1f5bc1034e58ca5f135499a379`  
+**Validated source head:** `ec06dd4127b9ba0f468694654f17698e4d4cd68b`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50932869176` — completed successfully
+**GitHub Actions run:** `50933320099` — completed successfully
 
 ## Result
 
@@ -88,3 +88,8 @@ Added a timber windmill beside the farmstead with a server-driven HingeConstrain
 ## R6 civilian animation follow-up
 
 Added server-loaded R6 idle, walk, sit, and jump animation tracks for generated civilians. The tracks respond to Humanoid.Running, Humanoid.Seated, and Humanoid.Jumping events; death stops the tracks. WorldQualityService checks that idle and walk tracks were successfully created for each generated civilian. GitHub Actions run 50933060564 passed structural validation, Rojo place build, and artifact upload on branch head 607f9c1e76e9f387cfddcc31cdc406d2aa837c45. Roblox Studio still needs to verify that the selected default animation assets are accessible and that NPC movement, sitting, and animation transitions look correct.
+
+
+## Peaceful civilian routine follow-up
+
+Peaceful villagers now use role-specific daytime market work targets, gather near the village square after dark based on the live day/night daylight attribute, and use a higher chance of sitting during evening routines. The traveler retains skittish behavior. Conversation prompts now display distinct profession-specific lines for the miller, herbalist, carpenter, baker, and traveler. WorldQualityService checks that each civilian has a runtime schedule state. Structural validation and the Rojo place build passed on source head ec06dd4127b9ba0f468694654f17698e4d4cd68b (GitHub Actions run 50933320099). The timing, pathfinding around stalls, night seating, and dialogue display still require Roblox Studio Play testing.
