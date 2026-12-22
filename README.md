@@ -1,6 +1,6 @@
 # SWORDMASTERS
 
-A cross-platform medieval fantasy physics sandbox built as a genuine Roblox experience using Luau, Roblox Studio, and Rojo, with keyboard/mouse, touch, and gamepad input paths under active testing.
+A PC-only medieval fantasy physics sandbox built as a genuine Roblox experience using Luau, Roblox Studio, and Rojo, designed for keyboard-and-mouse gameplay.
 
 ## Project status
 
