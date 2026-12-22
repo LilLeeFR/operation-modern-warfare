@@ -17,6 +17,7 @@ local BuildingInteractionService = require(script.Parent.Services.BuildingIntera
 local NPCService = require(script.Parent.Services.NPCService)
 local MeleeCombatService = require(script.Parent.Services.MeleeCombatService)
 local PhysicsService = require(script.Parent.Services.PhysicsService)
+local WorldDestructionService = require(script.Parent.Services.WorldDestructionService)
 
 Players.CharacterAutoLoads = false
 
@@ -26,6 +27,7 @@ PlayerLifecycleService.Initialize()
 WorldFoundationService.Initialize()
 DayNightService.Initialize()
 WorldGenerationService.Initialize()
+WorldDestructionService.Initialize()
 BuildingInteractionService.Initialize()
 NPCService.Initialize()
 MeleeCombatService.Initialize()
