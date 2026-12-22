@@ -9,7 +9,7 @@ local MeleeWeaponController = {}
 local request: RemoteEvent
 local stateRemote: RemoteEvent
 local boundTools = setmetatable({}, {__mode="k"})
-local blocking = false
+local blocking = false\nlocal weaponIds = {}\nlocal currentWeaponIndex = 1\nfor id in pairs(Config.Weapons) do table.insert(weaponIds, id) end\ntable.sort(weaponIds)\nfor index, id in ipairs(weaponIds) do if id == Config.StartingWeapon then currentWeaponIndex = index end end
 
 local function bindTool(tool: Tool)
     if boundTools[tool] or not tool:GetAttribute("MeleeWeaponId") then return end
