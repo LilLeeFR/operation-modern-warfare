@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated branch head:** `81825f3f9852613b04e2c4e7d6946fd244e82dfe`  
+**Latest validated branch head:** `8e045ac22ef3c9c3cf1730796fe50f97b8664f98`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50933423208` — completed successfully
+**GitHub Actions run:** `50933545046` — completed successfully
 
 ## Result
 
@@ -97,4 +97,9 @@ Peaceful villagers now use role-specific daytime market work targets, gather nea
 
 ## Latest full-source validation
 
-The latest recorded branch head, 81825f3f9852613b04e2c4e7d6946fd244e82dfe, passed the complete GitHub Actions workflow (run 50933423208): project structure validation, pinned Rojo installation, Roblox place serialization, and build artifact upload. The main branch remained unchanged at 4c5b98962fe0d654ff120a629d53b8c54e2ac0b9. This is still not a Roblox Studio runtime test and does not make the game finished or fetch-ready.
+The latest recorded branch head, 8e045ac22ef3c9c3cf1730796fe50f97b8664f98, passed the complete GitHub Actions workflow (run 50933545046): project structure validation, pinned Rojo installation, Roblox place serialization, and build artifact upload. The main branch remained unchanged at 4c5b98962fe0d654ff120a629d53b8c54e2ac0b9. This is still not a Roblox Studio runtime test and does not make the game finished or fetch-ready.
+
+
+## Bridge approach refinement
+
+Lowered the wooden bridge deck to sit close to the surrounding bank surface, reducing the step at both approaches while retaining clearance above the generated river water. The validator and Rojo place build passed on source head 8e045ac22ef3c9c3cf1730796fe50f97b8664f98 (GitHub Actions run 50933545046). Bank alignment, water clearance, collision, and player traversal still require Roblox Studio runtime verification.
