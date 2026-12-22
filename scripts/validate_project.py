@@ -250,14 +250,14 @@ for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrai
 
 
 sandbox_service = read("src/server/Services/SandboxService.lua")
-for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "GetStatus"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE", "NPCService.SpawnSandboxCivilian", 'action == "SpawnVillager"'):
+for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "GetStatus"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE", "NPCService.SpawnSandboxCivilian", "NPCService.GetSandboxCount", "NpcOwnedCount", 'action == "SpawnVillager"'):
     if token not in sandbox_service:
         errors.append(f"Server sandbox validation is missing required protection or behavior: {token}")
 for kind in ("WoodenCrate", "StoneBlock", "Barrel"):
     if kind not in sandbox_service:
         errors.append(f"Sandbox prop allowlist is missing: {kind}")
 sandbox_controller = read("src/client/Controllers/SandboxController.lua")
-for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "SpawnVillager", "SpawnTraveler", "CONFIRM CLEAR"):
+for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "SpawnVillager", "SpawnTraveler", "PeacefulNPCCount", "YOUR PEACEFUL NPCS", "CONFIRM CLEAR"):
     if token not in sandbox_controller:
         errors.append(f"Sandbox menu is missing required control or feedback: {token}")
 player_controller = read("src/client/Controllers/PlayerController.lua")
