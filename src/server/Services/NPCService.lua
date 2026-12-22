@@ -393,7 +393,10 @@ function NPCService.SpawnSandboxCivilian(player: Player, kind: string): (boolean
     local target = root.Position + root.CFrame.LookVector * 12
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = {character, folder}
+    local spawnedObjects = world:FindFirstChild("SpawnedObjects")
+    local excluded = {character, folder}
+    if spawnedObjects then table.insert(excluded, spawnedObjects) end
+    params.FilterDescendantsInstances = excluded
     local result = Workspace:Raycast(target + Vector3.new(0, 18, 0), Vector3.new(0, -70, 0), params)
     if not result or result.Material == Enum.Material.Water or result.Normal.Y < 0.65 then
         return false, "There is no safe, level ground in front of you."
