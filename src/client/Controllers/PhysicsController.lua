@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local Config = require(ReplicatedStorage.Shared.Config.PhysicsConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
@@ -44,8 +45,16 @@ function PhysicsController.Initialize()
     end)
 
     stateRemote.OnClientEvent:Connect(function(state)
-        if type(state) == "table" and state.Success == false then
-            holding = false
+        if type(state) ~= "table" then return end
+        if state.Success == false then holding = false end
+        if type(state.Message) == "string" then
+            pcall(function()
+                StarterGui:SetCore("SendNotification", {
+                    Title = "SWORDMASTERS PHYSICS",
+                    Text = state.Message,
+                    Duration = 2,
+                })
+            end)
         end
     end)
 
