@@ -121,6 +121,12 @@ if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server
     errors.append("Military services must not be started by the SWORDMASTERS server bootstrap")
 
 client_bootstrap = read("src/client/Bootstrap.client.lua")
+world_entry_controller = read("src/client/Controllers/WorldEntryController.lua")
+for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CONTROLS & HELP", "PlayerController.SetMenuLocked(true)", "CursorController.SetMenuOpen(\"WorldEntry\", true)", "Touch, Keyboard"):
+    if token not in world_entry_controller:
+        errors.append(f"Medieval world entry menu is missing required behavior: {token}")
+if "WorldEntryController.Initialize()" not in client_bootstrap:
+    errors.append("The medieval world entry menu must be initialized by the client bootstrap")
 if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
     errors.append("Player movement and sandbox menu controllers must be initialized by the client bootstrap")
 for name in ("InputController", "CameraController", "CharacterController", "AnimationController", "CursorController", "PlayerController", "SandboxController"):
