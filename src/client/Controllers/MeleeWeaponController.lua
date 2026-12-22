@@ -9,7 +9,15 @@ local MeleeWeaponController = {}
 local request: RemoteEvent
 local stateRemote: RemoteEvent
 local boundTools = setmetatable({}, {__mode="k"})
-local blocking = false\nlocal weaponIds = {}\nlocal currentWeaponIndex = 1\nfor id in pairs(Config.Weapons) do table.insert(weaponIds, id) end\ntable.sort(weaponIds)\nfor index, id in ipairs(weaponIds) do if id == Config.StartingWeapon then currentWeaponIndex = index end end
+local blocking = false
+local weaponIds = {}
+local currentWeaponIndex = 1
+
+for id in pairs(Config.Weapons) do table.insert(weaponIds, id) end
+table.sort(weaponIds)
+for index, id in ipairs(weaponIds) do
+    if id == Config.StartingWeapon then currentWeaponIndex = index end
+end
 
 local function bindTool(tool: Tool)
     if boundTools[tool] or not tool:GetAttribute("MeleeWeaponId") then return end
@@ -29,6 +37,12 @@ local function scan(container: Instance?)
     end)
 end
 
+local function equip(id: string)
+    if request then request:FireServer("Equip", id) end
+    local index = table.find(weaponIds, id)
+    if index then currentWeaponIndex = index end
+end
+
 function MeleeWeaponController.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     request = remotes:WaitForChild(RemoteNames.MeleeRequest) :: RemoteEvent
@@ -38,32 +52,37 @@ function MeleeWeaponController.Initialize()
         scan(character)
     end)
     if player.Character then scan(player.Character) end
+
     UserInputService.InputBegan:Connect(function(input, processed)
         if processed or UserInputService:GetFocusedTextBox() then return end
         if input.KeyCode == Config.BlockKey and not blocking then
             blocking = true
             request:FireServer("BlockStart")
         elseif input.KeyCode == Enum.KeyCode.One then
-            request:FireServer("Equip", "TrainingSword")
+            equip("TrainingSword")
         elseif input.KeyCode == Enum.KeyCode.Two then
-            request:FireServer("Equip", "Longsword")
+            equip("Longsword")
         elseif input.KeyCode == Enum.KeyCode.Three then
-            request:FireServer("Equip", "Greatsword")
+            equip("Greatsword")
         elseif input.KeyCode == Enum.KeyCode.Four then
-            request:FireServer("Equip", "BattleAxe")
+            equip("BattleAxe")
         elseif input.KeyCode == Enum.KeyCode.Five then
-            request:FireServer("Equip", "Spear")
+            equip("Spear")
+        elseif input.KeyCode == Enum.KeyCode.V then
+            currentWeaponIndex = currentWeaponIndex % #weaponIds + 1
+            equip(weaponIds[currentWeaponIndex])
         end
     end)
+
     UserInputService.InputEnded:Connect(function(input)
         if input.KeyCode == Config.BlockKey and blocking then
             blocking = false
             request:FireServer("BlockEnd")
         end
     end)
+
     stateRemote.OnClientEvent:Connect(function(kind)
         if kind == "Parry" then
-            -- Server-confirmed parry feedback hook; no client-side damage authority.
             player:SetAttribute("SwordmastersLastParry", os.clock())
         end
     end)
