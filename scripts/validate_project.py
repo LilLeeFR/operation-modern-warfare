@@ -131,8 +131,9 @@ input_controller = read("src/client/Controllers/InputController.lua")
 for token in ("SwordmastersSprint", "SwordmastersCrouch", "true, GameConfig.Input.Sprint", "Enum.KeyCode.ButtonL3", "Enum.KeyCode.ButtonR3", "SetTitle", "SetPosition"):
     if token not in input_controller:
         errors.append(f"Touch/gamepad movement input is missing: {token}")
+touch_sandbox_controller = read("src/client/Controllers/SandboxController.lua")
 for token in ('Enum.KeyCode.ButtonY', 'SetTitle("SwordmastersSandboxMenu", "BUILD")', 'SetPosition("SwordmastersSandboxMenu"'):
-    if token not in sandbox_controller:
+    if token not in touch_sandbox_controller:
         errors.append(f"Touch/gamepad build menu access is missing: {token}")
 if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
     errors.append("Player movement and sandbox menu controllers must be initialized by the client bootstrap")
