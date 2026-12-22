@@ -296,6 +296,9 @@ npc_service = read("src/server/Services/NPCService.lua")
 for token in ("RestingAtVillageSquare", "WorkingAtMarket", "SwordmastersDaylight", "SwordmastersNPCSchedule"):
     if token not in npc_service:
         errors.append(f"Peaceful NPC daily schedule is missing: {token}")
+for token in ("ROLE_DIALOGUE", "Miller", "Herbalist", "Carpenter", "Baker", "Traveler"):
+    if token not in npc_service:
+        errors.append(f"Peaceful NPC role dialogue is missing: {token}")
 for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "(isNight and 0.65 or 0.12)", "VillageSquareBench", "SpawnSandboxCivilian", "MAX_SANDBOX_CIVILIANS_TOTAL = 12", "MAX_SANDBOX_CIVILIANS_PER_PLAYER = 4", "SwordmastersNPCSource", "SwordmastersNPCOwnerUserId", "RaycastParams.new()", "Players.PlayerRemoving", "applyCivilianAnimations", "180435571", "180426354", "178130996", "SwordmastersAnimationsReady"):
     if token not in npc_service:
         errors.append(f"Peaceful NPC seating behavior is missing: {token}")
