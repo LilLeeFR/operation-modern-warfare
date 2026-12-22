@@ -13,7 +13,7 @@ local definitions = {
     Lance = {Name="Lance", Family="Polearm", Damage=32, Cooldown=0.95, Reach=10.5, Width=3.0, Height=3.5, Weight=1.6, Grip=CFrame.new(0,-1.6,0)*CFrame.Angles(math.rad(90),0,0), Color=Color3.fromRGB(125,105,78), Material=Enum.Material.Wood, Shape="Lance"},
     OakShield = {Name="Oak Shield", Family="Shield", Damage=8, Cooldown=0.9, Reach=3.5, Width=3.5, Height=3.5, Weight=1.4, Grip=CFrame.new(0,-0.4,-0.4), Color=Color3.fromRGB(104,68,39), Material=Enum.Material.Wood, Shape="Shield", BlockReduction=0.72},
     KiteShield = {Name="Kite Shield", Family="Shield", Damage=10, Cooldown=0.95, Reach=3.5, Width=3.8, Height=4.0, Weight=1.8, Grip=CFrame.new(0,-0.45,-0.45), Color=Color3.fromRGB(112,116,124), Material=Enum.Material.Metal, Shape="Shield", BlockReduction=0.82},
-    Longbow = {Name="Longbow", Family="Ranged", Damage=26, Cooldown=1.0, Reach=0, Width=0, Height=0, Weight=1.0, Color=Color3.fromRGB(110,76,42), Material=Enum.Material.Wood, Shape="Bow"},
-    Crossbow = {Name="Crossbow", Family="Ranged", Damage=34, Cooldown=1.35, Reach=0, Width=0, Height=0, Weight=1.5, Color=Color3.fromRGB(110,76,42), Material=Enum.Material.Wood, Shape="Crossbow"},
+    Longbow = {Name="Longbow", Family="Ranged", Damage=26, Cooldown=1.0, Reach=0, Width=0, Height=0, Weight=1.0, Color=Color3.fromRGB(110,76,42), Material=Enum.Material.Wood, Shape="Bow", ProjectileSpeed=165, ProjectileGravityScale=0.27},
+    Crossbow = {Name="Crossbow", Family="Ranged", Damage=34, Cooldown=1.35, Reach=0, Width=0, Height=0, Weight=1.5, Color=Color3.fromRGB(110,76,42), Material=Enum.Material.Wood, Shape="Crossbow", ProjectileSpeed=225, ProjectileGravityScale=0.12},
 }
 return table.freeze({StartingWeapon="TrainingSword", Weapons=table.freeze(definitions), BlockKey=Enum.KeyCode.F, ParryWindow=0.28})
