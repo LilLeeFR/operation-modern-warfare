@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated branch head:** `24f3eb02278af4af4316e49698ceba6aa0f28515`  
+**Validated source head:** `2b349b7ae9956b1f5bc1034e58ca5f135499a379`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50932668462` — completed successfully
+**GitHub Actions run:** `50932869176` — completed successfully
 
 ## Result
 
@@ -78,3 +78,8 @@ Two public benches were added beside the village square. Peaceful civilians now 
 ## Peaceful NPC sandbox spawning follow-up
 
 The M-key sandbox menu now includes controls to spawn a peaceful villager or skittish traveler. The server validates the requested type, requires a living player character, raycasts for nearby ground, rejects water and steep surfaces, and enforces a maximum of four sandbox NPCs per player and twelve across the server. Player-owned sandbox NPCs are removed when their owner leaves; their death-respawn loop stops once the owner is no longer present. This does not add NPC combat or weapon behavior. GitHub Actions run 50932668462 passed structural validation, Rojo place build, and artifact upload on branch head 24f3eb02278af4af4316e49698ceba6aa0f28515. Actual spawning, pathfinding, respawn, cleanup, and multiplayer cap behavior still require Roblox Studio tests.
+
+
+## Animated farmstead windmill follow-up
+
+Added a timber windmill beside the farmstead with a server-driven HingeConstraint motor and four welded, non-collidable blades. The rotor hub is aligned with the anchored nacelle hinge and is server-owned when Roblox permits network ownership assignment. WorldQualityService verifies the motor constraint and all four welded blades. GitHub Actions run 50932869176 passed structural validation, Rojo place build, and artifact upload on source head 2b349b7ae9956b1f5bc1034e58ca5f135499a379. Windmill rotation, physics stability, and visual clearance still require Roblox Studio runtime testing.
