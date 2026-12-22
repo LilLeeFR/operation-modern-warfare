@@ -67,7 +67,7 @@ local function setOpen(open: boolean)
         if requestRemote then requestRemote:FireServer("GetStatus", {}) end
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
-        if statusLabel then statusLabel.Text = "Choose a prop to place in front of you." end
+        if statusLabel then statusLabel.Text = "Choose a prop or peaceful NPC to place in front of you." end
     end
 end
 
@@ -204,7 +204,7 @@ local function buildGui()
     statusLabel.Name = "Status"
     statusLabel.Size = UDim2.new(1, 0, 0, 36)
     statusLabel.BackgroundTransparency = 1
-    statusLabel.Text = "Choose a prop to place in front of you."
+    statusLabel.Text = "Choose a prop or peaceful NPC to place in front of you."
     statusLabel.TextColor3 = COLORS.Text
     statusLabel.TextSize = 12
     statusLabel.TextWrapped = true
