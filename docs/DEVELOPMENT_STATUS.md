@@ -46,4 +46,14 @@
 - Roblox Studio Play tests have not been performed here. R6 mesh fit, movement/respawn, each weapon, arrow trajectories, melee wall occlusion, shield placement/block/parry, NPC damage/death, multiplayer replication, and performance remain unverified.
 - This batch is not fetch-ready until the owner completes the one-time FBX import and Studio acceptance tests, and discovered defects are fixed.
 
+
+## Stages 41–50 — physics and destruction (source implementation underway)
+- Added shared physics interaction tuning and dedicated PhysicsRequest/PhysicsState remotes.
+- Added server-authoritative grabbing with AlignPosition/AlignOrientation, validated aim/range/mass/ownership, release, throwing, pushing, and pulling for the player's own spawned sandbox props.
+- Added PC controls: G grab/release, H throw, Z push, X pull.
+- Added server-side material durability for generated wood, glass, and stone/masonry building parts; medieval weapon hitboxes can damage up to three world parts per swing.
+- Added material-specific debris, bounded debris count/lifetime, support/roof role classification, and controlled roof release when structural supports are destroyed.
+- Added `scripts/validate_physics.py` and a CI workflow step.
+- Roblox Studio physics behavior, structural collapse, and four-player replication remain untested; stages 41–50 are not complete or fetch-ready.
+
 Legacy military modules remain inactive and are not the SWORDMASTERS medieval combat system.
