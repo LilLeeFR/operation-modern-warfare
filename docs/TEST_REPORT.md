@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated source head:** `5700830b3f6354418cf8dff6a47b791f44bf19de`  
+**Latest validated source head:** `1bae951b472ed9e9f429ded9eff6f87b89706968`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50934322689` — completed successfully
+**GitHub Actions run:** `50934704007` — completed successfully
 
 ## Result
 
@@ -152,3 +152,8 @@ The current development branch now contains source implementations for all ten S
 - **30 — World quality assurance:** runtime checks for required structures, prompts, hinges, seats, NPC setup, road branches, and generation metrics.
 
 **These stages are not yet marked fully complete.** Roblox Studio runtime testing is still required for terrain/structure placement, door and seat physics, NPC animation and pathfinding, windmill rotation, streaming transitions, and performance on representative devices. Automated structural validation and Rojo serialization/build are not substitutes for those tests.
+
+
+## Latest road network validation
+
+The four settlement road branches now align to the same grid-centered Z coordinate used by the main cobblestone road. Each branch is checked individually for at least one generated segment, and WorldQualityService verifies all four named connections. Zero-length segments are skipped. GitHub Actions run 50934704007 passed structural validation and Rojo place build on source head 1bae951b472ed9e9f429ded9eff6f87b89706968. Actual road continuity, terrain contact, and clearance around building footprints still require Studio inspection.
