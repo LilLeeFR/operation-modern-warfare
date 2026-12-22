@@ -22,7 +22,8 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, main village, Northfield hamlet, farmstead, ruined fortress, and Stonehill Castle appear correctly.
 - [ ] Inspect barn door hinge operation, fenced crop field collision, crop placement, and windmill rotation/clearance in Studio.
 - [ ] Verify the second hamlet's three cottages and market stall are separate from the main village and have accessible entrances.
-- [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.\n- [ ] Follow each settlement road spur to confirm it connects to the main road without running through building footprints.
+- [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
+- [ ] Follow each settlement road spur to confirm it connects to the main road without running through building footprints.
 - [ ] Check terrain seams, slopes, water placement, spawn clearance, and collision.
 - [ ] Confirm the randomized R6 character loads, respawns, and retains armor visuals.
 - [ ] Inspect armor fit during idle, walking, sprinting, crouching, jumping, and respawn.
