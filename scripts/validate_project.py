@@ -136,7 +136,7 @@ if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController
 for name in ("InputController", "CameraController", "CharacterController", "AnimationController", "CursorController", "PlayerController", "SandboxController"):
     if f"{name}.Initialize()" not in client_bootstrap:
         errors.append(f"Client bootstrap does not initialize {name}")
-if re.search(r"VehicleController|MatchController|WeaponController", client_bootstrap):
+if re.search(r"VehicleController|MatchController|(?<!Melee)WeaponController", client_bootstrap):
     errors.append("Military controllers must not be started by the SWORDMASTERS client bootstrap")
 
 remote_names = read("src/shared/RemoteNames.lua")
