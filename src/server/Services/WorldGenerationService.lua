@@ -603,6 +603,48 @@ local function generateVegetation()
     Workspace:SetAttribute("SwordmastersBoulderCount", rockCount)
 end
 
+local function generateRiverBridge()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then return end
+
+    -- The river crosses the map near x=0 at this deterministic centerline point.
+    local bridgeX = 0
+    local bridgeZ = -1050
+    local cellX = math.floor((bridgeX + MapConfig.WorldSize.X / 2) / MapConfig.Build.TerrainChunkSize)
+    local cellZ = math.floor((bridgeZ + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
+    local surfaceY = terrainHeight(bridgeX, bridgeZ, chooseRegion(cellX, cellZ))
+    local deckY = surfaceY + 3.5
+
+    local bridge = Instance.new("Model")
+    bridge.Name = "RiverStoneBridge"
+    bridge.Parent = buildings
+    bridge:SetAttribute("LandmarkType", "Bridge")
+
+    addBuildingPart(bridge, "BridgeDeck", Vector3.new(20, 1.5, 112),
+        CFrame.new(bridgeX, deckY, bridgeZ), Enum.Material.WoodPlanks, Color3.fromRGB(112, 83, 55))
+    addBuildingPart(bridge, "BridgeRailLeft", Vector3.new(1.2, 5, 112),
+        CFrame.new(bridgeX - 9.4, deckY + 3, bridgeZ), Enum.Material.Wood, Color3.fromRGB(77, 54, 37))
+    addBuildingPart(bridge, "BridgeRailRight", Vector3.new(1.2, 5, 112),
+        CFrame.new(bridgeX + 9.4, deckY + 3, bridgeZ), Enum.Material.Wood, Color3.fromRGB(77, 54, 37))
+
+    for _, offsetZ in ipairs({-52, -26, 0, 26, 52}) do
+        for _, side in ipairs({-1, 1}) do
+            addBuildingPart(bridge, "BridgeRailPost", Vector3.new(1.5, 6, 1.5),
+                CFrame.new(bridgeX + side * 9.4, deckY + 3, bridgeZ + offsetZ),
+                Enum.Material.Wood, Color3.fromRGB(91, 65, 43))
+        end
+    end
+
+    for _, offsetZ in ipairs({-42, 42}) do
+        addBuildingPart(bridge, "BridgeStoneAbutment", Vector3.new(26, 5, 12),
+            CFrame.new(bridgeX, deckY - 3, bridgeZ + offsetZ),
+            Enum.Material.Cobblestone, Color3.fromRGB(91, 91, 86))
+    end
+
+    Workspace:SetAttribute("SwordmastersBridgeCount", 1)
+end
+
 local function generateMainRoad()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local environment = world and world:FindFirstChild("Environment")
@@ -642,6 +684,7 @@ function WorldGenerationService.Initialize()
     generateTerrain()
     generateWaterFeatures()
     generateRiver()
+    generateRiverBridge()
     generateMainRoad()
     generateVillage()
     generateRuinedFortress()
