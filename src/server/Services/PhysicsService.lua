@@ -55,6 +55,8 @@ local function release(player: Player, throwDirection: Vector3?)
     if held.targetAttachment then held.targetAttachment:Destroy() end
 
     local part = held.part
+    local model = part and part:FindFirstAncestorOfClass("Model")
+    if model then model:SetAttribute("SwordmastersHeldByUserId", nil) end
     if part and part.Parent then
         part.CanCollide = held.originalCanCollide
         part.Massless = held.originalMassless
@@ -171,7 +173,8 @@ local function applyImpulse(player: Player, direction: Vector3, pulling: boolean
     end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     if not root or not root:IsA("BasePart") then return end
-    local vector = pulling and (root.Position - part.Position).Unit or direction
+    local towardPlayer = root.Position - part.Position
+    local vector = pulling and (towardPlayer.Magnitude > 0.01 and towardPlayer.Unit or Vector3.new(0, 1, 0)) or direction
     local mass = math.clamp(part.AssemblyMass, 1, Config.MaximumObjectMass)
     local magnitude = pulling and Config.PullImpulse or Config.PushImpulse
     if part:CanSetNetworkOwnership() then part:SetNetworkOwner(nil) end
