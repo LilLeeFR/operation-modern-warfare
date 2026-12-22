@@ -864,7 +864,7 @@ local function generateFarmstead()
     hub.Name = "WindmillRotorHub"
     hub.Shape = Enum.PartType.Ball
     hub.Size = Vector3.new(3, 3, 3)
-    hub.CFrame = CFrame.new(windmillX, surfaceY + 18, windmillZ - 5.8)
+    hub.CFrame = CFrame.new(windmillX, surfaceY + 18, windmillZ - 4.5)
     hub.Material = Enum.Material.Metal
     hub.Color = Color3.fromRGB(92, 88, 78)
     hub.Anchored = false
