@@ -66,6 +66,36 @@ function WorldQualityService.Validate()
             table.insert(issues, "four furnished enterable cottages")
         end
 
+        local villageModel = buildings and buildings:FindFirstChild("HeartlandVillage")
+        local villageInn = villageModel and villageModel:FindFirstChild("VillageInn")
+        local innDoor = villageInn and villageInn:FindFirstChild("Door", true)
+        local innPrompt = innDoor and innDoor:FindFirstChild("OpenCloseDoor")
+        local innHinge = innDoor and innDoor:FindFirstChild("InteractiveDoorHinge")
+        local innSeatCount = 0
+        if villageInn then
+            for _, child in ipairs(villageInn:GetDescendants()) do
+                if child:IsA("Seat") and child:GetAttribute("SwordmastersUsableSeat") == true
+                    and child:FindFirstChild("UseInteriorSeat") then
+                    innSeatCount += 1
+                end
+            end
+        end
+        local marketStallCount = 0
+        if villageModel then
+            for _, child in ipairs(villageModel:GetChildren()) do
+                if child:IsA("Model") and string.find(child.Name, "VillageMarketStall") then
+                    marketStallCount += 1
+                end
+            end
+        end
+        if not villageInn or not villageInn:FindFirstChild("InnInteriorFloor")
+            or not villageInn:FindFirstChild("InnTableTop")
+            or not innPrompt or not innPrompt:IsA("ProximityPrompt")
+            or not innHinge or not innHinge:IsA("HingeConstraint")
+            or innSeatCount < 2 or marketStallCount < 2 then
+            table.insert(issues, "enterable furnished village inn and two market stalls")
+        end
+
         local fortress = buildings and buildings:FindFirstChild("RuinedStoneFortress")
         if not fortress then
             table.insert(issues, "ruined fortress landmark")
