@@ -24,7 +24,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Verify the per-player and global prop caps, request throttling, and owner-only clear behavior.
 - [ ] Verify saved props restore after rejoin and are limited to validated owner-owned prop types and positions.
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
-- [ ] Verify cottage doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.\n- [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.
+- [ ] Verify cottage doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.\n- [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.\n- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
 - [ ] Profile terrain generation, prop physics, and client/server performance.
 
