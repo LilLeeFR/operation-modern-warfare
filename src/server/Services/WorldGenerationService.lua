@@ -7,6 +7,7 @@ local generated = false
 local villageCenter: Vector3? = nil
 local fortressCenter: Vector3? = nil
 local farmsteadCenter: Vector3? = nil
+local hamletCenter: Vector3? = nil
 
 local REGION_ORDER = {
     "VillageHeartland",
@@ -625,6 +626,7 @@ local function generateVegetation()
                     and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
                     and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
                     and (not farmsteadCenter or (Vector2.new(x, z) - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 150)
+                    and (not hamletCenter or (Vector2.new(x, z) - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 120)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
@@ -642,6 +644,7 @@ local function generateVegetation()
                     local clearOfLandmarks = (not villageCenter or (rockPosition - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 125)
                         and (not fortressCenter or (rockPosition - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 135)
                         and (not farmsteadCenter or (rockPosition - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 155)
+                        and (not hamletCenter or (rockPosition - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 125)
                     local clearOfWater = (rockPosition - Vector2.new(-900, -650)).Magnitude > 85
                         and (rockPosition - Vector2.new(1050, 850)).Magnitude > 85
                         and (rockPosition - Vector2.new(-1250, 1150)).Magnitude > 85
@@ -926,6 +929,66 @@ local function generateFarmstead()
     Workspace:SetAttribute("SwordmastersFarmCropCount", cropCount)
 end
 
+local function generateHamlet()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then return end
+
+    local size = MapConfig.WorldSize
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local target = Vector2.new(-1100, 550)
+    local selectedX, selectedZ
+    local bestDistance = math.huge
+    for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
+        for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
+            local regionName = chooseRegion(cellX, cellZ)
+            local x = -size.X / 2 + cellX * chunkSize + chunkSize / 2
+            local z = -size.Y / 2 + cellZ * chunkSize + chunkSize / 2
+            local point = Vector2.new(x, z)
+            local riverZ = -1050 + math.sin(x / 650) * 160
+            local clearOfVillage = not villageCenter or (point - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 900
+            local clearOfFortress = not fortressCenter or (point - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 500
+            local clearOfFarm = not farmsteadCenter or (point - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 450
+            local clearOfRiver = math.abs(z - riverZ) > 180
+            local clearOfRoad = math.abs(z) > 100
+            local clearOfLakes = (point - Vector2.new(-900, -650)).Magnitude > 180
+                and (point - Vector2.new(1050, 850)).Magnitude > 180
+                and (point - Vector2.new(-1250, 1150)).Magnitude > 180
+            if regionName == "VillageHeartland" and clearOfVillage and clearOfFortress and clearOfFarm
+                and clearOfRiver and clearOfRoad and clearOfLakes then
+                local distance = (point - target).Magnitude
+                if distance < bestDistance then
+                    selectedX, selectedZ = x, z
+                    bestDistance = distance
+                end
+            end
+        end
+    end
+    if not selectedX then selectedX, selectedZ = -1100, 550 end
+
+    local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
+    local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
+    local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    hamletCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace.Terrain:FillBlock(CFrame.new(selectedX, surfaceY - 3, selectedZ), Vector3.new(150, 6, 140), Enum.Material.Grass)
+
+    local hamlet = Instance.new("Model")
+    hamlet.Name = "NorthfieldHamlet"
+    hamlet.Parent = buildings
+    hamlet:SetAttribute("LandmarkType", "Hamlet")
+    local offsets = {
+        Vector2.new(-42, 0),
+        Vector2.new(42, 0),
+        Vector2.new(0, 42),
+    }
+    for index, offset in ipairs(offsets) do
+        createCottage(hamlet, selectedX + offset.X, surfaceY, selectedZ + offset.Y, index)
+    end
+    createMarketStall(hamlet, "HamletMarketStall", selectedX, surfaceY, selectedZ - 42, Color3.fromRGB(118, 91, 65))
+    Workspace:SetAttribute("SwordmastersHamletCount", 1)
+    Workspace:SetAttribute("SwordmastersHamletBuildingCount", #offsets)
+end
+
 local function generateMainRoad()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local environment = world and world:FindFirstChild("Environment")
@@ -970,6 +1033,7 @@ function WorldGenerationService.Initialize()
     generateVillage()
     generateRuinedFortress()
     generateFarmstead()
+    generateHamlet()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
