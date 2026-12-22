@@ -147,11 +147,13 @@ local function moveHeld(player: Player, direction: Vector3)
     local held = heldByPlayer[player]
     if not held or not held.part.Parent then
         release(player)
+        notify(player, "The held object is no longer available.", false)
         return
     end
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     if not root or not root:IsA("BasePart") then
         release(player)
+        notify(player, "Object released because the character is unavailable.", false)
         return
     end
     local worldTarget = root.Position + direction * Config.HoldDistance + Vector3.new(0, Config.HoldHeight, 0)
