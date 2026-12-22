@@ -6,6 +6,7 @@ local WorldGenerationService = {}
 local generated = false
 local villageCenter: Vector3? = nil
 local fortressCenter: Vector3? = nil
+local farmsteadCenter: Vector3? = nil
 
 local REGION_ORDER = {
     "VillageHeartland",
@@ -556,6 +557,7 @@ local function generateVegetation()
                     and math.abs(z - roadCenterZ) > 18
                     and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
                     and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
+                    and (not farmsteadCenter or (Vector2.new(x, z) - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 150)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
@@ -572,6 +574,7 @@ local function generateVegetation()
                     local rockPosition = Vector2.new(rockX, rockZ)
                     local clearOfLandmarks = (not villageCenter or (rockPosition - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 125)
                         and (not fortressCenter or (rockPosition - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 135)
+                        and (not farmsteadCenter or (rockPosition - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 155)
                     local clearOfWater = (rockPosition - Vector2.new(-900, -650)).Magnitude > 85
                         and (rockPosition - Vector2.new(1050, 850)).Magnitude > 85
                         and (rockPosition - Vector2.new(-1250, 1150)).Magnitude > 85
@@ -684,10 +687,11 @@ local function generateFarmstead()
     local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
     local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
-    Workspace.Terrain:FillBlock(CFrame.new(selectedX, surfaceY - 3, selectedZ), Vector3.new(180, 6, 150), Enum.Material.Grass)
+    farmsteadCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace.Terrain:FillBlock(CFrame.new(selectedX, surfaceY - 3, selectedZ), Vector3.new(210, 6, 170), Enum.Material.Grass)
 
     local farm = Instance.new("Model")
-    farm.Name = "RoadsideFarmstead"
+    farm.Name = "HeartlandFarmstead"
     farm.Parent = buildings
     farm:SetAttribute("LandmarkType", "Farmstead")
 
