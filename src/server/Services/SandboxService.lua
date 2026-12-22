@@ -225,9 +225,11 @@ local function createObjectAtPosition(player: Player, kind: string, position: Ve
     model.Name = "PlayerSandboxObject"
     model:SetAttribute("OwnerUserId", player.UserId)
     model:SetAttribute("ObjectKind", kind)
+    model:SetAttribute("SwordmastersPhysicsObject", true)
 
     local part = Instance.new("Part")
     part.Name = definition.DisplayName
+    part:SetAttribute("SwordmastersPhysicsObject", true)
     part.Size = definition.Size
     part.Shape = definition.Shape
     part.Material = definition.Material
