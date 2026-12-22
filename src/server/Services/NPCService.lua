@@ -293,7 +293,7 @@ local function applyCivilianAnimations(npc: Model, humanoid: Humanoid)
         animator.Parent = humanoid
     end
 
-    local function loadTrack(name: string, assetId: string, priority: Enum.AnimationPriority, looped: boolean)
+    local function loadTrack(name: string, assetId: string, priority: EnumItem, looped: boolean)
         local animation = Instance.new("Animation")
         animation.Name = "Civilian" .. name
         animation.AnimationId = assetId
