@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated source head:** `1bae951b472ed9e9f429ded9eff6f87b89706968`  
+**Latest validated source head:** `c9ffc9569a070e7dcb311fa630d14094c28b1a03`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
 **GitHub Actions run:** `50934891344` — completed successfully
 
@@ -10,7 +10,7 @@
 
 **Result: Structural validation passed.**
 
-The automated workflow passed on the latest recorded source head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
+The automated workflow passed on the latest recorded source head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI and Luau compiler, compiles all Luau source files, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
 
 ## Implemented source systems included in this pass
 
