@@ -747,7 +747,7 @@ local function addImportedR6Armor(character: Model): (boolean, string?)
                     descendant:Destroy()
                 end
             end
-            piece.Name = "BlenderArmor_" .. tostring(count + 1)
+            piece.Name = "BlenderArmor_" .. sourcePart.Name
             piece.Size = sourcePart.Size * scale
             piece.CFrame = frame
             piece.Anchored = false
