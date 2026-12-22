@@ -15,7 +15,9 @@ local REMOTE_CLASSES = {
     MagicRequest = "RemoteEvent",
     MagicState = "RemoteEvent",
     ObjectRequest = "RemoteEvent",
-    ObjectState = "RemoteEvent",\n    MeleeRequest = "RemoteEvent",\n    MeleeState = "RemoteEvent",
+    ObjectState = "RemoteEvent",
+    MeleeRequest = "RemoteEvent",
+    MeleeState = "RemoteEvent",
 }
 
 function RemoteService.Initialize()
