@@ -459,6 +459,39 @@ local function createVillageInn(parent: Model, x: number, groundY: number, z: nu
     return inn
 end
 
+local function createVillageSmithy(parent: Model, x: number, groundY: number, z: number)
+    local smithy = Instance.new("Model")
+    smithy.Name = "VillageSmithy"
+    smithy.Parent = parent
+    local timber = Color3.fromRGB(89, 58, 39)
+    local stone = Color3.fromRGB(92, 89, 82)
+    addBuildingPart(smithy, "SmithyFoundation", Vector3.new(36, 2, 30), CFrame.new(x, groundY + 1, z), Enum.Material.Cobblestone, stone)
+    addBuildingPart(smithy, "SmithyInteriorFloor", Vector3.new(34, 0.4, 28), CFrame.new(x, groundY + 2.2, z), Enum.Material.Cobblestone, Color3.fromRGB(112, 106, 92))
+    addBuildingPart(smithy, "SmithyRearWall", Vector3.new(36, 18, 1), CFrame.new(x, groundY + 11, z + 14.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(smithy, "SmithyWestWall", Vector3.new(1, 18, 30), CFrame.new(x - 17.5, groundY + 11, z), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(smithy, "SmithyEastWall", Vector3.new(1, 18, 30), CFrame.new(x + 17.5, groundY + 11, z), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(smithy, "SmithyFrontLeftWall", Vector3.new(12, 18, 1), CFrame.new(x - 12, groundY + 11, z - 14.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(smithy, "SmithyFrontRightWall", Vector3.new(12, 18, 1), CFrame.new(x + 12, groundY + 11, z - 14.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(smithy, "SmithyDoorHeader", Vector3.new(12, 5, 1), CFrame.new(x, groundY + 17.5, z - 14.5), Enum.Material.Wood, timber)
+    addBuildingPart(smithy, "Door", Vector3.new(10, 13, 0.7), CFrame.new(x, groundY + 8.5, z - 14.1), Enum.Material.Wood, Color3.fromRGB(64, 42, 29))
+    addBuildingPart(smithy, "DoorHandle", Vector3.new(0.35, 0.7, 0.25), CFrame.new(x + 3.6, groundY + 8.5, z - 14.55), Enum.Material.Metal, Color3.fromRGB(170, 151, 115), false)
+    addBuildingPart(smithy, "SmithyRoofWest", Vector3.new(21, 1.4, 34), CFrame.new(x - 7.5, groundY + 21, z) * CFrame.Angles(0, 0, math.rad(-34)), Enum.Material.Slate, Color3.fromRGB(59, 53, 47))
+    addBuildingPart(smithy, "SmithyRoofEast", Vector3.new(21, 1.4, 34), CFrame.new(x + 7.5, groundY + 21, z) * CFrame.Angles(0, 0, math.rad(34)), Enum.Material.Slate, Color3.fromRGB(59, 53, 47))
+    addBuildingPart(smithy, "SmithyWorkBench", Vector3.new(10, 0.8, 3), CFrame.new(x - 7, groundY + 3.5, z + 3), Enum.Material.WoodPlanks, Color3.fromRGB(108, 76, 50))
+    addBuildingPart(smithy, "SmithyStorageShelf", Vector3.new(8, 5, 1), CFrame.new(x + 10, groundY + 4.5, z + 8), Enum.Material.Wood, timber)
+    addBuildingPart(smithy, "SmithyFurnaceBase", Vector3.new(6, 4, 5), CFrame.new(x + 10, groundY + 4, z - 5), Enum.Material.Basalt, stone)
+    local furnaceGlow = addBuildingPart(smithy, "SmithyFurnaceGlow", Vector3.new(2.5, 2.2, 0.2), CFrame.new(x + 10, groundY + 4.3, z - 7.6), Enum.Material.Neon, Color3.fromRGB(255, 117, 54), false)
+    furnaceGlow.Transparency = 0.22
+    local glow = Instance.new("PointLight")
+    glow.Name = "SmithyFurnaceLight"
+    glow.Color = Color3.fromRGB(255, 135, 72)
+    glow.Brightness = 1.1
+    glow.Range = 16
+    glow.Parent = furnaceGlow
+    addBuildingPart(smithy, "SmithySupplyCrate", Vector3.new(3, 2.5, 3), CFrame.new(x - 12, groundY + 3.25, z + 9), Enum.Material.Wood, Color3.fromRGB(116, 83, 55))
+    return smithy
+end
+
 local function generateVillage()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local buildings = world and world:FindFirstChild("Buildings")
@@ -531,6 +564,7 @@ local function generateVillage()
     createVillageInn(village, selectedX, surfaceY, selectedZ + 88)
     createMarketStall(village, "VillageMarketStall_West", selectedX - 27, surfaceY, selectedZ, Color3.fromRGB(137, 78, 65))
     createMarketStall(village, "VillageMarketStall_East", selectedX + 27, surfaceY, selectedZ, Color3.fromRGB(85, 111, 73))
+    createVillageSmithy(village, selectedX - 88, surfaceY, selectedZ)
     addInteriorSeat(village, "VillageSquareBenchNorth", Vector3.new(7, 0.5, 1.4),
         CFrame.new(selectedX, surfaceY + 3.3, selectedZ + 22), Color3.fromRGB(83, 57, 38))
     addBuildingPart(village, "VillageSquareBenchNorthBack", Vector3.new(7, 2.2, 0.45),
@@ -541,7 +575,7 @@ local function generateVillage()
         CFrame.new(selectedX, surfaceY + 4.5, selectedZ - 23), Enum.Material.Wood, Color3.fromRGB(75, 49, 34))
 
     Workspace:SetAttribute("SwordmastersVillageCount", 1)
-    Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets + 1)
+    Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets + 2)
 end
 
 local function createTree(parent: Instance, x: number, surfaceY: number, z: number, random: Random)
@@ -623,7 +657,7 @@ local function generateVegetation()
                 if (math.abs(x) > 150 or math.abs(z) > 150)
                     and (Vector2.new(x, z) - spawnCenter).Magnitude > 58
                     and math.abs(z - roadCenterZ) > 18
-                    and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 105)
+                    and (not villageCenter or (Vector2.new(x, z) - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 150)
                     and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
                     and (not farmsteadCenter or (Vector2.new(x, z) - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 150)
                     and (not hamletCenter or (Vector2.new(x, z) - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 120)
@@ -641,7 +675,7 @@ local function generateVegetation()
                     local rockX = centerX + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4)
                     local rockZ = centerZ + random:NextNumber(-chunkSize * 0.4, chunkSize * 0.4)
                     local rockPosition = Vector2.new(rockX, rockZ)
-                    local clearOfLandmarks = (not villageCenter or (rockPosition - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 125)
+                    local clearOfLandmarks = (not villageCenter or (rockPosition - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 160)
                         and (not fortressCenter or (rockPosition - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 135)
                         and (not farmsteadCenter or (rockPosition - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 155)
                         and (not hamletCenter or (rockPosition - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 125)
