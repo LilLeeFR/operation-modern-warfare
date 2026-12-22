@@ -270,10 +270,13 @@ function Controller.Initialize()
     ContextActionService:BindActionAtPriority(
         "SwordmastersSandboxMenu",
         menuAction,
-        false,
+        true,
         3000,
-        GameConfig.Input.Menu
+        GameConfig.Input.Menu,
+        Enum.KeyCode.ButtonY
     )
+    ContextActionService:SetTitle("SwordmastersSandboxMenu", "BUILD")
+    ContextActionService:SetPosition("SwordmastersSandboxMenu", UDim2.new(1, -105, 1, -420))
 end
 
 return Controller
