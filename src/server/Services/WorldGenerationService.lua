@@ -371,9 +371,33 @@ local function generateRuinedFortress()
     addBuildingPart(fortress, "SouthGateRight", Vector3.new(30, 18, 6), CFrame.new(selectedX + 23, surfaceY + 10, selectedZ - 38), Enum.Material.Cobblestone, stone)
     addBuildingPart(fortress, "GateLintel", Vector3.new(18, 5, 7), CFrame.new(selectedX, surfaceY + 19.5, selectedZ - 38), Enum.Material.Slate, darkStone)
 
-    addBuildingPart(fortress, "KeepFoundation", Vector3.new(30, 3, 30), CFrame.new(selectedX, surfaceY + 1.5, selectedZ + 8), Enum.Material.Cobblestone, darkStone)
-    addBuildingPart(fortress, "KeepMainHall", Vector3.new(26, 22, 26), CFrame.new(selectedX, surfaceY + 14, selectedZ + 8), Enum.Material.Slate, stone)
-    addBuildingPart(fortress, "KeepRoof", Vector3.new(32, 3, 32), CFrame.new(selectedX, surfaceY + 26.5, selectedZ + 8), Enum.Material.Slate, darkStone)
+    local keepZ = selectedZ + 8
+    local keepFrontZ = keepZ - 12
+    addBuildingPart(fortress, "KeepFoundation", Vector3.new(30, 3, 30), CFrame.new(selectedX, surfaceY + 1.5, keepZ), Enum.Material.Cobblestone, darkStone)
+    addBuildingPart(fortress, "KeepInteriorFloor", Vector3.new(22, 0.4, 22), CFrame.new(selectedX, surfaceY + 3.2, keepZ), Enum.Material.Cobblestone, darkStone)
+
+    -- Four separate walls leave a real, walk-through entry instead of a solid block.
+    addBuildingPart(fortress, "KeepWestWall", Vector3.new(2, 22, 26), CFrame.new(selectedX - 12, surfaceY + 14, keepZ), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepEastWall", Vector3.new(2, 22, 26), CFrame.new(selectedX + 12, surfaceY + 14, keepZ), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepRearWall", Vector3.new(26, 22, 2), CFrame.new(selectedX, surfaceY + 14, keepZ + 12), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepFrontLeftWall", Vector3.new(10, 22, 2), CFrame.new(selectedX - 8, surfaceY + 14, keepFrontZ), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepFrontRightWall", Vector3.new(10, 22, 2), CFrame.new(selectedX + 8, surfaceY + 14, keepFrontZ), Enum.Material.Slate, stone)
+    addBuildingPart(fortress, "KeepFrontLintel", Vector3.new(6, 11, 2), CFrame.new(selectedX, surfaceY + 19.5, keepFrontZ), Enum.Material.Slate, darkStone)
+    addBuildingPart(fortress, "Door", Vector3.new(6, 12, 0.7), CFrame.new(selectedX, surfaceY + 9, keepFrontZ), Enum.Material.Wood, Color3.fromRGB(70, 45, 30))
+    addBuildingPart(fortress, "DoorHandle", Vector3.new(0.35, 0.7, 0.25), CFrame.new(selectedX + 2, surfaceY + 9, keepFrontZ - 0.45), Enum.Material.Metal, Color3.fromRGB(180, 157, 105), false)
+    addBuildingPart(fortress, "KeepRoof", Vector3.new(32, 3, 32), CFrame.new(selectedX, surfaceY + 26.5, keepZ), Enum.Material.Slate, darkStone)
+
+    -- A simple throne area and council table make the keep interior usable.
+    addInteriorSeat(fortress, "KeepThroneSeat", Vector3.new(4, 0.5, 4),
+        CFrame.new(selectedX, surfaceY + 3.8, keepZ + 7), Color3.fromRGB(105, 66, 42))
+    addBuildingPart(fortress, "KeepThroneBack", Vector3.new(4, 5, 0.7),
+        CFrame.new(selectedX, surfaceY + 6.3, keepZ + 9), Enum.Material.Wood, Color3.fromRGB(83, 49, 31))
+    addBuildingPart(fortress, "KeepCouncilTable", Vector3.new(10, 0.6, 4),
+        CFrame.new(selectedX, surfaceY + 5.2, keepZ - 3), Enum.Material.WoodPlanks, Color3.fromRGB(116, 81, 52))
+    for _, side in ipairs({-1, 1}) do
+        addBuildingPart(fortress, "KeepCouncilTableLeg", Vector3.new(0.6, 2.4, 0.6),
+            CFrame.new(selectedX + side * 4.2, surfaceY + 4.0, keepZ - 3), Enum.Material.Wood, Color3.fromRGB(83, 57, 38))
+    end
 
     Workspace:SetAttribute("SwordmastersFortressCount", 1)
 end
