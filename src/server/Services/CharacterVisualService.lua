@@ -727,6 +727,8 @@ local function addImportedR6Armor(character: Model): (boolean, string?)
         if body and body:IsA("BasePart") then table.insert(bodies, body) end
     end
     if #bodies < 6 then return false, "A complete R6 body is required for the imported armor." end
+    local previous = character:FindFirstChild("SWORDMASTERS_OwnersBlenderArmor")
+    if previous then previous:Destroy() end
     local folder = Instance.new("Folder")
     folder.Name = "SWORDMASTERS_OwnersBlenderArmor"
     folder.Parent = character
@@ -819,7 +821,10 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     if isR6 then
-        addLayeredArmorR6(character, profile.Armor, profile.Helmet == true)
+        local importedApplied = addImportedR6Armor(character)
+        if not importedApplied then
+            addLayeredArmorR6(character, profile.Armor, profile.Helmet == true)
+        end
     else
         addLayeredArmor(character, profile.Armor, profile.Helmet == true)
     end
