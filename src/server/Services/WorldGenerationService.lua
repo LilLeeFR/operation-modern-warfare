@@ -839,6 +839,88 @@ local function generateFarmstead()
         end
     end
 
+    local windmill = Instance.new("Model")
+    windmill.Name = "FarmsteadWindmill"
+    windmill.Parent = farm
+    local windmillX, windmillZ = selectedX - 45, selectedZ + 25
+    local millWood = Color3.fromRGB(93, 61, 40)
+    for _, xSide in ipairs({-1, 1}) do
+        for _, zSide in ipairs({-1, 1}) do
+            addBuildingPart(windmill, "WindmillSupportPost", Vector3.new(1.6, 19, 1.6),
+                CFrame.new(windmillX + xSide * 3.6, surfaceY + 9.5, windmillZ + zSide * 3.6),
+                Enum.Material.Wood, millWood)
+        end
+    end
+    addBuildingPart(windmill, "WindmillCrossBeam", Vector3.new(8, 1.2, 1.2),
+        CFrame.new(windmillX, surfaceY + 7, windmillZ), Enum.Material.Wood, darkWood)
+    addBuildingPart(windmill, "WindmillCrossBeam", Vector3.new(1.2, 1.2, 8),
+        CFrame.new(windmillX, surfaceY + 14, windmillZ), Enum.Material.Wood, darkWood)
+    local nacelle = addBuildingPart(windmill, "WindmillNacelle", Vector3.new(9, 6, 9),
+        CFrame.new(windmillX, surfaceY + 18, windmillZ), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(windmill, "WindmillRoof", Vector3.new(12, 2, 12),
+        CFrame.new(windmillX, surfaceY + 22, windmillZ), Enum.Material.Slate, Color3.fromRGB(62, 55, 48))
+
+    local hub = Instance.new("Part")
+    hub.Name = "WindmillRotorHub"
+    hub.Shape = Enum.PartType.Ball
+    hub.Size = Vector3.new(3, 3, 3)
+    hub.CFrame = CFrame.new(windmillX, surfaceY + 18, windmillZ - 5.8)
+    hub.Material = Enum.Material.Metal
+    hub.Color = Color3.fromRGB(92, 88, 78)
+    hub.Anchored = false
+    hub.Massless = true
+    hub.CanCollide = false
+    hub.CanTouch = false
+    hub.CanQuery = false
+    hub.Parent = windmill
+
+    local anchorAttachment = Instance.new("Attachment")
+    anchorAttachment.Name = "WindmillMotorAnchor"
+    anchorAttachment.Position = Vector3.new(0, 0, -4.5)
+    anchorAttachment.Axis = Vector3.new(0, 0, 1)
+    anchorAttachment.SecondaryAxis = Vector3.new(0, 1, 0)
+    anchorAttachment.Parent = nacelle
+
+    local hubAttachment = Instance.new("Attachment")
+    hubAttachment.Name = "WindmillRotorAttachment"
+    hubAttachment.Axis = Vector3.new(0, 0, 1)
+    hubAttachment.SecondaryAxis = Vector3.new(0, 1, 0)
+    hubAttachment.Parent = hub
+
+    local rotor = Instance.new("HingeConstraint")
+    rotor.Name = "WindmillMotor"
+    rotor.Attachment0 = anchorAttachment
+    rotor.Attachment1 = hubAttachment
+    rotor.ActuatorType = Enum.ActuatorType.Motor
+    rotor.AngularVelocity = 0.35
+    rotor.MotorMaxTorque = 25000
+    rotor.Parent = hub
+
+    for bladeIndex = 0, 3 do
+        local angle = math.rad(bladeIndex * 90)
+        local blade = Instance.new("Part")
+        blade.Name = "WindmillBlade"
+        blade.Size = Vector3.new(1.4, 14, 0.8)
+        blade.CFrame = hub.CFrame * CFrame.new(0, 7.2, 0) * CFrame.Angles(0, 0, angle)
+        blade.Material = Enum.Material.WoodPlanks
+        blade.Color = Color3.fromRGB(118, 85, 55)
+        blade.Anchored = false
+        blade.Massless = true
+        blade.CanCollide = false
+        blade.CanTouch = false
+        blade.CanQuery = false
+        blade.Parent = windmill
+        local weld = Instance.new("WeldConstraint")
+        weld.Name = "WindmillBladeWeld"
+        weld.Part0 = hub
+        weld.Part1 = blade
+        weld.Parent = blade
+    end
+    if hub:CanSetNetworkOwnership() then
+        hub:SetNetworkOwner(nil)
+    end
+
+    Workspace:SetAttribute("SwordmastersWindmillCount", 1)
     Workspace:SetAttribute("SwordmastersFarmsteadCount", 1)
     Workspace:SetAttribute("SwordmastersFarmCropCount", cropCount)
 end
