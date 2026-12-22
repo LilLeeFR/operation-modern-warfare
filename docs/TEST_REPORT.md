@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated combat commit:** `965479f9636fdacb94eaef538fadb335272af92c`  
-**GitHub Actions run:** `50945389550` — completed successfully  
+**Latest validated source commit:** `42462ef37bdf82e1b437549e55c5403b37ecdd87` (physics/destruction checks passed; later cleanup-only change is awaiting CI)  
+**GitHub Actions run:** `50945912119` — completed successfully  
 **Main branch:** remains unchanged at `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`
 
 ## Result
@@ -28,10 +28,21 @@ Successful GitHub Actions run `50945389550`:
 - Rojo built `build/SWORDMASTERS.rbxlx`.
 - Uploaded artifact: `SWORDMASTERS-Rojo-build` (ID `17496901983`).
 
+## Stages 41–50 physics/destruction source checks
+- Dedicated server-authoritative physics service and PC controller are integrated.
+- Grab/release uses server-created alignment constraints and enforces range, mass, and owner-only permissions.
+- Throw, push, and pull use server-applied impulses.
+- Generated wood, glass, and masonry parts receive server-owned durability.
+- Melee weapon hitboxes can damage destructible building parts; structural support loss can release roof pieces into a controlled collapse.
+- Material-specific debris is bounded by a count cap and lifetime; debris telemetry prunes expired references.
+- `scripts/validate_physics.py` passed in CI.
+
 ## Not yet tested in Roblox Studio
 - Obtain/import the actual owner-exported FBX into ServerStorage and verify actual armor fit. The Blender generator script and text mesh summary are available, but the binary FBX itself has not been independently inspected in this session.
 - Front/back/side alignment, movement, sprint, crouch, jump, and respawn with the imported armor.
 - Every melee weapon's visual orientation, reach, cooldown, and hit behavior.
+- Physics grab/move/release/throw/push/pull controls, owner-only restrictions, and object behavior after death/respawn.
+- Furniture/wood/glass/stone destruction, structural collapse, debris replication, and four-player physics performance.
 - Bow/crossbow aim, projectile trajectory, collision, and damage.
 - Shield position, block direction, parry timing, and armor damage reduction.
 - NPC damage/death, two-to-four-player replication, and server performance.
