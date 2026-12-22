@@ -32,7 +32,7 @@ The server enforces the four-human-player cap before player lifecycle loading. A
 - M: open/close sandbox build menu
 - E: open/close cottage doors and chest lids, sit on interior benches, talk to villagers, and pick up/put down owned props
 
-The R6 player pipeline, sprint/crouch movement, cursor/menu handling, sandbox menu, owner-only prop placement and carrying, hinged doors/chest lids, proximity-prompt bench seating, peaceful NPC conversations, simple civilian sitting behavior on public village benches, and per-player prop persistence are implemented in source.
+The R6 player pipeline, sprint/crouch movement, cursor/menu handling, sandbox menu, owner-only prop placement and carrying, hinged doors/chest lids, proximity-prompt bench seating, peaceful NPC conversations, simple civilian sitting behavior on public village benches, capped sandbox spawning of peaceful villagers/travelers, and per-player prop persistence are implemented in source.
 
 ## Verification limits
 
@@ -53,7 +53,7 @@ This is an early world-generation foundation. It now also carves three lake basi
 
 ## Implemented sandbox interactions — current branch
 
-The M-key sandbox menu is initialized by the client bootstrap. It offers three server-approved physical props: wooden crate, stone block, and barrel. The server computes placement from the character position and a downward world raycast; clients cannot submit arbitrary CFrames, sizes, materials, or owner IDs. Requests are rate-limited, the server caps each player at 20 spawned props and the world at 80, and the clear action only deletes that player's objects after a second confirmation click. Props are unanchored physical assemblies and remain server-owned for simulation. Each prop has an E-key carry prompt; only its owner can pick it up and put it down. Held props are welded to the owner's character, then returned to server network ownership when placed or when the character is removed.
+The M-key sandbox menu is initialized by the client bootstrap. It offers three server-approved physical props: wooden crate, stone block, and barrel, plus peaceful villager and skittish traveler spawn controls. The server computes placement from the character position and a downward world raycast; clients cannot submit arbitrary CFrames, sizes, materials, or owner IDs. Requests are rate-limited, the server caps each player at 20 spawned props and the world at 80, and the clear action only deletes that player's objects after a second confirmation click. Props are unanchored physical assemblies and remain server-owned for simulation. Each prop has an E-key carry prompt; only its owner can pick it up and put it down. Held props are welded to the owner's character, then returned to server network ownership when placed or when the character is removed.
 
 Generated cottage doors and storage-chest lids are configured after world generation. Doors and chest lids receive server-created hinge constraints and E-key proximity prompts. Door handles are welded to the moving door panels. The server checks the character, health, distance, and a per-player interaction cooldown before changing the hinge target. These are basic open/close interactions, not a full building-interior or inventory system. Chests currently open and close but do not yet store player inventory. Bench seats use server-side proximity validation before seating the player's Humanoid.
 
