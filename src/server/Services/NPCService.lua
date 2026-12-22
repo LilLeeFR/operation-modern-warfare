@@ -8,6 +8,8 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 
 local NPCService = {}
 local random = Random.new(MapConfig.Seed + 731)
+local MAX_SANDBOX_CIVILIANS_TOTAL = 12
+local MAX_SANDBOX_CIVILIANS_PER_PLAYER = 4
 local NPC_DEFINITIONS = {
     {Name = "Alden", Role = "Miller", Skin = Color3.fromRGB(224, 184, 143), Cloth = Color3.fromRGB(108, 75, 49)},
     {Name = "Mira", Role = "Herbalist", Skin = Color3.fromRGB(194, 145, 105), Cloth = Color3.fromRGB(91, 105, 67)},
@@ -284,7 +286,7 @@ local function applyCivilianClothes(npc: Model, definition)
         CFrame.new(0, -0.12, -(torso.Size.Z * 0.5 + 0.035)))
 end
 
-local function spawnCivilian(folder: Folder, definition, center: Vector3, index: number)
+local function spawnCivilian(folder: Folder, definition, center: Vector3, index: number, ownerUserId: number?, requestedPosition: Vector3?)
     local description = createDescription(definition)
     local success, npcOrError = pcall(function()
         return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R6)
@@ -301,6 +303,8 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     npc:SetAttribute("SwordmastersNPCJob", definition.Role)
     npc:SetAttribute("SwordmastersNPCBehavior", definition.Behavior or "Wander")
     npc:SetAttribute("SwordmastersRigType", "R6")
+    npc:SetAttribute("SwordmastersNPCSource", ownerUserId and "Sandbox" or "World")
+    npc:SetAttribute("SwordmastersNPCOwnerUserId", ownerUserId)
 
     local humanoid = npc:FindFirstChildOfClass("Humanoid")
     local root = npc:FindFirstChild("HumanoidRootPart")
@@ -324,8 +328,8 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
         Vector3.new(12, 0, 10),
         Vector3.new(0, 0, 26),
     }
-    local spawnPosition = center + offsets[index]
-    npc:PivotTo(CFrame.new(spawnPosition.X, center.Y + 3, spawnPosition.Z))
+    local spawnPosition = requestedPosition or (center + offsets[index])
+    npc:PivotTo(CFrame.new(spawnPosition.X, spawnPosition.Y + 3, spawnPosition.Z))
     npc.Parent = folder
     applyCivilianClothes(npc, definition)
     root:SetNetworkOwner(nil)
@@ -337,13 +341,72 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     humanoid.Died:Connect(function()
         task.delay(8, function()
             if npc.Parent then npc:Destroy() end
-            if folder.Parent then
-                spawnCivilian(folder, definition, center, index)
+            local ownerStillPresent = ownerUserId == nil or Players:GetPlayerByUserId(ownerUserId) ~= nil
+            if folder.Parent and ownerStillPresent then
+                spawnCivilian(folder, definition, center, index, ownerUserId, requestedPosition)
                 Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
             end
         end)
     end)
     return npc
+end
+
+function NPCService.SpawnSandboxCivilian(player: Player, kind: string): (boolean, string)
+    if not GameConfig.Sandbox.AllowNPCSpawning then
+        return false, "Civilian spawning is disabled."
+    end
+    if kind ~= "Villager" and kind ~= "Traveler" then
+        return false, "That peaceful NPC type is not available."
+    end
+
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local folder = world and world:FindFirstChild("NPCs")
+    local center = Workspace:GetAttribute("SwordmastersVillageCenter")
+    if not folder or not folder:IsA("Folder") or typeof(center) ~= "Vector3" then
+        return false, "The village NPC area is not ready."
+    end
+
+    local totalOwned = 0
+    local playerOwned = 0
+    for _, npc in ipairs(folder:GetChildren()) do
+        if npc:IsA("Model") and npc:GetAttribute("SwordmastersNPCSource") == "Sandbox" then
+            totalOwned += 1
+            if npc:GetAttribute("SwordmastersNPCOwnerUserId") == player.UserId then
+                playerOwned += 1
+            end
+        end
+    end
+    if playerOwned >= MAX_SANDBOX_CIVILIANS_PER_PLAYER then
+        return false, "You have reached your peaceful NPC limit."
+    end
+    if totalOwned >= MAX_SANDBOX_CIVILIANS_TOTAL then
+        return false, "The world's peaceful NPC limit has been reached."
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
+        return false, "Your character is not ready to spawn a villager."
+    end
+
+    local target = root.Position + root.CFrame.LookVector * 12
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {character, folder}
+    local result = Workspace:Raycast(target + Vector3.new(0, 18, 0), Vector3.new(0, -70, 0), params)
+    if not result or result.Material == Enum.Material.Water or result.Normal.Y < 0.65 then
+        return false, "There is no safe, level ground in front of you."
+    end
+
+    local definition = kind == "Traveler" and NPC_DEFINITIONS[5]
+        or NPC_DEFINITIONS[random:NextInteger(1, 4)]
+    local spawned = spawnCivilian(folder, definition, center, 1, player.UserId, result.Position)
+    if not spawned then
+        return false, "The peaceful NPC could not be created."
+    end
+    Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
+    return true, definition.Name .. " joined the world."
 end
 
 function NPCService.Initialize()
@@ -362,6 +425,14 @@ function NPCService.Initialize()
     for index, definition in ipairs(NPC_DEFINITIONS) do
         spawnCivilian(folder, definition, center, index)
     end
+    Players.PlayerRemoving:Connect(function(player)
+        for _, npc in ipairs(folder:GetChildren()) do
+            if npc:IsA("Model") and npc:GetAttribute("SwordmastersNPCOwnerUserId") == player.UserId then
+                npc:Destroy()
+            end
+        end
+        Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
+    end)
     Workspace:SetAttribute("SwordmastersVillageCivilianCount", #folder:GetChildren())
 end
 
