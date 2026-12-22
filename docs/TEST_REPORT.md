@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated combat commit:** `6f8d6249ac423859c8337135b4562e483f3af84a`  
-**GitHub Actions run:** `50938657077` — completed successfully  
+**Latest validated combat commit:** `965479f9636fdacb94eaef538fadb335272af92c`  
+**GitHub Actions run:** `50945389550` — completed successfully  
 **Main branch:** remains unchanged at `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`
 
 ## Result
@@ -18,10 +18,10 @@ The project retains its R6 player lifecycle and character pipeline, seeded proce
 - Bow/crossbow use server-simulated arrow projectiles, server raycast collision, and server-side damage. Longbow and crossbow have separate flight profiles.
 - Off-hand shield attachment, front-facing block checks, parry timing, and armor-rating damage reduction are wired.
 - PC controls and dedicated server/client remotes are integrated.
-- The R6 appearance flow now invokes the owner's Blender armor loader and uses the named ServerStorage template when available. The procedural visual fallback is temporary until the one-time import.
+- The R6 appearance flow now invokes the owner's Blender armor loader and uses the named ServerStorage template when available. The loader maps the Blender generator's Head, Torso, LeftArm, RightArm, Hips, HipScabbard, and BackScabbard name prefixes to the intended R6 body segments instead of relying on nearest-part guesses. The procedural visual fallback is temporary until the one-time import. The actual binary FBX is not currently available in this development session for independent inspection.
 
 ## Build verification
-Successful GitHub Actions run `50938657077`:
+Successful GitHub Actions run `50945389550`:
 - `scripts/validate_project.py` passed.
 - `scripts/validate_melee.py` passed.
 - Pinned Luau compiler compiled every `.lua` source file.
@@ -29,7 +29,7 @@ Successful GitHub Actions run `50938657077`:
 - Uploaded artifact: `SWORDMASTERS-Rojo-build` (ID `17496901983`).
 
 ## Not yet tested in Roblox Studio
-- Owner FBX import into ServerStorage and actual armor fit.
+- Obtain/import the actual owner-exported FBX into ServerStorage and verify actual armor fit. The Blender generator script and text mesh summary are available, but the binary FBX itself has not been independently inspected in this session.
 - Front/back/side alignment, movement, sprint, crouch, jump, and respawn with the imported armor.
 - Every melee weapon's visual orientation, reach, cooldown, and hit behavior.
 - Bow/crossbow aim, projectile trajectory, collision, and damage.
