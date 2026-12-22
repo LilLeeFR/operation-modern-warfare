@@ -36,8 +36,8 @@ if "MeleeCombatService.Initialize()" not in server_boot:
     errors.append("Server bootstrap does not initialize MeleeCombatService")
 if "MeleeWeaponController.Initialize()" not in client_boot:
     errors.append("Client bootstrap does not initialize MeleeWeaponController")
-if "SWORDMASTERS_R6_KnightArmorTemplate" not in visuals or "addImportedR6Armor" not in visuals:
-    errors.append("R6 appearance pipeline does not prefer the owner's imported Blender armor")
+if "SWORDMASTERS_R6_KnightArmorTemplate" not in visuals or visuals.count("addImportedR6Armor(") < 2:
+    errors.append("R6 appearance pipeline does not actually apply the owner's imported Blender armor")
 if "AssetService" in visuals or "125699725030648" in visuals or "AssetService" in mesh_armor or "125699725030648" in mesh_armor:
     errors.append("R6 appearance pipeline must not load a substitute Creator Store armor asset")
 if "SWORDMASTERS_R6_KnightArmorTemplate" not in mesh_armor:
