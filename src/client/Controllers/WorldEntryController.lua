@@ -26,7 +26,7 @@ local COLORS = {
     Muted = Color3.fromRGB(104, 91, 70),
 }
 
-local function makeLabel(parent: Instance, text: string, position: UDim2, size: UDim2, font: Enum.Font, textSize: number, color: Color3): TextLabel
+local function makeLabel(parent: Instance, text: string, position: UDim2, size: UDim2, font: EnumItem, textSize: number, color: Color3): TextLabel
     local label = Instance.new("TextLabel")
     label.BackgroundTransparency = 1
     label.Position = position
