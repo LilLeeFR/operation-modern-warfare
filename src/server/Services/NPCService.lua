@@ -154,7 +154,8 @@ local function trySitAtVillageSeat(npc: Model, humanoid: Humanoid, root: BasePar
     end
 end
 
-local function wander(npc: Model, center: Vector3, behavior: string?)
+local function wander(npc: Model, center: Vector3, definition)
+    local behavior = definition.Behavior
     local humanoid = npc:FindFirstChildOfClass("Humanoid")
     local root = npc:FindFirstChild("HumanoidRootPart")
     if not humanoid or not root or not root:IsA("BasePart") then return end
@@ -178,7 +179,41 @@ local function wander(npc: Model, center: Vector3, behavior: string?)
             end
 
             local target: Vector3
-            if fleeingFrom then
+            local daylight = Workspace:GetAttribute("SwordmastersDaylight")
+            local isNight = type(daylight) == "number" and daylight < 0.18
+            if behavior ~= "Skittish" and isNight and not fleeingFrom then
+                -- Civilians gather around the village square after dark instead of working at their stalls.
+                local side = random:NextInteger(0, 1) == 0 and -1 or 1
+                target = Vector3.new(
+                    center.X + random:NextNumber(-5, 5),
+                    center.Y + 2,
+                    center.Z + side * random:NextNumber(18, 25)
+                )
+                npc:SetAttribute("SwordmastersNPCSchedule", "RestingAtVillageSquare")
+                humanoid.WalkSpeed = 6
+            elseif behavior ~= "Skittish" and not fleeingFrom then
+                local workSpots = {
+                    Miller = Vector3.new(-27, 2, -8),
+                    Herbalist = Vector3.new(27, 2, -8),
+                    Carpenter = Vector3.new(-27, 2, 8),
+                    Baker = Vector3.new(27, 2, 8),
+                }
+                local station = workSpots[definition.Role]
+                if station then
+                    target = center + station + Vector3.new(random:NextNumber(-3, 3), 0, random:NextNumber(-2, 2))
+                    npc:SetAttribute("SwordmastersNPCSchedule", "WorkingAtMarket")
+                else
+                    local angle = random:NextNumber(0, math.pi * 2)
+                    local radius = random:NextNumber(8, 28)
+                    target = Vector3.new(
+                        center.X + math.cos(angle) * radius,
+                        center.Y + 2,
+                        center.Z + math.sin(angle) * radius
+                    )
+                    npc:SetAttribute("SwordmastersNPCSchedule", "Wandering")
+                end
+                humanoid.WalkSpeed = 7
+            elseif fleeingFrom then
                 local away = Vector3.new(root.Position.X - fleeingFrom.Position.X, 0, root.Position.Z - fleeingFrom.Position.Z)
                 if away.Magnitude < 0.1 then
                     local angle = random:NextNumber(0, math.pi * 2)
@@ -199,6 +234,7 @@ local function wander(npc: Model, center: Vector3, behavior: string?)
                     center.Y + 2,
                     center.Z + math.sin(angle) * radius
                 )
+                npc:SetAttribute("SwordmastersNPCSchedule", "SkittishWandering")
                 humanoid.WalkSpeed = 7
             end
 
@@ -226,8 +262,8 @@ local function wander(npc: Model, center: Vector3, behavior: string?)
                 humanoid:MoveTo(target)
                 task.wait(2.5)
             end
-            task.wait(random:NextNumber(2.5, 5))
-            if behavior ~= "Skittish" and random:NextNumber() < 0.2 then
+            task.wait(isNight and 5 or random:NextNumber(2.5, 5))
+            if behavior ~= "Skittish" and random:NextNumber() < (isNight and 0.65 or 0.12) then
                 trySitAtVillageSeat(npc, humanoid, root, center)
             end
         end
@@ -420,7 +456,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
 
     local nameplate = addNameplate(npc, definition)
     addConversation(npc, definition, nameplate)
-    wander(npc, center, definition.Behavior)
+    wander(npc, center, definition)
 
     humanoid.Died:Connect(function()
         task.delay(8, function()
