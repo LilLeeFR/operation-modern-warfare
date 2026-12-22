@@ -53,6 +53,7 @@
 - Added PC controls: G grab/release, H throw, Z push, X pull.
 - Added server-side material durability for generated wood, glass, and stone/masonry building parts; medieval weapon hitboxes can damage up to three world parts per swing.
 - Added material-specific debris, bounded debris count/lifetime, support/roof role classification, and controlled roof release when structural supports are destroyed.
+- Added stable generated-part IDs and versioned DataStore persistence for destroyed building parts, with limited recent rubble restoration on new servers and protection against concurrent-save races.
 - Added `scripts/validate_physics.py` and a CI workflow step.
 - Roblox Studio physics behavior, structural collapse, and four-player replication remain untested; stages 41–50 are not complete or fetch-ready.
 
