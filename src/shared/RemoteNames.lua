@@ -13,4 +13,6 @@ return table.freeze({
     ObjectState = "ObjectState",
     MeleeRequest = "MeleeRequest",
     MeleeState = "MeleeState",
+    PhysicsRequest = "PhysicsRequest",
+    PhysicsState = "PhysicsState",
 })
