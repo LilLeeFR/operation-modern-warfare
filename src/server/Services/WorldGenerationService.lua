@@ -645,6 +645,133 @@ local function generateRiverBridge()
     Workspace:SetAttribute("SwordmastersBridgeCount", 1)
 end
 
+local function generateFarmstead()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then return end
+
+    local size = MapConfig.WorldSize
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local target = Vector2.new(850, -300)
+    local selectedX, selectedZ
+    local bestDistance = math.huge
+    for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
+        for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
+            local regionName = chooseRegion(cellX, cellZ)
+            local x = -size.X / 2 + cellX * chunkSize + chunkSize / 2
+            local z = -size.Y / 2 + cellZ * chunkSize + chunkSize / 2
+            local point = Vector2.new(x, z)
+            local riverZ = -1050 + math.sin(x / 650) * 160
+            local clearOfVillage = not villageCenter or (point - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 500
+            local clearOfFortress = not fortressCenter or (point - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 240
+            local clearOfRiver = math.abs(z - riverZ) > 170
+            local clearOfRoad = math.abs(z) > 85
+            local clearOfLakes = (point - Vector2.new(-900, -650)).Magnitude > 150
+                and (point - Vector2.new(1050, 850)).Magnitude > 150
+                and (point - Vector2.new(-1250, 1150)).Magnitude > 150
+            if regionName == "VillageHeartland" and clearOfVillage and clearOfFortress
+                and clearOfRiver and clearOfRoad and clearOfLakes then
+                local distance = (point - target).Magnitude
+                if distance < bestDistance then
+                    selectedX, selectedZ = x, z
+                    bestDistance = distance
+                end
+            end
+        end
+    end
+    if not selectedX then selectedX, selectedZ = 850, -300 end
+
+    local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
+    local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
+    local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    Workspace.Terrain:FillBlock(CFrame.new(selectedX, surfaceY - 3, selectedZ), Vector3.new(180, 6, 150), Enum.Material.Grass)
+
+    local farm = Instance.new("Model")
+    farm.Name = "RoadsideFarmstead"
+    farm.Parent = buildings
+    farm:SetAttribute("LandmarkType", "Farmstead")
+
+    local barn = Instance.new("Model")
+    barn.Name = "FarmsteadBarn"
+    barn.Parent = farm
+    local barnX, barnZ = selectedX, selectedZ + 25
+    local wood = Color3.fromRGB(111, 69, 47)
+    local darkWood = Color3.fromRGB(75, 48, 34)
+    addBuildingPart(barn, "BarnFoundation", Vector3.new(40, 2, 32), CFrame.new(barnX, surfaceY + 1, barnZ), Enum.Material.Cobblestone, Color3.fromRGB(99, 95, 84))
+    addBuildingPart(barn, "BarnRearWall", Vector3.new(40, 17, 1), CFrame.new(barnX, surfaceY + 10.5, barnZ + 15.5), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(barn, "BarnWestWall", Vector3.new(1, 17, 32), CFrame.new(barnX - 19.5, surfaceY + 10.5, barnZ), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(barn, "BarnEastWall", Vector3.new(1, 17, 32), CFrame.new(barnX + 19.5, surfaceY + 10.5, barnZ), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(barn, "BarnFrontLeftWall", Vector3.new(13, 17, 1), CFrame.new(barnX - 13.5, surfaceY + 10.5, barnZ - 15.5), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(barn, "BarnFrontRightWall", Vector3.new(13, 17, 1), CFrame.new(barnX + 13.5, surfaceY + 10.5, barnZ - 15.5), Enum.Material.WoodPlanks, wood)
+    addBuildingPart(barn, "BarnDoorHeader", Vector3.new(14, 3, 1), CFrame.new(barnX, surfaceY + 19.5, barnZ - 15.5), Enum.Material.Wood, darkWood)
+    addBuildingPart(barn, "Door", Vector3.new(12, 14, 0.7), CFrame.new(barnX, surfaceY + 9, barnZ - 15.2), Enum.Material.Wood, darkWood)
+    addBuildingPart(barn, "DoorHandle", Vector3.new(0.4, 0.8, 0.25), CFrame.new(barnX + 4.5, surfaceY + 9, barnZ - 15.65), Enum.Material.Metal, Color3.fromRGB(175, 151, 105), false)
+    addBuildingPart(barn, "BarnRoofWest", Vector3.new(23, 1.5, 36), CFrame.new(barnX - 8, surfaceY + 20, barnZ) * CFrame.Angles(0, 0, math.rad(-32)), Enum.Material.Slate, Color3.fromRGB(62, 55, 48))
+    addBuildingPart(barn, "BarnRoofEast", Vector3.new(23, 1.5, 36), CFrame.new(barnX + 8, surfaceY + 20, barnZ) * CFrame.Angles(0, 0, math.rad(32)), Enum.Material.Slate, Color3.fromRGB(62, 55, 48))
+    for index = 1, 4 do
+        addBuildingPart(barn, "HayBale", Vector3.new(4, 3, 3), CFrame.new(barnX - 10 + (index % 2) * 8, surfaceY + 3.5, barnZ + 5 + math.floor((index - 1) / 2) * 6), Enum.Material.Fabric, Color3.fromRGB(173, 148, 91))
+    end
+
+    local field = Instance.new("Model")
+    field.Name = "WheatField"
+    field.Parent = farm
+    local fieldX, fieldZ = selectedX + 64, selectedZ - 4
+    addBuildingPart(field, "CropSoil", Vector3.new(62, 0.5, 72), CFrame.new(fieldX, surfaceY + 0.25, fieldZ), Enum.Material.Ground, Color3.fromRGB(91, 69, 48))
+    local cropCount = 0
+    for row = 1, 6 do
+        for column = 1, 6 do
+            local x = fieldX - 25 + (row - 1) * 10
+            local z = fieldZ - 28 + (column - 1) * 11
+            local stalk = Instance.new("Part")
+            stalk.Name = "WheatCropStalk"
+            stalk.Shape = Enum.PartType.Cylinder
+            stalk.Size = Vector3.new(2.4, 0.55, 0.55)
+            stalk.CFrame = CFrame.new(x, surfaceY + 1.65, z) * CFrame.Angles(0, 0, math.rad(90))
+            stalk.Material = Enum.Material.Grass
+            stalk.Color = Color3.fromRGB(102, 132, 57)
+            stalk.Anchored = true
+            stalk.CanCollide = false
+            stalk.CanTouch = false
+            stalk.CanQuery = false
+            stalk.Parent = field
+            local head = Instance.new("Part")
+            head.Name = "WheatSeedHead"
+            head.Shape = Enum.PartType.Ball
+            head.Size = Vector3.new(0.8, 1.1, 0.8)
+            head.Position = Vector3.new(x, surfaceY + 2.75, z)
+            head.Material = Enum.Material.Grass
+            head.Color = Color3.fromRGB(193, 164, 81)
+            head.Anchored = true
+            head.CanCollide = false
+            head.CanTouch = false
+            head.CanQuery = false
+            head.Parent = field
+            cropCount += 1
+        end
+    end
+
+    local fenceColor = Color3.fromRGB(91, 65, 43)
+    for _, side in ipairs({-1, 1}) do
+        local fenceX = fieldX + side * 33
+        addBuildingPart(field, "CropFenceRail", Vector3.new(1, 1, 76), CFrame.new(fenceX, surfaceY + 2.5, fieldZ), Enum.Material.Wood, fenceColor)
+        addBuildingPart(field, "CropFenceRail", Vector3.new(1, 1, 76), CFrame.new(fenceX, surfaceY + 4.3, fieldZ), Enum.Material.Wood, fenceColor)
+        for post = -3, 3 do
+            addBuildingPart(field, "CropFencePost", Vector3.new(1.2, 5.2, 1.2), CFrame.new(fenceX, surfaceY + 2.6, fieldZ + post * 12), Enum.Material.Wood, darkWood)
+        end
+    end
+    for _, side in ipairs({-1, 1}) do
+        local fenceZ = fieldZ + side * 38
+        addBuildingPart(field, "CropFenceRail", Vector3.new(66, 1, 1), CFrame.new(fieldX, surfaceY + 2.5, fenceZ), Enum.Material.Wood, fenceColor)
+        addBuildingPart(field, "CropFenceRail", Vector3.new(66, 1, 1), CFrame.new(fieldX, surfaceY + 4.3, fenceZ), Enum.Material.Wood, fenceColor)
+        for post = -3, 3 do
+            addBuildingPart(field, "CropFencePost", Vector3.new(1.2, 5.2, 1.2), CFrame.new(fieldX + post * 11, surfaceY + 2.6, fenceZ), Enum.Material.Wood, darkWood)
+        end
+    end
+
+    Workspace:SetAttribute("SwordmastersFarmsteadCount", 1)
+    Workspace:SetAttribute("SwordmastersFarmCropCount", cropCount)
+end
+
 local function generateMainRoad()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local environment = world and world:FindFirstChild("Environment")
@@ -688,6 +815,7 @@ function WorldGenerationService.Initialize()
     generateMainRoad()
     generateVillage()
     generateRuinedFortress()
+    generateFarmstead()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
