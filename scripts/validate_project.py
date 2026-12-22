@@ -230,9 +230,6 @@ if "StarterPlayer" in world_foundation or "CharacterRigType" in world_foundation
 if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDescendants()" not in world_foundation:
     errors.append("World foundation must remove competing template spawn locations")
 
-for token in ("createVillageInn", "VillageInn", "InnInteriorFloor", "InnTableTop", "InnBenchLeft", "VillageMarketStall_West", "VillageMarketStall_East", "SwordmastersVillageBuildingCount"):
-    if token not in world_generation:
-        errors.append(f"Village generation is missing the inn/market feature: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
 if "Workspace.StreamingEnabled" not in world_quality:
     errors.append("World quality assurance must verify that workspace streaming is enabled")
@@ -272,6 +269,9 @@ for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprint
     if token not in movement_controller:
         errors.append(f"R6 movement input is missing: {token}")
 world_generation = read("src/server/Services/WorldGenerationService.lua")
+for token in ("createVillageInn", "VillageInn", "InnInteriorFloor", "InnTableTop", "InnBenchLeft", "VillageMarketStall_West", "VillageMarketStall_East", "SwordmastersVillageBuildingCount"):
+    if token not in world_generation:
+        errors.append(f"Village generation is missing the inn/market feature: {token}")
 for token in ("generateFarmstead", "HeartlandFarmstead", "farmsteadCenter", "FarmsteadBarn", "WheatField", "WheatCropStalk", "CropFenceRail", "SwordmastersFarmCropCount"):
     if token not in world_generation:
         errors.append(f"World generation is missing the farmstead feature: {token}")
