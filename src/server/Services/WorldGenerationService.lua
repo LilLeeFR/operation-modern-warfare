@@ -403,6 +403,61 @@ local function generateRuinedFortress()
     Workspace:SetAttribute("SwordmastersFortressCount", 1)
 end
 
+local function createMarketStall(parent: Model, name: string, x: number, groundY: number, z: number, clothColor: Color3)
+    local stall = Instance.new("Model")
+    stall.Name = name
+    stall.Parent = parent
+    local wood = Color3.fromRGB(105, 73, 48)
+    addBuildingPart(stall, "MarketCounter", Vector3.new(12, 1, 3), CFrame.new(x, groundY + 3.2, z), Enum.Material.WoodPlanks, wood)
+    for _, side in ipairs({-1, 1}) do
+        for _, depth in ipairs({-1, 1}) do
+            addBuildingPart(stall, "AwningPost", Vector3.new(0.7, 8, 0.7), CFrame.new(x + side * 5.5, groundY + 5, z + depth * 4), Enum.Material.Wood, wood)
+        end
+    end
+    addBuildingPart(stall, "MarketAwning", Vector3.new(14, 0.7, 10), CFrame.new(x, groundY + 9.3, z), Enum.Material.Fabric, clothColor, false)
+    addBuildingPart(stall, "MarketCrate", Vector3.new(2.2, 1.8, 2.2), CFrame.new(x - 3.5, groundY + 4.6, z), Enum.Material.Wood, Color3.fromRGB(125, 91, 58))
+    addBuildingPart(stall, "MarketBasket", Vector3.new(2, 1.4, 2), CFrame.new(x + 3.5, groundY + 4.5, z), Enum.Material.Wood, Color3.fromRGB(142, 113, 76))
+    return stall
+end
+
+local function createVillageInn(parent: Model, x: number, groundY: number, z: number)
+    local inn = Instance.new("Model")
+    inn.Name = "VillageInn"
+    inn.Parent = parent
+    local timber = Color3.fromRGB(100, 68, 45)
+    local darkTimber = Color3.fromRGB(68, 45, 31)
+    local stone = Color3.fromRGB(105, 101, 91)
+    addBuildingPart(inn, "InnFoundation", Vector3.new(36, 2, 32), CFrame.new(x, groundY + 1, z), Enum.Material.Cobblestone, stone)
+    addBuildingPart(inn, "InnInteriorFloor", Vector3.new(34, 0.4, 30), CFrame.new(x, groundY + 2.2, z), Enum.Material.WoodPlanks, Color3.fromRGB(120, 87, 59))
+    addBuildingPart(inn, "InnRearWall", Vector3.new(36, 18, 1), CFrame.new(x, groundY + 11, z + 15.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(inn, "InnWestWall", Vector3.new(1, 18, 32), CFrame.new(x - 17.5, groundY + 11, z), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(inn, "InnEastWall", Vector3.new(1, 18, 32), CFrame.new(x + 17.5, groundY + 11, z), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(inn, "InnFrontLeftWall", Vector3.new(12, 18, 1), CFrame.new(x - 12, groundY + 11, z - 15.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(inn, "InnFrontRightWall", Vector3.new(12, 18, 1), CFrame.new(x + 12, groundY + 11, z - 15.5), Enum.Material.WoodPlanks, timber)
+    addBuildingPart(inn, "InnDoorHeader", Vector3.new(12, 5, 1), CFrame.new(x, groundY + 17.5, z - 15.5), Enum.Material.Wood, darkTimber)
+    addBuildingPart(inn, "Door", Vector3.new(10, 13, 0.7), CFrame.new(x, groundY + 8.5, z - 15.1), Enum.Material.Wood, darkTimber)
+    addBuildingPart(inn, "DoorHandle", Vector3.new(0.35, 0.7, 0.25), CFrame.new(x + 3.6, groundY + 8.5, z - 15.55), Enum.Material.Metal, Color3.fromRGB(180, 157, 105), false)
+    addBuildingPart(inn, "InnRoofWest", Vector3.new(21, 1.4, 36), CFrame.new(x - 7.5, groundY + 21, z) * CFrame.Angles(0, 0, math.rad(-34)), Enum.Material.Slate, Color3.fromRGB(63, 56, 48))
+    addBuildingPart(inn, "InnRoofEast", Vector3.new(21, 1.4, 36), CFrame.new(x + 7.5, groundY + 21, z) * CFrame.Angles(0, 0, math.rad(34)), Enum.Material.Slate, Color3.fromRGB(63, 56, 48))
+    addBuildingPart(inn, "InnTableTop", Vector3.new(8, 0.5, 4), CFrame.new(x + 6, groundY + 4.2, z + 1), Enum.Material.WoodPlanks, Color3.fromRGB(139, 101, 67))
+    for _, side in ipairs({-1, 1}) do
+        addBuildingPart(inn, "InnTableLeg", Vector3.new(0.5, 2, 0.5), CFrame.new(x + 6 + side * 3, groundY + 3, z + 1), Enum.Material.Wood, darkTimber)
+    end
+    addInteriorSeat(inn, "InnBenchLeft", Vector3.new(7, 0.5, 1.4), CFrame.new(x + 6, groundY + 3.3, z - 2), darkTimber)
+    addInteriorSeat(inn, "InnBenchRight", Vector3.new(7, 0.5, 1.4), CFrame.new(x + 6, groundY + 3.3, z + 4), darkTimber)
+    addBuildingPart(inn, "InnBedFrame", Vector3.new(5, 0.8, 8), CFrame.new(x - 10, groundY + 2.7, z + 5), Enum.Material.Wood, darkTimber)
+    addBuildingPart(inn, "InnBedMattress", Vector3.new(4.8, 0.6, 7.8), CFrame.new(x - 10, groundY + 3.4, z + 5), Enum.Material.Fabric, Color3.fromRGB(173, 158, 129))
+    addBuildingPart(inn, "InnHearthBase", Vector3.new(5, 1.2, 3.5), CFrame.new(x + 11, groundY + 2.8, z + 10), Enum.Material.Cobblestone, stone)
+    local hearth = addBuildingPart(inn, "InnHearthOpening", Vector3.new(2.4, 2.2, 0.25), CFrame.new(x + 11, groundY + 4.1, z + 8.2), Enum.Material.Basalt, Color3.fromRGB(32, 27, 23), false)
+    local hearthLight = Instance.new("PointLight")
+    hearthLight.Name = "WarmHearthLight"
+    hearthLight.Color = Color3.fromRGB(255, 166, 91)
+    hearthLight.Brightness = 0.8
+    hearthLight.Range = 14
+    hearthLight.Parent = hearth
+    return inn
+end
+
 local function generateVillage()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local buildings = world and world:FindFirstChild("Buildings")
@@ -472,8 +527,12 @@ local function generateVillage()
         )
     end
 
+    createVillageInn(village, selectedX, surfaceY, selectedZ + 88)
+    createMarketStall(village, "VillageMarketStall_West", selectedX - 27, surfaceY, selectedZ, Color3.fromRGB(137, 78, 65))
+    createMarketStall(village, "VillageMarketStall_East", selectedX + 27, surfaceY, selectedZ, Color3.fromRGB(85, 111, 73))
+
     Workspace:SetAttribute("SwordmastersVillageCount", 1)
-    Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets)
+    Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets + 1)
 end
 
 local function createTree(parent: Instance, x: number, surfaceY: number, z: number, random: Random)
