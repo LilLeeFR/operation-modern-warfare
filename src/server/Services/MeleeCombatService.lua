@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.MeleeWeaponConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
 
@@ -146,6 +147,50 @@ local function applyDamage(attacker, victimModel, victimHumanoid, amount, attack
     victimHumanoid:TakeDamage(amount * armorMultiplier(victimModel))
 end
 
+local function fireArrow(player, character, humanoid, head, direction, def)
+    local origin = head.Position + direction * 1.4
+    local velocity = direction * (def.ProjectileSpeed or 180)
+    local gravity = Vector3.new(0, -workspace.Gravity * (def.ProjectileGravityScale or 0.22), 0)
+    local arrow = Instance.new("Part")
+    arrow.Name = "SWORDMASTERS_Arrow"
+    arrow.Size = Vector3.new(0.09, 0.09, 2.1)
+    arrow.Material = Enum.Material.Wood
+    arrow.Color = Color3.fromRGB(139, 105, 64)
+    arrow.Anchored = true
+    arrow.CanCollide = false
+    arrow.CanTouch = false
+    arrow.CanQuery = false
+    arrow.CastShadow = false
+    arrow.CFrame = CFrame.lookAt(origin, origin + velocity.Unit)
+    arrow.Parent = workspace
+    Debris:AddItem(arrow, 8)
+
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {character, arrow}
+    local position = origin
+    local elapsed = 0
+    while elapsed < 6 and arrow.Parent do
+        local dt = RunService.Heartbeat:Wait()
+        elapsed += dt
+        local nextPosition = position + velocity * dt + gravity * (0.5 * dt * dt)
+        local result = workspace:Raycast(position, nextPosition - position, params)
+        if result then
+            arrow.CFrame = CFrame.lookAt(result.Position, result.Position + velocity.Unit)
+            local model = result.Instance:FindFirstAncestorOfClass("Model")
+            local target = model and model:FindFirstChildOfClass("Humanoid")
+            if model and target and target ~= humanoid then
+                applyDamage(player, model, target, def.Damage, character:FindFirstChild("HumanoidRootPart"))
+            end
+            break
+        end
+        position = nextPosition
+        velocity += gravity * dt
+        arrow.CFrame = CFrame.lookAt(position, position + velocity.Unit)
+        if (position - origin).Magnitude > 420 then break end
+    end
+end
+
 local function attack(player)
     local state = states[player]
     local tool, id = getEquipped(player)
@@ -162,29 +207,16 @@ local function attack(player)
     if def.Family == "Ranged" then
         local head = character:FindFirstChild("Head")
         if not head or not head:IsA("BasePart") then return end
-        local params = RaycastParams.new()
-        params.FilterType = Enum.RaycastFilterType.Exclude
-        params.FilterDescendantsInstances = {character}
-        local origin = head.Position
-        local direction = root.CFrame.LookVector
-        local result = workspace:Raycast(origin, direction * 350, params)
-        local finish = result and result.Position or (origin + direction * 350)
-        local distance = (finish - origin).Magnitude
-        local tracer = Instance.new("Part")
-        tracer.Name = "SWORDMASTERS_ArrowTrace"
-        tracer.Anchored = true
-        tracer.CanCollide = false
-        tracer.CanTouch = false
-        tracer.CanQuery = false
-        tracer.Material = Enum.Material.Wood
-        tracer.Color = Color3.fromRGB(139,105,64)
-        tracer.Size = Vector3.new(0.08,0.08,math.max(0.2,distance))
-        tracer.CFrame = CFrame.lookAt((origin + finish) * 0.5, finish)
-        tracer.Parent = workspace
-        Debris:AddItem(tracer, 0.12)
-        local model = result and result.Instance:FindFirstAncestorOfClass("Model")
-        local target = model and model:FindFirstChildOfClass("Humanoid")
-        if model and target and target ~= humanoid then applyDamage(player, model, target, def.Damage, root) end
+        local direction = typeof(state.aimDirection) == "Vector3" and state.aimDirection or root.CFrame.LookVector
+        if direction.X ~= direction.X or direction.Y ~= direction.Y or direction.Z ~= direction.Z
+            or direction.Magnitude < 0.5 or direction.Magnitude > 1.5 then
+            direction = root.CFrame.LookVector
+        end
+        direction = direction.Unit
+        if root.CFrame.LookVector:Dot(direction) < -0.25 then
+            direction = root.CFrame.LookVector
+        end
+        task.spawn(fireArrow, player, character, humanoid, head, direction, def)
         if MeleeCombatService.StateRemote then MeleeCombatService.StateRemote:FireClient(player, "Attack", id) end
         return
     end
@@ -246,6 +278,11 @@ function MeleeCombatService.Initialize()
         if action == "Equip" and typeof(payload) == "string" then
             MeleeCombatService.Equip(player, payload)
         elseif action == "Attack" then
+            if typeof(payload) == "Vector3" then
+                state.aimDirection = payload
+            else
+                state.aimDirection = nil
+            end
             attack(player)
         elseif action == "BlockStart" then
             local shield = getShield(player)
