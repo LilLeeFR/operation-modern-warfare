@@ -6,7 +6,7 @@ A PC keyboard-and-mouse medieval fantasy physics sandbox built as a genuine Robl
 
 **Foundation restart — 0.1.0-alpha.** The project is being rebuilt in the existing repository. The active restart branch is `swordmasters/restart-foundation`. The previous military code remains in repository history and inactive source files for now; the server and client bootstraps no longer start those systems.
 
-This is an actively developed source-level build, not a finished or fetch-ready game. The latest branch includes an R6 player pipeline, procedural world, furnished cottage blockouts, hinged doors, four peaceful R6 village residents plus one skittish traveler, a 30-minute day-night cycle, a basic sandbox build menu, owner-only physics-prop pickup/drop with per-player DataStore persistence, and interactive hinged doors and chest lids. Roblox Studio runtime, multiplayer, visual, and performance verification remain outstanding.
+This is an actively developed source-level build, not a finished or fetch-ready game. The latest branch includes an R6 player pipeline, procedural world, furnished cottage blockouts, hinged doors and chest lids, usable bench seats, four peaceful R6 village residents plus one skittish traveler, a 30-minute day-night cycle, a basic sandbox build menu, owner-only physics-prop pickup/drop with per-player DataStore persistence, and interactive hinged doors and chest lids. Roblox Studio runtime, multiplayer, visual, and performance verification remain outstanding.
 
 ## Core direction
 
@@ -15,7 +15,7 @@ This is an actively developed source-level build, not a finished or fetch-ready 
 - Peaceful village civilians with R6 rigs, simple pathfinding, role labels, and proximity conversations.
 - R6 player armor visuals and character customization.
 - Server-validated physical prop placement, owner-only pickup/drop, and per-player prop persistence.
-- Sandbox build menu opened with M; E interacts with doors, chest lids, villagers, and owned props.
+- Sandbox build menu opened with M; E interacts with doors, chest lids, bench seats, villagers, and owned props.
 - Sprint with Left Shift and crouch with C.
 - Solo and shared multiplayer worlds, maximum four human players.
 - PC keyboard-and-mouse controls only. No VR.
