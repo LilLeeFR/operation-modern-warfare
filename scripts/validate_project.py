@@ -84,8 +84,8 @@ if 'ProjectName = "SWORDMASTERS"' not in game_config:
     errors.append("GameConfig must identify SWORDMASTERS")
 if "MaximumPlayers = 4" not in game_config:
     errors.append("GameConfig must set the four-player maximum")
-if 'Platform = "CrossPlatform"' not in game_config:
-    errors.append("GameConfig must identify keyboard, touch, and gamepad input targets")
+if 'Platform = "PC"' not in game_config:
+    errors.append("GameConfig must identify the PC keyboard-and-mouse platform")
 if "ExpectedRigType = Enum.HumanoidRigType.R6" not in game_config:
     errors.append("Shared character configuration must expect R6 rigs")
 
@@ -122,7 +122,7 @@ if re.search(r"CampaignService|VehicleService|RadioService|MatchService", server
 
 client_bootstrap = read("src/client/Bootstrap.client.lua")
 world_entry_controller = read("src/client/Controllers/WorldEntryController.lua")
-for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CONTROLS & HELP", "PlayerController.SetMenuLocked(true)", "CursorController.SetMenuOpen(\"WorldEntry\", true)", "KEYBOARD, TOUCH", "GAMEPAD INPUTS"):
+for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CONTROLS & HELP", "PlayerController.SetMenuLocked(true)", "CursorController.SetMenuOpen(\"WorldEntry\", true)", "PC KEYBOARD & MOUSE CONTROLS"):
     if token not in world_entry_controller:
         errors.append(f"Medieval world entry menu is missing required behavior: {token}")
 if "WorldEntryController.Initialize()" not in client_bootstrap:
@@ -131,13 +131,9 @@ for token in ("GuiService.SelectedObject = closeButton", "GuiService.SelectedObj
     if token not in world_entry_controller:
         errors.append(f"World entry gamepad focus is missing: {token}")
 input_controller = read("src/client/Controllers/InputController.lua")
-for token in ("SwordmastersSprint", "SwordmastersCrouch", "true, GameConfig.Input.Sprint", "Enum.KeyCode.ButtonL3", "Enum.KeyCode.ButtonR3", "SetTitle", "SetPosition"):
+for token in ('ContextActionService:BindAction("SwordmastersSprint", sprintAction, false, GameConfig.Input.Sprint)', 'ContextActionService:BindAction("SwordmastersCrouch", crouchAction, false, GameConfig.Input.Crouch)'):
     if token not in input_controller:
-        errors.append(f"Touch/gamepad movement input is missing: {token}")
-touch_sandbox_controller = read("src/client/Controllers/SandboxController.lua")
-for token in ('Enum.KeyCode.ButtonY', 'SetTitle("SwordmastersSandboxMenu", "BUILD")', 'SetPosition("SwordmastersSandboxMenu"', "GuiService.SelectedObject = descendant"):
-    if token not in touch_sandbox_controller:
-        errors.append(f"Touch/gamepad build menu access is missing: {token}")
+        errors.append(f"PC keyboard movement input is missing: {token}")
 if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
     errors.append("Player movement and sandbox menu controllers must be initialized by the client bootstrap")
 for name in ("InputController", "CameraController", "CharacterController", "AnimationController", "CursorController", "PlayerController", "SandboxController"):
