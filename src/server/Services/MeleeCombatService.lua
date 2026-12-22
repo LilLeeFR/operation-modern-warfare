@@ -96,11 +96,12 @@ local function applyDamage(attacker, victimModel, victimHumanoid, amount, attack
     if victimHumanoid.Health <= 0 then return end
     local victimPlayer = Players:GetPlayerFromCharacter(victimModel)
     local victimState = victimPlayer and states[victimPlayer]
+    local victimRoot = victimModel:FindFirstChild("HumanoidRootPart")
     local _, shieldId
     if victimPlayer then _, shieldId = getEquipped(victimPlayer) end
     local shieldDef = shieldId and Config.Weapons[shieldId]
     local blocked = victimState and victimState.blocking and shieldDef and shieldDef.Family == "Shield"
-        and isFrontBlocked(victimModel:FindFirstChild("HumanoidRootPart"), attackerRoot.Position)
+        and victimRoot and victimRoot:IsA("BasePart") and isFrontBlocked(victimRoot, attackerRoot.Position)
     if blocked then
         if os.clock() - victimState.blockStarted <= Config.ParryWindow then
             local attackerState = states[attacker]
