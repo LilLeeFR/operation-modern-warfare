@@ -103,3 +103,16 @@ The latest recorded branch head, 8e045ac22ef3c9c3cf1730796fe50f97b8664f98, passe
 ## Bridge approach refinement
 
 Lowered the wooden bridge deck to sit close to the surrounding bank surface, reducing the step at both approaches while retaining clearance above the generated river water. The validator and Rojo place build passed on source head 8e045ac22ef3c9c3cf1730796fe50f97b8664f98 (GitHub Actions run 50933545046). Bank alignment, water clearance, collision, and player traversal still require Roblox Studio runtime verification.
+
+
+## Second settlement follow-up
+
+Added NorthfieldHamlet as a second settlement, with three distinct cottage instances and a market stall. Its location is selected away from the main village, fortress, farmstead, river, road, and lakes. Vegetation and boulder placement now avoid the hamlet footprint. WorldQualityService checks the hamlet, its cottage count, market stall, and configured cottage entrance. GitHub Actions run 50933997921 passed structural validation, Rojo place build, and artifact upload on branch head d43acc3dd1d885fa120ce474e77454ba1e3e38a6. Actual settlement spacing, terrain transitions, and cottage accessibility remain to be inspected in Studio.
+
+## Village smithy follow-up
+
+Added a separate enterable VillageSmithy with a workbench, storage shelf, supply crate, and decorative illuminated furnace. The furnace is a visual environment feature only; no weapon crafting or combat system was added. The building uses the same server-configured hinged door system. The structural validator and runtime quality check verify its interior floor, workbench, door hinge/prompt, and furnace light.
+
+## Stonehill Castle follow-up
+
+Added a second large fortified landmark, StonehillCastle, with a cobblestone courtyard, curtain walls, four cylindrical corner towers with roofs and crenellations, a hinged gate, and a keep interior with a throne seat and council table. Vegetation and boulder placement exclude the castle footprint. WorldQualityService verifies the four towers, gate, keep interior, and throne prompt. The source and Rojo build passed in GitHub Actions run 50933997921. Castle terrain alignment, tower proportions, gate swing, and interior access still need Studio testing.
