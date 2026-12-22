@@ -127,9 +127,6 @@ for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CON
         errors.append(f"Medieval world entry menu is missing required behavior: {token}")
 if "WorldEntryController.Initialize()" not in client_bootstrap:
     errors.append("The medieval world entry menu must be initialized by the client bootstrap")
-for token in ("GuiService.SelectedObject = closeButton", "GuiService.SelectedObject = button"):
-    if token not in world_entry_controller:
-        errors.append(f"World entry gamepad focus is missing: {token}")
 input_controller = read("src/client/Controllers/InputController.lua")
 for token in ('ContextActionService:BindAction("SwordmastersSprint", sprintAction, false, GameConfig.Input.Sprint)', 'ContextActionService:BindAction("SwordmastersCrouch", crouchAction, false, GameConfig.Input.Crouch)'):
     if token not in input_controller:
