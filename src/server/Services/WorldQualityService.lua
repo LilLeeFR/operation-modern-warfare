@@ -7,6 +7,22 @@ function WorldQualityService.Validate()
     if not Workspace.StreamingEnabled then
         table.insert(issues, "Workspace streaming must be enabled for the large generated world")
     end
+    local roadConnections = Workspace:FindFirstChild("SWORDMASTERS_World")
+        and Workspace.SWORDMASTERS_World:FindFirstChild("Environment")
+        and Workspace.SWORDMASTERS_World.Environment:FindFirstChild("RoadConnections")
+    local roadSegmentCount = 0
+    if roadConnections then
+        for _, child in ipairs(roadConnections:GetDescendants()) do
+            if child:IsA("BasePart") and child.Name == "RoadSegment" then
+                roadSegmentCount += 1
+            end
+        end
+    end
+    if (Workspace:GetAttribute("SwordmastersRoadConnectionCount") or 0) < 3
+        or roadSegmentCount < 3 then
+        table.insert(issues, "road connections to multiple settlements")
+    end
+
     local generationSeconds = Workspace:GetAttribute("SwordmastersWorldGenerationSeconds")
     local generatedPartCount = Workspace:GetAttribute("SwordmastersWorldBasePartCount")
     if type(generationSeconds) ~= "number" or generationSeconds <= 0
