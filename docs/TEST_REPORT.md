@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated source head:** `c9ffc9569a070e7dcb311fa630d14094c28b1a03`  
+**Latest validated branch head:** `f87c2849d3258a5a572a75b6024411ce56c3b39d`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50934891344` — completed successfully
+**GitHub Actions run:** `50935062503` — completed successfully
 
 ## Result
 
@@ -162,3 +162,8 @@ The four settlement road branches now align to the same grid-centered Z coordina
 ## Luau syntax compilation follow-up
 
 The GitHub Actions workflow now installs the pinned official Luau 0.751 compiler and runs luau-compile against every .lua file under src before building the Roblox place. This closes the previous gap where Rojo serialization could succeed without parsing each Luau source file. GitHub Actions run 50934891344 passed the project validator, Luau compilation, Rojo build, and artifact upload. This is syntax compilation, not Roblox runtime or type analysis against the full Roblox API.
+
+
+## Roadmap gate — Stage 31–40
+
+The exact 100-stage roadmap identifies Stage 31–40 as weapon architecture, weapon classes, attacks, blocking/parrying, damage, and combat integration/testing. These weapon-use and combat features are outside this development pass and are not implemented. The next independent non-combat batch in the roadmap is Stage 41–50 (general physics, object manipulation, and building/environment destruction), which can be assessed separately. Do not mark Stage 31–40 complete or treat the 100-stage roadmap as finished.
