@@ -107,6 +107,7 @@ local function findNearbyVillageSeat(root: BasePart): Seat?
     for _, descendant in ipairs(buildings:GetDescendants()) do
         if descendant:IsA("Seat")
             and descendant:GetAttribute("SwordmastersUsableSeat") == true
+            and string.find(descendant.Name, "VillageSquareBench") == 1
             and descendant.Occupant == nil then
             local distance = (descendant.Position - root.Position).Magnitude
             if distance < nearestDistance then
