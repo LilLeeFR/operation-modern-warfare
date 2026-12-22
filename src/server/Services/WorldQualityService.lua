@@ -66,6 +66,29 @@ function WorldQualityService.Validate()
             table.insert(issues, "four furnished enterable cottages")
         end
 
+        local fortress = buildings and buildings:FindFirstChild("RuinedStoneFortress")
+        if not fortress then
+            table.insert(issues, "ruined fortress landmark")
+        else
+            for _, requiredPart in ipairs({"KeepInteriorFloor", "KeepWestWall", "KeepEastWall", "KeepRearWall", "KeepFrontLeftWall", "KeepFrontRightWall", "KeepRoof", "KeepThroneSeat", "KeepCouncilTable"}) do
+                if not fortress:FindFirstChild(requiredPart, true) then
+                    table.insert(issues, "fortress keep interior " .. requiredPart)
+                end
+            end
+            local keepDoor = fortress:FindFirstChild("Door", true)
+            local keepDoorPrompt = keepDoor and keepDoor:FindFirstChild("OpenCloseDoor")
+            local keepDoorHinge = keepDoor and keepDoor:FindFirstChild("InteractiveDoorHinge")
+            if not keepDoorPrompt or not keepDoorPrompt:IsA("ProximityPrompt")
+                or not keepDoorHinge or not keepDoorHinge:IsA("HingeConstraint") then
+                table.insert(issues, "interactive enterable fortress keep door")
+            end
+            local throne = fortress:FindFirstChild("KeepThroneSeat", true)
+            local thronePrompt = throne and throne:FindFirstChild("UseInteriorSeat")
+            if not throne or not throne:IsA("Seat") or not thronePrompt or not thronePrompt:IsA("ProximityPrompt") then
+                table.insert(issues, "usable fortress throne seat")
+            end
+        end
+
         local npcs = world:FindFirstChild("NPCs")
         local civilianCount = 0
         if npcs then
