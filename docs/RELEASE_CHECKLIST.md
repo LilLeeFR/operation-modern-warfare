@@ -15,7 +15,8 @@ Do not call the project finished or fetch-ready until every applicable source an
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
 - [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, village, farmstead, and fortress appear correctly.
-- [ ] Inspect barn door hinge operation, fenced crop field collision, crop placement, and windmill rotation/clearance in Studio.\n- [ ] Verify the second hamlet's three cottages and market stall are separate from the main village and have accessible entrances.
+- [ ] Inspect barn door hinge operation, fenced crop field collision, crop placement, and windmill rotation/clearance in Studio.
+- [ ] Verify the second hamlet's three cottages and market stall are separate from the main village and have accessible entrances.
 - [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
 - [ ] Check terrain seams, slopes, water placement, spawn clearance, and collision.
 - [ ] Confirm the randomized R6 character loads, respawns, and retains armor visuals.
