@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local NPCService = require(script.Parent.NPCService)
 
 local SandboxService = {}
 local MAX_OBJECTS_PER_PLAYER = 20
@@ -387,6 +388,14 @@ function SandboxService.Initialize()
                 return
             end
             spawnObject(player, kind)
+        elseif action == "SpawnVillager" then
+            local kind = payload and payload.Kind
+            if type(kind) ~= "string" then
+                notify(player, false, "Invalid peaceful NPC request.", #getOwnedObjects(player))
+                return
+            end
+            local success, message = NPCService.SpawnSandboxCivilian(player, kind)
+            notify(player, success, message, #getOwnedObjects(player))
         elseif action == "GetStatus" then
             notify(player, true, "Sandbox ready.", #getOwnedObjects(player))
         elseif action == "ClearOwned" then
