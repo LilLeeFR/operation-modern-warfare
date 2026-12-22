@@ -85,6 +85,14 @@ local function grab(player: Player, direction: Vector3)
         notify(player, "You can only manipulate props you spawned.", false)
         return
     end
+    if model:GetAttribute("HeldByUserId") ~= nil then
+        notify(player, "Put down this prop before using physics grab.", false)
+        return
+    end
+    if model:GetAttribute("SwordmastersHeldByUserId") ~= nil then
+        notify(player, "That prop is already being held.", false)
+        return
+    end
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
