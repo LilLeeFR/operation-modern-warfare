@@ -144,10 +144,11 @@ function WorldQualityService.Validate()
                     if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6
                         and root and root:IsA("BasePart")
                         and prompt and prompt:IsA("ProximityPrompt")
-                        and tunic and tunic:IsA("BasePart") then
+                        and tunic and tunic:IsA("BasePart")
+                        and npc:GetAttribute("SwordmastersAnimationsReady") == true then
                         civilianCount += 1
                     else
-                        table.insert(issues, "R6 village civilian rig, clothing, and conversation prompt")
+                        table.insert(issues, "R6 village civilian rig, clothing, animations, and conversation prompt")
                     end
                 end
             end
