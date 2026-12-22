@@ -530,6 +530,14 @@ local function generateVillage()
     createVillageInn(village, selectedX, surfaceY, selectedZ + 88)
     createMarketStall(village, "VillageMarketStall_West", selectedX - 27, surfaceY, selectedZ, Color3.fromRGB(137, 78, 65))
     createMarketStall(village, "VillageMarketStall_East", selectedX + 27, surfaceY, selectedZ, Color3.fromRGB(85, 111, 73))
+    addInteriorSeat(village, "VillageSquareBenchNorth", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(selectedX, surfaceY + 3.3, selectedZ + 22), Color3.fromRGB(83, 57, 38))
+    addBuildingPart(village, "VillageSquareBenchNorthBack", Vector3.new(7, 2.2, 0.45),
+        CFrame.new(selectedX, surfaceY + 4.5, selectedZ + 23), Enum.Material.Wood, Color3.fromRGB(75, 49, 34))
+    addInteriorSeat(village, "VillageSquareBenchSouth", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(selectedX, surfaceY + 3.3, selectedZ - 22), Color3.fromRGB(83, 57, 38))
+    addBuildingPart(village, "VillageSquareBenchSouthBack", Vector3.new(7, 2.2, 0.45),
+        CFrame.new(selectedX, surfaceY + 4.5, selectedZ - 23), Enum.Material.Wood, Color3.fromRGB(75, 49, 34))
 
     Workspace:SetAttribute("SwordmastersVillageCount", 1)
     Workspace:SetAttribute("SwordmastersVillageBuildingCount", #offsets + 1)
