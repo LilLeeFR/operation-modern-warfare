@@ -30,7 +30,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
 - [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
 - [ ] Verify the inn interior floor, table, bed, hearth light, and two E-prompt bench seats.
-- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.
+- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.\n- [ ] Verify the smithy door, interior workbench, and furnace light; confirm it is decorative and does not expose unfinished crafting controls.
 - [ ] Verify villagers visit their market work spots during daylight and gather near the public benches after dark.
 - [ ] Verify peaceful villagers sit on an unoccupied public square bench, stand again, and do not get stuck.
 - [ ] Verify R6 villagers play idle, walking, jumping, and seated animations without sliding or getting stuck.
