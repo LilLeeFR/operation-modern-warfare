@@ -145,7 +145,8 @@ function WorldQualityService.Validate()
                         and root and root:IsA("BasePart")
                         and prompt and prompt:IsA("ProximityPrompt")
                         and tunic and tunic:IsA("BasePart")
-                        and npc:GetAttribute("SwordmastersAnimationsReady") == true then
+                        and npc:GetAttribute("SwordmastersAnimationsReady") == true
+                        and type(npc:GetAttribute("SwordmastersNPCSchedule")) == "string" then
                         civilianCount += 1
                     else
                         table.insert(issues, "R6 village civilian rig, clothing, animations, and conversation prompt")
