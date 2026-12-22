@@ -269,7 +269,7 @@ for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprint
     if token not in movement_controller:
         errors.append(f"R6 movement input is missing: {token}")
 world_generation = read("src/server/Services/WorldGenerationService.lua")
-for token in ("generateFarmstead", "RoadsideFarmstead", "FarmsteadBarn", "WheatField", "WheatCropStalk", "CropFenceRail", "SwordmastersFarmCropCount"):
+for token in ("generateFarmstead", "HeartlandFarmstead", "farmsteadCenter", "FarmsteadBarn", "WheatField", "WheatCropStalk", "CropFenceRail", "SwordmastersFarmCropCount"):
     if token not in world_generation:
         errors.append(f"World generation is missing the farmstead feature: {token}")
 for token in ("generateRiverBridge", "RiverStoneBridge", "BridgeDeck", "BridgeRailLeft", "BridgeRailRight"):
