@@ -23,7 +23,8 @@ This batch adds physical object interaction and medieval-world destruction witho
 - Medieval weapons apply bounded damage to up to three destructible world parts per swing.
 - Broken parts create material-specific wood splinters, glass shards, or stone fragments.
 - Structural parts are assigned support/roof roles from their generated names. Support loss is tracked per building; crossing the configured threshold releases roof parts into a controlled physics collapse.
-- Debris is capped and automatically cleaned up. All destruction and collapse changes are server-owned and replicate to players in the server.
+- Debris is capped and automatically cleaned up after a 90-second visual lifetime. All destruction and collapse changes are server-owned and replicate to players in the server.
+- Stable IDs are generated for destructible building parts. Destroyed-part IDs are merged into a versioned DataStore record for the world seed; new servers restore destroyed pieces and reconstruct a limited amount of recent rubble. DataStore failures are caught and reported without preventing the world from loading.
 
 ## Performance and security safeguards
 - Grab range and object mass are capped.
@@ -44,8 +45,8 @@ The CI workflow runs `scripts/validate_physics.py` in addition to the existing s
 - Test owner-only restrictions with a second player.
 - Damage wooden furniture, glass, wood walls, and stone/masonry parts with melee weapons.
 - Verify support loss releases the roof and that collapse/debris replicate to all players.
-- Test persistence during the life of a server, debris caps, and performance with four players.
+- Test persistence across server shutdown/rejoin with Studio API Services enabled, debris caps, and performance with four players.
 - Measure actual physics performance with MicroProfiler and the Developer Console.
 
 ## Completion status
-Stages 41–50 have source implementation underway. Do not mark the batch complete until CI passes on the latest branch head and Roblox Studio solo/multiplayer acceptance tests have been performed. Tests requiring the user's Studio session remain unverified until then.
+Stages 41–50 have source implementation underway, including versioned DataStore persistence for destroyed building parts. Do not mark the batch complete until CI passes on the latest branch head and Roblox Studio solo/multiplayer acceptance tests have been performed. Tests requiring the user's Studio session remain unverified until then.
