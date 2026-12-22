@@ -23,10 +23,12 @@ required_weapons = ["TrainingSword", "Shortsword", "Longsword", "Greatsword", "B
 for weapon in required_weapons:
     if weapon not in config:
         errors.append(f"Missing medieval weapon definition: {weapon}")
-for token in ["GetPartBoundsInBox", "workspace:Raycast", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "MeleeRequest"]:
+if "ProjectileSpeed=165" not in config or "ProjectileSpeed=225" not in config:
+    errors.append("Longbow and crossbow must have distinct projectile flight profiles")
+for token in ["GetPartBoundsInBox", "workspace:Raycast", "RunService.Heartbeat", "fireArrow", "aimDirection", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "SWORDMASTERS_EquippedShield", "MeleeRequest"]:
     if token not in server:
         errors.append(f"Melee server validation is missing: {token}")
-for token in ["tool.Activated", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
+for token in ["tool.Activated", "camera.CFrame.LookVector", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
     if token not in client:
         errors.append(f"PC melee control is missing: {token}")
 for token in ["MeleeRequest", "MeleeState"]:
