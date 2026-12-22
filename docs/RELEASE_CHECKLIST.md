@@ -15,6 +15,10 @@ Do not call the project finished or fetch-ready until every applicable source an
 
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
+- [ ] Verify the medieval first-join menu appears, locks movement, opens its controls panel, and enters the world correctly.
+- [ ] Verify the entry menu scales on desktop and iPad, and gamepad focus can activate Enter and Controls.
+- [ ] Verify touch SPRINT/CROUCH buttons and gamepad L3/R3 movement actions work without conflicting with jump or camera controls.
+- [ ] Verify the sandbox menu opens through M, gamepad Y, and its touch BUILD button.
 - [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, main village, Northfield hamlet, farmstead, ruined fortress, and Stonehill Castle appear correctly.
 - [ ] Inspect barn door hinge operation, fenced crop field collision, crop placement, and windmill rotation/clearance in Studio.
 - [ ] Verify the second hamlet's three cottages and market stall are separate from the main village and have accessible entrances.
