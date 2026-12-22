@@ -1124,6 +1124,57 @@ local function generateCastle()
     Workspace:SetAttribute("SwordmastersCastleCount", 1)
 end
 
+local function generateSettlementRoads()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local environment = world and world:FindFirstChild("Environment")
+    if not environment then return end
+
+    local roads = Instance.new("Model")
+    roads.Name = "RoadConnections"
+    roads.Parent = environment
+    local roadZ = 32
+    local connections = {
+        {Name = "RoadToVillage", Center = villageCenter},
+        {Name = "RoadToFarmstead", Center = farmsteadCenter},
+        {Name = "RoadToHamlet", Center = hamletCenter},
+        {Name = "RoadToCastle", Center = castleCenter},
+    }
+    local connectionCount = 0
+    for _, connection in ipairs(connections) do
+        local center = connection.Center
+        if center then
+            local branch = Instance.new("Model")
+            branch.Name = connection.Name
+            branch.Parent = roads
+            local startX, startZ = center.X, center.Z
+            local endX, endZ = center.X, roadZ
+            local horizontalLength = math.abs(endZ - startZ)
+            local segments = math.max(1, math.ceil(horizontalLength / 48))
+            for segmentIndex = 1, segments do
+                local t0 = (segmentIndex - 1) / segments
+                local t1 = segmentIndex / segments
+                local ax = startX + (endX - startX) * t0
+                local az = startZ + (endZ - startZ) * t0
+                local bx = startX + (endX - startX) * t1
+                local bz = startZ + (endZ - startZ) * t1
+                local cellAX = math.floor((ax + MapConfig.WorldSize.X / 2) / MapConfig.Build.TerrainChunkSize)
+                local cellAZ = math.floor((az + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
+                local cellBX = math.floor((bx + MapConfig.WorldSize.X / 2) / MapConfig.Build.TerrainChunkSize)
+                local cellBZ = math.floor((bz + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
+                local pointA = Vector3.new(ax, terrainHeight(ax, az, chooseRegion(cellAX, cellAZ)), az)
+                local pointB = Vector3.new(bx, terrainHeight(bx, bz, chooseRegion(cellBX, cellBZ)), bz)
+                local midpoint = (pointA + pointB) / 2
+                local roadLength = (pointB - pointA).Magnitude
+                addBuildingPart(branch, "RoadSegment", Vector3.new(12, 0.6, roadLength + 0.5),
+                    CFrame.lookAt(midpoint + Vector3.new(0, 0.3, 0), pointB + Vector3.new(0, 0.3, 0)),
+                    Enum.Material.Cobblestone, Color3.fromRGB(105, 99, 87))
+            end
+            connectionCount += 1
+        end
+    end
+    Workspace:SetAttribute("SwordmastersRoadConnectionCount", connectionCount)
+end
+
 local function generateMainRoad()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local environment = world and world:FindFirstChild("Environment")
@@ -1171,6 +1222,7 @@ function WorldGenerationService.Initialize()
     generateFarmstead()
     generateHamlet()
     generateCastle()
+    generateSettlementRoads()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
