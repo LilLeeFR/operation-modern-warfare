@@ -167,7 +167,7 @@ function WorldQualityService.Validate()
         table.insert(issues, "generated river bridge with deck and rails")
     end
 
-    local farmstead = buildingsForBridge and buildingsForBridge:FindFirstChild("RoadsideFarmstead")
+    local farmstead = buildingsForBridge and buildingsForBridge:FindFirstChild("HeartlandFarmstead")
     local farmBarn = farmstead and farmstead:FindFirstChild("FarmsteadBarn")
     local wheatField = farmstead and farmstead:FindFirstChild("WheatField")
     local barnDoor = farmBarn and farmBarn:FindFirstChild("Door", true)
