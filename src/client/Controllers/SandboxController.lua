@@ -87,7 +87,7 @@ local function buildGui()
     panel.Name = "SandboxPanel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Position = UDim2.fromScale(0.5, 0.5)
-    panel.Size = UDim2.fromOffset(380, 430)
+    panel.Size = UDim2.fromOffset(380, 520)
     panel.BackgroundColor3 = COLORS.Panel
     panel.BorderSizePixel = 0
     panel.Visible = false
@@ -146,6 +146,18 @@ local function buildGui()
     barrel.LayoutOrder = 5
     barrel.Activated:Connect(function() sendSpawn("Barrel") end)
 
+    local villager = makeButton(panel, "SpawnVillager", "SPAWN PEACEFUL VILLAGER", 42)
+    villager.LayoutOrder = 6
+    villager.Activated:Connect(function()
+        if requestRemote then requestRemote:FireServer("SpawnVillager", {Kind = "Villager"}) end
+    end)
+
+    local traveler = makeButton(panel, "SpawnTraveler", "SPAWN SKITTISH TRAVELER", 42)
+    traveler.LayoutOrder = 7
+    traveler.Activated:Connect(function()
+        if requestRemote then requestRemote:FireServer("SpawnVillager", {Kind = "Traveler"}) end
+    end)
+
     countLabel = Instance.new("TextLabel")
     countLabel.Name = "ObjectCount"
     countLabel.Size = UDim2.new(1, 0, 0, 20)
@@ -155,11 +167,11 @@ local function buildGui()
     countLabel.TextSize = 12
     countLabel.Font = Enum.Font.GothamMedium
     countLabel.TextXAlignment = Enum.TextXAlignment.Left
-    countLabel.LayoutOrder = 6
+    countLabel.LayoutOrder = 8
     countLabel.Parent = panel
 
     resetButton = makeButton(panel, "ClearObjects", "CLEAR MY SPAWNED OBJECTS", 38)
-    resetButton.LayoutOrder = 7
+    resetButton.LayoutOrder = 9
     resetButton.BackgroundColor3 = Color3.fromRGB(76, 54, 43)
     resetButton.Activated:Connect(function()
         if not resetArmed then
@@ -185,11 +197,11 @@ local function buildGui()
     statusLabel.TextWrapped = true
     statusLabel.Font = Enum.Font.Gotham
     statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-    statusLabel.LayoutOrder = 8
+    statusLabel.LayoutOrder = 10
     statusLabel.Parent = panel
 
     local close = makeButton(panel, "Close", "CLOSE MENU", 32)
-    close.LayoutOrder = 9
+    close.LayoutOrder = 11
     close.Activated:Connect(function() setOpen(false) end)
 
     local scale = Instance.new("UIScale")
