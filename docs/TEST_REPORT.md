@@ -2,15 +2,15 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `ec06dd4127b9ba0f468694654f17698e4d4cd68b`  
+**Latest validated branch head:** `81825f3f9852613b04e2c4e7d6946fd244e82dfe`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50933320099` — completed successfully
+**GitHub Actions run:** `50933423208` — completed successfully
 
 ## Result
 
 **Result: Structural validation passed.**
 
-The automated workflow passed on the exact development branch head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
+The automated workflow passed on the latest recorded development branch head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
 
 ## Implemented source systems included in this pass
 
@@ -18,7 +18,7 @@ The automated workflow passed on the exact development branch head. The workflow
 - Seeded procedural world with four regions, water features, a road, village, and ruined fortress.
 - Roblox Workspace streaming enabled through Rojo with a 64-stud minimum radius and 512-stud target radius; structural validation now enforces these settings.
 - Four furnished cottage interiors, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage; the ruined fortress keep now has a walk-through doorway, hinged door, interior floor, council table, and usable throne seat; a wooden bridge with rails and stone abutments crosses the generated river.
-- Four peaceful village residents and one skittish traveler, all using R6 rigs, with pathfinding and proximity conversations.
+- Four peaceful village residents and one skittish traveler, all using R6 rigs, with pathfinding, role-based day/night routines, profession-specific conversations, and proximity prompts.
 - Configurable 30-minute day/night cycle.
 - M-key sandbox menu, server-allowlisted physical props, server-computed placement, owner-only pickup/drop, per-player/global limits, and owner-only cleanup.
 - Versioned per-player prop save/restore with autosave, exit save, shutdown save, and input validation.
@@ -93,3 +93,8 @@ Added server-loaded R6 idle, walk, sit, and jump animation tracks for generated 
 ## Peaceful civilian routine follow-up
 
 Peaceful villagers now use role-specific daytime market work targets, gather near the village square after dark based on the live day/night daylight attribute, and use a higher chance of sitting during evening routines. The traveler retains skittish behavior. Conversation prompts now display distinct profession-specific lines for the miller, herbalist, carpenter, baker, and traveler. WorldQualityService checks that each civilian has a runtime schedule state. Structural validation and the Rojo place build passed on source head ec06dd4127b9ba0f468694654f17698e4d4cd68b (GitHub Actions run 50933320099). The timing, pathfinding around stalls, night seating, and dialogue display still require Roblox Studio Play testing.
+
+
+## Latest full-source validation
+
+The latest recorded branch head, 81825f3f9852613b04e2c4e7d6946fd244e82dfe, passed the complete GitHub Actions workflow (run 50933423208): project structure validation, pinned Rojo installation, Roblox place serialization, and build artifact upload. The main branch remained unchanged at 4c5b98962fe0d654ff120a629d53b8c54e2ac0b9. This is still not a Roblox Studio runtime test and does not make the game finished or fetch-ready.
