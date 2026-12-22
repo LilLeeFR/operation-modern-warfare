@@ -6,6 +6,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Confirm all new commits are on `swordmasters/restart-foundation`.
 - [ ] Confirm `main` has not been modified by this development work.
 - [ ] Run `python3 scripts/validate_project.py`.
+- [ ] Run pinned Luau 0.751 `luau-compile` against every `.lua` source file under `src`.
 - [ ] Confirm GitHub Actions passes on the exact branch head.
 - [ ] Confirm Rojo 7.x builds the project without mapping errors.
 - [ ] Confirm the Roblox experience Avatar Type is set to R6 in Studio and the server supports up to four players.
