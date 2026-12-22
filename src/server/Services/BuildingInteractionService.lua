@@ -168,6 +168,43 @@ local function configureChest(base: BasePart)
     end)
 end
 
+local function configureSeat(seat: Seat)
+    if not seat:IsDescendantOf(Workspace) or seat:GetAttribute("SwordmastersUsableSeat") ~= true then return end
+    if seat:FindFirstChild("UseInteriorSeat") then return end
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = "UseInteriorSeat"
+    prompt.ActionText = "Sit"
+    prompt.ObjectText = "Bench"
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 8
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = seat
+
+    local function refreshPrompt()
+        local occupied = seat.Occupant ~= nil
+        prompt.Enabled = not occupied
+        prompt.ActionText = occupied and "Occupied" or "Sit"
+    end
+
+    seat:GetPropertyChangedSignal("Occupant"):Connect(refreshPrompt)
+    prompt.Triggered:Connect(function(player: Player)
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then return end
+        if (root.Position - seat.Position).Magnitude > 10 then return end
+        if seat.Occupant ~= nil then
+            refreshPrompt()
+            return
+        end
+        seat:Sit(humanoid)
+        task.defer(refreshPrompt)
+    end)
+    refreshPrompt()
+end
+
 function BuildingInteractionService.Initialize()
     local world = Workspace:WaitForChild("SWORDMASTERS_World")
     local buildings = world:WaitForChild("Buildings")
@@ -176,6 +213,8 @@ function BuildingInteractionService.Initialize()
             configureDoor(descendant)
         elseif descendant:IsA("BasePart") and descendant.Name == "StorageChestBase" then
             configureChest(descendant)
+        elseif descendant:IsA("Seat") and descendant:GetAttribute("SwordmastersUsableSeat") == true then
+            configureSeat(descendant)
         end
     end
     buildings.DescendantAdded:Connect(function(descendant)
@@ -183,6 +222,8 @@ function BuildingInteractionService.Initialize()
             task.defer(configureDoor, descendant)
         elseif descendant:IsA("BasePart") and descendant.Name == "StorageChestBase" then
             task.defer(configureChest, descendant)
+        elseif descendant:IsA("Seat") and descendant:GetAttribute("SwordmastersUsableSeat") == true then
+            task.defer(configureSeat, descendant)
         end
     end)
     Players.PlayerRemoving:Connect(function(player)
