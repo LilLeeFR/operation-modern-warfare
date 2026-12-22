@@ -74,11 +74,16 @@ local function notify(player: Player, success: boolean, message: string, count: 
     local folder = ReplicatedStorage:FindFirstChild("Remotes")
     local remote = folder and folder:FindFirstChild(RemoteNames.SandboxState)
     if remote and remote:IsA("RemoteEvent") then
+        local npcOwned, npcTotal, npcMaximum, npcWorldMaximum = NPCService.GetSandboxCount(player)
         remote:FireClient(player, {
             Success = success,
             Message = message,
             OwnedCount = count,
             Maximum = MAX_OBJECTS_PER_PLAYER,
+            NpcOwnedCount = npcOwned,
+            NpcMaximum = npcMaximum,
+            NpcTotalCount = npcTotal,
+            NpcWorldMaximum = npcWorldMaximum,
         })
     end
 end
