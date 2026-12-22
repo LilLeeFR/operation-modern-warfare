@@ -6,7 +6,7 @@ A PC keyboard-and-mouse medieval fantasy physics sandbox built as a genuine Robl
 
 **Foundation restart — 0.1.0-alpha.** The project is being rebuilt in the existing repository. The active restart branch is `swordmasters/restart-foundation`. The previous military code remains in repository history and inactive source files for now; the server and client bootstraps no longer start those systems.
 
-This is an actively developed source-level build, not a finished or fetch-ready game. The latest branch includes an R6 player pipeline, procedural world, furnished cottage blockouts, hinged doors and chest lids, usable bench seats, four peaceful R6 village residents plus one skittish traveler, a 30-minute day-night cycle, a basic sandbox build menu, owner-only physics-prop pickup/drop with per-player DataStore persistence, and interactive hinged doors and chest lids. Roblox Studio runtime, multiplayer, visual, and performance verification remain outstanding.
+This is an actively developed source-level build, not a finished or fetch-ready game. The latest branch includes an R6 player pipeline, procedural world, furnished cottage interiors, an enterable fortress keep, hinged doors and chest lids, usable bench seats, four peaceful R6 village residents plus one skittish traveler, a 30-minute day-night cycle, a basic sandbox build menu, owner-only physics-prop pickup/drop with per-player DataStore persistence, and interactive hinged doors and chest lids. Roblox Studio runtime, multiplayer, visual, and performance verification remain outstanding.
 
 ## Core direction
 
