@@ -152,7 +152,7 @@ function MeleeCombatService.Initialize()
     local remotes = ReplicatedStorage:WaitForChild("Remotes")
     local request = remotes:WaitForChild(RemoteNames.MeleeRequest) :: RemoteEvent
     MeleeCombatService.StateRemote = remotes:WaitForChild(RemoteNames.MeleeState) :: RemoteEvent
-    toolFolder = ServerStorage:FindFirstChild("SWORDMASTERS_MeleeTemplates") as Folder or Instance.new("Folder")
+    toolFolder = ServerStorage:FindFirstChild("SWORDMASTERS_MeleeTemplates") :: Folder\n    if not toolFolder then toolFolder = Instance.new("Folder") end
     toolFolder.Name = "SWORDMASTERS_MeleeTemplates"
     toolFolder.Parent = ServerStorage
     request.OnServerEvent:Connect(function(player, action, payload)
