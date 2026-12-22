@@ -156,6 +156,16 @@ function WorldQualityService.Validate()
     if (Workspace:GetAttribute("SwordmastersRiverSegmentCount") or 0) < 1 then
         table.insert(issues, "generated river")
     end
+    local worldForBridge = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildingsForBridge = worldForBridge and worldForBridge:FindFirstChild("Buildings")
+    local bridge = buildingsForBridge and buildingsForBridge:FindFirstChild("RiverStoneBridge")
+    if (Workspace:GetAttribute("SwordmastersBridgeCount") or 0) < 1
+        or not bridge
+        or not bridge:FindFirstChild("BridgeDeck")
+        or not bridge:FindFirstChild("BridgeRailLeft")
+        or not bridge:FindFirstChild("BridgeRailRight") then
+        table.insert(issues, "generated river bridge with deck and rails")
+    end
     if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 4 then
         table.insert(issues, "generated village buildings")
     end
