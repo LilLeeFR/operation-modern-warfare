@@ -6,7 +6,49 @@ local REQUIRED_R6_PARTS = {
     "Left Arm", "Right Arm", "Left Leg", "Right Leg",
 }
 
-local REQUIRED_ARMOR_PARTS = {
+local REQUIRED_R15_PARTS = {
+    "Head", "UpperTorso", "LowerTorso", "HumanoidRootPart",
+    "LeftUpperArm", "LeftLowerArm", "LeftHand",
+    "RightUpperArm", "RightLowerArm", "RightHand",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+    "RightUpperLeg", "RightLowerLeg", "RightFoot",
+}
+
+local REQUIRED_R6_ARMOR_PARTS = {
+    "SWORDMASTERS_Gear_Breastplate",
+    "SWORDMASTERS_Gear_BreastplateRidge",
+    "SWORDMASTERS_Gear_GorgetFront",
+    "SWORDMASTERS_Gear_GorgetBack",
+    "SWORDMASTERS_Gear_Backplate",
+    "SWORDMASTERS_Gear_LPauldronTop",
+    "SWORDMASTERS_Gear_RPauldronTop",
+    "SWORDMASTERS_Gear_LVambraceFront",
+    "SWORDMASTERS_Gear_RVambraceFront",
+    "SWORDMASTERS_Gear_LCuissFront",
+    "SWORDMASTERS_Gear_RCuissFront",
+    "SWORDMASTERS_Gear_LGreaveFront",
+    "SWORDMASTERS_Gear_RGreaveFront",
+    "SWORDMASTERS_Gear_Underlayer_GambesonTorso",
+    "SWORDMASTERS_Gear_Underlayer_GambesonWaist",
+    "SWORDMASTERS_Gear_Underlayer_LeftGambesonSleeve",
+    "SWORDMASTERS_Gear_Underlayer_RightGambesonSleeve",
+    "SWORDMASTERS_Gear_Underlayer_LeftTrousersUpper",
+    "SWORDMASTERS_Gear_Underlayer_RightTrousersUpper",
+    "SWORDMASTERS_Gear_Underlayer_LeftLeatherGlove",
+    "SWORDMASTERS_Gear_Underlayer_RightLeatherGlove",
+    "SWORDMASTERS_Gear_Underlayer_LeftSleeveCuff",
+    "SWORDMASTERS_Gear_Underlayer_RightSleeveCuff",
+    "SWORDMASTERS_Gear_Underlayer_LeftTrousersLower",
+    "SWORDMASTERS_Gear_Underlayer_RightTrousersLower",
+    "SWORDMASTERS_Gear_Underlayer_LeftLeatherBoot",
+    "SWORDMASTERS_Gear_Underlayer_RightLeatherBoot",
+    "SWORDMASTERS_Gear_TabardFront",
+    "SWORDMASTERS_Gear_TabardBack",
+    "SWORDMASTERS_Gear_TabardFrontGoldEdge",
+    "SWORDMASTERS_Gear_TabardBackGoldEdge",
+}
+
+local REQUIRED_R15_ARMOR_PARTS = {
     "SWORDMASTERS_Gear_Breastplate",
     "SWORDMASTERS_Gear_BreastplateRidge",
     "SWORDMASTERS_Gear_GorgetFront",
@@ -46,19 +88,23 @@ local REQUIRED_ARMOR_PARTS = {
 function CharacterQualityService.Validate(character: Model)
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     local missing = {}
+    local isR6 = humanoid and humanoid.RigType == Enum.HumanoidRigType.R6
+    local requiredBodyParts = isR6 and REQUIRED_R6_PARTS or REQUIRED_R15_PARTS
+    local requiredArmorParts = isR6 and REQUIRED_R6_ARMOR_PARTS or REQUIRED_R15_ARMOR_PARTS
+
     if not humanoid then
         table.insert(missing, "Humanoid")
-    elseif humanoid.RigType ~= Enum.HumanoidRigType.R6 then
-        table.insert(missing, "R6 rig")
     end
 
-    for _, partName in ipairs(REQUIRED_R6_PARTS) do
-        if not character:FindFirstChild(partName) then
+    for _, partName in ipairs(requiredBodyParts) do
+        local bodyPart = character:FindFirstChild(partName)
+        if not bodyPart or not bodyPart:IsA("BasePart") then
             table.insert(missing, partName)
         end
     end
+
     local helmetRequired = character:GetAttribute("SwordmastersHelmetEnabled") ~= false
-    for _, armorPartName in ipairs(REQUIRED_ARMOR_PARTS) do
+    for _, armorPartName in ipairs(requiredArmorParts) do
         local isHelmetPart = string.find(armorPartName, "_Helmet", 1, true) ~= nil
         if not isHelmetPart or helmetRequired then
             local armorPart = character:FindFirstChild(armorPartName)
