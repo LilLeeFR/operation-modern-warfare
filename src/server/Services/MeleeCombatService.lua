@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.MeleeWeaponConfig)
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local WorldDestructionService = require(script.Parent.WorldDestructionService)
 
 local MeleeCombatService = {}
 local states = {}
@@ -229,10 +230,18 @@ local function attack(player)
     params.MaxParts = 80
     local hitParts = workspace:GetPartBoundsInBox(box, Vector3.new(def.Width, def.Height, def.Reach), params)
     local hitHumanoids = {}
+    local damagedWorldParts = {}
+    local worldDamageCount = 0
     local sightParams = RaycastParams.new()
     sightParams.FilterType = Enum.RaycastFilterType.Exclude
     sightParams.FilterDescendantsInstances = {character}
     for _, part in ipairs(hitParts) do
+        if part:GetAttribute("SwordmastersDestructible") == true and not damagedWorldParts[part] and worldDamageCount < 3 then
+            damagedWorldParts[part] = true
+            if WorldDestructionService.DamagePart(player, part, def.Damage, root.CFrame.LookVector) then
+                worldDamageCount += 1
+            end
+        end
         local model = part:FindFirstAncestorOfClass("Model")
         local target = model and model:FindFirstChildOfClass("Humanoid")
         local targetRoot = model and model:FindFirstChild("HumanoidRootPart")
