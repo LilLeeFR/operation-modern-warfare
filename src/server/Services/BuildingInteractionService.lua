@@ -175,7 +175,7 @@ local function configureSeat(seat: Seat)
     local prompt = Instance.new("ProximityPrompt")
     prompt.Name = "UseInteriorSeat"
     prompt.ActionText = "Sit"
-    prompt.ObjectText = "Bench"
+    prompt.ObjectText = string.find(seat.Name, "Throne") and "Throne" or "Bench"
     prompt.KeyboardKeyCode = Enum.KeyCode.E
     prompt.HoldDuration = 0
     prompt.MaxActivationDistance = 8
