@@ -293,7 +293,7 @@ for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChes
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
-for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "random:NextNumber() < 0.2", "VillageSquareBench", "SpawnSandboxCivilian", "MAX_SANDBOX_CIVILIANS_TOTAL = 12", "MAX_SANDBOX_CIVILIANS_PER_PLAYER = 4", "SwordmastersNPCSource", "SwordmastersNPCOwnerUserId", "RaycastParams.new()", "Players.PlayerRemoving"):
+for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "random:NextNumber() < 0.2", "VillageSquareBench", "SpawnSandboxCivilian", "MAX_SANDBOX_CIVILIANS_TOTAL = 12", "MAX_SANDBOX_CIVILIANS_PER_PLAYER = 4", "SwordmastersNPCSource", "SwordmastersNPCOwnerUserId", "RaycastParams.new()", "Players.PlayerRemoving", "applyCivilianAnimations", "180435571", "180426354", "178130996", "SwordmastersAnimationsReady"):
     if token not in npc_service:
         errors.append(f"Peaceful NPC seating behavior is missing: {token}")
 for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter", "VillagerTunic", "VillagerLeftSleeve", "VillagerRightSleeve", "VillagerLeftTrousers", "VillagerRightTrousers", "VillagerApron", "humanoid.Died", "task.delay(8", "SwordmastersNPCBehavior", "Skittish", "fleeingFrom"):
