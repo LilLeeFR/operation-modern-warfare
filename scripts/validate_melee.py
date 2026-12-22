@@ -25,7 +25,7 @@ for weapon in required_weapons:
 for token in ["GetPartBoundsInBox", "workspace:Raycast", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "MeleeRequest"]:
     if token not in server:
         errors.append(f"Melee server validation is missing: {token}")
-for token in ["Tool.Activated", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
+for token in ["tool.Activated", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
     if token not in client:
         errors.append(f"PC melee control is missing: {token}")
 for token in ["MeleeRequest", "MeleeState"]:
