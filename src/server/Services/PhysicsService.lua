@@ -192,7 +192,7 @@ function PhysicsService.Initialize()
     request.OnServerEvent:Connect(function(player: Player, action: any, payload: any)
         if type(action) ~= "string" then return end
         local now = os.clock()
-        if action ~= "Release" and now - (lastRequestAt[player] or 0) < Config.RequestInterval then return end
+        if action ~= "Release" and action ~= "Throw" and now - (lastRequestAt[player] or 0) < Config.RequestInterval then return end
         lastRequestAt[player] = now
 
         if action == "Release" then
