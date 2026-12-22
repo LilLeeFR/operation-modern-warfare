@@ -18,6 +18,7 @@ remote_service = read("src/server/Services/RemoteService.lua")
 server_boot = read("src/server/Bootstrap.server.lua")
 client_boot = read("src/client/Bootstrap.client.lua")
 visuals = read("src/server/Services/CharacterVisualService.lua")
+mesh_armor = read("src/server/Services/MeshArmorService.lua")
 required_weapons = ["TrainingSword", "Shortsword", "Longsword", "Greatsword", "BattleAxe", "Warhammer", "Mace", "Spear", "Halberd", "Lance", "OakShield", "KiteShield", "Longbow", "Crossbow"]
 for weapon in required_weapons:
     if weapon not in config:
@@ -37,8 +38,10 @@ if "MeleeWeaponController.Initialize()" not in client_boot:
     errors.append("Client bootstrap does not initialize MeleeWeaponController")
 if "SWORDMASTERS_R6_KnightArmorTemplate" not in visuals or "addImportedR6Armor" not in visuals:
     errors.append("R6 appearance pipeline does not prefer the owner's imported Blender armor")
-if "AssetService" in visuals or "125699725030648" in visuals:
+if "AssetService" in visuals or "125699725030648" in visuals or "AssetService" in mesh_armor or "125699725030648" in mesh_armor:
     errors.append("R6 appearance pipeline must not load a substitute Creator Store armor asset")
+if "SWORDMASTERS_R6_KnightArmorTemplate" not in mesh_armor:
+    errors.append("Mesh armor service must use the supplied Blender model")
 if errors:
     print("\n".join("ERROR: " + error for error in errors))
     raise SystemExit(1)
