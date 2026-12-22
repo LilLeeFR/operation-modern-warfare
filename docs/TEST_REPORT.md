@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `7107e61a352ab336841b0325c0a6a1398542a283`  
+**Validated source head:** `d992896dd37015ad15d902b9d6cc364ffa46d1b6`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50931756591` — completed successfully
+**GitHub Actions run:** `50932071505` — completed successfully
 
 ## Result
 
@@ -63,3 +63,8 @@ Added a deterministic wooden bridge across the generated river near its x=0 cros
 ## Heartland farmstead follow-up
 
 Added a deterministic farmstead in the heartland with a timber barn, an E-operated hinged barn door, interior hay bales, a fenced soil plot, and 36 non-collidable wheat plants. The farm location is selected away from the village, fortress, river, road, and lakes; vegetation and boulder placement now exclude the farmstead footprint so trees and rocks do not spawn through its buildings or crop field. WorldQualityService checks the barn, crop field, crop count, and interactive door. GitHub Actions run 50931756591 passed structural validation, Rojo place serialization, and artifact upload on source head 7107e61a352ab336841b0325c0a6a1398542a283. Farm placement, terrain alignment, door movement, and crop visuals still need Studio runtime inspection.
+
+
+## Village inn and market follow-up
+
+The village now includes a separate furnished inn with an interior floor, hinged E-operated door, table, bed, hearth PointLight, and two usable server-validated bench seats. Two distinct market stalls with counters, awnings, posts, crates, and baskets sit beside the village square. Runtime world-quality checks verify the inn door and hinge, interior, two seat prompts, and both market stalls. GitHub Actions run 50932071505 passed structural validation, Rojo place build, and artifact upload on source head d992896dd37015ad15d902b9d6cc364ffa46d1b6. Actual building clearance, visual layout, lighting, prompt behavior, and player movement still require Studio testing.
