@@ -1132,7 +1132,9 @@ local function generateSettlementRoads()
     local roads = Instance.new("Model")
     roads.Name = "RoadConnections"
     roads.Parent = environment
-    local roadZ = 32
+    -- Match the exact grid-aligned centerline used by generateMainRoad().
+    local roadCellZ = math.floor((0 + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
+    local roadZ = -MapConfig.WorldSize.Y / 2 + roadCellZ * MapConfig.Build.TerrainChunkSize + MapConfig.Build.TerrainChunkSize / 2
     local connections = {
         {Name = "RoadToVillage", Center = villageCenter},
         {Name = "RoadToFarmstead", Center = farmsteadCenter},
