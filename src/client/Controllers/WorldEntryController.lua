@@ -178,7 +178,7 @@ local function buildGui()
         end
     end)
 
-    makeLabel(panel, "R6 CHARACTER  •  KEYBOARD, TOUCH & GAMEPAD INPUTS",
+    makeLabel(panel, "R6 CHARACTER  •  PC KEYBOARD & MOUSE CONTROLS",
         UDim2.fromOffset(22, 414), UDim2.new(1, -44, 0, 30), Enum.Font.GothamBold, 10, COLORS.Muted)
 
     controlsPanel = Instance.new("Frame")
@@ -201,16 +201,16 @@ local function buildGui()
     makeLabel(controlsPanel, "HOW TO EXPLORE", UDim2.fromOffset(24, 22), UDim2.new(1, -48, 0, 38),
         Enum.Font.GothamBlack, 23, COLORS.Ink)
     local help = table.concat({
-        "MOVE     WASD / left stick / touch joystick",
-        "LOOK       Mouse / right stick / touch drag",
-        "JUMP       Space / controller A / jump button",
-        "SPRINT    Left Shift / left-stick click / SPRINT touch button",
-        "CROUCH  C / right-stick click / CROUCH touch button",
+        "MOVE     WASD",
+        "LOOK       Mouse",
+        "JUMP       Space",
+        "SPRINT    Left Shift",
+        "CROUCH  C",
         "INTERACT  E / on-screen prompt",
-        "BUILD      M / controller Y / BUILD touch button",
+        "BUILD      M opens the sandbox menu",
         "CURSOR   Left Ctrl unlocks or relocks the mouse",
         "",
-        "Use on-screen prompts on touch devices. Controller prompts use Roblox's built-in gamepad support.",
+        "Use E to interact with nearby doors, seats, villagers, and other available prompts.",
     }, "\n")
     local helpLabel = makeLabel(controlsPanel, help, UDim2.fromOffset(28, 74), UDim2.new(1, -56, 0, 270),
         Enum.Font.GothamMedium, 14, COLORS.Muted)
