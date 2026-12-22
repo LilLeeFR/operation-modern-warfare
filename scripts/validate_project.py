@@ -269,6 +269,12 @@ for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprint
     if token not in movement_controller:
         errors.append(f"R6 movement input is missing: {token}")
 world_generation = read("src/server/Services/WorldGenerationService.lua")
+for token in ("VillageSquareBenchNorth", "VillageSquareBenchSouth", "VillageSquareBenchNorthBack", "VillageSquareBenchSouthBack"):
+    if token not in world_generation:
+        errors.append(f"Village generation is missing public seating: {token}")
+for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "random:NextNumber() < 0.2"):
+    if token not in npc_service:
+        errors.append(f"Peaceful NPC seating behavior is missing: {token}")
 for token in ("createVillageInn", "VillageInn", "InnInteriorFloor", "InnTableTop", "InnBenchLeft", "VillageMarketStall_West", "VillageMarketStall_East", "SwordmastersVillageBuildingCount"):
     if token not in world_generation:
         errors.append(f"Village generation is missing the inn/market feature: {token}")
@@ -286,7 +292,7 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "enterable furnished village inn and two market stalls", "generated river bridge with deck and rails", "roadside farmstead, wheat field, and interactive barn door"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "enterable furnished village inn and two market stalls", "two usable village square benches", "generated river bridge with deck and rails", "roadside farmstead, wheat field, and interactive barn door"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
