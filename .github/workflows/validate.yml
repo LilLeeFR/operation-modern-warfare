@@ -28,7 +28,7 @@ jobs:
       - name: Install pinned Luau compiler
         shell: bash
         run: |
-          curl --fail --location --silent --show-error https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip --output "$RUNNER_TEMP/luau-ubuntu.zip"
+          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip --output "$RUNNER_TEMP/luau-ubuntu.zip"
           mkdir -p "$RUNNER_TEMP/luau"
           unzip -q "$RUNNER_TEMP/luau-ubuntu.zip" -d "$RUNNER_TEMP/luau"
           test -x "$RUNNER_TEMP/luau/luau-compile"
