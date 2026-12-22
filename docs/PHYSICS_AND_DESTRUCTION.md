@@ -37,7 +37,12 @@ This batch adds physical object interaction and medieval-world destruction witho
 - Collapse logic operates only on tagged structural pieces.
 
 ## Automated checks
-The CI workflow runs `scripts/validate_physics.py` in addition to the existing structural and melee/armor checks. Every Luau source file is compiled and the Rojo place is built.
+<badge color="success">Passed</badge> GitHub Actions run `50946314130` on commit `6c5b46fc1a95078b44d903dde3b72132f988dd13`:
+- `scripts/validate_project.py` passed.
+- `scripts/validate_melee.py` passed.
+- `scripts/validate_physics.py` passed.
+- Every Luau source file compiled with the pinned Luau compiler.
+- Rojo built the Roblox place and uploaded `SWORDMASTERS-Rojo-build` (artifact ID `17499832035`).
 
 ## Roblox Studio acceptance still required
 - Grab, move, release, throw, push, and pull each sandbox prop.
