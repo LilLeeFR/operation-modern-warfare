@@ -1,5 +1,4 @@
 local Players = game:GetService("Players")
-local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 
 local PlayerController = require(script.Parent.PlayerController)
@@ -83,17 +82,10 @@ local function setMenuOpen(open: boolean)
     if open then
         PlayerController.SetMenuLocked(true)
         CursorController.SetMenuOpen("WorldEntry", true)
-        task.defer(function()
-            if menuOpen and panel and panel.Visible then
-                local enter = panel:FindFirstChild("EnterWorld")
-                if enter and enter:IsA("GuiButton") then GuiService.SelectedObject = enter end
-            end
-        end)
     else
         if controlsPanel then controlsPanel.Visible = false end
         PlayerController.SetMenuLocked(false)
         CursorController.SetMenuOpen("WorldEntry", false)
-        GuiService.SelectedObject = nil
     end
 end
 
@@ -167,14 +159,6 @@ local function buildGui()
         if controlsPanel then
             controlsPanel.Visible = not controlsPanel.Visible
             controls.Text = controlsPanel.Visible and "HIDE CONTROLS" or "CONTROLS & HELP"
-            if controlsPanel.Visible then
-                local closeButton = controlsPanel:FindFirstChild("CloseHelp")
-                if closeButton and closeButton:IsA("GuiButton") then
-                    GuiService.SelectedObject = closeButton
-                end
-            else
-                GuiService.SelectedObject = controls
-            end
         end
     end)
 
@@ -223,7 +207,6 @@ local function buildGui()
         local button = panel and panel:FindFirstChild("ShowControls")
         if button and button:IsA("TextButton") then
             button.Text = "CONTROLS & HELP"
-            GuiService.SelectedObject = button
         end
     end)
 
