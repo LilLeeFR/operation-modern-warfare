@@ -7,34 +7,38 @@
 - Protected working boundary: do not push or merge this development work to `main`.
 - Project: SWORDMASTERS, a PC keyboard-and-mouse medieval fantasy sandbox for Roblox.
 - Target player rig: R6.
-- Maximum human players per server: four, enforced by PlayerLimitService.
-- Roadmap: 100 stages in ten batches, following the project owner's master prompt.
+- Maximum human players per server: four.
+- Roadmap: exactly 100 stages in ten batches.
 
-## Implemented in the current source branch
+## Implemented foundation
 
 - Rojo project structure, server/client bootstraps, shared configuration, server-created remotes, and a server-enforced four-player cap.
 - R6 player character loading, respawn flow, armor visuals, and character quality checks.
-- Seeded procedural 4,096-by-4,096-stud world with four regions, lakes, river, road, vegetation, a village, and a ruined fortress.
-- Four furnished cottage blockouts with doors, beds, tables, benches, storage props, and hearths.
-- Configurable 30-minute day-night cycle with changing clock time, brightness, and ambient lighting.
-- Server-configured hinged cottage doors with E-key proximity prompts and distance/cooldown checks.
-- Four peaceful R6 village residents plus one skittish traveler with role labels, tunic/sleeve/trouser overlays, simple pathfinding wander behavior, and proximity conversations.
-- M-key sandbox menu with an allowlist of physical props, server-computed placement, request throttling, per-player/global limits, owner-only cleanup, E-key pickup/drop, and versioned per-player DataStore save/restore.
-- Left Shift sprint and C crouch routed through the player controller with R6 Motor6D pose handling.
-- Structural checks for project configuration, service wiring, R6 characters, world generation, furnished cottages, peaceful civilians, sandbox limits, door interactions, and movement input.
+- Seeded 4,096-by-4,096-stud world with four regions, lakes, river, roads, village, cottages, farmstead, ruined fortress, and castle.
+- Furnished and enterable interiors, hinged doors/chest lids, usable seats, peaceful R6 residents and a skittish traveler with basic routines.
+- M-key sandbox prop spawning, server-computed placement, owner-only pickup/drop, limits, and per-player DataStore persistence.
+- Day/night cycle, sprint, crouch, streaming configuration, structural validation, pinned Luau compiler, and Rojo build workflow.
 
-## Remaining safe development work
+## Stages 31–40 — medieval weapons and combat
 
-- More detailed building interiors, usable containers, and furniture interactions.
-- Additional peaceful NPC roles, schedules, local routines, and population management.
-- Expanded non-combat sandbox interactions, inventory/storage behavior, and additional object manipulation tools.
-- Additional world-building systems and safe environmental interactions.
-- Shared-world state persistence and lifecycle, plus robust multiplayer state handling. Per-player sandbox prop persistence is implemented but not Studio-tested.
-- Additional world regions, landmarks, polish, optimization, and original art/animation assets.
-- Complete Roblox Studio visual, physics, network, DataStore, and performance verification.
+Source implementation added on the active branch:
+- Dedicated medieval weapon configuration: training sword, shortsword, longsword, greatsword, battle axe, warhammer, mace, spear, halberd, lance, oak shield, kite shield, longbow, and crossbow.
+- Dedicated server-authoritative medieval weapon service with server-created Tools, server attack cooldowns, melee overlap hit queries, and ranged server raycasts.
+- Shield-only front-facing block handling, a short parry window, and damage reduction based on equipped character armor profile.
+- PC input: Tool activation attacks, F blocks while a shield is equipped, number keys select common weapons, and V cycles all configured weapons.
+- Dedicated melee remotes and client/server bootstrap integration.
+- New CI static integration check for weapon definitions, remotes, controls, and the owner's armor path.
 
-Weapon-use and combat systems are not part of this development pass. Legacy military modules remain inactive and must not be treated as SWORDMASTERS gameplay.
+## Owner-authored Blender R6 armor
 
-## Verification boundary
+The character appearance pipeline now prefers the owner's imported model named `SWORDMASTERS_R6_KnightArmorTemplate` in ServerStorage. It uniformly scales the imported mesh pieces and welds each piece to its nearest R6 body segment. The supplied FBX must still be imported once through Roblox Studio's 3D Importer and placed in ServerStorage under that exact name. See `docs/ROBLOX_KNIGHT_ARMOR_IMPORT.md`. The current procedural armor is only a temporary fallback if the owner's imported model is not present; no Creator Store substitute is used.
 
-GitHub Actions structural validation checks required files and source wiring. It does not compile or execute Luau, simulate Roblox physics, verify animations, or test multiplayer. Roblox Studio Play/Start Server tests, visual inspection, and performance profiling are still required before any release or fetch-ready handoff.
+## Verification and remaining work
+
+- Source commits are on `swordmasters/restart-foundation`; `main` has not been changed.
+- The newly added workflow integration check and Luau/Rojo pipeline have not yet returned a confirmed passing run for the latest commit. Do not treat the CI failure from the earlier malformed workflow edit as a source-code test result.
+- Roblox Studio Play testing has not been performed here.
+- R6 armor alignment, attack timing, shield blocking/parrying, bow/crossbow feel, animation replication, NPC combat integration, and multiplayer behavior still require Studio verification and likely refinement.
+- This is not a fetch-ready finished game. Do not claim Stages 31–40 complete until CI and Studio acceptance checks pass and discovered bugs are fixed.
+
+Legacy military modules remain inactive and are not the SWORDMASTERS medieval combat system.
