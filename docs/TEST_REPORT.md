@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated branch head:** `f87c2849d3258a5a572a75b6024411ce56c3b39d`  
+**Latest validated branch head:** `461dc3773f06f01434a7dcd275fd7bdce28bd186`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50935062503` — completed successfully
+**GitHub Actions run:** `50935703496` — completed successfully
 
 ## Result
 
@@ -172,3 +172,8 @@ The exact 100-stage roadmap identifies Stage 31–40 as weapon architecture, wea
 ## Platform scope correction
 
 The owner's master prompt specifies PC keyboard-and-mouse gameplay only, with no VR requirement. The temporary touch and gamepad bindings added during development were removed, and GameConfig.Platform and the menu documentation now match the PC-only scope. No touch, gamepad, or VR support is claimed.
+
+
+## PC-only scope and final validation pass
+
+Removed the temporary touch/gamepad bindings and restored the exact PC keyboard-and-mouse platform scope from the master prompt. The first-join menu now describes only PC controls; sprint, crouch, interaction, and sandbox access use Left Shift, C, E, and M. The CI workflow's pinned Luau 0.751 download now retries transient release-host errors. GitHub Actions run 50935703496 passed the Python validator, Luau compilation of every source file, Rojo place build, and artifact upload on branch head 461dc3773f06f01434a7dcd275fd7bdce28bd186.
