@@ -25,7 +25,7 @@ for weapon in required_weapons:
         errors.append(f"Missing medieval weapon definition: {weapon}")
 if "ProjectileSpeed=165" not in config or "ProjectileSpeed=225" not in config:
     errors.append("Longbow and crossbow must have distinct projectile flight profiles")
-for token in ["GetPartBoundsInBox", "workspace:Raycast", "RunService.Heartbeat", "fireArrow", "aimDirection", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "SWORDMASTERS_EquippedShield", "MeleeRequest"]:
+for token in ["GetPartBoundsInBox", "workspace:Raycast", "sightParams", "IsDescendantOf", "RunService.Heartbeat", "fireArrow", "aimDirection", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "SWORDMASTERS_EquippedShield", "MeleeRequest"]:
     if token not in server:
         errors.append(f"Melee server validation is missing: {token}")
 for token in ["tool.Activated", "camera.CFrame.LookVector", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
