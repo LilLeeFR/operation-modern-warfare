@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated branch head:** `b473e7ee9dc38d52b487c212ec6b0e780defb833`  
+**Validated source head:** `7107e61a352ab336841b0325c0a6a1398542a283`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50931403711` — completed successfully
+**GitHub Actions run:** `50931756591` — completed successfully
 
 ## Result
 
@@ -58,3 +58,8 @@ The ruined fortress keep was changed from one solid inaccessible hall block into
 ## River bridge follow-up
 
 Added a deterministic wooden bridge across the generated river near its x=0 crossing. It includes a collidable deck, two side rails, rail posts, and stone abutments placed at the banks. The bridge is included in runtime world-quality checks and structural validation. GitHub Actions run 50931403711 passed the project validator, Rojo place build, and artifact upload on branch head b473e7ee9dc38d52b487c212ec6b0e780defb833. The bridge still needs Roblox Studio verification for actual water height, bank alignment, collision, and player traversal.
+
+
+## Heartland farmstead follow-up
+
+Added a deterministic farmstead in the heartland with a timber barn, an E-operated hinged barn door, interior hay bales, a fenced soil plot, and 36 non-collidable wheat plants. The farm location is selected away from the village, fortress, river, road, and lakes; vegetation and boulder placement now exclude the farmstead footprint so trees and rocks do not spawn through its buildings or crop field. WorldQualityService checks the barn, crop field, crop count, and interactive door. GitHub Actions run 50931756591 passed structural validation, Rojo place serialization, and artifact upload on source head 7107e61a352ab336841b0325c0a6a1398542a283. Farm placement, terrain alignment, door movement, and crop visuals still need Studio runtime inspection.
