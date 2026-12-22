@@ -55,6 +55,7 @@
 - Added material-specific debris, bounded debris count/lifetime, support/roof role classification, and controlled roof release when structural supports are destroyed.
 - Added stable generated-part IDs and versioned DataStore persistence for destroyed building parts, with limited recent rubble restoration on new servers and protection against concurrent-save races.
 - Added `scripts/validate_physics.py` and a CI workflow step.
+- Latest CI run `50946314130` passed all structural, melee/armor, physics/destruction, Luau compilation, and Rojo build checks. Artifact `17499832035` was produced.
 - Roblox Studio physics behavior, structural collapse, and four-player replication remain untested; stages 41–50 are not complete or fetch-ready.
 
 Legacy military modules remain inactive and are not the SWORDMASTERS medieval combat system.
