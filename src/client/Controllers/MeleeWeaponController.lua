@@ -23,7 +23,11 @@ local function bindTool(tool: Tool)
     if boundTools[tool] or not tool:GetAttribute("MeleeWeaponId") then return end
     boundTools[tool] = true
     tool.Activated:Connect(function()
-        if request then request:FireServer("Attack") end
+        if request then
+            local camera = workspace.CurrentCamera
+            local aim = camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
+            request:FireServer("Attack", aim)
+        end
     end)
 end
 
