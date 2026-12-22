@@ -30,12 +30,13 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
 - [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
 - [ ] Verify the inn interior floor, table, bed, hearth light, and two E-prompt bench seats.
-- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.\n- [ ] Verify the smithy door, interior workbench, and furnace light; confirm it is decorative and does not expose unfinished crafting controls.
+- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.
+- [ ] Verify the smithy door, interior workbench, and furnace light; confirm it is decorative and does not expose unfinished crafting controls.
 - [ ] Verify villagers visit their market work spots during daylight and gather near the public benches after dark.
 - [ ] Verify peaceful villagers sit on an unoccupied public square bench, stand again, and do not get stuck.
 - [ ] Verify R6 villagers play idle, walking, jumping, and seated animations without sliding or getting stuck.
 - [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.
-- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
+- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.\n- [ ] Verify Stonehill Castle has four correctly proportioned towers, a walk-through courtyard gate, and an accessible keep interior with usable throne.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
 - [ ] Profile terrain generation, prop physics, and client/server performance.
 
