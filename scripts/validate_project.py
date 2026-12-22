@@ -271,6 +271,7 @@ movement_controller = read("src/client/Controllers/InputController.lua")
 for token in ("PlayerController.SetSprinting(true)", "PlayerController.SetSprinting(false)", "PlayerController.SetCrouching(true)", "PlayerController.SetCrouching(false)"):
     if token not in movement_controller:
         errors.append(f"R6 movement input is missing: {token}")
+world_generation = read("src/server/Services/WorldGenerationService.lua")
 building_interactions = read("src/server/Services/BuildingInteractionService.lua")
 for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10", "OpenCloseChest", "InteractiveChestHinge", "DoorHandleWeld", "configureSeat", "UseInteriorSeat", "SwordmastersUsableSeat", "seat:Sit(humanoid)"):
     if token not in building_interactions:
