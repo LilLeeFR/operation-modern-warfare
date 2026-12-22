@@ -14,7 +14,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
-- [ ] Confirm generated terrain, spawn platform, lakes, river, road, village, and fortress appear correctly.
+- [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, village, and fortress appear correctly.\n- [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
 - [ ] Check terrain seams, slopes, water placement, spawn clearance, and collision.
 - [ ] Confirm the randomized R6 character loads, respawns, and retains armor visuals.
 - [ ] Inspect armor fit during idle, walking, sprinting, crouching, jumping, and respawn.
