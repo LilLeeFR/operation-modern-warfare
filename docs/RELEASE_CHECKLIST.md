@@ -14,7 +14,9 @@ Do not call the project finished or fetch-ready until every applicable source an
 
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
-- [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, village, farmstead, and fortress appear correctly.\n- [ ] Inspect barn door hinge operation, fenced crop field collision, and crop placement in Studio.\n- [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
+- [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, village, farmstead, and fortress appear correctly.
+- [ ] Inspect barn door hinge operation, fenced crop field collision, and crop placement in Studio.
+- [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
 - [ ] Check terrain seams, slopes, water placement, spawn clearance, and collision.
 - [ ] Confirm the randomized R6 character loads, respawns, and retains armor visuals.
 - [ ] Inspect armor fit during idle, walking, sprinting, crouching, jumping, and respawn.
@@ -24,7 +26,11 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Verify the per-player and global prop caps, request throttling, and owner-only clear behavior.
 - [ ] Verify saved props restore after rejoin and are limited to validated owner-owned prop types and positions.
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
-- [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.\n- [ ] Verify the inn interior floor, table, bed, hearth light, and two E-prompt bench seats.\n- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.\n- [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.\n- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
+- [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
+- [ ] Verify the inn interior floor, table, bed, hearth light, and two E-prompt bench seats.
+- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.
+- [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.
+- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
 - [ ] Profile terrain generation, prop physics, and client/server performance.
 
