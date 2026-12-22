@@ -2,7 +2,7 @@ local GameConfig = {
     ProjectName = "SWORDMASTERS",
     ProjectVersion = "0.1.0-alpha",
     ExperienceType = "MedievalFantasySandbox",
-    Platform = "PC",
+    Platform = "CrossPlatform",
     MaximumPlayers = 4,
     MinimumPlayers = 1,
 
