@@ -44,6 +44,21 @@ function WorldQualityService.Validate()
                     if not chestPrompt or not chestPrompt:IsA("ProximityPrompt") or not chestHinge or not chestHinge:IsA("HingeConstraint") then
                         table.insert(issues, "interactive hinged storage chest")
                     end
+
+                    local usableSeats = 0
+                    for _, child in ipairs(building:GetDescendants()) do
+                        if child:IsA("Seat") and child:GetAttribute("SwordmastersUsableSeat") == true then
+                            local seatPrompt = child:FindFirstChild("UseInteriorSeat")
+                            if seatPrompt and seatPrompt:IsA("ProximityPrompt") then
+                                usableSeats += 1
+                            else
+                                table.insert(issues, "interior seat interaction prompt")
+                            end
+                        end
+                    end
+                    if usableSeats < 2 then
+                        table.insert(issues, "two usable cottage bench seats")
+                    end
                 end
             end
         end
