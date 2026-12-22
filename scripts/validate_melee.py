@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Static integration checks for SWORDMASTERS stages 31-40."""
+from pathlib import Path
+root = Path(__file__).resolve().parents[1]
+errors = []
+def read(path):
+    p = root / path
+    if not p.is_file():
+        errors.append(f"Missing required file: {path}")
+        return ""
+    return p.read_text(encoding="utf-8")
+
+config = read("src/shared/Config/MeleeWeaponConfig.lua")
+server = read("src/server/Services/MeleeCombatService.lua")
+client = read("src/client/Controllers/MeleeWeaponController.lua")
+remote_names = read("src/shared/RemoteNames.lua")
+remote_service = read("src/server/Services/RemoteService.lua")
+server_boot = read("src/server/Bootstrap.server.lua")
+client_boot = read("src/client/Bootstrap.client.lua")
+visuals = read("src/server/Services/CharacterVisualService.lua")
+required_weapons = ["TrainingSword", "Shortsword", "Longsword", "Greatsword", "BattleAxe", "Warhammer", "Mace", "Spear", "Halberd", "Lance", "OakShield", "KiteShield", "Longbow", "Crossbow"]
+for weapon in required_weapons:
+    if weapon not in config:
+        errors.append(f"Missing medieval weapon definition: {weapon}")
+for token in ["GetPartBoundsInBox", "workspace:Raycast", "BlockStart", "BlockEnd", "ParryWindow", "ArmorRating", "MeleeRequest"]:
+    if token not in server:
+        errors.append(f"Melee server validation is missing: {token}")
+for token in ["Tool.Activated", "BlockKey", "Enum.KeyCode.V", "MeleeRequest"]:
+    if token not in client:
+        errors.append(f"PC melee control is missing: {token}")
+for token in ["MeleeRequest", "MeleeState"]:
+    if token not in remote_names or token not in remote_service:
+        errors.append(f"Melee remote is not registered: {token}")
+if "MeleeCombatService.Initialize()" not in server_boot:
+    errors.append("Server bootstrap does not initialize MeleeCombatService")
+if "MeleeWeaponController.Initialize()" not in client_boot:
+    errors.append("Client bootstrap does not initialize MeleeWeaponController")
+if "SWORDMASTERS_R6_KnightArmorTemplate" not in visuals or "addImportedR6Armor" not in visuals:
+    errors.append("R6 appearance pipeline does not prefer the owner's imported Blender armor")
+if "AssetService" in visuals or "125699725030648" in visuals:
+    errors.append("R6 appearance pipeline must not load a substitute Creator Store armor asset")
+if errors:
+    print("\n".join("ERROR: " + error for error in errors))
+    raise SystemExit(1)
+print("SWORDMASTERS stages 31-40 static integration checks passed.")
