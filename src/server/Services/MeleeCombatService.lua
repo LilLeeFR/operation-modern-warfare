@@ -93,7 +93,7 @@ local function attack(player: Player)
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not state or not tool or not def or def.Family == "Shield" or def.Family == "Ranged" then return end
+    if not state or not tool or not def or def.Family == "Shield" then return end
     if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 or state.blocking then return end
     local now = os.clock()
     if now - state.lastAttack < def.Cooldown then return end
@@ -121,7 +121,7 @@ local function attack(player: Player)
                     state.lastAttack = now + 0.35
                     MeleeCombatService.StateRemote:FireClient(victimPlayer, "Parry")
                 else
-                    target:TakeDamage(def.Damage * (1 - (def.BlockReduction or 0.68)))
+                    local armor = math.clamp(tonumber(model:GetAttribute("ArmorRating")) or 0, 0, 70) / 100\n                    target:TakeDamage(def.Damage * (1 - (shieldDef.BlockReduction or 0.68)) * (1 - armor))
                 end
             else
                 target:TakeDamage(def.Damage)
