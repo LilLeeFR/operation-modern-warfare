@@ -14,7 +14,7 @@ local RagdollService = require(script.Parent.Services.RagdollService)
 local CharacterQualityService = require(script.Parent.Services.CharacterQualityService)
 local SandboxService = require(script.Parent.Services.SandboxService)
 local BuildingInteractionService = require(script.Parent.Services.BuildingInteractionService)
-local NPCService = require(script.Parent.Services.NPCService)
+local NPCService = require(script.Parent.Services.NPCService)\nlocal MeleeCombatService = require(script.Parent.Services.MeleeCombatService)
 
 Players.CharacterAutoLoads = false
 
@@ -25,7 +25,7 @@ WorldFoundationService.Initialize()
 DayNightService.Initialize()
 WorldGenerationService.Initialize()
 BuildingInteractionService.Initialize()
-NPCService.Initialize()
+NPCService.Initialize()\nMeleeCombatService.Initialize()
 WorldQualityService.Initialize()
 CharacterVisualService.Initialize()
 RagdollService.Initialize()
