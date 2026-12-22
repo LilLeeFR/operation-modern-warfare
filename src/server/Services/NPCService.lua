@@ -97,6 +97,60 @@ local function addConversation(npc: Model, definition, nameplate: TextLabel?)
     end)
 end
 
+local function findNearbyVillageSeat(root: BasePart): Seat?
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then return nil end
+
+    local nearest: Seat? = nil
+    local nearestDistance = 52
+    for _, descendant in ipairs(buildings:GetDescendants()) do
+        if descendant:IsA("Seat")
+            and descendant:GetAttribute("SwordmastersUsableSeat") == true
+            and descendant.Occupant == nil then
+            local distance = (descendant.Position - root.Position).Magnitude
+            if distance < nearestDistance then
+                nearest = descendant
+                nearestDistance = distance
+            end
+        end
+    end
+    return nearest
+end
+
+local function trySitAtVillageSeat(npc: Model, humanoid: Humanoid, root: BasePart, center: Vector3)
+    local seat = findNearbyVillageSeat(root)
+    if not seat or not seat.Parent then return end
+
+    local path = PathfindingService:CreatePath({
+        AgentRadius = 2,
+        AgentHeight = 5,
+        AgentCanJump = true,
+        WaypointSpacing = 6,
+    })
+    local computed = pcall(function()
+        path:ComputeAsync(root.Position, Vector3.new(seat.Position.X, center.Y + 2, seat.Position.Z))
+    end)
+    if not computed or path.Status ~= Enum.PathStatus.Success then return end
+
+    for _, waypoint in ipairs(path:GetWaypoints()) do
+        if not npc.Parent or humanoid.Health <= 0 or not seat.Parent or seat.Occupant ~= nil then return end
+        if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
+        humanoid:MoveTo(waypoint.Position)
+        local reached = humanoid.MoveToFinished:Wait()
+        if not reached then return end
+    end
+
+    if npc.Parent and humanoid.Health > 0 and seat.Parent and seat.Occupant == nil
+        and (root.Position - seat.Position).Magnitude <= 8 then
+        seat:Sit(humanoid)
+        task.wait(random:NextNumber(4, 8))
+        if npc.Parent and humanoid.Health > 0 then
+            humanoid.Sit = false
+        end
+    end
+end
+
 local function wander(npc: Model, center: Vector3, behavior: string?)
     local humanoid = npc:FindFirstChildOfClass("Humanoid")
     local root = npc:FindFirstChild("HumanoidRootPart")
@@ -170,6 +224,9 @@ local function wander(npc: Model, center: Vector3, behavior: string?)
                 task.wait(2.5)
             end
             task.wait(random:NextNumber(2.5, 5))
+            if behavior ~= "Skittish" and random:NextNumber() < 0.2 then
+                trySitAtVillageSeat(npc, humanoid, root, center)
+            end
         end
     end)
 end
