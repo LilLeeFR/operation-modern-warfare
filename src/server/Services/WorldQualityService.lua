@@ -7,6 +7,12 @@ function WorldQualityService.Validate()
     if not Workspace.StreamingEnabled then
         table.insert(issues, "Workspace streaming must be enabled for the large generated world")
     end
+    local generationSeconds = Workspace:GetAttribute("SwordmastersWorldGenerationSeconds")
+    local generatedPartCount = Workspace:GetAttribute("SwordmastersWorldBasePartCount")
+    if type(generationSeconds) ~= "number" or generationSeconds <= 0
+        or type(generatedPartCount) ~= "number" or generatedPartCount <= 0 then
+        table.insert(issues, "world generation timing and part-count metrics")
+    end
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     if not world then
         table.insert(issues, "SWORDMASTERS_World folder")
