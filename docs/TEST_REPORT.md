@@ -125,3 +125,12 @@ WorldGenerationService now records total generation duration and generated BaseP
 ## Medieval first-join menu and cross-platform input
 
 Added a parchment-style first-join menu with an Enter World action and a controls/help panel. The client locks movement while the menu is open and restores movement/cursor behavior when the player enters. Sprint and crouch now have ContextActionService touch buttons plus gamepad L3/R3 bindings; the sandbox build menu has a touch button and gamepad Y binding in addition to M. The validator checks these bindings and menu bootstrap wiring. The latest successful source build includes these features, but all touch layout, controller navigation, and actual input behavior remain pending Studio testing.
+
+
+## Settlement road network follow-up
+
+Added four cobblestone branch spurs from the main road toward the heartland village, farmstead, Northfield hamlet, and Stonehill Castle. The spurs are segmented, follow sampled terrain heights, and are placed outside settlement building footprints. Zero-length segments are skipped. WorldQualityService checks the road-connection count and generated road segments.
+
+## World-generation performance metrics follow-up
+
+WorldGenerationService now records total generation duration and generated BasePart count as Workspace attributes and prints both values. It warns when generation exceeds 120 seconds or the generated world exceeds 12,000 BaseParts. WorldQualityService verifies that both metrics were recorded. GitHub Actions run 50934587129 passed structural validation, Rojo place build, and artifact upload on source head 56f5617449ea3071d6ecdc0c586161974bb62cce. Actual generation time, terrain quality, memory, and frame performance must still be measured in Roblox Studio on representative hardware.
