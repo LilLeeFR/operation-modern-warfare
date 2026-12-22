@@ -16,6 +16,7 @@ This is an actively developed source-level build, not a finished or fetch-ready 
 - R6 player armor visuals and character customization.
 - Server-validated physical prop placement, owner-only pickup/drop, and per-player prop persistence.
 - Sandbox build menu opened with M; E interacts with doors, chest lids, bench seats, villagers, and owned props.
+- Physics sandbox controls: G grabs/releases your spawned prop, H throws it, Z pushes it, and X pulls it. Medieval weapons can damage destructible building parts.
 - Sprint with Left Shift and crouch with C.
 - Solo and shared multiplayer worlds, maximum four human players.
 - PC keyboard-and-mouse controls only. No VR.
@@ -46,7 +47,7 @@ To build a place file locally:
 Run:
 `python3 scripts/validate_project.py`
 
-See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) for the latest automated validation result and outstanding Studio tests.
+See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) for the latest automated validation result and outstanding Studio tests. See [`docs/PHYSICS_AND_DESTRUCTION.md`](docs/PHYSICS_AND_DESTRUCTION.md) for the physics/destruction batch and controls.
 
 This checks project JSON, required files, service wiring, remote identifiers, persistence safeguards, and project identity. It is not Luau static analysis and does not replace Roblox Studio runtime testing.
 
