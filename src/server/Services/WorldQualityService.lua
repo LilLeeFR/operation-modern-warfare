@@ -130,6 +130,20 @@ function WorldQualityService.Validate()
             table.insert(issues, "second village hamlet with three cottages and market stall")
         end
 
+        local smithy = villageModel and villageModel:FindFirstChild("VillageSmithy")
+        local smithyDoor = smithy and smithy:FindFirstChild("Door", true)
+        local smithyPrompt = smithyDoor and smithyDoor:FindFirstChild("OpenCloseDoor")
+        local smithyHinge = smithyDoor and smithyDoor:FindFirstChild("InteractiveDoorHinge")
+        local smithyGlow = smithy and smithy:FindFirstChild("SmithyFurnaceGlow", true)
+        local smithyLight = smithyGlow and smithyGlow:FindFirstChild("SmithyFurnaceLight")
+        if not smithy or not smithy:FindFirstChild("SmithyInteriorFloor")
+            or not smithy:FindFirstChild("SmithyWorkBench")
+            or not smithyPrompt or not smithyPrompt:IsA("ProximityPrompt")
+            or not smithyHinge or not smithyHinge:IsA("HingeConstraint")
+            or not smithyLight or not smithyLight:IsA("PointLight") then
+            table.insert(issues, "enterable village smithy with interior work area and furnace light")
+        end
+
         local fortress = buildings and buildings:FindFirstChild("RuinedStoneFortress")
         if not fortress then
             table.insert(issues, "ruined fortress landmark")
