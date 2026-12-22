@@ -14,7 +14,7 @@ local holding = false
 local lastMoveAt = 0
 
 local function aimDirection(): Vector3
-    local camera = Workspace.CurrentCamera
+    local camera = workspace.CurrentCamera
     return camera and camera.CFrame.LookVector or Vector3.new(0, 0, -1)
 end
 
