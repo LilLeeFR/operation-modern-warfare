@@ -2,7 +2,7 @@
 
 ## Project identity
 
-SWORDMASTERS is a cross-platform medieval fantasy physics sandbox built for Roblox with Luau and Rojo. Keyboard/mouse, touch, and gamepad input paths are being implemented and require Studio verification.
+SWORDMASTERS is a PC-only medieval fantasy physics sandbox built for Roblox with Luau and Rojo. The intended controls are keyboard and mouse; VR, touch, and gamepad support are not part of the master specification.
 
 The restart branch is `swordmasters/restart-foundation`. The original repository and its history are preserved. Military gameplay is no longer started by either bootstrap.
 
