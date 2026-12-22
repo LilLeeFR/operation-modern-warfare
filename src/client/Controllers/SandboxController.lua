@@ -67,7 +67,7 @@ local function setOpen(open: boolean)
         if requestRemote then requestRemote:FireServer("GetStatus", {}) end
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
-        if statusLabel then statusLabel.Text = "Choose a prop or peaceful NPC to place in front of you." end
+        if statusLabel then statusLabel.Text = "Place props and peaceful NPCs. G grabs your props; H throws; Z pushes; X pulls." end
     end
 end
 
@@ -127,7 +127,7 @@ local function buildGui()
     local subtitle = Instance.new("TextLabel")
     subtitle.Size = UDim2.new(1, 0, 0, 20)
     subtitle.BackgroundTransparency = 1
-    subtitle.Text = "SANDBOX BUILD MENU  •  M TO CLOSE"
+    subtitle.Text = "M CLOSE  •  G GRAB  •  H THROW  •  Z PUSH  •  X PULL"
     subtitle.TextColor3 = COLORS.Muted
     subtitle.TextSize = 11
     subtitle.Font = Enum.Font.GothamMedium
