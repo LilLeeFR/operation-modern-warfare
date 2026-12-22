@@ -144,6 +144,33 @@ function WorldQualityService.Validate()
             table.insert(issues, "enterable village smithy with interior work area and furnace light")
         end
 
+        local castle = buildings and buildings:FindFirstChild("StonehillCastle")
+        local castleDoor = castle and castle:FindFirstChild("Door", true)
+        local castleDoorPrompt = castleDoor and castleDoor:FindFirstChild("OpenCloseDoor")
+        local castleDoorHinge = castleDoor and castleDoor:FindFirstChild("InteractiveDoorHinge")
+        local castleKeepSeat = castle and castle:FindFirstChild("CastleKeepThroneSeat", true)
+        local castleSeatPrompt = castleKeepSeat and castleKeepSeat:FindFirstChild("UseInteriorSeat")
+        local castleTowerCount = 0
+        if castle then
+            for _, child in ipairs(castle:GetChildren()) do
+                if child:IsA("Model") and child.Name == "CastleCornerTower"
+                    and child:FindFirstChild("CastleTowerShaft")
+                    and child:FindFirstChild("CastleTowerRoof") then
+                    castleTowerCount += 1
+                end
+            end
+        end
+        if (Workspace:GetAttribute("SwordmastersCastleCount") or 0) < 1
+            or not castle or castleTowerCount < 4
+            or not castle:FindFirstChild("CastleCourtyard")
+            or not castle:FindFirstChild("CastleKeepInteriorFloor")
+            or not castle:FindFirstChild("CastleKeepCouncilTable")
+            or not castleDoorPrompt or not castleDoorPrompt:IsA("ProximityPrompt")
+            or not castleDoorHinge or not castleDoorHinge:IsA("HingeConstraint")
+            or not castleKeepSeat or not castleSeatPrompt or not castleSeatPrompt:IsA("ProximityPrompt") then
+            table.insert(issues, "stonehill castle with courtyard, four towers, interactive gate, and keep interior")
+        end
+
         local fortress = buildings and buildings:FindFirstChild("RuinedStoneFortress")
         if not fortress then
             table.insert(issues, "ruined fortress landmark")
