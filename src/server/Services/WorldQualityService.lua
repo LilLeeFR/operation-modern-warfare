@@ -22,6 +22,11 @@ function WorldQualityService.Validate()
         or roadSegmentCount < 3 then
         table.insert(issues, "road connections to multiple settlements")
     end
+    for _, roadName in ipairs({"RoadToVillage", "RoadToFarmstead", "RoadToHamlet", "RoadToCastle"}) do
+        if not roadConnections or not roadConnections:FindFirstChild(roadName) then
+            table.insert(issues, "settlement road connection " .. roadName)
+        end
+    end
 
     local generationSeconds = Workspace:GetAttribute("SwordmastersWorldGenerationSeconds")
     local generatedPartCount = Workspace:GetAttribute("SwordmastersWorldBasePartCount")
