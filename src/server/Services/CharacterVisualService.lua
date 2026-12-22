@@ -1,4 +1,4 @@
-local Players = game:GetService("Players")
+local Players = game:GetService("Players")\nlocal ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
 
@@ -706,6 +706,69 @@ local function addArmor(character: Model, armorName: string)
             Vector3.zero
         ))
     end
+end
+
+local function addImportedR6Armor(character: Model): (boolean, string?)
+    local template = ServerStorage:FindFirstChild("SWORDMASTERS_R6_KnightArmorTemplate")
+    if not template or not template:IsA("Model") then
+        return false, "The owner's imported R6 armor model is not in ServerStorage yet."
+    end
+    local sourceFrame, sourceSize = template:GetBoundingBox()
+    local targetFrame, targetSize = character:GetBoundingBox()
+    if sourceSize.X <= 0 or sourceSize.Y <= 0 or sourceSize.Z <= 0 then
+        return false, "Imported R6 armor has invalid bounds."
+    end
+    local scale = math.clamp(math.min(targetSize.X/sourceSize.X, targetSize.Y/sourceSize.Y, targetSize.Z/sourceSize.Z) * 0.96, 0.05, 3)
+    local bodyNames = {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}
+    local bodies = {}
+    for _, name in ipairs(bodyNames) do
+        local body = character:FindFirstChild(name)
+        if body and body:IsA("BasePart") then table.insert(bodies, body) end
+    end
+    if #bodies < 6 then return false, "A complete R6 body is required for the imported armor." end
+    local folder = Instance.new("Folder")
+    folder.Name = "SWORDMASTERS_OwnersBlenderArmor"
+    folder.Parent = character
+    local count = 0
+    for _, sourcePart in ipairs(template:GetDescendants()) do
+        if sourcePart:IsA("BasePart") then
+            local relative = sourceFrame:ToObjectSpace(sourcePart.CFrame)
+            local frame = targetFrame * CFrame.new(relative.Position * scale) * relative.Rotation
+            local nearest = bodies[1]
+            local nearestDistance = math.huge
+            for _, body in ipairs(bodies) do
+                local distance = (body.Position - frame.Position).Magnitude
+                if distance < nearestDistance then nearestDistance = distance; nearest = body end
+            end
+            local piece = sourcePart:Clone()
+            for _, descendant in ipairs(piece:GetDescendants()) do
+                if not (descendant:IsA("SpecialMesh") or descendant:IsA("SurfaceAppearance") or descendant:IsA("Decal") or descendant:IsA("Texture")) then
+                    descendant:Destroy()
+                end
+            end
+            piece.Name = "BlenderArmor_" .. tostring(count + 1)
+            piece.Size = sourcePart.Size * scale
+            piece.CFrame = frame
+            piece.Anchored = false
+            piece.CanCollide = false
+            piece.CanTouch = false
+            piece.CanQuery = false
+            piece.Massless = true
+            piece.Parent = folder
+            local weld = Instance.new("WeldConstraint")
+            weld.Part0 = nearest
+            weld.Part1 = piece
+            weld.Parent = piece
+            count += 1
+        end
+    end
+    if count < 3 then
+        folder:Destroy()
+        return false, "Imported Blender armor needs at least three mesh pieces."
+    end
+    character:SetAttribute("SwordmastersOwnersBlenderArmor", true)
+    character:SetAttribute("SwordmastersBlenderArmorPieces", count)
+    return true, nil
 end
 
 function CharacterVisualService.ApplyProfile(character: Model, profileName: string?)
