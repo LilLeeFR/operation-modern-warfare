@@ -1061,7 +1061,7 @@ local function generateCastle()
             end
         end
     end
-    if not selectedX then selectedX, selectedZ = 1200, -350 end
+    if not selectedX then selectedX, selectedZ = -1500, -300 end
 
     local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
     local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
@@ -1095,7 +1095,7 @@ local function generateCastle()
             local shaft = Instance.new("Part")
             shaft.Name = "CastleTowerShaft"
             shaft.Shape = Enum.PartType.Cylinder
-            shaft.Size = Vector3.new(18, 38, 18)
+            shaft.Size = Vector3.new(38, 18, 18)
             shaft.CFrame = CFrame.new(towerX, surfaceY + 20, towerZ) * CFrame.Angles(0, 0, math.rad(90))
             shaft.Material = Enum.Material.Cobblestone
             shaft.Color = darkStone
