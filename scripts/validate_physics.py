@@ -38,7 +38,7 @@ for token in ["GrabKey", "ThrowKey", "PushKey", "PullKey", "aimDirection", "RunS
 if 'model:SetAttribute("SwordmastersPhysicsObject", true)' not in sandbox or 'part:SetAttribute("SwordmastersPhysicsObject", true)' not in sandbox:
     errors.append("Sandbox-spawned props are not marked for server physics interactions")
 
-for token in ["SwordmastersDestructible", "SwordmastersMaxDurability", "SwordmastersDurability", "SwordmastersStructuralRole", "SwordmastersOriginalSupportCount", "collapseStructure", "spawnDebris", "MAX_DEBRIS", "DamagePart"]:
+for token in ["SwordmastersDestructible", "SwordmastersMaxDurability", "SwordmastersDurability", "SwordmastersStructuralRole", "SwordmastersOriginalSupportCount", "collapseStructure", "spawnDebris", "MAX_DEBRIS", "DamagePart", "DataStoreService", "GetAsync", "UpdateAsync", "SwordmastersStableDestructionId", "MAX_SAVED_DESTROYED_PARTS"]:
     if token not in destruction:
         errors.append(f"World destruction system missing {token}")
 
