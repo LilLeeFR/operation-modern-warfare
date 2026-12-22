@@ -81,7 +81,39 @@ local function getEquipped(player)
     return nil, nil
 end
 
-local function getShield(player)\n    local state = states[player]\n    local character = player.Character\n    if not state or not state.shieldId or not character then return nil end\n    local shield = character:FindFirstChild("SWORDMASTERS_EquippedShield")\n    if not shield then return nil end\n    return Config.Weapons[state.shieldId]\nend\n\nlocal function createShield(player, id, def)\n    local character = player.Character\n    local leftArm = character and character:FindFirstChild("Left Arm")\n    if not character or not leftArm or not leftArm:IsA("BasePart") then return false end\n    local old = character:FindFirstChild("SWORDMASTERS_EquippedShield")\n    if old then old:Destroy() end\n    local model = Instance.new("Model")\n    model.Name = "SWORDMASTERS_EquippedShield"\n    model:SetAttribute("MeleeShieldId", id)\n    local shield = makePart(model, "ShieldBody", Vector3.new(0.28, 2.5, 1.7), leftArm.CFrame * CFrame.new(0, -0.05, -0.58), def.Color, def.Material)\n    local boss = makePart(model, "ShieldBoss", Vector3.new(0.42, 0.42, 0.2), shield.CFrame * CFrame.new(0, 0, -0.92), Color3.fromRGB(170,145,91), Enum.Material.Metal, Enum.PartType.Ball)\n    local weldBody = Instance.new("WeldConstraint")\n    weldBody.Part0 = leftArm\n    weldBody.Part1 = shield\n    weldBody.Parent = shield\n    local weldBoss = Instance.new("WeldConstraint")\n    weldBoss.Part0 = shield\n    weldBoss.Part1 = boss\n    weldBoss.Parent = boss\n    model.Parent = character\n    return true\nend\n\nlocal function armorMultiplier(model)
+local function getShield(player)
+    local state = states[player]
+    local character = player.Character
+    if not state or not state.shieldId or not character then return nil end
+    local shield = character:FindFirstChild("SWORDMASTERS_EquippedShield")
+    if not shield then return nil end
+    return Config.Weapons[state.shieldId]
+end
+
+local function createShield(player, id, def)
+    local character = player.Character
+    local leftArm = character and character:FindFirstChild("Left Arm")
+    if not character or not leftArm or not leftArm:IsA("BasePart") then return false end
+    local old = character:FindFirstChild("SWORDMASTERS_EquippedShield")
+    if old then old:Destroy() end
+    local model = Instance.new("Model")
+    model.Name = "SWORDMASTERS_EquippedShield"
+    model:SetAttribute("MeleeShieldId", id)
+    local shield = makePart(model, "ShieldBody", Vector3.new(0.28, 2.5, 1.7), leftArm.CFrame * CFrame.new(0, -0.05, -0.58), def.Color, def.Material)
+    local boss = makePart(model, "ShieldBoss", Vector3.new(0.42, 0.42, 0.2), shield.CFrame * CFrame.new(0, 0, -0.92), Color3.fromRGB(170,145,91), Enum.Material.Metal, Enum.PartType.Ball)
+    local weldBody = Instance.new("WeldConstraint")
+    weldBody.Part0 = leftArm
+    weldBody.Part1 = shield
+    weldBody.Parent = shield
+    local weldBoss = Instance.new("WeldConstraint")
+    weldBoss.Part0 = shield
+    weldBoss.Part1 = boss
+    weldBoss.Parent = boss
+    model.Parent = character
+    return true
+end
+
+local function armorMultiplier(model)
     local rating = math.clamp(tonumber(model:GetAttribute("ArmorRating")) or 0, 0, 70)
     return 1 - rating / 100
 end
