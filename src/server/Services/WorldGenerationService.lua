@@ -184,6 +184,24 @@ local function addBuildingPart(model: Model, name: string, size: Vector3, cframe
     return part
 end
 
+local function addInteriorSeat(model: Model, name: string, size: Vector3, cframe: CFrame, color: Color3)
+    local seat = Instance.new("Seat")
+    seat.Name = name
+    seat.Size = size
+    seat.CFrame = cframe
+    seat.Material = Enum.Material.WoodPlanks
+    seat.Color = color
+    seat.Anchored = true
+    seat.CanCollide = true
+    seat.CanTouch = true
+    seat.CanQuery = true
+    seat.TopSurface = Enum.SurfaceType.Smooth
+    seat.BottomSurface = Enum.SurfaceType.Smooth
+    seat:SetAttribute("SwordmastersUsableSeat", true)
+    seat.Parent = model
+    return seat
+end
+
 local function createCottage(parent: Instance, x: number, groundY: number, z: number, variation: number)
     local cottage = Instance.new("Model")
     cottage.Name = "MedievalCottage"
@@ -242,10 +260,10 @@ local function createCottage(parent: Instance, x: number, groundY: number, z: nu
         addBuildingPart(cottage, "InteriorTableLeg", Vector3.new(0.45, 2.0, 0.45),
             CFrame.new(x + offset.X, groundY + 3.0, z + 1 + offset.Z), Enum.Material.Wood, furnitureWood)
     end
-    addBuildingPart(cottage, "InteriorBenchLeft", Vector3.new(7, 0.5, 1.4),
-        CFrame.new(x, groundY + 3.3, z - 2.8), Enum.Material.WoodPlanks, furnitureWood)
-    addBuildingPart(cottage, "InteriorBenchRight", Vector3.new(7, 0.5, 1.4),
-        CFrame.new(x, groundY + 3.3, z + 4.8), Enum.Material.WoodPlanks, furnitureWood)
+    addInteriorSeat(cottage, "InteriorBenchLeft", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(x, groundY + 3.3, z - 2.8), furnitureWood)
+    addInteriorSeat(cottage, "InteriorBenchRight", Vector3.new(7, 0.5, 1.4),
+        CFrame.new(x, groundY + 3.3, z + 4.8), furnitureWood)
 
     addBuildingPart(cottage, "BedFrame", Vector3.new(5.5, 0.8, 8),
         CFrame.new(x - 7, groundY + 2.65, z + 4.5), Enum.Material.Wood, furnitureWood)
