@@ -27,7 +27,7 @@ for token in ["MaximumGrabDistance", "MaximumObjectMass", "MaximumForce", "Throw
     if token not in config:
         errors.append(f"Physics configuration missing {token}")
 
-for token in ['"Grab"', '"Move"', '"Release"', '"Throw"', '"Push"', '"Pull"', "AlignPosition", "AlignOrientation", "SetNetworkOwner(nil)", "ApplyImpulse", "SwordmastersPhysicsObject", "OwnerUserId"]:
+for token in ['"Grab"', '"Move"', '"Release"', '"Throw"', '"Push"', '"Pull"', "AlignPosition", "AlignOrientation", "SetNetworkOwner(nil)", "ApplyImpulse", "SwordmastersPhysicsObject", "OwnerUserId", 'action ~= "Throw"', 'action ~= "Release"']:
     if token not in server:
         errors.append(f"Server physics handling missing {token}")
 
