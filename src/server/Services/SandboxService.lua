@@ -157,6 +157,10 @@ local function attachCarryPrompt(model: Model, part: BasePart, owner: Player, di
     prompt.Parent = part
 
     prompt.Triggered:Connect(function(actor: Player)
+        if model:GetAttribute("SwordmastersHeldByUserId") ~= nil then
+            notify(actor, false, "Release the physics-held prop first.", #getOwnedObjects(actor))
+            return
+        end
         if actor.UserId ~= owner.UserId then
             notify(actor, false, "Only the player who spawned this prop can carry it.", #getOwnedObjects(actor))
             return
