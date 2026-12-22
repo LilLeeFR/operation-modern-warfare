@@ -532,6 +532,24 @@ function NPCService.SpawnSandboxCivilian(player: Player, kind: string): (boolean
     return true, definition.Name .. " joined the world."
 end
 
+function NPCService.GetSandboxCount(player: Player): (number, number, number, number)
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local folder = world and world:FindFirstChild("NPCs")
+    local playerOwned = 0
+    local totalOwned = 0
+    if folder then
+        for _, npc in ipairs(folder:GetChildren()) do
+            if npc:IsA("Model") and npc:GetAttribute("SwordmastersNPCSource") == "Sandbox" then
+                totalOwned += 1
+                if npc:GetAttribute("SwordmastersNPCOwnerUserId") == player.UserId then
+                    playerOwned += 1
+                end
+            end
+        end
+    end
+    return playerOwned, totalOwned, MAX_SANDBOX_CIVILIANS_PER_PLAYER, MAX_SANDBOX_CIVILIANS_TOTAL
+end
+
 function NPCService.Initialize()
     if not GameConfig.Sandbox.AllowNPCSpawning then
         Workspace:SetAttribute("SwordmastersVillageCivilianCount", 0)
