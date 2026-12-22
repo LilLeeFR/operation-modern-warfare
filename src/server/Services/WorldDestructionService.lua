@@ -99,6 +99,11 @@ local function spawnDebris(source: BasePart, direction: Vector3)
         chunk.CanTouch = false
         chunk.CanQuery = false
         chunk.Parent = folder
+        for index = #debrisParts, 1, -1 do
+            if not debrisParts[index] or not debrisParts[index].Parent then
+                table.remove(debrisParts, index)
+            end
+        end
         table.insert(debrisParts, chunk)
         if #debrisParts > MAX_DEBRIS then
             local oldest = table.remove(debrisParts, 1)
@@ -111,7 +116,7 @@ local function spawnDebris(source: BasePart, direction: Vector3)
         if chunk:CanSetNetworkOwnership() then chunk:SetNetworkOwner(nil) end
         Debris:AddItem(chunk, DEBRIS_LIFETIME)
     end
-    Workspace:SetAttribute("SwordmastersDestructionDebrisCount", #debrisParts)
+    Workspace:SetAttribute("SwordmastersDestructionDebrisCount", #folder:GetChildren())
 end
 
 local function collapseStructure(structure: Model, direction: Vector3)
