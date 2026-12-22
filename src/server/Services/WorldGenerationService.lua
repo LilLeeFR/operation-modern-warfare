@@ -1158,6 +1158,7 @@ function WorldGenerationService.Initialize()
     if generated or Workspace:GetAttribute("SwordmastersWorldGenerated") == true then
         return
     end
+    local generationStartedAt = os.clock()
     Workspace:SetAttribute("SwordmastersWorldGenerated", false)
     removeTemplateBaseplate()
     generateTerrain()
@@ -1211,6 +1212,25 @@ function WorldGenerationService.Initialize()
         spawn.Enabled = true
         spawn.CFrame = CFrame.new(spawnX, spawnY + MapConfig.Build.SpawnHeight, spawnZ)
     end
+
+    local generatedParts = 0
+    if world then
+        for _, descendant in ipairs(world:GetDescendants()) do
+            if descendant:IsA("BasePart") then
+                generatedParts += 1
+            end
+        end
+    end
+    local generationSeconds = math.floor((os.clock() - generationStartedAt) * 100) / 100
+    Workspace:SetAttribute("SwordmastersWorldGenerationSeconds", generationSeconds)
+    Workspace:SetAttribute("SwordmastersWorldBasePartCount", generatedParts)
+    if generationSeconds > 120 then
+        warn(string.format("[SWORDMASTERS] World generation took %.2f seconds.", generationSeconds))
+    end
+    if generatedParts > 12000 then
+        warn(string.format("[SWORDMASTERS] Generated world has %d BaseParts; review streaming and part budgets.", generatedParts))
+    end
+    print(string.format("[SWORDMASTERS] World generated in %.2f seconds with %d BaseParts.", generationSeconds, generatedParts))
 
     Workspace:SetAttribute("SwordmastersWorldSeed", MapConfig.Seed)
     Workspace:SetAttribute("SwordmastersWorldGenerated", true)
