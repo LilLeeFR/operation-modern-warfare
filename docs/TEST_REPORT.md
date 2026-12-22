@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `d992896dd37015ad15d902b9d6cc364ffa46d1b6`  
+**Validated source head:** `44a6238dce6f55cbf784b831e8f4474adfda9748`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50932071505` — completed successfully
+**GitHub Actions run:** `50932326035` — completed successfully
 
 ## Result
 
@@ -68,3 +68,8 @@ Added a deterministic farmstead in the heartland with a timber barn, an E-operat
 ## Village inn and market follow-up
 
 The village now includes a separate furnished inn with an interior floor, hinged E-operated door, table, bed, hearth PointLight, and two usable server-validated bench seats. Two distinct market stalls with counters, awnings, posts, crates, and baskets sit beside the village square. Runtime world-quality checks verify the inn door and hinge, interior, two seat prompts, and both market stalls. GitHub Actions run 50932071505 passed structural validation, Rojo place build, and artifact upload on source head d992896dd37015ad15d902b9d6cc364ffa46d1b6. Actual building clearance, visual layout, lighting, prompt behavior, and player movement still require Studio testing.
+
+
+## Peaceful civilian seating follow-up
+
+Two public benches were added beside the village square. Peaceful civilians now occasionally pathfind to a nearby unoccupied public bench, sit briefly, and stand again; the skittish traveler is excluded from this behavior. The NPC seating search is restricted to the two public village-square benches rather than interior seats, avoiding attempts to path through closed building doors. WorldQualityService verifies both public benches and their prompts. GitHub Actions run 50932326035 passed structural validation, Rojo place build, and artifact upload on source head 44a6238dce6f55cbf784b831e8f4474adfda9748. Actual NPC pathfinding and seating behavior still require Studio runtime testing.
