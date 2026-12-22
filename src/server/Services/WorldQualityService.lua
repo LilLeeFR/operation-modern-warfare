@@ -222,7 +222,25 @@ function WorldQualityService.Validate()
         or (Workspace:GetAttribute("SwordmastersFarmCropCount") or 0) < 30
         or not barnPrompt or not barnPrompt:IsA("ProximityPrompt")
         or not barnHinge or not barnHinge:IsA("HingeConstraint") then
-        table.insert(issues, "roadside farmstead, wheat field, and interactive barn door")
+        table.insert(issues, "heartland farmstead, wheat field, and interactive barn door")
+    end
+
+    local windmill = farmstead and farmstead:FindFirstChild("FarmsteadWindmill")
+    local windmillRotor = windmill and windmill:FindFirstChild("WindmillRotorHub")
+    local windmillMotor = windmillRotor and windmillRotor:FindFirstChild("WindmillMotor")
+    local bladeCount = 0
+    if windmill then
+        for _, child in ipairs(windmill:GetChildren()) do
+            if child:IsA("BasePart") and child.Name == "WindmillBlade"
+                and child:FindFirstChild("WindmillBladeWeld") then
+                bladeCount += 1
+            end
+        end
+    end
+    if (Workspace:GetAttribute("SwordmastersWindmillCount") or 0) < 1
+        or not windmillMotor or not windmillMotor:IsA("HingeConstraint")
+        or bladeCount < 4 then
+        table.insert(issues, "animated four-blade farmstead windmill")
     end
     if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 4 then
         table.insert(issues, "generated village buildings")
