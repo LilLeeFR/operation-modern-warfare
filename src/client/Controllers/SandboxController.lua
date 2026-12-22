@@ -16,6 +16,7 @@ local gui: ScreenGui?
 local panel: Frame?
 local statusLabel: TextLabel?
 local countLabel: TextLabel?
+local npcCountLabel: TextLabel?
 local resetButton: TextButton?
 local requestRemote: RemoteEvent?
 local stateRemote: RemoteEvent?
@@ -87,7 +88,7 @@ local function buildGui()
     panel.Name = "SandboxPanel"
     panel.AnchorPoint = Vector2.new(0.5, 0.5)
     panel.Position = UDim2.fromScale(0.5, 0.5)
-    panel.Size = UDim2.fromOffset(380, 520)
+    panel.Size = UDim2.fromOffset(380, 548)
     panel.BackgroundColor3 = COLORS.Panel
     panel.BorderSizePixel = 0
     panel.Visible = false
@@ -170,8 +171,20 @@ local function buildGui()
     countLabel.LayoutOrder = 8
     countLabel.Parent = panel
 
+    npcCountLabel = Instance.new("TextLabel")
+    npcCountLabel.Name = "PeacefulNPCCount"
+    npcCountLabel.Size = UDim2.new(1, 0, 0, 20)
+    npcCountLabel.BackgroundTransparency = 1
+    npcCountLabel.Text = "YOUR PEACEFUL NPCS: 0 / 4  •  WORLD: 0 / 12"
+    npcCountLabel.TextColor3 = COLORS.Muted
+    npcCountLabel.TextSize = 11
+    npcCountLabel.Font = Enum.Font.GothamMedium
+    npcCountLabel.TextXAlignment = Enum.TextXAlignment.Left
+    npcCountLabel.LayoutOrder = 9
+    npcCountLabel.Parent = panel
+
     resetButton = makeButton(panel, "ClearObjects", "CLEAR MY SPAWNED OBJECTS", 38)
-    resetButton.LayoutOrder = 9
+    resetButton.LayoutOrder = 10
     resetButton.BackgroundColor3 = Color3.fromRGB(76, 54, 43)
     resetButton.Activated:Connect(function()
         if not resetArmed then
@@ -197,11 +210,11 @@ local function buildGui()
     statusLabel.TextWrapped = true
     statusLabel.Font = Enum.Font.Gotham
     statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-    statusLabel.LayoutOrder = 10
+    statusLabel.LayoutOrder = 11
     statusLabel.Parent = panel
 
     local close = makeButton(panel, "Close", "CLOSE MENU", 32)
-    close.LayoutOrder = 11
+    close.LayoutOrder = 12
     close.Activated:Connect(function() setOpen(false) end)
 
     local scale = Instance.new("UIScale")
@@ -246,6 +259,11 @@ function Controller.Initialize()
         end
         if countLabel and type(state.OwnedCount) == "number" and type(state.Maximum) == "number" then
             countLabel.Text = string.format("YOUR OBJECTS: %d / %d", state.OwnedCount, state.Maximum)
+        end
+        if npcCountLabel and type(state.NpcOwnedCount) == "number" and type(state.NpcMaximum) == "number"
+            and type(state.NpcTotalCount) == "number" and type(state.NpcWorldMaximum) == "number" then
+            npcCountLabel.Text = string.format("YOUR PEACEFUL NPCS: %d / %d  •  WORLD: %d / %d",
+                state.NpcOwnedCount, state.NpcMaximum, state.NpcTotalCount, state.NpcWorldMaximum)
         end
     end)
 
