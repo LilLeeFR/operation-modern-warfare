@@ -272,6 +272,9 @@ world_generation = read("src/server/Services/WorldGenerationService.lua")
 for token in ("VillageSquareBenchNorth", "VillageSquareBenchSouth", "VillageSquareBenchNorthBack", "VillageSquareBenchSouthBack"):
     if token not in world_generation:
         errors.append(f"Village generation is missing public seating: {token}")
+for token in ("generateHamlet", "NorthfieldHamlet", "SwordmastersHamletCount", "HamletMarketStall", "hamletCenter"):
+    if token not in world_generation:
+        errors.append(f"World generation is missing the second hamlet: {token}")
 for token in ("createVillageInn", "VillageInn", "InnInteriorFloor", "InnTableTop", "InnBenchLeft", "VillageMarketStall_West", "VillageMarketStall_East", "SwordmastersVillageBuildingCount"):
     if token not in world_generation:
         errors.append(f"Village generation is missing the inn/market feature: {token}")
@@ -289,7 +292,7 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "enterable furnished village inn and two market stalls", "two usable village square benches", "generated river bridge with deck and rails", "heartland farmstead, wheat field, and interactive barn door", "animated four-blade farmstead windmill"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "enterable furnished village inn and two market stalls", "second village hamlet with three cottages and market stall", "two usable village square benches", "generated river bridge with deck and rails", "heartland farmstead, wheat field, and interactive barn door", "animated four-blade farmstead windmill"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
