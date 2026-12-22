@@ -286,7 +286,7 @@ world_generation = read("src/server/Services/WorldGenerationService.lua")
 for token in ("VillageSquareBenchNorth", "VillageSquareBenchSouth", "VillageSquareBenchNorthBack", "VillageSquareBenchSouthBack"):
     if token not in world_generation:
         errors.append(f"Village generation is missing public seating: {token}")
-for token in ("generateCastle", "StonehillCastle", "SwordmastersCastleCount", "generationStartedAt = os.clock()", "SwordmastersWorldGenerationSeconds", "SwordmastersWorldBasePartCount", "CastleCourtyard", "CastleCornerTower", "CastleTowerShaft", "CastleKeepInteriorFloor", "CastleKeepThroneSeat"):
+for token in ("generateCastle", "StonehillCastle", "SwordmastersCastleCount", "generateSettlementRoads", "RoadConnections", "RoadToVillage", "RoadToFarmstead", "RoadToHamlet", "RoadToCastle", "SwordmastersRoadConnectionCount", "generationStartedAt = os.clock()", "SwordmastersWorldGenerationSeconds", "SwordmastersWorldBasePartCount", "CastleCourtyard", "CastleCornerTower", "CastleTowerShaft", "CastleKeepInteriorFloor", "CastleKeepThroneSeat"):
     if token not in world_generation:
         errors.append(f"World generation is missing the stonehill castle: {token}")
 for token in ("generateHamlet", "NorthfieldHamlet", "SwordmastersHamletCount", "HamletMarketStall", "hamletCenter"):
