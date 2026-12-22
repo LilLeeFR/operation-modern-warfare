@@ -229,13 +229,20 @@ local function attack(player)
     params.MaxParts = 80
     local hitParts = workspace:GetPartBoundsInBox(box, Vector3.new(def.Width, def.Height, def.Reach), params)
     local hitHumanoids = {}
+    local sightParams = RaycastParams.new()
+    sightParams.FilterType = Enum.RaycastFilterType.Exclude
+    sightParams.FilterDescendantsInstances = {character}
     for _, part in ipairs(hitParts) do
         local model = part:FindFirstAncestorOfClass("Model")
         local target = model and model:FindFirstChildOfClass("Humanoid")
         local targetRoot = model and model:FindFirstChild("HumanoidRootPart")
-        if model and target and targetRoot and target.Health > 0 and target ~= humanoid and not hitHumanoids[target] then
-            hitHumanoids[target] = true
-            applyDamage(player, model, target, def.Damage, root)
+        if model and target and targetRoot and targetRoot:IsA("BasePart")
+            and target.Health > 0 and target ~= humanoid and not hitHumanoids[target] then
+            local sight = workspace:Raycast(root.Position, targetRoot.Position - root.Position, sightParams)
+            if not sight or sight.Instance:IsDescendantOf(model) then
+                hitHumanoids[target] = true
+                applyDamage(player, model, target, def.Damage, root)
+            end
         end
     end
     if MeleeCombatService.StateRemote then MeleeCombatService.StateRemote:FireClient(player, "Attack", id) end
