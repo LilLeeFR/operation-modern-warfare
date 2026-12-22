@@ -4,7 +4,7 @@
 **Branch:** `swordmasters/restart-foundation`  
 **Latest validated source head:** `1bae951b472ed9e9f429ded9eff6f87b89706968`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50934704007` — completed successfully
+**GitHub Actions run:** `50934891344` — completed successfully
 
 ## Result
 
@@ -157,3 +157,8 @@ The current development branch now contains source implementations for all ten S
 ## Latest road network validation
 
 The four settlement road branches now align to the same grid-centered Z coordinate used by the main cobblestone road. Each branch is checked individually for at least one generated segment, and WorldQualityService verifies all four named connections. Zero-length segments are skipped. GitHub Actions run 50934704007 passed structural validation and Rojo place build on source head 1bae951b472ed9e9f429ded9eff6f87b89706968. Actual road continuity, terrain contact, and clearance around building footprints still require Studio inspection.
+
+
+## Luau syntax compilation follow-up
+
+The GitHub Actions workflow now installs the pinned official Luau 0.751 compiler and runs luau-compile against every .lua file under src before building the Roblox place. This closes the previous gap where Rojo serialization could succeed without parsing each Luau source file. GitHub Actions run 50934891344 passed the project validator, Luau compilation, Rojo build, and artifact upload. This is syntax compilation, not Roblox runtime or type analysis against the full Roblox API.
