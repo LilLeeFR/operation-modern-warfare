@@ -25,6 +25,34 @@ local GREETINGS = {
     "The old stones have stories to tell.",
 }
 
+local ROLE_DIALOGUE = {
+    Miller = {
+        "The mill runs best when the river is steady.",
+        "Fresh flour will be ready after the next grain delivery.",
+        "The village baker keeps me busy from dawn until dusk.",
+    },
+    Herbalist = {
+        "The meadow herbs are strongest in the morning.",
+        "Please tread gently around the small garden beds.",
+        "A quiet walk by the river is good for gathering plants.",
+    },
+    Carpenter = {
+        "The village always needs a sturdy table or a repaired door.",
+        "Good timber takes patience and careful work.",
+        "I have been planning a new bench for the square.",
+    },
+    Baker = {
+        "The ovens are warm and today's bread is nearly ready.",
+        "The miller keeps me supplied with flour.",
+        "The village smells best just after sunrise.",
+    },
+    Traveler = {
+        "I have walked many roads, but this village is peaceful.",
+        "The old fortress is worth seeing from a safe distance.",
+        "I prefer the open road when the square gets crowded.",
+    },
+}
+
 local function createDescription(definition): HumanoidDescription
     local description = Instance.new("HumanoidDescription")
     description.UseAvatarSettings = false
@@ -89,7 +117,9 @@ local function addConversation(npc: Model, definition, nameplate: TextLabel?)
         if (playerRoot.Position - root.Position).Magnitude > 11 then return end
         if talking or not nameplate or not nameplate.Parent then return end
         talking = true
-        nameplate.Text = GREETINGS[random:NextInteger(1, #GREETINGS)]
+        local roleLines = ROLE_DIALOGUE[definition.Role]
+        local lines = roleLines or GREETINGS
+        nameplate.Text = lines[random:NextInteger(1, #lines)]
         task.delay(3.5, function()
             if nameplate and nameplate.Parent then
                 nameplate.Text = definition.Name .. "  •  " .. definition.Role
