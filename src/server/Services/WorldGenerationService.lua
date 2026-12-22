@@ -684,7 +684,8 @@ local function generateRiverBridge()
     local cellX = math.floor((bridgeX + MapConfig.WorldSize.X / 2) / MapConfig.Build.TerrainChunkSize)
     local cellZ = math.floor((bridgeZ + MapConfig.WorldSize.Y / 2) / MapConfig.Build.TerrainChunkSize)
     local surfaceY = terrainHeight(bridgeX, bridgeZ, chooseRegion(cellX, cellZ))
-    local deckY = surfaceY + 3.5
+    -- Keep the deck close to the bank surface so characters can walk onto it without a tall step.
+    local deckY = surfaceY + 1.0
 
     local bridge = Instance.new("Model")
     bridge.Name = "RiverStoneBridge"
