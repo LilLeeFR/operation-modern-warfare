@@ -10,5 +10,7 @@ return table.freeze({
     MagicRequest = "MagicRequest",
     MagicState = "MagicState",
     ObjectRequest = "ObjectRequest",
-    ObjectState = "ObjectState",\n    MeleeRequest = "MeleeRequest",\n    MeleeState = "MeleeState",
+    ObjectState = "ObjectState",
+    MeleeRequest = "MeleeRequest",
+    MeleeState = "MeleeState",
 })
