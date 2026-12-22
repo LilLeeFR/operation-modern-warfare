@@ -25,6 +25,24 @@ jobs:
         uses: notthebestdev/setup-rojo@accb580d537f1a3ebcb1e6980d73a55b281fb753
         with:
           version: v7.8.1
+      - name: Install pinned Luau compiler
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip --output "$RUNNER_TEMP/luau-ubuntu.zip"
+          mkdir -p "$RUNNER_TEMP/luau"
+          unzip -q "$RUNNER_TEMP/luau-ubuntu.zip" -d "$RUNNER_TEMP/luau"
+          test -x "$RUNNER_TEMP/luau/luau-compile"
+          echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
+
+      - name: Compile every Luau source file
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Compiling $file"
+            luau-compile "$file" > /dev/null
+          done < <(find src -type f -name '*.lua' -print0)
+
       - name: Build Roblox place from Rojo project
         run: |
           mkdir -p build
