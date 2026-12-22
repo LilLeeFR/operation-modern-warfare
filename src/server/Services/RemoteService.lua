@@ -1,5 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RemoteNames = require(ReplicatedStorage.Shared.RemoteNames)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 
 local RemoteService = {}
 local REMOTE_CLASSES = {
@@ -41,7 +42,7 @@ function RemoteService.Initialize()
             projectName = "SWORDMASTERS",
             projectVersion = "0.1.0-alpha",
             maximumPlayers = 4,
-            platform = "PC",
+            platform = GameConfig.Platform,
         }
     end
 
