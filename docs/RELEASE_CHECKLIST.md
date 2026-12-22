@@ -24,6 +24,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Verify M opens/closes the sandbox menu and all buttons are selectable and usable.
 - [ ] Spawn each approved prop; verify placement, collisions, physics, and owner attribution.
 - [ ] Verify the per-player and global prop caps, request throttling, and owner-only clear behavior.
+- [ ] Verify the M menu spawns peaceful villagers and skittish travelers only on safe nearby ground, enforces four sandbox NPCs per player and twelve total, and removes a player's spawned NPCs when they leave.
 - [ ] Verify saved props restore after rejoin and are limited to validated owner-owned prop types and positions.
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
 - [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
