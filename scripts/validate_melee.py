@@ -44,6 +44,9 @@ if "AssetService" in visuals or "125699725030648" in visuals or "AssetService" i
     errors.append("R6 appearance pipeline must not load a substitute Creator Store armor asset")
 if "SWORDMASTERS_R6_KnightArmorTemplate" not in mesh_armor:
     errors.append("Mesh armor service must use the supplied Blender model")
+for token in ['Head = "Head"', 'Torso = "Torso"', 'LeftArm = "Left Arm"', 'RightArm = "Right Arm"', 'HipScabbard = "Torso"', 'BackScabbard = "Torso"', '^([%a]+)_', 'SwordmastersBlenderArmorGroups']:
+    if token not in visuals:
+        errors.append(f"Blender armor R6 group mapping is missing: {token}")
 if errors:
     print("\n".join("ERROR: " + error for error in errors))
     raise SystemExit(1)
