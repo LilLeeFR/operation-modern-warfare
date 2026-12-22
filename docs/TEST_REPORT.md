@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated source commit:** `42462ef37bdf82e1b437549e55c5403b37ecdd87` (physics/destruction checks passed; later cleanup-only change is awaiting CI)  
-**GitHub Actions run:** `50945912119` — completed successfully  
+**Latest validated source commit:** `6c5b46fc1a95078b44d903dde3b72132f988dd13`  
+**GitHub Actions run:** `50946314130` — completed successfully  
 **Main branch:** remains unchanged at `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`
 
 ## Result
@@ -21,12 +21,13 @@ The project retains its R6 player lifecycle and character pipeline, seeded proce
 - The R6 appearance flow now invokes the owner's Blender armor loader and uses the named ServerStorage template when available. The loader maps the Blender generator's Head, Torso, LeftArm, RightArm, Hips, HipScabbard, and BackScabbard name prefixes to the intended R6 body segments instead of relying on nearest-part guesses. The procedural visual fallback is temporary until the one-time import. The actual binary FBX is not currently available in this development session for independent inspection.
 
 ## Build verification
-Successful GitHub Actions run `50945389550`:
+Successful GitHub Actions run `50946314130`:
 - `scripts/validate_project.py` passed.
 - `scripts/validate_melee.py` passed.
+- `scripts/validate_physics.py` passed.
 - Pinned Luau compiler compiled every `.lua` source file.
 - Rojo built `build/SWORDMASTERS.rbxlx`.
-- Uploaded artifact: `SWORDMASTERS-Rojo-build` (ID `17496901983`).
+- Uploaded artifact: `SWORDMASTERS-Rojo-build` (ID `17499832035`).
 
 ## Stages 41–50 physics/destruction source checks
 - Dedicated server-authoritative physics service and PC controller are integrated.
@@ -36,6 +37,8 @@ Successful GitHub Actions run `50945389550`:
 - Melee weapon hitboxes can damage destructible building parts; structural support loss can release roof pieces into a controlled collapse.
 - Material-specific debris is bounded by a count cap and lifetime; debris telemetry prunes expired references.
 - `scripts/validate_physics.py` passed in CI.
+- Physics grab and prompt-based carry are cross-checked so both systems cannot hold the same prop simultaneously.
+- Destroyed building-part IDs are persisted through a versioned, seed-scoped DataStore record; recent rubble is reconstructed on new servers.
 
 ## Not yet tested in Roblox Studio
 - Obtain/import the actual owner-exported FBX into ServerStorage and verify actual armor fit. The Blender generator script and text mesh summary are available, but the binary FBX itself has not been independently inspected in this session.
