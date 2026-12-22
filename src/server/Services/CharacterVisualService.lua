@@ -5,6 +5,7 @@ local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
 
 local CharacterVisualService = {}
 local appliedCharacters = setmetatable({}, { __mode = "k" })
+local warnedMissingBlenderArmor = false
 
 local function setBodyColors(character: Model, profile)
     local colors = character:FindFirstChildOfClass("BodyColors")
@@ -822,8 +823,12 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     end
 
     if isR6 then
-        local importedApplied = addImportedR6Armor(character)
+        local importedApplied, importMessage = addImportedR6Armor(character)
         if not importedApplied then
+            if not warnedMissingBlenderArmor then
+                warnedMissingBlenderArmor = true
+                warn("[SWORDMASTERS] " .. tostring(importMessage) .. " Procedural armor is temporary until the owner imports the FBX.")
+            end
             addLayeredArmorR6(character, profile.Armor, profile.Helmet == true)
         end
     else
