@@ -167,6 +167,14 @@ local function buildGui()
         if controlsPanel then
             controlsPanel.Visible = not controlsPanel.Visible
             controls.Text = controlsPanel.Visible and "HIDE CONTROLS" or "CONTROLS & HELP"
+            if controlsPanel.Visible then
+                local closeButton = controlsPanel:FindFirstChild("CloseHelp")
+                if closeButton and closeButton:IsA("GuiButton") then
+                    GuiService.SelectedObject = closeButton
+                end
+            else
+                GuiService.SelectedObject = controls
+            end
         end
     end)
 
@@ -213,7 +221,10 @@ local function buildGui()
     closeHelp.Activated:Connect(function()
         controlsPanel.Visible = false
         local button = panel and panel:FindFirstChild("ShowControls")
-        if button and button:IsA("TextButton") then button.Text = "CONTROLS & HELP" end
+        if button and button:IsA("TextButton") then
+            button.Text = "CONTROLS & HELP"
+            GuiService.SelectedObject = button
+        end
     end)
 
     gui.Parent = player:WaitForChild("PlayerGui")
