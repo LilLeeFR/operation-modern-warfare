@@ -8,6 +8,7 @@ local villageCenter: Vector3? = nil
 local fortressCenter: Vector3? = nil
 local farmsteadCenter: Vector3? = nil
 local hamletCenter: Vector3? = nil
+local castleCenter: Vector3? = nil
 
 local REGION_ORDER = {
     "VillageHeartland",
@@ -661,6 +662,7 @@ local function generateVegetation()
                     and (not fortressCenter or (Vector2.new(x, z) - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 115)
                     and (not farmsteadCenter or (Vector2.new(x, z) - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 150)
                     and (not hamletCenter or (Vector2.new(x, z) - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 120)
+                    and (not castleCenter or (Vector2.new(x, z) - Vector2.new(castleCenter.X, castleCenter.Z)).Magnitude > 180)
                     and (Vector2.new(x, z) - Vector2.new(-900, -650)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(1050, 850)).Magnitude > 85
                     and (Vector2.new(x, z) - Vector2.new(-1250, 1150)).Magnitude > 85 then
@@ -679,6 +681,7 @@ local function generateVegetation()
                         and (not fortressCenter or (rockPosition - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 135)
                         and (not farmsteadCenter or (rockPosition - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 155)
                         and (not hamletCenter or (rockPosition - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 125)
+                        and (not castleCenter or (rockPosition - Vector2.new(castleCenter.X, castleCenter.Z)).Magnitude > 200)
                     local clearOfWater = (rockPosition - Vector2.new(-900, -650)).Magnitude > 85
                         and (rockPosition - Vector2.new(1050, 850)).Magnitude > 85
                         and (rockPosition - Vector2.new(-1250, 1150)).Magnitude > 85
@@ -1023,6 +1026,104 @@ local function generateHamlet()
     Workspace:SetAttribute("SwordmastersHamletBuildingCount", #offsets)
 end
 
+local function generateCastle()
+    local world = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local buildings = world and world:FindFirstChild("Buildings")
+    if not buildings then return end
+    local size = MapConfig.WorldSize
+    local chunkSize = MapConfig.Build.TerrainChunkSize
+    local target = Vector2.new(1200, -350)
+    local selectedX, selectedZ
+    local bestDistance = math.huge
+    for cellX = 0, math.ceil(size.X / chunkSize) - 1 do
+        for cellZ = 0, math.ceil(size.Y / chunkSize) - 1 do
+            local regionName = chooseRegion(cellX, cellZ)
+            local x = -size.X / 2 + cellX * chunkSize + chunkSize / 2
+            local z = -size.Y / 2 + cellZ * chunkSize + chunkSize / 2
+            local point = Vector2.new(x, z)
+            local riverZ = -1050 + math.sin(x / 650) * 160
+            local clearOfVillage = not villageCenter or (point - Vector2.new(villageCenter.X, villageCenter.Z)).Magnitude > 1100
+            local clearOfFortress = not fortressCenter or (point - Vector2.new(fortressCenter.X, fortressCenter.Z)).Magnitude > 650
+            local clearOfFarm = not farmsteadCenter or (point - Vector2.new(farmsteadCenter.X, farmsteadCenter.Z)).Magnitude > 600
+            local clearOfHamlet = not hamletCenter or (point - Vector2.new(hamletCenter.X, hamletCenter.Z)).Magnitude > 600
+            local clearOfRiver = math.abs(z - riverZ) > 220
+            local clearOfRoad = math.abs(z) > 130
+            local clearOfLakes = (point - Vector2.new(-900, -650)).Magnitude > 250
+                and (point - Vector2.new(1050, 850)).Magnitude > 250
+                and (point - Vector2.new(-1250, 1150)).Magnitude > 250
+            if regionName == "HighlandMarches" and clearOfVillage and clearOfFortress and clearOfFarm and clearOfHamlet
+                and clearOfRiver and clearOfRoad and clearOfLakes then
+                local distance = (point - target).Magnitude
+                if distance < bestDistance then
+                    selectedX, selectedZ = x, z
+                    bestDistance = distance
+                end
+            end
+        end
+    end
+    if not selectedX then selectedX, selectedZ = 1200, -350 end
+
+    local cellX = math.floor((selectedX + size.X / 2) / chunkSize)
+    local cellZ = math.floor((selectedZ + size.Y / 2) / chunkSize)
+    local surfaceY = terrainHeight(selectedX, selectedZ, chooseRegion(cellX, cellZ))
+    castleCenter = Vector3.new(selectedX, surfaceY, selectedZ)
+    Workspace.Terrain:FillBlock(CFrame.new(selectedX, surfaceY - 3, selectedZ), Vector3.new(190, 6, 160), Enum.Material.Grass)
+
+    local castle = Instance.new("Model")
+    castle.Name = "StonehillCastle"
+    castle.Parent = buildings
+    castle:SetAttribute("LandmarkType", "Castle")
+    addBuildingPart(castle, "CastleCourtyard", Vector3.new(150, 1.5, 112), CFrame.new(selectedX, surfaceY + 0.75, selectedZ), Enum.Material.Cobblestone, Color3.fromRGB(102, 99, 91))
+    local wall = Color3.fromRGB(113, 109, 98)
+    local darkStone = Color3.fromRGB(78, 76, 72)
+    addBuildingPart(castle, "CastleWestWall", Vector3.new(6, 22, 112), CFrame.new(selectedX - 72, surfaceY + 12, selectedZ), Enum.Material.Cobblestone, wall)
+    addBuildingPart(castle, "CastleEastWall", Vector3.new(6, 22, 112), CFrame.new(selectedX + 72, surfaceY + 12, selectedZ), Enum.Material.Cobblestone, wall)
+    addBuildingPart(castle, "CastleRearWall", Vector3.new(150, 22, 6), CFrame.new(selectedX, surfaceY + 12, selectedZ + 53), Enum.Material.Cobblestone, wall)
+    addBuildingPart(castle, "CastleFrontLeftWall", Vector3.new(63, 22, 6), CFrame.new(selectedX - 43.5, surfaceY + 12, selectedZ - 53), Enum.Material.Cobblestone, wall)
+    addBuildingPart(castle, "CastleFrontRightWall", Vector3.new(63, 22, 6), CFrame.new(selectedX + 43.5, surfaceY + 12, selectedZ - 53), Enum.Material.Cobblestone, wall)
+    addBuildingPart(castle, "CastleGateHeader", Vector3.new(24, 8, 6), CFrame.new(selectedX, surfaceY + 19, selectedZ - 53), Enum.Material.Cobblestone, darkStone)
+    addBuildingPart(castle, "Door", Vector3.new(22, 14, 0.8), CFrame.new(selectedX, surfaceY + 8, selectedZ - 53), Enum.Material.Wood, Color3.fromRGB(61, 42, 31))
+    addBuildingPart(castle, "DoorHandle", Vector3.new(0.4, 0.8, 0.25), CFrame.new(selectedX + 8, surfaceY + 8, selectedZ - 53.5), Enum.Material.Metal, Color3.fromRGB(180, 155, 106), false)
+
+    for _, xSide in ipairs({-1, 1}) do
+        for _, zSide in ipairs({-1, 1}) do
+            local tower = Instance.new("Model")
+            tower.Name = "CastleCornerTower"
+            tower.Parent = castle
+            local towerX = selectedX + xSide * 72
+            local towerZ = selectedZ + zSide * 53
+            local shaft = Instance.new("Part")
+            shaft.Name = "CastleTowerShaft"
+            shaft.Shape = Enum.PartType.Cylinder
+            shaft.Size = Vector3.new(18, 38, 18)
+            shaft.CFrame = CFrame.new(towerX, surfaceY + 20, towerZ) * CFrame.Angles(0, 0, math.rad(90))
+            shaft.Material = Enum.Material.Cobblestone
+            shaft.Color = darkStone
+            shaft.Anchored = true
+            shaft.Parent = tower
+            addBuildingPart(tower, "CastleTowerRoof", Vector3.new(21, 2, 21), CFrame.new(towerX, surfaceY + 40, towerZ), Enum.Material.Slate, Color3.fromRGB(55, 51, 47))
+            for _, crenel in ipairs({Vector2.new(-7, 0), Vector2.new(7, 0), Vector2.new(0, -7), Vector2.new(0, 7)}) do
+                addBuildingPart(tower, "CastleTowerCrenellation", Vector3.new(4, 3, 4), CFrame.new(towerX + crenel.X, surfaceY + 42.5, towerZ + crenel.Y), Enum.Material.Cobblestone, wall)
+            end
+        end
+    end
+
+    local keepZ = selectedZ + 10
+    addBuildingPart(castle, "CastleKeepFoundation", Vector3.new(48, 3, 48), CFrame.new(selectedX, surfaceY + 1.5, keepZ), Enum.Material.Cobblestone, darkStone)
+    addBuildingPart(castle, "CastleKeepInteriorFloor", Vector3.new(42, 0.4, 42), CFrame.new(selectedX, surfaceY + 3.2, keepZ), Enum.Material.Cobblestone, Color3.fromRGB(102, 99, 91))
+    addBuildingPart(castle, "CastleKeepWestWall", Vector3.new(2, 26, 46), CFrame.new(selectedX - 22, surfaceY + 16, keepZ), Enum.Material.Slate, wall)
+    addBuildingPart(castle, "CastleKeepEastWall", Vector3.new(2, 26, 46), CFrame.new(selectedX + 22, surfaceY + 16, keepZ), Enum.Material.Slate, wall)
+    addBuildingPart(castle, "CastleKeepRearWall", Vector3.new(46, 26, 2), CFrame.new(selectedX, surfaceY + 16, keepZ + 22), Enum.Material.Slate, wall)
+    addBuildingPart(castle, "CastleKeepFrontLeftWall", Vector3.new(17, 26, 2), CFrame.new(selectedX - 14.5, surfaceY + 16, keepZ - 22), Enum.Material.Slate, wall)
+    addBuildingPart(castle, "CastleKeepFrontRightWall", Vector3.new(17, 26, 2), CFrame.new(selectedX + 14.5, surfaceY + 16, keepZ - 22), Enum.Material.Slate, wall)
+    addBuildingPart(castle, "CastleKeepFrontLintel", Vector3.new(12, 12, 2), CFrame.new(selectedX, surfaceY + 23, keepZ - 22), Enum.Material.Slate, darkStone)
+    addBuildingPart(castle, "CastleKeepRoof", Vector3.new(54, 3, 54), CFrame.new(selectedX, surfaceY + 30.5, keepZ), Enum.Material.Slate, darkStone)
+    addInteriorSeat(castle, "CastleKeepThroneSeat", Vector3.new(4, 0.5, 4), CFrame.new(selectedX, surfaceY + 3.8, keepZ + 12), Color3.fromRGB(93, 58, 39))
+    addBuildingPart(castle, "CastleKeepThroneBack", Vector3.new(4, 5, 0.7), CFrame.new(selectedX, surfaceY + 6.3, keepZ + 14), Enum.Material.Wood, Color3.fromRGB(75, 47, 31))
+    addBuildingPart(castle, "CastleKeepCouncilTable", Vector3.new(10, 0.6, 4), CFrame.new(selectedX, surfaceY + 5, keepZ - 8), Enum.Material.WoodPlanks, Color3.fromRGB(117, 84, 55))
+    Workspace:SetAttribute("SwordmastersCastleCount", 1)
+end
+
 local function generateMainRoad()
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
     local environment = world and world:FindFirstChild("Environment")
@@ -1068,6 +1169,7 @@ function WorldGenerationService.Initialize()
     generateRuinedFortress()
     generateFarmstead()
     generateHamlet()
+    generateCastle()
     generateVegetation()
 
     local world = Workspace:FindFirstChild("SWORDMASTERS_World")
