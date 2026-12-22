@@ -166,6 +166,21 @@ function WorldQualityService.Validate()
         or not bridge:FindFirstChild("BridgeRailRight") then
         table.insert(issues, "generated river bridge with deck and rails")
     end
+
+    local farmstead = buildingsForBridge and buildingsForBridge:FindFirstChild("RoadsideFarmstead")
+    local farmBarn = farmstead and farmstead:FindFirstChild("FarmsteadBarn")
+    local wheatField = farmstead and farmstead:FindFirstChild("WheatField")
+    local barnDoor = farmBarn and farmBarn:FindFirstChild("Door", true)
+    local barnPrompt = barnDoor and barnDoor:FindFirstChild("OpenCloseDoor")
+    local barnHinge = barnDoor and barnDoor:FindFirstChild("InteractiveDoorHinge")
+    if (Workspace:GetAttribute("SwordmastersFarmsteadCount") or 0) < 1
+        or not farmBarn or not farmBarn:FindFirstChild("BarnFoundation")
+        or not wheatField or not wheatField:FindFirstChild("CropSoil")
+        or (Workspace:GetAttribute("SwordmastersFarmCropCount") or 0) < 30
+        or not barnPrompt or not barnPrompt:IsA("ProximityPrompt")
+        or not barnHinge or not barnHinge:IsA("HingeConstraint") then
+        table.insert(issues, "roadside farmstead, wheat field, and interactive barn door")
+    end
     if (Workspace:GetAttribute("SwordmastersVillageBuildingCount") or 0) < 4 then
         table.insert(issues, "generated village buildings")
     end
