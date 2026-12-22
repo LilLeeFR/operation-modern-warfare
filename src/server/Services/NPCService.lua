@@ -286,6 +286,89 @@ local function applyCivilianClothes(npc: Model, definition)
         CFrame.new(0, -0.12, -(torso.Size.Z * 0.5 + 0.035)))
 end
 
+local function applyCivilianAnimations(npc: Model, humanoid: Humanoid)
+    local animator = humanoid:FindFirstChildOfClass("Animator")
+    if not animator then
+        animator = Instance.new("Animator")
+        animator.Parent = humanoid
+    end
+
+    local function loadTrack(name: string, assetId: string, priority: Enum.AnimationPriority, looped: boolean)
+        local animation = Instance.new("Animation")
+        animation.Name = "Civilian" .. name
+        animation.AnimationId = assetId
+        animation.Parent = animator
+        local ok, track = pcall(function()
+            return animator:LoadAnimation(animation)
+        end)
+        if not ok or not track then
+            animation:Destroy()
+            return nil
+        end
+        track.Priority = priority
+        track.Looped = looped
+        return track
+    end
+
+    local idleTrack = loadTrack("Idle", "rbxassetid://180435571", Enum.AnimationPriority.Idle, true)
+    local walkTrack = loadTrack("Walk", "rbxassetid://180426354", Enum.AnimationPriority.Movement, true)
+    local sitTrack = loadTrack("Sit", "rbxassetid://178130996", Enum.AnimationPriority.Action, true)
+    local jumpTrack = loadTrack("Jump", "rbxassetid://125750702", Enum.AnimationPriority.Action, false)
+
+    local function stopTrack(track: AnimationTrack?)
+        if track and track.IsPlaying then
+            track:Stop(0.18)
+        end
+    end
+
+    local function playIdle()
+        stopTrack(walkTrack)
+        stopTrack(sitTrack)
+        if idleTrack and not idleTrack.IsPlaying then
+            idleTrack:Play(0.2)
+        end
+    end
+
+    humanoid.Running:Connect(function(speed)
+        if humanoid.Health <= 0 or humanoid.Sit then return end
+        if speed > 0.65 then
+            stopTrack(idleTrack)
+            if walkTrack then
+                if not walkTrack.IsPlaying then walkTrack:Play(0.18) end
+                walkTrack:AdjustSpeed(math.clamp(speed / 7, 0.75, 1.4))
+            end
+        else
+            playIdle()
+        end
+    end)
+
+    humanoid.Seated:Connect(function(active)
+        if active then
+            stopTrack(idleTrack)
+            stopTrack(walkTrack)
+            if sitTrack and not sitTrack.IsPlaying then sitTrack:Play(0.2) end
+        else
+            playIdle()
+        end
+    end)
+
+    humanoid.Jumping:Connect(function(active)
+        if active and jumpTrack then
+            jumpTrack:Play(0.08)
+        end
+    end)
+
+    humanoid.Died:Connect(function()
+        stopTrack(idleTrack)
+        stopTrack(walkTrack)
+        stopTrack(sitTrack)
+        stopTrack(jumpTrack)
+    end)
+
+    npc:SetAttribute("SwordmastersAnimationsReady", idleTrack ~= nil and walkTrack ~= nil)
+    playIdle()
+end
+
 local function spawnCivilian(folder: Folder, definition, center: Vector3, index: number, ownerUserId: number?, requestedPosition: Vector3?)
     local description = createDescription(definition)
     local success, npcOrError = pcall(function()
@@ -333,6 +416,7 @@ local function spawnCivilian(folder: Folder, definition, center: Vector3, index:
     npc.Parent = folder
     applyCivilianClothes(npc, definition)
     root:SetNetworkOwner(nil)
+    applyCivilianAnimations(npc, humanoid)
 
     local nameplate = addNameplate(npc, definition)
     addConversation(npc, definition, nameplate)
