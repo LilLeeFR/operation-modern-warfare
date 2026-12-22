@@ -9,12 +9,12 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Confirm GitHub Actions passes on the exact branch head.
 - [ ] Confirm Rojo 7.x builds the project without mapping errors.
 - [ ] Confirm the Roblox experience Avatar Type is set to R6 in Studio and the server supports up to four players.
-- [ ] Confirm Workspace streaming is enabled with the configured minimum and target radii; inspect region transitions with multiple clients.
+- [ ] Confirm Workspace streaming is enabled with the configured minimum and target radii; inspect region transitions with multiple clients.\n- [ ] Record world-generation duration and BasePart count from server output; investigate generation above 120 seconds or more than 12,000 generated BaseParts.
 - [ ] Publish a private test experience and enable Studio Access to API Services for DataStore tests.
 
 ## Roblox Studio runtime
 - [ ] Start a clean Play session and confirm there are no Output errors or repeated warnings.
-- [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, village, farmstead, and fortress appear correctly.
+- [ ] Confirm generated terrain, spawn platform, lakes, river, wooden bridge, road, main village, Northfield hamlet, farmstead, ruined fortress, and Stonehill Castle appear correctly.
 - [ ] Inspect barn door hinge operation, fenced crop field collision, crop placement, and windmill rotation/clearance in Studio.
 - [ ] Verify the second hamlet's three cottages and market stall are separate from the main village and have accessible entrances.
 - [ ] Cross the river bridge in Studio and verify deck height, bank approaches, rail clearance, and collision.
