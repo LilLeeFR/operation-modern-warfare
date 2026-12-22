@@ -272,11 +272,11 @@ building_interactions = read("src/server/Services/BuildingInteractionService.lua
 for token in ("ProximityPrompt", "HingeConstraint", "Enum.ActuatorType.Servo", "SwordmastersDoorOpen", "MaxActivationDistance = 10", "OpenCloseChest", "InteractiveChestHinge", "DoorHandleWeld", "configureSeat", "UseInteriorSeat", "SwordmastersUsableSeat", "seat:Sit(humanoid)"):
     if token not in building_interactions:
         errors.append(f"Interactive building doors are missing required behavior: {token}")
-for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "addInteriorSeat", 'Instance.new("Seat")', "SwordmastersUsableSeat"):
+for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "addInteriorSeat", 'Instance.new("Seat")', "SwordmastersUsableSeat", "KeepInteriorFloor", "KeepFrontLeftWall", "KeepFrontRightWall", "KeepThroneSeat", "KeepCouncilTable"):
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "SwordmastersClockTime", "SwordmastersDaylight"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
