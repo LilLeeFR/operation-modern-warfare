@@ -68,7 +68,7 @@ local function setOpen(open: boolean)
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
         if statusLabel then statusLabel.Text = "Choose a prop or peaceful NPC to place in front of you." end
-
+    end
 end
 
 local function sendSpawn(kind: string)
