@@ -170,7 +170,7 @@ local function buildGui()
         end
     end)
 
-    makeLabel(panel, "R6 CHARACTER  •  TOUCH, KEYBOARD & CONTROLLER SUPPORT",
+    makeLabel(panel, "R6 CHARACTER  •  KEYBOARD, TOUCH & GAMEPAD INPUTS",
         UDim2.fromOffset(22, 414), UDim2.new(1, -44, 0, 30), Enum.Font.GothamBold, 10, COLORS.Muted)
 
     controlsPanel = Instance.new("Frame")
@@ -196,10 +196,10 @@ local function buildGui()
         "MOVE     WASD / left stick / touch joystick",
         "LOOK       Mouse / right stick / touch drag",
         "JUMP       Space / controller A / jump button",
-        "SPRINT    Left Shift",
-        "CROUCH  C",
+        "SPRINT    Left Shift / left-stick click / SPRINT touch button",
+        "CROUCH  C / right-stick click / CROUCH touch button",
         "INTERACT  E / on-screen prompt",
-        "BUILD      M opens the sandbox menu",
+        "BUILD      M / controller Y / BUILD touch button",
         "CURSOR   Left Ctrl unlocks or relocks the mouse",
         "",
         "Use on-screen prompts on touch devices. Controller prompts use Roblox's built-in gamepad support.",
