@@ -1,6 +1,9 @@
 --!strict
 -- Server-authoritative destruction for the medieval sandbox world.
 local Debris = game:GetService("Debris")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -9,7 +12,15 @@ local debrisFolder: Folder?
 local debrisParts = {}
 local destroyedCount = 0
 local MAX_DEBRIS = 140
-local DEBRIS_LIFETIME = 28
+local DEBRIS_LIFETIME = 90
+local SAVE_INTERVAL = 90
+local MAX_SAVED_DESTROYED_PARTS = 3000
+local destructionStore = DataStoreService:GetDataStore("SWORDMASTERS_WORLD_DESTRUCTION_V1")
+local destructionKey = "world_seed_" .. tostring(GameConfig.World.Seed)
+local destroyedPartIds = {}
+local destroyedPartOrder = {}
+local restoreDebrisIds = {}
+local persistenceDirty = false
 
 local MATERIAL_HEALTH = {
     [Enum.Material.Glass] = 18,
@@ -24,6 +35,77 @@ local MATERIAL_HEALTH = {
     [Enum.Material.Granite] = 190,
     [Enum.Material.Marble] = 160,
 }
+
+local function stablePartId(part: BasePart): string
+    local structure = part:FindFirstAncestorOfClass("Model")
+    local position = part.Position
+    local size = part.Size
+    return string.format("%s|%s|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f",
+        structure and structure.Name or "World",
+        part.Name,
+        position.X, position.Y, position.Z,
+        size.X, size.Y, size.Z
+    )
+end
+
+local function loadPersistedDestruction(): boolean
+    local ok, data = pcall(function()
+        return destructionStore:GetAsync(destructionKey)
+    end)
+    if not ok then
+        warn("[SWORDMASTERS] World destruction save could not be loaded: " .. tostring(data))
+        return false
+    end
+    if type(data) ~= "table" or data.Version ~= 1 or type(data.Destroyed) ~= "table" then
+        return true
+    end
+    for _, id in ipairs(data.Destroyed) do
+        if type(id) == "string" and #id <= 256 and not destroyedPartIds[id] then
+            destroyedPartIds[id] = true
+            table.insert(destroyedPartOrder, id)
+        end
+    end
+    local firstRestore = math.max(1, #destroyedPartOrder - 19)
+    for index = firstRestore, #destroyedPartOrder do
+        restoreDebrisIds[destroyedPartOrder[index]] = true
+    end
+    return true
+end
+
+local function savePersistedDestruction(): boolean
+    if not persistenceDirty then return true end
+    local payloadOrder = table.clone(destroyedPartOrder)
+    local ok, result = pcall(function()
+        return destructionStore:UpdateAsync(destructionKey, function(current)
+            local merged = {}
+            local seen = {}
+            if type(current) == "table" and type(current.Destroyed) == "table" then
+                for _, id in ipairs(current.Destroyed) do
+                    if type(id) == "string" and not seen[id] then
+                        seen[id] = true
+                        table.insert(merged, id)
+                    end
+                end
+            end
+            for _, id in ipairs(payloadOrder) do
+                if not seen[id] then
+                    seen[id] = true
+                    table.insert(merged, id)
+                end
+            end
+            while #merged > MAX_SAVED_DESTROYED_PARTS do
+                table.remove(merged, 1)
+            end
+            return {Version = 1, Destroyed = merged, UpdatedAt = os.time()}
+        end)
+    end)
+    if not ok then
+        warn("[SWORDMASTERS] World destruction save failed: " .. tostring(result))
+        return false
+    end
+    persistenceDirty = false
+    return true
+end
 
 local function materialIsDestructible(material: Enum.Material): boolean
     return MATERIAL_HEALTH[material] ~= nil
@@ -177,6 +259,12 @@ function WorldDestructionService.DamagePart(player: Player, part: BasePart, dama
 
     local structure = getStructure(part)
     local role = part:GetAttribute("SwordmastersStructuralRole")
+    local partId = part:GetAttribute("SwordmastersStableDestructionId")
+    if type(partId) == "string" and not destroyedPartIds[partId] then
+        destroyedPartIds[partId] = true
+        table.insert(destroyedPartOrder, partId)
+        persistenceDirty = true
+    end
     spawnDebris(part, direction)
     part:Destroy()
     destroyedCount += 1
@@ -193,18 +281,22 @@ function WorldDestructionService.Initialize()
     local world = Workspace:WaitForChild("SWORDMASTERS_World")
     local buildings = world:WaitForChild("Buildings")
     local structureSupportCounts = {}
+    local structures = {}
 
     for _, part in ipairs(buildings:GetDescendants()) do
         if part:IsA("BasePart") and materialIsDestructible(part.Material) then
             part:SetAttribute("SwordmastersDestructible", true)
             part:SetAttribute("SwordmastersMaxDurability", MATERIAL_HEALTH[part.Material])
             part:SetAttribute("SwordmastersDurability", MATERIAL_HEALTH[part.Material])
+            local partId = stablePartId(part)
+            part:SetAttribute("SwordmastersStableDestructionId", partId)
             local role = structuralRole(part.Name)
             if role then
                 part:SetAttribute("SwordmastersStructuralRole", role)
                 local structure = part:FindFirstAncestorOfClass("Model")
                 if structure then
                     structure:SetAttribute("SwordmastersStructure", true)
+                    structures[structure] = true
                     if role == "Support" then
                         structureSupportCounts[structure] = (structureSupportCounts[structure] or 0) + 1
                     end
@@ -213,9 +305,38 @@ function WorldDestructionService.Initialize()
         end
     end
 
-    for structure, count in pairs(structureSupportCounts) do
+    for structure in pairs(structures) do
+        local count = structureSupportCounts[structure] or 0
         structure:SetAttribute("SwordmastersOriginalSupportCount", count)
         structure:SetAttribute("SwordmastersRemainingSupportCount", count)
+    end
+
+    loadPersistedDestruction()
+    for _, part in ipairs(buildings:GetDescendants()) do
+        if part:IsA("BasePart") then
+            local partId = part:GetAttribute("SwordmastersStableDestructionId")
+            if type(partId) == "string" and destroyedPartIds[partId] then
+                if restoreDebrisIds[partId] then spawnDebris(part, Vector3.new(0, 1, 0)) end
+                part:Destroy()
+                destroyedCount += 1
+            end
+        end
+    end
+
+    for structure in pairs(structures) do
+        if structure.Parent then
+            local remaining = 0
+            for _, descendant in ipairs(structure:GetDescendants()) do
+                if descendant:IsA("BasePart") and descendant:GetAttribute("SwordmastersStructuralRole") == "Support" then
+                    remaining += 1
+                end
+            end
+            structure:SetAttribute("SwordmastersRemainingSupportCount", remaining)
+            local original = structure:GetAttribute("SwordmastersOriginalSupportCount") or 0
+            if original > 0 and remaining <= math.max(1, math.floor(original * 0.35)) then
+                collapseStructure(structure, Vector3.new(0, 1, 0))
+            end
+        end
     end
 
     buildings.DescendantAdded:Connect(function(part)
@@ -223,16 +344,34 @@ function WorldDestructionService.Initialize()
             part:SetAttribute("SwordmastersDestructible", true)
             part:SetAttribute("SwordmastersMaxDurability", MATERIAL_HEALTH[part.Material])
             part:SetAttribute("SwordmastersDurability", MATERIAL_HEALTH[part.Material])
+            part:SetAttribute("SwordmastersStableDestructionId", stablePartId(part))
         end
     end)
 
+    Workspace:SetAttribute("SwordmastersDestroyedPartCount", destroyedCount)
     Workspace:SetAttribute("SwordmastersDestructiblePartCount", 0)
     for _, part in ipairs(buildings:GetDescendants()) do
         if part:IsA("BasePart") and part:GetAttribute("SwordmastersDestructible") == true then
             Workspace:SetAttribute("SwordmastersDestructiblePartCount", (Workspace:GetAttribute("SwordmastersDestructiblePartCount") or 0) + 1)
         end
     end
-    print("[SWORDMASTERS] World destruction initialized with " .. tostring(Workspace:GetAttribute("SwordmastersDestructiblePartCount")) .. " destructible building parts.")
+    print("[SWORDMASTERS] World destruction initialized with "
+        .. tostring(Workspace:GetAttribute("SwordmastersDestructiblePartCount"))
+        .. " destructible building parts and " .. tostring(destroyedCount) .. " restored destroyed parts.")
+
+    task.spawn(function()
+        while true do
+            task.wait(SAVE_INTERVAL)
+            savePersistedDestruction()
+        end
+    end)
+    game:BindToClose(function()
+        local deadline = os.clock() + 20
+        while persistenceDirty and os.clock() < deadline do
+            if savePersistedDestruction() then break end
+            task.wait(1)
+        end
+    end)
 end
 
 return WorldDestructionService
