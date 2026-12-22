@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `44a6238dce6f55cbf784b831e8f4474adfda9748`  
+**Validated branch head:** `24f3eb02278af4af4316e49698ceba6aa0f28515`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50932326035` — completed successfully
+**GitHub Actions run:** `50932668462` — completed successfully
 
 ## Result
 
@@ -73,3 +73,8 @@ The village now includes a separate furnished inn with an interior floor, hinged
 ## Peaceful civilian seating follow-up
 
 Two public benches were added beside the village square. Peaceful civilians now occasionally pathfind to a nearby unoccupied public bench, sit briefly, and stand again; the skittish traveler is excluded from this behavior. The NPC seating search is restricted to the two public village-square benches rather than interior seats, avoiding attempts to path through closed building doors. WorldQualityService verifies both public benches and their prompts. GitHub Actions run 50932326035 passed structural validation, Rojo place build, and artifact upload on source head 44a6238dce6f55cbf784b831e8f4474adfda9748. Actual NPC pathfinding and seating behavior still require Studio runtime testing.
+
+
+## Peaceful NPC sandbox spawning follow-up
+
+The M-key sandbox menu now includes controls to spawn a peaceful villager or skittish traveler. The server validates the requested type, requires a living player character, raycasts for nearby ground, rejects water and steep surfaces, and enforces a maximum of four sandbox NPCs per player and twelve across the server. Player-owned sandbox NPCs are removed when their owner leaves; their death-respawn loop stops once the owner is no longer present. This does not add NPC combat or weapon behavior. GitHub Actions run 50932668462 passed structural validation, Rojo place build, and artifact upload on branch head 24f3eb02278af4af4316e49698ceba6aa0f28515. Actual spawning, pathfinding, respawn, cleanup, and multiplayer cap behavior still require Roblox Studio tests.
