@@ -2,25 +2,25 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Latest validated branch head:** `8e045ac22ef3c9c3cf1730796fe50f97b8664f98`  
+**Latest validated source head:** `5700830b3f6354418cf8dff6a47b791f44bf19de`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50933545046` — completed successfully
+**GitHub Actions run:** `50934322689` — completed successfully
 
 ## Result
 
 **Result: Structural validation passed.**
 
-The automated workflow passed on the latest recorded development branch head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
+The automated workflow passed on the latest recorded source head. The workflow validates project configuration and source wiring, then installs the pinned Rojo CLI, builds `default.project.json` into an `.rbxlx` place file, and uploads the build artifact. The Python validator checks required source files, R6 game configuration, world-generation checks, village and NPC checks, player limits, day/night service wiring, sandbox object validation, and persistence safeguards.
 
 ## Implemented source systems included in this pass
 
 - R6 player lifecycle, character visuals, and quality checks.
-- Seeded procedural world with four regions, water features, a road, village, and ruined fortress.
+- Seeded procedural world with four regions, lakes, river, wooden bridge, roads, main village, second hamlet, farmstead, ruined fortress, Stonehill Castle, and village smithy.
 - Roblox Workspace streaming enabled through Rojo with a 64-stud minimum radius and 512-stud target radius; structural validation now enforces these settings.
 - Four furnished cottage interiors, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage; the ruined fortress keep now has a walk-through doorway, hinged door, interior floor, council table, and usable throne seat; a wooden bridge with rails and stone abutments crosses the generated river.
 - Four peaceful village residents and one skittish traveler, all using R6 rigs, with pathfinding, role-based day/night routines, profession-specific conversations, and proximity prompts.
 - Configurable 30-minute day/night cycle.
-- M-key sandbox menu, server-allowlisted physical props, server-computed placement, owner-only pickup/drop, per-player/global limits, and owner-only cleanup.
+- Responsive medieval first-join menu and controls guide; keyboard, touch, and gamepad input bindings for sprint, crouch, and sandbox access; server-allowlisted physical props, server-computed placement, owner-only pickup/drop, per-player/global limits, and owner-only cleanup.
 - Versioned per-player prop save/restore with autosave, exit save, shutdown save, and input validation.
 - Left Shift sprint, C crouch, M menu, E interactions, first-person cursor handling, and menu movement lock.
 - Server-enforced maximum of four human players.
@@ -29,7 +29,7 @@ The automated workflow passed on the latest recorded development branch head. Th
 
 - Luau compilation or Roblox Studio execution.
 - Actual character appearance, armor fit, and movement animation.
-- Terrain rendering, streaming transitions, collisions, pathfinding, and NPC movement.
+- Terrain rendering, streaming transitions, collisions, pathfinding, and NPC movement.\n- First-join menu usability, touch-button placement, gamepad navigation, L3/R3 sprint/crouch, and Y-button build menu.
 - Hinge/door/chest physics, cottage bench seating, fortress entry, throne seating, and proximity-prompt behavior.
 - DataStore availability, throttling, save/restore, and shutdown behavior in a published test place.
 - Two-to-four-player multiplayer, network ownership, and performance.
@@ -116,3 +116,12 @@ Added a separate enterable VillageSmithy with a workbench, storage shelf, supply
 ## Stonehill Castle follow-up
 
 Added a second large fortified landmark, StonehillCastle, with a cobblestone courtyard, curtain walls, four cylindrical corner towers with roofs and crenellations, a hinged gate, and a keep interior with a throne seat and council table. Vegetation and boulder placement exclude the castle footprint. WorldQualityService verifies the four towers, gate, keep interior, and throne prompt. The source and Rojo build passed in GitHub Actions run 50933997921. Castle terrain alignment, tower proportions, gate swing, and interior access still need Studio testing.
+
+
+## World-generation performance instrumentation
+
+WorldGenerationService now records total generation duration and generated BasePart count as Workspace attributes and prints both values to the server output. It warns when generation exceeds 120 seconds or the world exceeds 12,000 BaseParts. WorldQualityService requires valid nonzero metrics, and the release checklist requires recording them during Studio testing. The structural validator and Rojo build passed on source head 5700830b3f6354418cf8dff6a47b791f44bf19de (GitHub Actions run 50934322689). No actual performance measurements are claimed until a Studio server run is performed.
+
+## Medieval first-join menu and cross-platform input
+
+Added a parchment-style first-join menu with an Enter World action and a controls/help panel. The client locks movement while the menu is open and restores movement/cursor behavior when the player enters. Sprint and crouch now have ContextActionService touch buttons plus gamepad L3/R3 bindings; the sandbox build menu has a touch button and gamepad Y binding in addition to M. The validator checks these bindings and menu bootstrap wiring. The latest successful source build includes these features, but all touch layout, controller navigation, and actual input behavior remain pending Studio testing.
