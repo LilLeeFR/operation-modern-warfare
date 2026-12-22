@@ -296,6 +296,33 @@ function WorldQualityService.Validate()
         table.insert(issues, "generated river bridge with deck and rails")
     end
 
+    local worldForRoads = Workspace:FindFirstChild("SWORDMASTERS_World")
+    local environmentForRoads = worldForRoads and worldForRoads:FindFirstChild("Environment")
+    local roadConnections = environmentForRoads and environmentForRoads:FindFirstChild("RoadConnections")
+    local roadConnectionCount = 0
+    if roadConnections then
+        for _, roadName in ipairs({"RoadToVillage", "RoadToFarmstead", "RoadToHamlet", "RoadToCastle"}) do
+            local road = roadConnections:FindFirstChild(roadName)
+            local segments = 0
+            if road then
+                for _, child in ipairs(road:GetChildren()) do
+                    if child:IsA("BasePart") and child.Name == "RoadSegment" then
+                        segments += 1
+                    end
+                end
+            end
+            if segments > 0 then
+                roadConnectionCount += 1
+            else
+                table.insert(issues, "settlement road connection " .. roadName)
+            end
+        end
+    end
+    if (Workspace:GetAttribute("SwordmastersRoadConnectionCount") or 0) < 4
+        or roadConnectionCount < 4 then
+        table.insert(issues, "four connected settlement road spurs")
+    end
+
     local farmstead = buildingsForBridge and buildingsForBridge:FindFirstChild("HeartlandFarmstead")
     local farmBarn = farmstead and farmstead:FindFirstChild("FarmsteadBarn")
     local wheatField = farmstead and farmstead:FindFirstChild("WheatField")
