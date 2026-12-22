@@ -36,7 +36,8 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Verify peaceful villagers sit on an unoccupied public square bench, stand again, and do not get stuck.
 - [ ] Verify R6 villagers play idle, walking, jumping, and seated animations without sliding or getting stuck.
 - [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.
-- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.\n- [ ] Verify Stonehill Castle has four correctly proportioned towers, a walk-through courtyard gate, and an accessible keep interior with usable throne.
+- [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
+- [ ] Verify Stonehill Castle has four correctly proportioned towers, a walk-through courtyard gate, and an accessible keep interior with usable throne.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
 - [ ] Profile terrain generation, prop physics, and client/server performance.
 
