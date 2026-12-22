@@ -32,7 +32,7 @@ The server enforces the four-human-player cap before player lifecycle loading. A
 - M: open/close sandbox build menu
 - E: open/close cottage doors and chest lids, sit on interior benches, talk to villagers, and pick up/put down owned props
 
-The R6 player pipeline, sprint/crouch movement, cursor/menu handling, sandbox menu, owner-only prop placement and carrying, hinged doors/chest lids, proximity-prompt bench seating, peaceful NPC conversations, R6 idle/walk/sit animations, day/night civilian schedules with daytime market work and nighttime village-square rest, including public-bench sitting, capped sandbox spawning of peaceful villagers/travelers with visible per-player and world counters, and per-player prop persistence are implemented in source.
+The R6 player pipeline, first-join medieval world entry menu with controls help, sprint/crouch movement, cursor/menu handling, sandbox menu, owner-only prop placement and carrying, hinged doors/chest lids, proximity-prompt bench seating, peaceful NPC conversations, R6 idle/walk/sit animations, day/night civilian schedules with daytime market work and nighttime village-square rest, including public-bench sitting, capped sandbox spawning of peaceful villagers/travelers with visible per-player and world counters, and per-player prop persistence are implemented in source.
 
 ## Verification limits
 
