@@ -129,9 +129,7 @@ local function applyDamage(attacker, victimModel, victimHumanoid, amount, attack
     local victimPlayer = Players:GetPlayerFromCharacter(victimModel)
     local victimState = victimPlayer and states[victimPlayer]
     local victimRoot = victimModel:FindFirstChild("HumanoidRootPart")
-    local _, shieldId
-    if victimPlayer then _, shieldId = getEquipped(victimPlayer) end
-    local shieldDef = shieldId and Config.Weapons[shieldId]
+    local shieldDef = victimPlayer and getShield(victimPlayer)
     local blocked = victimState and victimState.blocking and shieldDef and shieldDef.Family == "Shield"
         and victimRoot and victimRoot:IsA("BasePart") and isFrontBlocked(victimRoot, attackerRoot.Position)
     if blocked then
@@ -214,6 +212,12 @@ end
 function MeleeCombatService.Equip(player, id)
     local def = Config.Weapons[id]
     if not def or not player.Character then return false end
+    states[player] = states[player] or {lastAttack=0, blocking=false, blockStarted=0}
+    if def.Family == "Shield" then
+        local applied = createShield(player, id, def)
+        if applied then states[player].shieldId = id end
+        return applied
+    end
     local backpack = player:FindFirstChildOfClass("Backpack")
     if not backpack then return false end
     for _, container in ipairs({backpack, player.Character}) do
@@ -223,7 +227,6 @@ function MeleeCombatService.Equip(player, id)
     end
     local tool = createTool(id, def)
     tool.Parent = backpack
-    states[player] = states[player] or {lastAttack=0, blocking=false, blockStarted=0}
     states[player].weaponId = id
     states[player].blocking = false
     return true
@@ -245,8 +248,7 @@ function MeleeCombatService.Initialize()
         elseif action == "Attack" then
             attack(player)
         elseif action == "BlockStart" then
-            local _, shieldId = getEquipped(player)
-            local shield = shieldId and Config.Weapons[shieldId]
+            local shield = getShield(player)
             if shield and shield.Family == "Shield" then
                 state.blocking = true
                 state.blockStarted = now
