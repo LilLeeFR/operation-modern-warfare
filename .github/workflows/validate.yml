@@ -21,7 +21,9 @@ jobs:
           python-version: "3.x"
       - name: Validate SWORDMASTERS project structure
         run: python scripts/validate_project.py
-      - name: Validate medieval weapon and owner armor integration\n        run: python scripts/validate_melee.py\n      - name: Install pinned Rojo CLI
+      - name: Validate medieval weapon and owner armor integration
+        run: python scripts/validate_melee.py
+      - name: Install pinned Rojo CLI
         uses: notthebestdev/setup-rojo@accb580d537f1a3ebcb1e6980d73a55b281fb753
         with:
           version: v7.8.1
