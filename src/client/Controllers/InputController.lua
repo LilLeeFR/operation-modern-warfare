@@ -26,8 +26,13 @@ local function crouchAction(_actionName: string, inputState: Enum.UserInputState
 end
 
 function InputController.Initialize()
-    ContextActionService:BindAction("SwordmastersSprint", sprintAction, false, GameConfig.Input.Sprint)
-    ContextActionService:BindAction("SwordmastersCrouch", crouchAction, false, GameConfig.Input.Crouch)
+    ContextActionService:BindAction("SwordmastersSprint", sprintAction, true, GameConfig.Input.Sprint, Enum.KeyCode.ButtonL3)
+    ContextActionService:SetTitle("SwordmastersSprint", "SPRINT")
+    ContextActionService:SetPosition("SwordmastersSprint", UDim2.new(1, -180, 1, -245))
+
+    ContextActionService:BindAction("SwordmastersCrouch", crouchAction, true, GameConfig.Input.Crouch, Enum.KeyCode.ButtonR3)
+    ContextActionService:SetTitle("SwordmastersCrouch", "CROUCH")
+    ContextActionService:SetPosition("SwordmastersCrouch", UDim2.new(1, -105, 1, -330))
 end
 
 return InputController
