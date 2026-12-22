@@ -1,4 +1,5 @@
-local Players = game:GetService("Players")\nlocal ServerStorage = game:GetService("ServerStorage")
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.CharacterVisualConfig)
 
@@ -822,7 +823,9 @@ function CharacterVisualService.ApplyProfile(character: Model, profileName: stri
     else
         addLayeredArmor(character, profile.Armor, profile.Helmet == true)
     end
-    local armorRatings = {Leather = 8, Steel = 24, Knight = 30, Legendary = 38}\n    character:SetAttribute("ArmorRating", armorRatings[profile.Armor] or 0)\n    character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
+    local armorRatings = {Leather = 8, Steel = 24, Knight = 30, Legendary = 38}
+    character:SetAttribute("ArmorRating", armorRatings[profile.Armor] or 0)
+    character:SetAttribute("SwordmastersArmorProfile", profile.Armor)
     character:SetAttribute("SwordmastersHelmetEnabled", profile.Helmet == true)
     character:SetAttribute("SwordmastersVisualProfile", selectedProfileName)
     appliedCharacters[character] = true
