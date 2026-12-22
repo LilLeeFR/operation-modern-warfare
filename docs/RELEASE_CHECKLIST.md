@@ -28,7 +28,7 @@ Do not call the project finished or fetch-ready until every applicable source an
 - [ ] Test DataStore unavailable, throttled, and shutdown-save behavior without losing the last valid save.
 - [ ] Verify cottage and inn doors open and close with E, remain attached to their hinges, and cannot be triggered from too far away.
 - [ ] Verify the inn interior floor, table, bed, hearth light, and two E-prompt bench seats.
-- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.
+- [ ] Verify both market stalls appear without blocking the village square or cottage entrances.\n- [ ] Verify peaceful villagers occasionally path to an unoccupied public square bench, sit, and stand again without getting stuck.
 - [ ] Verify the two interior bench seats show E prompts, seat a living player, and become unavailable while occupied.
 - [ ] Verify the fortress keep has a walk-through entry, working hinged door, accessible interior floor, and usable throne seat.
 - [ ] Test two to four players and verify one player's clear action never deletes another player's props.
