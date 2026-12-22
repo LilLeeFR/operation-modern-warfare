@@ -127,12 +127,15 @@ for token in ("SWORDMASTERS", "THE SHATTERED KINGDOM", "ENTER THE KINGDOM", "CON
         errors.append(f"Medieval world entry menu is missing required behavior: {token}")
 if "WorldEntryController.Initialize()" not in client_bootstrap:
     errors.append("The medieval world entry menu must be initialized by the client bootstrap")
+for token in ("GuiService.SelectedObject = closeButton", "GuiService.SelectedObject = button"):
+    if token not in world_entry_controller:
+        errors.append(f"World entry gamepad focus is missing: {token}")
 input_controller = read("src/client/Controllers/InputController.lua")
 for token in ("SwordmastersSprint", "SwordmastersCrouch", "true, GameConfig.Input.Sprint", "Enum.KeyCode.ButtonL3", "Enum.KeyCode.ButtonR3", "SetTitle", "SetPosition"):
     if token not in input_controller:
         errors.append(f"Touch/gamepad movement input is missing: {token}")
 touch_sandbox_controller = read("src/client/Controllers/SandboxController.lua")
-for token in ('Enum.KeyCode.ButtonY', 'SetTitle("SwordmastersSandboxMenu", "BUILD")', 'SetPosition("SwordmastersSandboxMenu"'):
+for token in ('Enum.KeyCode.ButtonY', 'SetTitle("SwordmastersSandboxMenu", "BUILD")', 'SetPosition("SwordmastersSandboxMenu"', "GuiService.SelectedObject = descendant"):
     if token not in touch_sandbox_controller:
         errors.append(f"Touch/gamepad build menu access is missing: {token}")
 if "PlayerController.Initialize()" not in client_bootstrap or "SandboxController.Initialize()" not in client_bootstrap:
