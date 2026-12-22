@@ -1146,7 +1146,7 @@ local function generateSettlementRoads()
             local branch = Instance.new("Model")
             branch.Name = connection.Name
             branch.Parent = roads
-            local startX, startZ = center.X, center.Z
+            local startX, startZ = center.X + 130, center.Z
             local endX, endZ = center.X, roadZ
             local horizontalLength = math.abs(endZ - startZ)
             local segments = math.max(1, math.ceil(horizontalLength / 48))
