@@ -250,14 +250,14 @@ for token in ("MapConfig.WorldSize", "MapConfig.Build.TerrainChunkSize", "terrai
 
 
 sandbox_service = read("src/server/Services/SandboxService.lua")
-for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "GetStatus"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE"):
+for token in ("MAX_OBJECTS_PER_PLAYER = 20", "MAX_OBJECTS_TOTAL = 80", "REQUEST_INTERVAL", "OwnerUserId", "ObjectKind", "CanSetNetworkOwnership", "SetNetworkOwner(nil)", 'action == "Spawn"', 'action == "GetStatus"', 'action == "ClearOwned"', "payload.Confirmed ~= true", "SandboxCarryPrompt", "SandboxCarryWeld", "HeldByUserId", "CharacterRemoving", "findDropPosition", "DataStoreService:GetDataStore", "UpdateAsync", "GetAsync", "SAVE_INTERVAL = 60", "SAVE_RETRIES = 3", "game:BindToClose", "Version = 1", "MAX_SAVED_COORDINATE", "NPCService.SpawnSandboxCivilian", 'action == "SpawnVillager"'):
     if token not in sandbox_service:
         errors.append(f"Server sandbox validation is missing required protection or behavior: {token}")
 for kind in ("WoodenCrate", "StoneBlock", "Barrel"):
     if kind not in sandbox_service:
         errors.append(f"Sandbox prop allowlist is missing: {kind}")
 sandbox_controller = read("src/client/Controllers/SandboxController.lua")
-for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "CONFIRM CLEAR"):
+for token in ("SwordmastersSandboxMenu", "GameConfig.Input.Menu", "SandboxRequest", "SandboxState", "SpawnCrate", "SpawnStone", "SpawnBarrel", "SpawnVillager", "SpawnTraveler", "CONFIRM CLEAR"):
     if token not in sandbox_controller:
         errors.append(f"Sandbox menu is missing required control or feedback: {token}")
 player_controller = read("src/client/Controllers/PlayerController.lua")
@@ -293,7 +293,7 @@ for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChes
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
-for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "random:NextNumber() < 0.2", "VillageSquareBench"):
+for token in ("findNearbyVillageSeat", "trySitAtVillageSeat", "seat:Sit(humanoid)", "random:NextNumber() < 0.2", "VillageSquareBench", "SpawnSandboxCivilian", "MAX_SANDBOX_CIVILIANS_TOTAL = 12", "MAX_SANDBOX_CIVILIANS_PER_PLAYER = 4", "SwordmastersNPCSource", "SwordmastersNPCOwnerUserId", "RaycastParams.new()", "Players.PlayerRemoving"):
     if token not in npc_service:
         errors.append(f"Peaceful NPC seating behavior is missing: {token}")
 for token in ("CreateHumanoidModelFromDescriptionAsync", "Enum.HumanoidRigType.R6", "PathfindingService:CreatePath", "MoveToFinished:Wait()", "ProximityPrompt", "SwordmastersNPCType", "Civilian", "SwordmastersVillageCenter", "VillagerTunic", "VillagerLeftSleeve", "VillagerRightSleeve", "VillagerLeftTrousers", "VillagerRightTrousers", "VillagerApron", "humanoid.Died", "task.delay(8", "SwordmastersNPCBehavior", "Skittish", "fleeingFrom"):
