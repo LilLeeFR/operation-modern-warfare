@@ -2,6 +2,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
@@ -68,6 +69,17 @@ local function setOpen(open: boolean)
         resetArmed = false
         if resetButton then resetButton.Text = "CLEAR MY SPAWNED OBJECTS" end
         if statusLabel then statusLabel.Text = "Choose a prop or peaceful NPC to place in front of you." end
+        task.defer(function()
+            if not panel or not panel.Visible then return end
+            for _, descendant in ipairs(panel:GetDescendants()) do
+                if descendant:IsA("GuiButton") and descendant.Selectable and descendant.Visible then
+                    GuiService.SelectedObject = descendant
+                    break
+                end
+            end
+        end)
+    else
+        GuiService.SelectedObject = nil
     end
 end
 
