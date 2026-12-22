@@ -8,7 +8,7 @@ local CharacterController = require(script.Parent.Controllers.CharacterControlle
 local AnimationController = require(script.Parent.Controllers.AnimationController)
 local PlayerController = require(script.Parent.Controllers.PlayerController)
 local SandboxController = require(script.Parent.Controllers.SandboxController)
-local WorldEntryController = require(script.Parent.Controllers.WorldEntryController)
+local WorldEntryController = require(script.Parent.Controllers.WorldEntryController)\nlocal MeleeWeaponController = require(script.Parent.Controllers.MeleeWeaponController)
 
 CameraController.Initialize()
 CursorController.Initialize()
@@ -17,6 +17,6 @@ AnimationController.Initialize()
 PlayerController.Initialize()
 InputController.Initialize()
 SandboxController.Initialize()
-WorldEntryController.Initialize()
+WorldEntryController.Initialize()\nMeleeWeaponController.Initialize()
 
 Logger.Info("SWORDMASTERS client foundation initialized.")
