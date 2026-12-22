@@ -83,3 +83,8 @@ The M-key sandbox menu now includes controls to spawn a peaceful villager or ski
 ## Animated farmstead windmill follow-up
 
 Added a timber windmill beside the farmstead with a server-driven HingeConstraint motor and four welded, non-collidable blades. The rotor hub is aligned with the anchored nacelle hinge and is server-owned when Roblox permits network ownership assignment. WorldQualityService verifies the motor constraint and all four welded blades. GitHub Actions run 50932869176 passed structural validation, Rojo place build, and artifact upload on source head 2b349b7ae9956b1f5bc1034e58ca5f135499a379. Windmill rotation, physics stability, and visual clearance still require Roblox Studio runtime testing.
+
+
+## R6 civilian animation follow-up
+
+Added server-loaded R6 idle, walk, sit, and jump animation tracks for generated civilians. The tracks respond to Humanoid.Running, Humanoid.Seated, and Humanoid.Jumping events; death stops the tracks. WorldQualityService checks that idle and walk tracks were successfully created for each generated civilian. GitHub Actions run 50933060564 passed structural validation, Rojo place build, and artifact upload on branch head 607f9c1e76e9f387cfddcc31cdc406d2aa837c45. Roblox Studio still needs to verify that the selected default animation assets are accessible and that NPC movement, sitting, and animation transitions look correct.
