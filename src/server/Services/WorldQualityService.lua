@@ -80,6 +80,19 @@ function WorldQualityService.Validate()
                 end
             end
         end
+        local publicSeatCount = 0
+        if villageModel then
+            for _, seatName in ipairs({"VillageSquareBenchNorth", "VillageSquareBenchSouth"}) do
+                local seat = villageModel:FindFirstChild(seatName, true)
+                local prompt = seat and seat:FindFirstChild("UseInteriorSeat")
+                if seat and seat:IsA("Seat") and prompt and prompt:IsA("ProximityPrompt") then
+                    publicSeatCount += 1
+                end
+            end
+        end
+        if publicSeatCount < 2 then
+            table.insert(issues, "two usable village square benches")
+        end
         local marketStallCount = 0
         if villageModel then
             for _, child in ipairs(villageModel:GetChildren()) do
