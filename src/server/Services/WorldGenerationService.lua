@@ -1167,9 +1167,11 @@ local function generateSettlementRoads()
                 local pointB = Vector3.new(bx, terrainHeight(bx, bz, chooseRegion(cellBX, cellBZ)), bz)
                 local midpoint = (pointA + pointB) / 2
                 local roadLength = (pointB - pointA).Magnitude
-                addBuildingPart(branch, "RoadSegment", Vector3.new(12, 0.6, roadLength + 0.5),
-                    CFrame.lookAt(midpoint + Vector3.new(0, 0.3, 0), pointB + Vector3.new(0, 0.3, 0)),
-                    Enum.Material.Cobblestone, Color3.fromRGB(105, 99, 87))
+                if roadLength > 1 then
+                    addBuildingPart(branch, "RoadSegment", Vector3.new(12, 0.6, roadLength + 0.5),
+                        CFrame.lookAt(midpoint + Vector3.new(0, 0.3, 0), pointB + Vector3.new(0, 0.3, 0)),
+                        Enum.Material.Cobblestone, Color3.fromRGB(105, 99, 87))
+                end
             end
             connectionCount += 1
         end
