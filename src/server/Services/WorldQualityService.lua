@@ -109,6 +109,27 @@ function WorldQualityService.Validate()
             table.insert(issues, "enterable furnished village inn and two market stalls")
         end
 
+        local hamlet = buildings and buildings:FindFirstChild("NorthfieldHamlet")
+        local hamletCottages = 0
+        if hamlet then
+            for _, child in ipairs(hamlet:GetDescendants()) do
+                if child:IsA("Model") and child.Name == "MedievalCottage" then
+                    hamletCottages += 1
+                end
+            end
+        end
+        local hamletStall = hamlet and hamlet:FindFirstChild("HamletMarketStall")
+        local hamletDoor = hamlet and hamlet:FindFirstChild("Door", true)
+        local hamletDoorPrompt = hamletDoor and hamletDoor:FindFirstChild("OpenCloseDoor")
+        local hamletDoorHinge = hamletDoor and hamletDoor:FindFirstChild("InteractiveDoorHinge")
+        if (Workspace:GetAttribute("SwordmastersHamletCount") or 0) < 1
+            or (Workspace:GetAttribute("SwordmastersHamletBuildingCount") or 0) < 3
+            or hamletCottages < 3 or not hamletStall
+            or not hamletDoorPrompt or not hamletDoorPrompt:IsA("ProximityPrompt")
+            or not hamletDoorHinge or not hamletDoorHinge:IsA("HingeConstraint") then
+            table.insert(issues, "second village hamlet with three cottages and market stall")
+        end
+
         local fortress = buildings and buildings:FindFirstChild("RuinedStoneFortress")
         if not fortress then
             table.insert(issues, "ruined fortress landmark")
