@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated source head:** `66969f1cd3b6db2e0cff5b3737e83694541cafa7`  
+**Validated branch head:** `b473e7ee9dc38d52b487c212ec6b0e780defb833`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50931026942` — completed successfully
+**GitHub Actions run:** `50931403711` — completed successfully
 
 ## Result
 
@@ -17,7 +17,7 @@ The automated workflow passed on the exact development branch head. The workflow
 - R6 player lifecycle, character visuals, and quality checks.
 - Seeded procedural world with four regions, water features, a road, village, and ruined fortress.
 - Roblox Workspace streaming enabled through Rojo with a 64-stud minimum radius and 512-stud target radius; structural validation now enforces these settings.
-- Four furnished cottage interiors, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage; the ruined fortress keep now has a walk-through doorway, hinged door, interior floor, council table, and usable throne seat.
+- Four furnished cottage interiors, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage; the ruined fortress keep now has a walk-through doorway, hinged door, interior floor, council table, and usable throne seat; a wooden bridge with rails and stone abutments crosses the generated river.
 - Four peaceful village residents and one skittish traveler, all using R6 rigs, with pathfinding and proximity conversations.
 - Configurable 30-minute day/night cycle.
 - M-key sandbox menu, server-allowlisted physical props, server-computed placement, owner-only pickup/drop, per-player/global limits, and owner-only cleanup.
@@ -53,3 +53,8 @@ Added two anchored Roblox Seat instances to each generated cottage. Each has an 
 ## Fortress interior follow-up
 
 The ruined fortress keep was changed from one solid inaccessible hall block into separate structural walls with a walk-through doorway, a server-configured hinged door, an interior floor, council table, and a throne Seat. The throne uses the same server-side proximity and occupancy checks as cottage benches. WorldQualityService now checks the keep interior, door hinge/prompt, and throne prompt. Structural validation and the Rojo place build passed on source head 66969f1cd3b6db2e0cff5b3737e83694541cafa7 (GitHub Actions run 50931026942). Roblox Studio collision, doorway clearance, hinge swing, and seating still need runtime verification.
+
+
+## River bridge follow-up
+
+Added a deterministic wooden bridge across the generated river near its x=0 crossing. It includes a collidable deck, two side rails, rail posts, and stone abutments placed at the banks. The bridge is included in runtime world-quality checks and structural validation. GitHub Actions run 50931403711 passed the project validator, Rojo place build, and artifact upload on branch head b473e7ee9dc38d52b487c212ec6b0e780defb833. The bridge still needs Roblox Studio verification for actual water height, bank alignment, collision, and player traversal.
