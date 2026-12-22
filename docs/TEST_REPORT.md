@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-21  
 **Branch:** `swordmasters/restart-foundation`  
-**Validated branch head:** `66f3b28a38b0feb25e2d870cafd0e21f494a0c76`  
+**Validated source head:** `66969f1cd3b6db2e0cff5b3737e83694541cafa7`  
 **Main branch at review:** `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`  
-**GitHub Actions run:** `50930878552` — completed successfully
+**GitHub Actions run:** `50931026942` — completed successfully
 
 ## Result
 
@@ -17,7 +17,7 @@ The automated workflow passed on the exact development branch head. The workflow
 - R6 player lifecycle, character visuals, and quality checks.
 - Seeded procedural world with four regions, water features, a road, village, and ruined fortress.
 - Roblox Workspace streaming enabled through Rojo with a 64-stud minimum radius and 512-stud target radius; structural validation now enforces these settings.
-- Four furnished cottage blockouts, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage.
+- Four furnished cottage interiors, hinged doors with attached handles, open/close chest lids, and two server-validated usable bench seats per cottage; the ruined fortress keep now has a walk-through doorway, hinged door, interior floor, council table, and usable throne seat.
 - Four peaceful village residents and one skittish traveler, all using R6 rigs, with pathfinding and proximity conversations.
 - Configurable 30-minute day/night cycle.
 - M-key sandbox menu, server-allowlisted physical props, server-computed placement, owner-only pickup/drop, per-player/global limits, and owner-only cleanup.
@@ -30,7 +30,7 @@ The automated workflow passed on the exact development branch head. The workflow
 - Luau compilation or Roblox Studio execution.
 - Actual character appearance, armor fit, and movement animation.
 - Terrain rendering, streaming transitions, collisions, pathfinding, and NPC movement.
-- Hinge/door/chest physics, bench seating, and proximity-prompt behavior.
+- Hinge/door/chest physics, cottage bench seating, fortress entry, throne seating, and proximity-prompt behavior.
 - DataStore availability, throttling, save/restore, and shutdown behavior in a published test place.
 - Two-to-four-player multiplayer, network ownership, and performance.
 - Custom uploaded armor FBX import. The FBX still needs to be imported/published in Roblox Studio and assigned a Roblox asset ID; the current procedural R6 armor remains the active visual fallback.
@@ -48,3 +48,8 @@ GitHub Actions run `50930280033` completed successfully against branch head `815
 ## Cottage seating follow-up
 
 Added two anchored Roblox Seat instances to each generated cottage. Each has an E-key ProximityPrompt. The server verifies a living character is within range and the seat is unoccupied before calling Seat:Sit; the prompt is disabled while occupied. WorldQualityService verifies that every cottage has two configured seats and prompts. Structural validation and the Rojo place build passed on branch head 66f3b28a38b0feb25e2d870cafd0e21f494a0c76 (GitHub Actions run 50930878552). Actual seat behavior, character positioning, and prompt usability remain unverified until a Roblox Studio Play test.
+
+
+## Fortress interior follow-up
+
+The ruined fortress keep was changed from one solid inaccessible hall block into separate structural walls with a walk-through doorway, a server-configured hinged door, an interior floor, council table, and a throne Seat. The throne uses the same server-side proximity and occupancy checks as cottage benches. WorldQualityService now checks the keep interior, door hinge/prompt, and throne prompt. Structural validation and the Rojo place build passed on source head 66969f1cd3b6db2e0cff5b3737e83694541cafa7 (GitHub Actions run 50931026942). Roblox Studio collision, doorway clearance, hinge swing, and seating still need runtime verification.
