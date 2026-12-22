@@ -230,6 +230,9 @@ if "StarterPlayer" in world_foundation or "CharacterRigType" in world_foundation
 if "removeCompetingSpawnLocations" not in world_foundation or "Workspace:GetDescendants()" not in world_foundation:
     errors.append("World foundation must remove competing template spawn locations")
 
+for token in ("createVillageInn", "VillageInn", "InnInteriorFloor", "InnTableTop", "InnBenchLeft", "VillageMarketStall_West", "VillageMarketStall_East", "SwordmastersVillageBuildingCount"):
+    if token not in world_generation:
+        errors.append(f"Village generation is missing the inn/market feature: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
 if "Workspace.StreamingEnabled" not in world_quality:
     errors.append("World quality assurance must verify that workspace streaming is enabled")
@@ -283,7 +286,7 @@ for token in ("InteriorTableTop", "BedMattress", "StorageChestBase", "HearthSton
     if token not in world_generation:
         errors.append(f"Generated cottage interiors are missing: {token}")
 world_quality = read("src/server/Services/WorldQualityService.lua")
-for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "generated river bridge with deck and rails", "roadside farmstead, wheat field, and interactive barn door"):
+for token in ("MedievalCottage", "InteriorTableTop", "BedMattress", "StorageChestBase", "HearthStoneBase", "four R6 village civilians", "SwordmastersNPCType", "Enum.HumanoidRigType.R6", "TalkToVillager", "VillagerTunic", "interactive hinged storage chest", "interactive hinged cottage door", "two usable cottage bench seats", "interactive enterable fortress keep door", "usable fortress throne seat", "SwordmastersClockTime", "SwordmastersDaylight", "enterable furnished village inn and two market stalls", "generated river bridge with deck and rails", "roadside farmstead, wheat field, and interactive barn door"):
     if token not in world_quality:
         errors.append(f"World quality checks do not verify required world feature: {token}")
 npc_service = read("src/server/Services/NPCService.lua")
