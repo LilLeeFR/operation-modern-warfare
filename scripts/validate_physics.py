@@ -37,6 +37,8 @@ for token in ["GrabKey", "ThrowKey", "PushKey", "PullKey", "aimDirection", "RunS
 
 if 'model:SetAttribute("SwordmastersPhysicsObject", true)' not in sandbox or 'part:SetAttribute("SwordmastersPhysicsObject", true)' not in sandbox:
     errors.append("Sandbox-spawned props are not marked for server physics interactions")
+if 'model:GetAttribute("SwordmastersHeldByUserId")' not in sandbox or 'model:GetAttribute("HeldByUserId")' not in server:
+    errors.append("Physics and prompt carry systems do not protect against conflicting holds")
 
 for token in ["SwordmastersDestructible", "SwordmastersMaxDurability", "SwordmastersDurability", "SwordmastersStructuralRole", "SwordmastersOriginalSupportCount", "collapseStructure", "spawnDebris", "MAX_DEBRIS", "DamagePart", "DataStoreService", "GetAsync", "UpdateAsync", "SwordmastersStableDestructionId", "MAX_SAVED_DESTROYED_PARTS", "persistenceVersion", "saveVersion"]:
     if token not in destruction:
