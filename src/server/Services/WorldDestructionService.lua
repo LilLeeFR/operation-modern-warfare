@@ -21,6 +21,7 @@ local destroyedPartIds = {}
 local destroyedPartOrder = {}
 local restoreDebrisIds = {}
 local persistenceDirty = false
+local persistenceVersion = 0
 
 local MATERIAL_HEALTH = {
     [Enum.Material.Glass] = 18,
@@ -75,6 +76,7 @@ end
 local function savePersistedDestruction(): boolean
     if not persistenceDirty then return true end
     local payloadOrder = table.clone(destroyedPartOrder)
+    local saveVersion = persistenceVersion
     local ok, result = pcall(function()
         return destructionStore:UpdateAsync(destructionKey, function(current)
             local merged = {}
@@ -103,7 +105,7 @@ local function savePersistedDestruction(): boolean
         warn("[SWORDMASTERS] World destruction save failed: " .. tostring(result))
         return false
     end
-    persistenceDirty = false
+    if persistenceVersion == saveVersion then persistenceDirty = false end
     return true
 end
 
@@ -264,6 +266,7 @@ function WorldDestructionService.DamagePart(player: Player, part: BasePart, dama
         destroyedPartIds[partId] = true
         table.insert(destroyedPartOrder, partId)
         persistenceDirty = true
+        persistenceVersion += 1
     end
     spawnDebris(part, direction)
     part:Destroy()
