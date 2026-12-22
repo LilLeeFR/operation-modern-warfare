@@ -26,14 +26,14 @@
 - Dedicated melee remotes and server/client bootstrap integration are present.
 
 ## Owner-authored Blender R6 armor
-- The supplied `RobloxKnight_R6_Armor(1).fbx` was exported by Blender 5.3.1 and contains separately named torso, hips, and arm mesh pieces.
-- The R6 appearance pipeline now actively calls the Blender armor loader. It prefers the owner's model named `SWORDMASTERS_R6_KnightArmorTemplate` in ServerStorage and uses procedural armor only as a temporary fallback if the model has not been imported.
+- The user's Blender armor generator source and model summary are available in the project context. They describe separately named Head, Torso, LeftArm, RightArm, Hips, HipScabbard, and BackScabbard mesh groups. The actual binary FBX is not currently available in the repository/library for independent inspection.
+- The R6 appearance pipeline actively calls the Blender armor loader. It prefers the owner's model named `SWORDMASTERS_R6_KnightArmorTemplate` in ServerStorage and uses the Blender generator's named mesh groups to attach Head, torso, arms, hips, and scabbards to their intended R6 body segments. Procedural armor is only a temporary fallback if the model has not been imported.
 - The imported pieces are uniformly scaled, welded to R6 body segments, and cleaned up on profile refresh. A one-time Output warning identifies the missing import.
 - Follow `docs/ROBLOX_KNIGHT_ARMOR_IMPORT.md` for the required Studio import. No Creator Store armor substitute is used.
 
 ## Latest automated verification
-- GitHub Actions run: `50938657077`, successful.
-- Validated commit: `6f8d6249ac423859c8337135b4562e483f3af84a`.
+- GitHub Actions run: `50945389550`, successful on commit `965479f9636fdacb94eaef538fadb335272af92c`.
+- This run includes structural checks, the medieval combat/armor integration validator, Luau compilation, and Rojo place serialization.
 - Structural validation: passed.
 - Expanded melee/owner-armor integration validation: passed.
 - Luau compilation for every source file: passed.
@@ -42,7 +42,7 @@
 - `main` remains unchanged at `4c5b98962fe0d654ff120a629d53b8c54e2ac0b9`.
 
 ## Remaining acceptance work
-- The owner's FBX has not yet been imported into the actual Roblox Studio place.
+- The actual binary FBX is not currently available to this development session for independent mesh inspection, and it has not been imported into the actual Roblox Studio place.
 - Roblox Studio Play tests have not been performed here. R6 mesh fit, movement/respawn, each weapon, arrow trajectories, melee wall occlusion, shield placement/block/parry, NPC damage/death, multiplayer replication, and performance remain unverified.
 - This batch is not fetch-ready until the owner completes the one-time FBX import and Studio acceptance tests, and discovered defects are fixed.
 
