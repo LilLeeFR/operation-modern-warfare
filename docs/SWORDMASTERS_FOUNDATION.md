@@ -61,7 +61,7 @@ Sprint and crouch input are routed through the shared player controller. R6 crou
 
 ## Remaining completion boundary
 
-This branch is not the finished 100-stage game. More detailed interiors across additional buildings, usable container inventories, expanded peaceful NPC roles/schedules, advanced object manipulation, shared-world state persistence, shared-world lifecycle, and complete multiplayer testing remain unfinished. Per-player sandbox prop persistence is implemented in source but still requires Studio DataStore verification. Weapon-use and combat development is outside the work that can be completed here. Structural checks do not prove that Roblox physics, prompts, animation, or multiplayer behave correctly in Studio.
+This branch is not the finished 100-stage game. More detailed interiors across additional buildings, usable container inventories, more detailed peaceful NPC roles and schedules, advanced object manipulation, shared-world state persistence, shared-world lifecycle, and complete multiplayer testing remain unfinished. Per-player sandbox prop persistence is implemented in source but still requires Studio DataStore verification. Weapon-use and combat development is outside the work that can be completed here. Structural checks do not prove that Roblox physics, prompts, animation, or multiplayer behave correctly in Studio.
 
 
 ## Day-night environment
